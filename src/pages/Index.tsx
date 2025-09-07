@@ -27,11 +27,22 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-kota-cream via-background to-kota-cream">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center py-20">
-            <div className="text-center lg:text-left">
-              <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+      <section className="relative h-screen bg-gradient-to-br from-kota-cream via-background to-kota-cream">
+        <div className="relative h-full w-full">
+          {/* Background Image */}
+          <div className="absolute inset-0">
+            <img
+              src={heroImage}
+              alt="Delicious Kota Sandwich"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-black/40"></div>
+          </div>
+          
+          {/* Centered Content */}
+          <div className="relative z-10 flex items-center justify-center h-full">
+            <div className="text-center px-4">
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link to="/order">
                   <Button 
                     size="lg" 
@@ -44,20 +55,12 @@ const Index = () => {
                   <Button 
                     variant="outline" 
                     size="lg"
-                    className="border-2 border-kota-red text-kota-red hover:bg-kota-red hover:text-primary-foreground px-8 py-6 text-lg"
+                    className="border-2 border-white text-white hover:bg-white hover:text-kota-red px-8 py-6 text-lg backdrop-blur-sm"
                   >
                     View Menu
                   </Button>
                 </Link>
               </div>
-            </div>
-            <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-r from-kota-red to-kota-yellow rounded-3xl blur-2xl opacity-20"></div>
-              <img
-                src={heroImage}
-                alt="Delicious Kota Sandwich"
-                className="relative w-full h-auto rounded-3xl shadow-2xl"
-              />
             </div>
           </div>
         </div>
