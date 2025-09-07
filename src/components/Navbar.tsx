@@ -15,30 +15,36 @@ const Navbar = () => {
     <nav className="sticky top-0 z-50 flex justify-center py-4 bg-background/80 backdrop-blur-sm">
       <div className="relative w-[400px] h-[60px]">
         {/* Container with background */}
-        <div className="absolute inset-0 bg-gradient-to-r from-kota-red to-kota-yellow backdrop-blur-sm flex flex-row justify-around items-center px-2 navbar-container">
-          {navigation.map((item, index) => (
-            <Link
-              key={item.name}
-              to={item.href}
-              className={`px-6 py-2 text-white cursor-pointer transition-all duration-100 hover:bg-white/20 relative ${
-                location.pathname === item.href ? 'bg-white/20' : ''
-              }`}
-              style={{
-                '--hover-dash-array': 
-                  index === 0 ? '0 2 8 73.3 8 10.7' :
-                  index === 1 ? '0 12.6 9.5 49.3 9.5 31.6' :
-                  index === 2 ? '0 24.5 8.5 27.5 8.5 55.5' :
-                  '0 34.7 6.9 10.2 6.9 76'
-              } as React.CSSProperties}
-            >
-              {item.name}
-            </Link>
-          ))}
-          
-          {/* Cart Drawer */}
-          <div className="ml-2">
+        <div className="absolute inset-0 bg-gradient-to-r from-kota-red to-kota-yellow backdrop-blur-sm flex flex-row justify-between items-center px-4 navbar-container">
+          {/* Cart Drawer on the left */}
+          <div className="flex-shrink-0">
             <CartDrawer />
           </div>
+          
+          {/* Navigation items in center */}
+          <div className="flex flex-row justify-center items-center space-x-2 flex-1">
+            {navigation.map((item, index) => (
+              <Link
+                key={item.name}
+                to={item.href}
+                className={`px-4 py-2 text-white cursor-pointer transition-all duration-100 hover:bg-white/20 relative ${
+                  location.pathname === item.href ? 'bg-white/20' : ''
+                }`}
+                style={{
+                  '--hover-dash-array': 
+                    index === 0 ? '0 2 8 73.3 8 10.7' :
+                    index === 1 ? '0 12.6 9.5 49.3 9.5 31.6' :
+                    index === 2 ? '0 24.5 8.5 27.5 8.5 55.5' :
+                    '0 34.7 6.9 10.2 6.9 76'
+                } as React.CSSProperties}
+              >
+                {item.name}
+              </Link>
+            ))}
+          </div>
+          
+          {/* Empty space on right for balance */}
+          <div className="flex-shrink-0 w-10"></div>
           
           {/* Animated SVG Outline */}
           <svg 
