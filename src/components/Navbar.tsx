@@ -26,7 +26,14 @@ const Navbar = () => {
         <div className="hidden md:flex justify-center py-3">
           <div className="relative w-full max-w-md h-[60px]">
             <div className="absolute inset-0 bg-gradient-to-r from-kota-red to-kota-yellow backdrop-blur-sm navbar-container">
-              <div className="flex flex-row justify-center items-center px-4 h-full">
+              <div className="flex flex-row justify-between items-center px-4 h-full">
+                {/* Display Name on Left */}
+                {!loading && user && (
+                  <div className="text-white text-sm font-medium truncate max-w-[150px]">
+                    Welcome, {profile?.full_name || user.email?.split('@')[0]}
+                  </div>
+                )}
+                
                 <div className="flex flex-row justify-center items-center space-x-1 lg:space-x-2 flex-1">
                   {navigation.map((item, index) => (
                     <Link
@@ -55,8 +62,8 @@ const Navbar = () => {
                   {!loading && user && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm" className="text-white hover:bg-white/20 px-3 py-2 min-h-[44px] flex items-center gap-2">
-                          <User className="h-4 w-4 flex-shrink-0" />
+                        <Button variant="ghost" size="sm" className="text-white hover:bg-white/20 px-3 py-2 min-h-[44px] flex items-center">
+                          Settings
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="min-w-[200px]">
@@ -104,7 +111,15 @@ const Navbar = () => {
 
         {/* Mobile Navigation */}
         <div className="md:hidden flex items-center justify-between px-4 py-3">
-          <h1 className="text-white font-bold text-lg">Kota Kings</h1>
+          <div className="flex items-center gap-3">
+            <h1 className="text-white font-bold text-lg">Kota Kings</h1>
+            {/* Display Name on Mobile */}
+            {!loading && user && (
+              <div className="text-white/90 text-sm font-medium truncate max-w-[120px]">
+                {profile?.full_name || user.email?.split('@')[0]}
+              </div>
+            )}
+          </div>
           <div className="flex items-center space-x-3">
             <ThemeToggle />
             
@@ -113,7 +128,7 @@ const Navbar = () => {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="sm" className="text-white hover:bg-white/20 p-2 min-h-[44px] min-w-[44px]">
-                    <User className="h-5 w-5" />
+                    Settings
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
@@ -182,15 +197,6 @@ const Navbar = () => {
           </div>
         )}
       </nav>
-      
-      {/* Display Name - Outside navbar on the left */}
-      {!loading && user && (
-        <div className="fixed top-20 left-4 z-40 bg-white/10 backdrop-blur-sm rounded-lg px-4 py-2 border border-white/20">
-          <div className="text-white text-sm font-medium">
-            Welcome, {profile?.full_name || user.email?.split('@')[0]}
-          </div>
-        </div>
-      )}
       
       {/* Cart positioned outside navbar on the right */}
       <div className="fixed top-3 right-3 md:top-4 md:right-4 z-50">
