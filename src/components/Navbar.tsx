@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import CartDrawer from "./CartDrawer";
+import { ThemeToggle } from "./ThemeToggle";
 
 const Navbar = () => {
   const location = useLocation();
@@ -39,6 +40,11 @@ const Navbar = () => {
                     {item.name}
                   </Link>
                 ))}
+              </div>
+
+              {/* Theme Toggle */}
+              <div className="ml-2">
+                <ThemeToggle />
               </div>
               
               {/* Animated SVG Outline */}
