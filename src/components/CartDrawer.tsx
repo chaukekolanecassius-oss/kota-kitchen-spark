@@ -11,9 +11,15 @@ import AnimatedDeleteButton from "./AnimatedDeleteButton";
 const CartDrawer = () => {
   const { items, total, itemCount, updateQuantity, removeItem, clearCart } = useCart();
   const navigate = useNavigate();
+  const [open, setOpen] = React.useState(false);
+
+  const handleProceedToCheckout = () => {
+    setOpen(false);
+    navigate('/order');
+  };
 
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button variant="outline" size="sm" className="relative">
           <ShoppingCart className="h-4 w-4" />
@@ -97,11 +103,11 @@ const CartDrawer = () => {
                 </div>
                 
                 <div className="space-y-2">
-                  <Button 
-                    className="w-full" 
-                    size="lg"
-                    onClick={() => navigate('/order')}
-                  >
+                   <Button 
+                     className="w-full" 
+                     size="lg"
+                     onClick={handleProceedToCheckout}
+                   >
                     Proceed to Checkout
                   </Button>
                   <Button 
