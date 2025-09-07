@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useCart } from "@/context/CartContext";
 import AnimatedOrderButton from "@/components/AnimatedOrderButton";
 import kota1 from "/lovable-uploads/0f77c19b-35a6-4f03-ba01-5e87c60cbe75.png";
 import kota2 from "/lovable-uploads/728d15b5-056a-413e-81f6-e66b9780aa76.png";
@@ -63,7 +64,7 @@ interface CartItem {
 
 const Order = () => {
   const { toast } = useToast();
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const { items, total, updateQuantity, removeItem, clearCart } = useCart();
   const [customerInfo, setCustomerInfo] = useState({
     name: "",
     phone: "",
@@ -72,44 +73,10 @@ const Order = () => {
     notes: "",
   });
 
-  const addToCart = (item: typeof menuItems[0]) => {
-    const existingItem = cart.find(cartItem => cartItem.id === item.id);
-    if (existingItem) {
-      setCart(cart.map(cartItem =>
-        cartItem.id === item.id
-          ? { ...cartItem, quantity: cartItem.quantity + 1 }
-          : cartItem
-      ));
-    } else {
-      setCart([...cart, { ...item, quantity: 1 }]);
-    }
-    toast({
-      title: "Added to cart!",
-      description: `${item.name} has been added to your order.`,
-    });
-  };
-
-  const updateQuantity = (id: number, newQuantity: number) => {
-    if (newQuantity === 0) {
-      removeFromCart(id);
-    } else {
-      setCart(cart.map(item =>
-        item.id === id ? { ...item, quantity: newQuantity } : item
-      ));
-    }
-  };
-
-  const removeFromCart = (id: number) => {
-    setCart(cart.filter(item => item.id !== id));
-  };
-
-  const getTotalPrice = () => {
-    return cart.reduce((total, item) => total + (item.price * item.quantity), 0);
-  };
 
   const handleSubmitOrder = (e: React.FormEvent) => {
     e.preventDefault();
-    if (cart.length === 0) {
+    if (items.length === 0) {
       toast({
         title: "Empty Cart",
         description: "Please add items to your cart before placing an order.",
@@ -124,7 +91,7 @@ const Order = () => {
     });
     
     // Reset form and cart
-    setCart([]);
+    clearCart();
     setCustomerInfo({ name: "", phone: "", deliveryOption: "", address: "", notes: "" });
   };
 
@@ -144,42 +111,6 @@ const Order = () => {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Menu Selection */}
-          <div className="lg:col-span-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <ShoppingCart className="h-5 w-5" />
-                  Select Your Items
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {menuItems.map((item) => (
-                    <div key={item.id} className="flex items-center space-x-4 p-4 border rounded-lg hover:bg-accent transition-colors">
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="w-16 h-16 object-cover rounded-md"
-                      />
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-sm">{item.name}</h3>
-                        <Badge variant="secondary" className="text-xs mb-1">{item.category}</Badge>
-                        <p className="text-lg font-bold text-kota-red">R{item.price}</p>
-                      </div>
-                      <Button
-                        onClick={() => addToCart(item)}
-                        size="sm"
-                        className="bg-gradient-to-r from-kota-red to-kota-yellow hover:from-kota-red/90 hover:to-kota-yellow/90"
-                      >
-                        Add
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
 
           {/* Cart and Order Form */}
           <div className="space-y-6">
@@ -189,13 +120,13 @@ const Order = () => {
                 <CardTitle>Your Order</CardTitle>
               </CardHeader>
               <CardContent>
-                {cart.length === 0 ? (
+                {items.length === 0 ? (
                   <p className="text-muted-foreground text-center py-4">
                     Your cart is empty. Add some delicious items!
                   </p>
                 ) : (
                   <div className="space-y-4">
-                    {cart.map((item) => (
+                    {items.map((item) => (
                       <div key={item.id} className="flex items-center space-x-2">
                         <img
                           src={item.image}
@@ -225,7 +156,7 @@ const Order = () => {
                           <Button
                             size="sm"
                             variant="destructive"
-                            onClick={() => removeFromCart(item.id)}
+                            onClick={() => removeItem(item.id)}
                           >
                             <Trash2 className="h-3 w-3" />
                           </Button>
@@ -235,7 +166,7 @@ const Order = () => {
                     <Separator />
                     <div className="flex justify-between items-center font-bold text-lg">
                       <span>Total:</span>
-                      <span className="text-kota-red">R{getTotalPrice()}</span>
+                      <span className="text-kota-red">R{total.toFixed(2)}</span>
                     </div>
                   </div>
                 )}
@@ -311,8 +242,8 @@ const Order = () => {
                   </div>
                   <div className="flex justify-center">
                     <AnimatedOrderButton
-                      onClick={() => {}}
-                      disabled={cart.length === 0}
+                      onClick={() => handleSubmitOrder({ preventDefault: () => {} } as React.FormEvent)}
+                      disabled={items.length === 0}
                     />
                   </div>
                 </form>

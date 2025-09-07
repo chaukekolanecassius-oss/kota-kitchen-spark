@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -8,6 +9,7 @@ import { useCart } from "@/context/CartContext";
 
 const CartDrawer = () => {
   const { items, total, itemCount, updateQuantity, removeItem, clearCart } = useCart();
+  const navigate = useNavigate();
 
   return (
     <Sheet>
@@ -95,7 +97,11 @@ const CartDrawer = () => {
                 </div>
                 
                 <div className="space-y-2">
-                  <Button className="w-full" size="lg">
+                  <Button 
+                    className="w-full" 
+                    size="lg"
+                    onClick={() => navigate('/order')}
+                  >
                     Proceed to Checkout
                   </Button>
                   <Button 
