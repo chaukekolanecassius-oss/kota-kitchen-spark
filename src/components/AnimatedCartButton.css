@@ -1,0 +1,61 @@
+.cart-button {
+  height: 60px;
+  width: 200px;
+  background: hsl(var(--primary));
+  border: 2px solid hsl(var(--border));
+  color: hsl(var(--primary-foreground));
+  transition: all 0.6s ease;
+  font-size: 15px;
+  border-radius: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  outline: none;
+  position: relative;
+}
+
+.cart-button span {
+  transform: translateX(10px);
+  transition: all 0.5s ease;
+  font-weight: 600;
+}
+
+.cart-button svg {
+  transform: translateX(-300px);
+  transition: all 0.6s ease;
+  z-index: 3;
+  height: 20px;
+  width: 20px;
+  position: absolute;
+}
+
+.cart-button svg .cls-1 {
+  fill: none;
+  stroke: hsl(var(--primary-foreground));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5px;
+}
+
+.cart-button:hover {
+  width: 60px;
+  background: hsl(var(--primary) / 0.9);
+  box-shadow: 
+    20px 20px 60px hsl(var(--muted) / 0.5),
+    -20px -20px 60px hsl(var(--background));
+}
+
+.cart-button:hover svg {
+  transform: translateX(-5px);
+}
+
+.cart-button:hover span {
+  transform: translateY(70px);
+  font-size: 0.1rem;
+}
+
+.cart-button:active {
+  transform: scale(0.95);
+}
