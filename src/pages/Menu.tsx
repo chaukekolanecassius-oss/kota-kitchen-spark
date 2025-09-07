@@ -2,7 +2,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import kotaImage from "@/assets/menu-kota.jpg";
-import chipsImage from "@/assets/menu-chips.jpg";
+import smallChipsImage from "/lovable-uploads/ae018fa4-7f1e-465c-9a1c-974cefd33c94.png";
+import largeChipsImage from "/lovable-uploads/7b560bc3-854e-4f18-aff3-96d67b88c9f9.png";
 import cokeImage from "@/assets/menu-coke.jpg";
 import vetkoekImage from "@/assets/menu-vetkoek.jpg";
 
@@ -20,7 +21,7 @@ const menuItems = [
     name: "Small Loaded Slap Chips",
     description: "Golden crispy chips loaded with cheese, mayo, and tomato sauce",
     price: 18,
-    image: chipsImage,
+    image: smallChipsImage,
     category: "Sides",
   },
   {
@@ -28,7 +29,7 @@ const menuItems = [
     name: "Large Loaded Slap Chips",
     description: "Generous portion of crispy chips with cheese, mayo, and tomato sauce",
     price: 28,
-    image: chipsImage,
+    image: largeChipsImage,
     category: "Sides",
   },
   {
