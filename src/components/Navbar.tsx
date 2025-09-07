@@ -75,13 +75,8 @@ const Navbar = () => {
                                 Admin Panel
                               </Link>
                             </DropdownMenuItem>
-                            <DropdownMenuSeparator />
                           </>
                         )}
-                        <DropdownMenuItem onClick={signOut} className="flex items-center gap-2">
-                          <LogOut className="h-4 w-4" />
-                          Sign Out
-                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   )}
@@ -137,13 +132,8 @@ const Navbar = () => {
                           Admin Panel
                         </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuSeparator />
                     </>
                   )}
-                  <DropdownMenuItem onClick={signOut} className="flex items-center gap-2">
-                    <LogOut className="h-4 w-4" />
-                    Sign Out
-                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
@@ -198,13 +188,6 @@ const Navbar = () => {
                         Admin Panel
                       </Link>
                     )}
-                    <button
-                      onClick={() => { signOut(); setMobileMenuOpen(false); }}
-                      className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 w-full text-left min-h-[44px]"
-                    >
-                      <LogOut className="h-4 w-4" />
-                      Sign Out
-                    </button>
                   </div>
                 </div>
               )}

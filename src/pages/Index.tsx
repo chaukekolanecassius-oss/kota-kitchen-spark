@@ -7,7 +7,7 @@ import AnimatedGlowButton from "@/components/AnimatedGlowButton";
 import { useAuth } from "@/hooks/useAuth";
 import heroImage from "/lovable-uploads/3a17847e-013f-4215-97ba-813f0cca7c52.png";
 const Index = () => {
-  const { user, loading } = useAuth();
+  const { user, loading, signOut } = useAuth();
   
   const features = [{
     icon: <Heart className="h-6 w-6" />,
@@ -52,6 +52,13 @@ const Index = () => {
                     View Menu
                   </AnimatedGlowButton>
                 </Link>
+                {!loading && user && (
+                  <button onClick={signOut}>
+                    <AnimatedGlowButton variant="primary">
+                      Sign Out
+                    </AnimatedGlowButton>
+                  </button>
+                )}
                 {!loading && !user && (
                   <Link to="/auth">
                     <AnimatedGlowButton variant="secondary">
