@@ -125,59 +125,25 @@ All colors MUST be HSL.
   stroke-dasharray: 0;
 }
 
-/* Target navigation links specifically within the nav center container */
-.navbar-container .flex-1 a:nth-child(1):hover ~ .absolute .outline-rect,
-.navbar-container .flex-1 a:nth-child(1):hover ~ * .outline-rect {
+.navbar-container a:nth-child(1):hover ~ svg .outline-rect {
   stroke-dashoffset: 0;
   stroke-dasharray: 0 2 8 73.3 8 10.7;
   transition: 0.5s !important;
 }
 
-.navbar-container .flex-1 a:nth-child(2):hover ~ .absolute .outline-rect,
-.navbar-container .flex-1 a:nth-child(2):hover ~ * .outline-rect {
+.navbar-container a:nth-child(2):hover ~ svg .outline-rect {
   stroke-dashoffset: 0;
   stroke-dasharray: 0 12.6 9.5 49.3 9.5 31.6;
   transition: 0.5s !important;
 }
 
-.navbar-container .flex-1 a:nth-child(3):hover ~ .absolute .outline-rect,
-.navbar-container .flex-1 a:nth-child(3):hover ~ * .outline-rect {
+.navbar-container a:nth-child(3):hover ~ svg .outline-rect {
   stroke-dashoffset: 0;
   stroke-dasharray: 0 24.5 8.5 27.5 8.5 55.5;
   transition: 0.5s !important;
 }
 
-.navbar-container .flex-1 a:nth-child(4):hover ~ .absolute .outline-rect,
-.navbar-container .flex-1 a:nth-child(4):hover ~ * .outline-rect {
-  stroke-dashoffset: 0;
-  stroke-dasharray: 0 34.7 6.9 10.2 6.9 76;
-  transition: 0.5s !important;
-}
-
-/* Alternative approach using data attributes for more reliable targeting */
-.navbar-container [data-nav="home"]:hover ~ .absolute .outline-rect,
-.navbar-container [data-nav="home"]:hover ~ * .outline-rect {
-  stroke-dashoffset: 0;
-  stroke-dasharray: 0 2 8 73.3 8 10.7;
-  transition: 0.5s !important;
-}
-
-.navbar-container [data-nav="menu"]:hover ~ .absolute .outline-rect,
-.navbar-container [data-nav="menu"]:hover ~ * .outline-rect {
-  stroke-dashoffset: 0;
-  stroke-dasharray: 0 12.6 9.5 49.3 9.5 31.6;
-  transition: 0.5s !important;
-}
-
-.navbar-container [data-nav="order"]:hover ~ .absolute .outline-rect,
-.navbar-container [data-nav="order"]:hover ~ * .outline-rect {
-  stroke-dashoffset: 0;
-  stroke-dasharray: 0 24.5 8.5 27.5 8.5 55.5;
-  transition: 0.5s !important;
-}
-
-.navbar-container [data-nav="contact"]:hover ~ .absolute .outline-rect,
-.navbar-container [data-nav="contact"]:hover ~ * .outline-rect {
+.navbar-container a:nth-child(4):hover ~ svg .outline-rect {
   stroke-dashoffset: 0;
   stroke-dasharray: 0 34.7 6.9 10.2 6.9 76;
   transition: 0.5s !important;

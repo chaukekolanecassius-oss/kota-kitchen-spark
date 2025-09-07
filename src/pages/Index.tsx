@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Heart, Clock, MapPin, Star } from "lucide-react";
-import AnimatedGlowButton from "@/components/AnimatedGlowButton";
 import heroImage from "/lovable-uploads/3a17847e-013f-4215-97ba-813f0cca7c52.png";
 
 const Index = () => {
@@ -43,16 +42,23 @@ const Index = () => {
           {/* Centered Content */}
           <div className="relative z-10 flex items-center justify-center h-full">
             <div className="text-center px-4">
-              <div className="flex flex-col sm:flex-row gap-6 justify-center">
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link to="/order">
-                  <AnimatedGlowButton variant="primary">
+                  <Button 
+                    size="lg" 
+                    className="bg-gradient-to-r from-kota-red to-kota-yellow hover:from-kota-red/90 hover:to-kota-yellow/90 text-primary-foreground font-semibold px-8 py-6 text-lg shadow-lg"
+                  >
                     Order Now
-                  </AnimatedGlowButton>
+                  </Button>
                 </Link>
                 <Link to="/menu">
-                  <AnimatedGlowButton variant="secondary">
+                  <Button 
+                    variant="outline" 
+                    size="lg"
+                    className="border-2 border-white text-white hover:bg-white hover:text-kota-red px-8 py-6 text-lg backdrop-blur-sm"
+                  >
                     View Menu
-                  </AnimatedGlowButton>
+                  </Button>
                 </Link>
               </div>
             </div>
