@@ -46,7 +46,7 @@
 }
 
 .glow-button span {
-  color: hsl(var(--primary));
+  color: hsl(var(--foreground));
   font-size: 18px;
   font-weight: 600;
   transition: all 0.3s ease-in;
@@ -65,7 +65,7 @@
 }
 
 .glow-button.secondary span {
-  color: hsl(var(--secondary));
+  color: hsl(var(--foreground));
 }
 
 .glow-button.secondary:hover span {
