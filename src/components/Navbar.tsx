@@ -27,6 +27,7 @@ const Navbar = () => {
               <Link
                 key={item.name}
                 to={item.href}
+                data-nav={item.name.toLowerCase()}
                 className={`px-4 py-2 text-white cursor-pointer transition-all duration-100 hover:bg-white/20 relative ${
                   location.pathname === item.href ? 'bg-white/20' : ''
                 }`}
