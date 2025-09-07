@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import CartDrawer from "./CartDrawer";
 
 const Navbar = () => {
   const location = useLocation();
@@ -33,6 +34,11 @@ const Navbar = () => {
               {item.name}
             </Link>
           ))}
+          
+          {/* Cart Drawer */}
+          <div className="ml-2">
+            <CartDrawer />
+          </div>
           
           {/* Animated SVG Outline */}
           <svg 
