@@ -62,6 +62,18 @@ export default {
           ring: "hsl(var(--sidebar-ring))",
         },
       },
+      backgroundImage: {
+        'auth-gradient': 'var(--gradient-auth)',
+        'glass-gradient': 'var(--gradient-glass)',
+        'button-gradient': 'var(--gradient-button)',
+      },
+      backdropBlur: {
+        'glass': '16px',
+      },
+      boxShadow: {
+        'glass': 'var(--shadow-glass)',
+        'glow': 'var(--shadow-glow)',
+      },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
