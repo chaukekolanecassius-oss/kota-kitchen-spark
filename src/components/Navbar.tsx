@@ -41,19 +41,21 @@ const Navbar = () => {
             height={60} 
             viewBox="0 0 400 60" 
             xmlns="http://www.w3.org/2000/svg"
+            preserveAspectRatio="none"
           >
             <rect 
               className="outline-rect transition-all duration-500 ease-in-out"
-              x={0} 
-              y={0} 
-              width={400} 
-              height={60} 
+              x={1.5} 
+              y={1.5} 
+              width={397} 
+              height={57} 
               fill="transparent" 
               stroke="hsl(var(--kota-cream))" 
               strokeWidth={3}
               strokeDashoffset="5"
               strokeDasharray="0 0 10 40 10 40"
               pathLength={100}
+              vectorEffect="non-scaling-stroke"
             />
           </svg>
         </div>
