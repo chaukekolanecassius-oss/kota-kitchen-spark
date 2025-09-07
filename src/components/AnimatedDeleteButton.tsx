@@ -10,10 +10,10 @@ const AnimatedDeleteButton: React.FC<AnimatedDeleteButtonProps> = ({ onClick, cl
     <button
       onClick={onClick}
       className={`
-        relative w-8 h-8 rounded-full bg-destructive/10 hover:bg-destructive 
+        relative w-12 h-12 rounded-full bg-destructive/10 hover:bg-destructive 
         border-none flex flex-col items-center justify-center 
         shadow-sm cursor-pointer transition-all duration-300 overflow-hidden
-        group gap-[1px] hover:w-[100px] hover:rounded-full
+        group gap-[1px] hover:w-[140px] hover:rounded-full
         ${className}
       `}
     >
@@ -22,7 +22,7 @@ const AnimatedDeleteButton: React.FC<AnimatedDeleteButtonProps> = ({ onClick, cl
         xmlns="http://www.w3.org/2000/svg" 
         fill="none" 
         viewBox="0 0 69 14" 
-        className="w-3 transition-all duration-300 group-hover:w-[50px] group-hover:translate-y-[60%] group-hover:rotate-[160deg] origin-bottom-right"
+        className="w-4 transition-all duration-300 group-hover:w-[60px] group-hover:translate-y-[60%] group-hover:rotate-[160deg] origin-bottom-right"
       >
         <g clipPath="url(#clip0_35_24)">
           <path 
@@ -43,7 +43,7 @@ const AnimatedDeleteButton: React.FC<AnimatedDeleteButtonProps> = ({ onClick, cl
         xmlns="http://www.w3.org/2000/svg" 
         fill="none" 
         viewBox="0 0 69 57" 
-        className="w-3 transition-all duration-300 group-hover:w-[50px] group-hover:translate-y-[60%]"
+        className="w-4 transition-all duration-300 group-hover:w-[60px] group-hover:translate-y-[60%]"
       >
         <g clipPath="url(#clip0_35_22)">
           <path 
@@ -60,7 +60,7 @@ const AnimatedDeleteButton: React.FC<AnimatedDeleteButtonProps> = ({ onClick, cl
       </svg>
 
       {/* Delete Text */}
-      <span className="absolute -top-5 text-destructive-foreground text-xs opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-8 group-hover:text-sm">
+      <span className="absolute -top-5 text-destructive-foreground text-sm opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-9 group-hover:text-base">
         Delete
       </span>
     </button>
