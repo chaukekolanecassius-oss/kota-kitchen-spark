@@ -2,8 +2,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import kotaImage from "@/assets/menu-kota.jpg";
-import smallChipsImage from "/lovable-uploads/ae018fa4-7f1e-465c-9a1c-974cefd33c94.png";
-import largeChipsImage from "/lovable-uploads/7b560bc3-854e-4f18-aff3-96d67b88c9f9.png";
+import loadedChips1 from "/lovable-uploads/ae018fa4-7f1e-465c-9a1c-974cefd33c94.png";
+import loadedChips2 from "/lovable-uploads/fc82b585-6616-4060-b4d9-fc3314adf172.png";
+import loadedChips3 from "/lovable-uploads/d57998d3-ebf8-4235-b5c9-0020fd145051.png";
+import loadedChips4 from "/lovable-uploads/a8710750-47da-4617-822d-ca2e797a139e.png";
+import loadedChips5 from "/lovable-uploads/7b560bc3-854e-4f18-aff3-96d67b88c9f9.png";
 import cokeImage from "@/assets/menu-coke.jpg";
 import vetkoekImage from "@/assets/menu-vetkoek.jpg";
 
@@ -21,15 +24,39 @@ const menuItems = [
     name: "Small Loaded Slap Chips",
     description: "Golden crispy chips loaded with cheese, mayo, and tomato sauce",
     price: 18,
-    image: smallChipsImage,
+    image: loadedChips1,
     category: "Sides",
   },
   {
     id: 5,
+    name: "Medium Loaded Slap Chips",
+    description: "Perfect portion of loaded chips with cheese and sauces",
+    price: 22,
+    image: loadedChips2,
+    category: "Sides",
+  },
+  {
+    id: 6,
     name: "Large Loaded Slap Chips",
     description: "Generous portion of crispy chips with cheese, mayo, and tomato sauce",
     price: 28,
-    image: largeChipsImage,
+    image: loadedChips3,
+    category: "Sides",
+  },
+  {
+    id: 7,
+    name: "Extra Large Loaded Chips",
+    description: "Massive serving of loaded chips perfect for sharing",
+    price: 35,
+    image: loadedChips4,
+    category: "Sides",
+  },
+  {
+    id: 8,
+    name: "Ultimate Loaded Chips",
+    description: "The ultimate loaded chips experience with all the toppings",
+    price: 40,
+    image: loadedChips5,
     category: "Sides",
   },
   {
