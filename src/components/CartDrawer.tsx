@@ -4,8 +4,9 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { ShoppingCart, Plus, Minus, Trash2 } from "lucide-react";
+import { ShoppingCart, Plus, Minus } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import AnimatedDeleteButton from "./AnimatedDeleteButton";
 
 const CartDrawer = () => {
   const { items, total, itemCount, updateQuantity, removeItem, clearCart } = useCart();
@@ -77,14 +78,9 @@ const CartDrawer = () => {
                               </Button>
                             </div>
                             
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                            <AnimatedDeleteButton 
                               onClick={() => removeItem(item.id)}
-                            >
-                              <Trash2 className="h-3 w-3" />
-                            </Button>
+                            />
                           </div>
                         </div>
                       </div>
