@@ -1,13 +1,16 @@
 import { Link, useLocation } from "react-router-dom";
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, User, LogOut, Crown } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import CartDrawer from "./CartDrawer";
 import { ThemeToggle } from "./ThemeToggle";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 
 const Navbar = () => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, signOut, isAdmin, loading } = useAuth();
 
   const navigation = [
     { name: "Home", href: "/" },
@@ -45,8 +48,45 @@ const Navbar = () => {
                     </Link>
                   ))}
                 </div>
-                <div className="ml-2">
+                <div className="ml-2 flex items-center gap-2">
                   <ThemeToggle />
+                  
+                  {/* Desktop Auth Section */}
+                  {!loading && (
+                    <>
+                      {user ? (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm" className="text-white hover:bg-white/20 flex items-center gap-2 min-h-[44px]">
+                              <User className="h-4 w-4" />
+                              <span className="hidden lg:inline text-sm">{user.email}</span>
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            {isAdmin && (
+                              <>
+                                <DropdownMenuItem asChild>
+                                  <Link to="/admin" className="flex items-center gap-2">
+                                    <Crown className="h-4 w-4" />
+                                    Admin Panel
+                                  </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                              </>
+                            )}
+                            <DropdownMenuItem onClick={signOut} className="flex items-center gap-2">
+                              <LogOut className="h-4 w-4" />
+                              Sign Out
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      ) : (
+                        <Button asChild variant="ghost" size="sm" className="text-white hover:bg-white/20 min-h-[44px]">
+                          <Link to="/auth">Sign In</Link>
+                        </Button>
+                      )}
+                    </>
+                  )}
                 </div>
                 <div className="absolute inset-0 pointer-events-none">
                   <svg 
@@ -81,6 +121,35 @@ const Navbar = () => {
           <h1 className="text-white font-bold text-lg">Kota Kings</h1>
           <div className="flex items-center space-x-3">
             <ThemeToggle />
+            
+            {/* Mobile Auth Button */}
+            {!loading && user && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="text-white hover:bg-white/20 p-2 min-h-[44px] min-w-[44px]">
+                    <User className="h-5 w-5" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {isAdmin && (
+                    <>
+                      <DropdownMenuItem asChild>
+                        <Link to="/admin" className="flex items-center gap-2">
+                          <Crown className="h-4 w-4" />
+                          Admin Panel
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                    </>
+                  )}
+                  <DropdownMenuItem onClick={signOut} className="flex items-center gap-2">
+                    <LogOut className="h-4 w-4" />
+                    Sign Out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+            
             <Button
               variant="ghost"
               size="sm"
@@ -110,6 +179,44 @@ const Navbar = () => {
                   {item.name}
                 </Link>
               ))}
+              
+              {/* Mobile Auth Section */}
+              {!loading && (
+                <div className="border-t border-white/20 pt-2 mt-2">
+                  {user ? (
+                    <div className="space-y-1">
+                      <div className="px-4 py-2 text-white/70 text-sm">
+                        {user.email}
+                      </div>
+                      {isAdmin && (
+                        <Link
+                          to="/admin"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
+                        >
+                          <Crown className="h-4 w-4" />
+                          Admin Panel
+                        </Link>
+                      )}
+                      <button
+                        onClick={() => { signOut(); setMobileMenuOpen(false); }}
+                        className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 w-full text-left min-h-[44px]"
+                      >
+                        <LogOut className="h-4 w-4" />
+                        Sign Out
+                      </button>
+                    </div>
+                  ) : (
+                    <Link
+                      to="/auth"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="block px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px] flex items-center"
+                    >
+                      Sign In
+                    </Link>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         )}
