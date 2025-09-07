@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import AnimatedCartButton from "@/components/AnimatedCartButton";
+import { useCart } from "@/context/CartContext";
 import kota1 from "/lovable-uploads/0f77c19b-35a6-4f03-ba01-5e87c60cbe75.png";
 import kota2 from "/lovable-uploads/728d15b5-056a-413e-81f6-e66b9780aa76.png";
 import kota3 from "/lovable-uploads/044f69d2-b4bb-4676-8dd1-09b2e44f3939.png";
@@ -157,9 +158,10 @@ const menuItems = [
 ];
 
 const Menu = () => {
+  const { addItem } = useCart();
+
   const handleAddToCart = (item: typeof menuItems[0]) => {
-    // Cart functionality will be implemented later
-    console.log("Added to cart:", item);
+    addItem(item);
   };
 
   return (
