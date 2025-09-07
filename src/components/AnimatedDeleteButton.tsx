@@ -59,10 +59,6 @@ const AnimatedDeleteButton: React.FC<AnimatedDeleteButtonProps> = ({ onClick, cl
         </defs>
       </svg>
 
-      {/* Delete Text */}
-      <span className="absolute -top-6 text-destructive-foreground text-sm opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-10 group-hover:text-base font-medium">
-        Delete
-      </span>
     </button>
   );
 };
