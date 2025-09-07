@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Heart, Clock, MapPin, Star } from "lucide-react";
-import heroImage from "@/assets/hero-kota.jpg";
+import heroImage from "/lovable-uploads/3a17847e-013f-4215-97ba-813f0cca7c52.png";
 
 const Index = () => {
   const features = [
@@ -31,19 +31,6 @@ const Index = () => {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center py-20">
             <div className="text-center lg:text-left">
-              <Badge 
-                variant="secondary" 
-                className="mb-4 bg-gradient-to-r from-kota-red to-kota-yellow text-primary-foreground"
-              >
-                ⭐ Township's Best Kotas
-              </Badge>
-              <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-kota-red via-kota-brown to-kota-yellow bg-clip-text text-transparent">
-                Fresh, Tasty, and Made with Love
-              </h1>
-              <p className="text-xl text-muted-foreground mb-8 max-w-2xl">
-                Order the kota that fills your stomach and your soul! We serve authentic, 
-                delicious street food made with the freshest ingredients and lots of heart.
-              </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                 <Link to="/order">
                   <Button 
