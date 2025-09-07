@@ -11,7 +11,7 @@ import loadedChips2 from "/lovable-uploads/fc82b585-6616-4060-b4d9-fc3314adf172.
 import loadedChips3 from "/lovable-uploads/d57998d3-ebf8-4235-b5c9-0020fd145051.png";
 import loadedChips4 from "/lovable-uploads/a8710750-47da-4617-822d-ca2e797a139e.png";
 import loadedChips5 from "/lovable-uploads/7b560bc3-854e-4f18-aff3-96d67b88c9f9.png";
-import cokeImage from "@/assets/menu-coke.jpg";
+import coldDrinks from "/lovable-uploads/648d828e-e447-42f9-85ff-7d2808d4e705.png";
 import vetkoek1 from "/lovable-uploads/728a6097-f08f-4f6f-b252-19788a5adc6f.png";
 import vetkoek2 from "/lovable-uploads/1eab2415-77f8-407f-9679-8c38fedb7e1a.png";
 import vetkoek3 from "/lovable-uploads/a9509adc-1a4a-4373-bf14-589034765a9f.png";
@@ -99,10 +99,34 @@ const menuItems = [
   },
   {
     id: 3,
-    name: "Ice Cold Coke",
-    description: "Refreshing Coca-Cola to complement your meal",
+    name: "Ice Cold Coca-Cola",
+    description: "Refreshing Coca-Cola to complement your meal - 440ml",
     price: 12,
-    image: cokeImage,
+    image: coldDrinks,
+    category: "Drinks",
+  },
+  {
+    id: 15,
+    name: "Orange Fanta",
+    description: "Zesty orange Fanta for a citrus kick - 440ml",
+    price: 12,
+    image: coldDrinks,
+    category: "Drinks",
+  },
+  {
+    id: 16,
+    name: "Sprite",
+    description: "Crisp and refreshing lemon-lime Sprite - 440ml",
+    price: 12,
+    image: coldDrinks,
+    category: "Drinks",
+  },
+  {
+    id: 17,
+    name: "Creme Soda",
+    description: "Sweet and creamy green Creme Soda - 440ml",
+    price: 12,
+    image: coldDrinks,
     category: "Drinks",
   },
   {
