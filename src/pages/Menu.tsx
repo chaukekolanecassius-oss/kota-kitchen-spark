@@ -1,7 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import kotaImage from "@/assets/menu-kota.jpg";
+import kota1 from "/lovable-uploads/0f77c19b-35a6-4f03-ba01-5e87c60cbe75.png";
+import kota2 from "/lovable-uploads/728d15b5-056a-413e-81f6-e66b9780aa76.png";
+import kota3 from "/lovable-uploads/044f69d2-b4bb-4676-8dd1-09b2e44f3939.png";
+import kota4 from "/lovable-uploads/3c0ff9b5-9d4f-433d-8fc1-a32863a3aebc.png";
+import kota5 from "/lovable-uploads/75477f21-0908-4b9b-822f-09a7f4e243ca.png";
 import loadedChips1 from "/lovable-uploads/ae018fa4-7f1e-465c-9a1c-974cefd33c94.png";
 import loadedChips2 from "/lovable-uploads/fc82b585-6616-4060-b4d9-fc3314adf172.png";
 import loadedChips3 from "/lovable-uploads/d57998d3-ebf8-4235-b5c9-0020fd145051.png";
@@ -13,10 +17,42 @@ import vetkoekImage from "@/assets/menu-vetkoek.jpg";
 const menuItems = [
   {
     id: 1,
-    name: "Classic Kota",
-    description: "Quarter loaf filled with chips, polony, cheese, tomato, and our special sauce",
-    price: 25,
-    image: kotaImage,
+    name: "Gourmet Kota Tower",
+    description: "Premium kota with bacon, cheese, lettuce, and special sauce - served with a refreshing drink",
+    price: 45,
+    image: kota1,
+    category: "Premium",
+  },
+  {
+    id: 9,
+    name: "Ultimate Bacon Kota",
+    description: "Massive kota loaded with crispy bacon, cheese, eggs, and all the fixings",
+    price: 55,
+    image: kota2,
+    category: "Premium",
+  },
+  {
+    id: 10,
+    name: "Deluxe Kota Special",
+    description: "Artisan kota with premium fillings, cheese, and gourmet sauces",
+    price: 40,
+    image: kota3,
+    category: "Main",
+  },
+  {
+    id: 11,
+    name: "Triple Stack Kota",
+    description: "Triple-layer kota with multiple patties, cheese, and all the classics",
+    price: 60,
+    image: kota4,
+    category: "Premium",
+  },
+  {
+    id: 12,
+    name: "Classic Loaded Kota",
+    description: "Traditional kota with bacon, chips, cheese, lettuce, and signature sauces",
+    price: 35,
+    image: kota5,
     category: "Main",
   },
   {
