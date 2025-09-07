@@ -9,16 +9,46 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import kotaImage from "@/assets/menu-kota.jpg";
-import chipsImage from "@/assets/menu-chips.jpg";
-import cokeImage from "@/assets/menu-coke.jpg";
-import vetkoekImage from "@/assets/menu-vetkoek.jpg";
+import kota1 from "/lovable-uploads/0f77c19b-35a6-4f03-ba01-5e87c60cbe75.png";
+import kota2 from "/lovable-uploads/728d15b5-056a-413e-81f6-e66b9780aa76.png";
+import kota3 from "/lovable-uploads/044f69d2-b4bb-4676-8dd1-09b2e44f3939.png";
+import kota4 from "/lovable-uploads/3c0ff9b5-9d4f-433d-8fc1-a32863a3aebc.png";
+import kota5 from "/lovable-uploads/75477f21-0908-4b9b-822f-09a7f4e243ca.png";
+import loadedChips1 from "/lovable-uploads/ae018fa4-7f1e-465c-9a1c-974cefd33c94.png";
+import loadedChips2 from "/lovable-uploads/fc82b585-6616-4060-b4d9-fc3314adf172.png";
+import loadedChips3 from "/lovable-uploads/d57998d3-ebf8-4235-b5c9-0020fd145051.png";
+import loadedChips4 from "/lovable-uploads/a8710750-47da-4617-822d-ca2e797a139e.png";
+import loadedChips5 from "/lovable-uploads/7b560bc3-854e-4f18-aff3-96d67b88c9f9.png";
+import coldDrinks from "/lovable-uploads/648d828e-e447-42f9-85ff-7d2808d4e705.png";
+import vetkoek1 from "/lovable-uploads/728a6097-f08f-4f6f-b252-19788a5adc6f.png";
+import vetkoek2 from "/lovable-uploads/1eab2415-77f8-407f-9679-8c38fedb7e1a.png";
+import vetkoek3 from "/lovable-uploads/a9509adc-1a4a-4373-bf14-589034765a9f.png";
 
 const menuItems = [
-  { id: 1, name: "Classic Kota", price: 25, image: kotaImage },
-  { id: 2, name: "Crispy Chips", price: 15, image: chipsImage },
-  { id: 3, name: "Ice Cold Coke", price: 12, image: cokeImage },
-  { id: 4, name: "Fresh Vetkoek", price: 18, image: vetkoekImage },
+  // Kotas
+  { id: 1, name: "Gourmet Kota Tower", price: 45, image: kota1, category: "Premium" },
+  { id: 9, name: "Ultimate Bacon Kota", price: 55, image: kota2, category: "Premium" },
+  { id: 10, name: "Deluxe Kota Special", price: 40, image: kota3, category: "Main" },
+  { id: 11, name: "Triple Stack Kota", price: 60, image: kota4, category: "Premium" },
+  { id: 12, name: "Classic Loaded Kota", price: 35, image: kota5, category: "Main" },
+  
+  // Loaded Chips
+  { id: 2, name: "Small Loaded Slap Chips", price: 18, image: loadedChips1, category: "Sides" },
+  { id: 5, name: "Medium Loaded Slap Chips", price: 22, image: loadedChips2, category: "Sides" },
+  { id: 6, name: "Large Loaded Slap Chips", price: 28, image: loadedChips3, category: "Sides" },
+  { id: 7, name: "Extra Large Loaded Chips", price: 35, image: loadedChips4, category: "Sides" },
+  { id: 8, name: "Ultimate Loaded Chips", price: 40, image: loadedChips5, category: "Sides" },
+  
+  // Cold Drinks
+  { id: 3, name: "Ice Cold Coca-Cola", price: 12, image: coldDrinks, category: "Drinks" },
+  { id: 15, name: "Orange Fanta", price: 12, image: coldDrinks, category: "Drinks" },
+  { id: 16, name: "Sprite", price: 12, image: coldDrinks, category: "Drinks" },
+  { id: 17, name: "Creme Soda", price: 12, image: coldDrinks, category: "Drinks" },
+  
+  // Vetkoek
+  { id: 4, name: "Fresh Golden Vetkoek", price: 15, image: vetkoek1, category: "Traditional" },
+  { id: 13, name: "Crispy Vetkoek Basket", price: 25, image: vetkoek2, category: "Traditional" },
+  { id: 14, name: "Premium Vetkoek Platter", price: 35, image: vetkoek3, category: "Traditional" },
 ];
 
 interface CartItem {
@@ -26,6 +56,7 @@ interface CartItem {
   name: string;
   price: number;
   quantity: number;
+  category: string;
   image: string;
 }
 
@@ -131,7 +162,8 @@ const Order = () => {
                         className="w-16 h-16 object-cover rounded-md"
                       />
                       <div className="flex-1">
-                        <h3 className="font-semibold">{item.name}</h3>
+                        <h3 className="font-semibold text-sm">{item.name}</h3>
+                        <Badge variant="secondary" className="text-xs mb-1">{item.category}</Badge>
                         <p className="text-lg font-bold text-kota-red">R{item.price}</p>
                       </div>
                       <Button
