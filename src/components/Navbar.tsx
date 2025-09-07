@@ -14,7 +14,7 @@ const Navbar = () => {
     <nav className="sticky top-0 z-50 flex justify-center py-4 bg-background/80 backdrop-blur-sm">
       <div className="relative w-[400px] h-[60px]">
         {/* Container with background */}
-        <div className="absolute inset-0 bg-kota-red/40 backdrop-blur-sm flex flex-row justify-around items-center px-2 navbar-container">
+        <div className="absolute inset-0 bg-gradient-to-r from-kota-red to-kota-yellow backdrop-blur-sm flex flex-row justify-around items-center px-2 navbar-container">
           {navigation.map((item, index) => (
             <Link
               key={item.name}
@@ -49,7 +49,7 @@ const Navbar = () => {
               width={400} 
               height={60} 
               fill="transparent" 
-              stroke="#fff" 
+              stroke="hsl(var(--kota-cream))" 
               strokeWidth={3}
               strokeDashoffset="5"
               strokeDasharray="0 0 10 40 10 40"
