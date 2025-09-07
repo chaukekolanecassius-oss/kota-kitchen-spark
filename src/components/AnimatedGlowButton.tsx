@@ -16,7 +16,7 @@ const AnimatedGlowButton: React.FC<AnimatedGlowButtonProps> = ({
 }) => {
   return (
     <button className={`glow-button ${variant} ${className}`} onClick={onClick}>
-      {children}
+      <span>{children}</span>
     </button>
   );
 };
