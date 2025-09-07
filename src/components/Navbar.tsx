@@ -55,18 +55,11 @@ const Navbar = () => {
                   {!loading && user && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm" className="text-white hover:bg-white/20 px-3 py-2 min-h-[44px] flex items-center gap-2 max-w-[200px]">
+                        <Button variant="ghost" size="sm" className="text-white hover:bg-white/20 px-3 py-2 min-h-[44px] flex items-center gap-2">
                           <User className="h-4 w-4 flex-shrink-0" />
-                          <span className="hidden lg:inline text-sm truncate">
-                            {profile?.full_name || user.email}
-                          </span>
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="min-w-[200px]">
-                        <div className="px-2 py-1.5 text-sm text-muted-foreground truncate">
-                          {profile?.full_name || user.email}
-                        </div>
-                        <DropdownMenuSeparator />
                         {isAdmin && (
                           <>
                             <DropdownMenuItem asChild>
@@ -172,12 +165,6 @@ const Navbar = () => {
               {!loading && user && (
                 <div className="border-t border-white/20 pt-2 mt-2">
                   <div className="space-y-1">
-                    <div className="px-4 py-2 text-white/90 text-sm font-medium truncate">
-                      {profile?.full_name || user.email}
-                    </div>
-                    <div className="px-4 py-1 text-white/70 text-xs truncate">
-                      {user.email}
-                    </div>
                     {isAdmin && (
                       <Link
                         to="/admin"
@@ -195,6 +182,15 @@ const Navbar = () => {
           </div>
         )}
       </nav>
+      
+      {/* Display Name - Outside navbar on the left */}
+      {!loading && user && (
+        <div className="fixed top-20 left-4 z-40 bg-white/10 backdrop-blur-sm rounded-lg px-4 py-2 border border-white/20">
+          <div className="text-white text-sm font-medium">
+            Welcome, {profile?.full_name || user.email?.split('@')[0]}
+          </div>
+        </div>
+      )}
       
       {/* Cart positioned outside navbar on the right */}
       <div className="fixed top-3 right-3 md:top-4 md:right-4 z-50">
