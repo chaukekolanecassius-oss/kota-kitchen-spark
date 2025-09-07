@@ -1,10 +1,7 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { Menu, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Link, useLocation } from "react-router-dom";
 
 const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
+  const location = useLocation();
 
   const navigation = [
     { name: "Home", href: "/" },
@@ -14,58 +11,54 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="bg-card border-b border-border sticky top-0 z-50 backdrop-blur-sm">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
-          <div className="flex items-center">
-            <Link to="/" className="flex-shrink-0">
-              <h1 className="text-2xl font-bold bg-gradient-to-r from-kota-red to-kota-yellow bg-clip-text text-transparent">
-                Kota Kings
-              </h1>
-            </Link>
-          </div>
-          <div className="hidden md:block">
-            <div className="ml-10 flex items-baseline space-x-4">
-              {navigation.map((item) => (
-                <Link
-                  key={item.name}
-                  to={item.href}
-                  className="rounded-md px-3 py-2 text-sm font-medium text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
-                >
-                  {item.name}
-                </Link>
-              ))}
-            </div>
-          </div>
-          <div className="md:hidden">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsOpen(!isOpen)}
-              aria-label="Toggle menu"
+    <nav className="sticky top-0 z-50 flex justify-center py-4 bg-background/80 backdrop-blur-sm">
+      <div className="relative w-[400px] h-[60px]">
+        {/* Container with background */}
+        <div className="absolute inset-0 bg-kota-red/40 backdrop-blur-sm flex flex-row justify-around items-center px-2 navbar-container">
+          {navigation.map((item, index) => (
+            <Link
+              key={item.name}
+              to={item.href}
+              className={`px-6 py-2 text-white cursor-pointer transition-all duration-100 hover:bg-white/20 relative ${
+                location.pathname === item.href ? 'bg-white/20' : ''
+              }`}
+              style={{
+                '--hover-dash-array': 
+                  index === 0 ? '0 2 8 73.3 8 10.7' :
+                  index === 1 ? '0 12.6 9.5 49.3 9.5 31.6' :
+                  index === 2 ? '0 24.5 8.5 27.5 8.5 55.5' :
+                  '0 34.7 6.9 10.2 6.9 76'
+              } as React.CSSProperties}
             >
-              {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </Button>
-          </div>
+              {item.name}
+            </Link>
+          ))}
+          
+          {/* Animated SVG Outline */}
+          <svg 
+            className="absolute inset-0 pointer-events-none w-full h-full" 
+            width={400} 
+            height={60} 
+            viewBox="0 0 400 60" 
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <rect 
+              className="outline-rect transition-all duration-500 ease-in-out"
+              x={0} 
+              y={0} 
+              width={400} 
+              height={60} 
+              fill="transparent" 
+              stroke="#fff" 
+              strokeWidth={3}
+              strokeDashoffset="5"
+              strokeDasharray="0 0 10 40 10 40"
+              pathLength={100}
+            />
+          </svg>
         </div>
       </div>
-
-      {isOpen && (
-        <div className="md:hidden">
-          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-card border-t border-border">
-            {navigation.map((item) => (
-              <Link
-                key={item.name}
-                to={item.href}
-                className="block rounded-md px-3 py-2 text-base font-medium text-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
-                onClick={() => setIsOpen(false)}
-              >
-                {item.name}
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
+      
     </nav>
   );
 };

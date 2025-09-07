@@ -117,3 +117,34 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 }
+
+/* Animated Navbar Styles */
+.navbar-container:hover .outline-rect {
+  transition: 999999s;
+  stroke-dashoffset: 1;
+  stroke-dasharray: 0;
+}
+
+.navbar-container a:nth-child(1):hover ~ svg .outline-rect {
+  stroke-dashoffset: 0;
+  stroke-dasharray: 0 2 8 73.3 8 10.7;
+  transition: 0.5s !important;
+}
+
+.navbar-container a:nth-child(2):hover ~ svg .outline-rect {
+  stroke-dashoffset: 0;
+  stroke-dasharray: 0 12.6 9.5 49.3 9.5 31.6;
+  transition: 0.5s !important;
+}
+
+.navbar-container a:nth-child(3):hover ~ svg .outline-rect {
+  stroke-dashoffset: 0;
+  stroke-dasharray: 0 24.5 8.5 27.5 8.5 55.5;
+  transition: 0.5s !important;
+}
+
+.navbar-container a:nth-child(4):hover ~ svg .outline-rect {
+  stroke-dashoffset: 0;
+  stroke-dasharray: 0 34.7 6.9 10.2 6.9 76;
+  transition: 0.5s !important;
+}
