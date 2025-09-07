@@ -55,15 +55,15 @@ const Navbar = () => {
                   {!loading && user && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm" className="text-white hover:bg-white/20 px-3 py-2 min-h-[44px] flex items-center gap-2">
-                          <User className="h-4 w-4" />
-                          <span className="hidden lg:inline text-sm">
+                        <Button variant="ghost" size="sm" className="text-white hover:bg-white/20 px-3 py-2 min-h-[44px] flex items-center gap-2 max-w-[200px]">
+                          <User className="h-4 w-4 flex-shrink-0" />
+                          <span className="hidden lg:inline text-sm truncate">
                             {profile?.full_name || user.email}
                           </span>
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <div className="px-2 py-1.5 text-sm text-muted-foreground">
+                      <DropdownMenuContent align="end" className="min-w-[200px]">
+                        <div className="px-2 py-1.5 text-sm text-muted-foreground truncate">
                           {profile?.full_name || user.email}
                         </div>
                         <DropdownMenuSeparator />
@@ -172,10 +172,10 @@ const Navbar = () => {
               {!loading && user && (
                 <div className="border-t border-white/20 pt-2 mt-2">
                   <div className="space-y-1">
-                    <div className="px-4 py-2 text-white/90 text-sm font-medium">
+                    <div className="px-4 py-2 text-white/90 text-sm font-medium truncate">
                       {profile?.full_name || user.email}
                     </div>
-                    <div className="px-4 py-1 text-white/70 text-xs">
+                    <div className="px-4 py-1 text-white/70 text-xs truncate">
                       {user.email}
                     </div>
                     {isAdmin && (
