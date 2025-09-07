@@ -12,7 +12,9 @@ import loadedChips3 from "/lovable-uploads/d57998d3-ebf8-4235-b5c9-0020fd145051.
 import loadedChips4 from "/lovable-uploads/a8710750-47da-4617-822d-ca2e797a139e.png";
 import loadedChips5 from "/lovable-uploads/7b560bc3-854e-4f18-aff3-96d67b88c9f9.png";
 import cokeImage from "@/assets/menu-coke.jpg";
-import vetkoekImage from "@/assets/menu-vetkoek.jpg";
+import vetkoek1 from "/lovable-uploads/728a6097-f08f-4f6f-b252-19788a5adc6f.png";
+import vetkoek2 from "/lovable-uploads/1eab2415-77f8-407f-9679-8c38fedb7e1a.png";
+import vetkoek3 from "/lovable-uploads/a9509adc-1a4a-4373-bf14-589034765a9f.png";
 
 const menuItems = [
   {
@@ -105,10 +107,26 @@ const menuItems = [
   },
   {
     id: 4,
-    name: "Fresh Vetkoek",
+    name: "Fresh Golden Vetkoek",
     description: "Traditional fried bread, soft and fluffy - perfect on its own or filled",
-    price: 18,
-    image: vetkoekImage,
+    price: 15,
+    image: vetkoek1,
+    category: "Traditional",
+  },
+  {
+    id: 13,
+    name: "Crispy Vetkoek Basket",
+    description: "Perfectly crispy vetkoek served in a basket - ideal for sharing",
+    price: 25,
+    image: vetkoek2,
+    category: "Traditional",
+  },
+  {
+    id: 14,
+    name: "Premium Vetkoek Platter",
+    description: "Selection of freshly made vetkoek on a serving platter",
+    price: 35,
+    image: vetkoek3,
     category: "Traditional",
   },
 ];
