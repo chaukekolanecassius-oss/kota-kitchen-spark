@@ -26,20 +26,23 @@ const CartDrawer = () => {
           )}
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-full sm:max-w-md">
-        <SheetHeader>
+      <SheetContent className="w-full sm:max-w-md flex flex-col h-full">
+        <SheetHeader className="flex-shrink-0">
           <SheetTitle>Your Cart ({itemCount} items)</SheetTitle>
         </SheetHeader>
         
-        <div className="mt-6 space-y-4">
+        <div className="flex-1 flex flex-col min-h-0 mt-6">
           {items.length === 0 ? (
-            <div className="text-center py-8">
-              <ShoppingCart className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-              <p className="text-muted-foreground">Your cart is empty</p>
+            <div className="flex-1 flex items-center justify-center">
+              <div className="text-center">
+                <ShoppingCart className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+                <p className="text-muted-foreground">Your cart is empty</p>
+              </div>
             </div>
           ) : (
             <>
-              <div className="space-y-4 max-h-96 overflow-y-auto">
+              {/* Scrollable cart items */}
+              <div className="flex-1 overflow-y-auto space-y-4 pr-2">
                 {items.map((item) => (
                   <Card key={item.id}>
                     <CardContent className="p-4">
@@ -47,7 +50,7 @@ const CartDrawer = () => {
                         <img 
                           src={item.image} 
                           alt={item.name}
-                          className="w-16 h-16 object-cover rounded-md"
+                          className="w-16 h-16 object-cover rounded-md flex-shrink-0"
                         />
                         <div className="flex-1 min-w-0">
                           <h4 className="font-semibold text-sm truncate">{item.name}</h4>
@@ -90,7 +93,8 @@ const CartDrawer = () => {
                 ))}
               </div>
               
-              <div className="border-t pt-4 space-y-4">
+              {/* Fixed footer with total and buttons */}
+              <div className="flex-shrink-0 border-t pt-4 mt-4 space-y-4 bg-background">
                 <div className="flex justify-between items-center text-lg font-semibold">
                   <span>Total:</span>
                   <span>R{total.toFixed(2)}</span>
