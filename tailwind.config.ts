@@ -47,6 +47,10 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        "kota-red": "hsl(var(--kota-red))",
+        "kota-yellow": "hsl(var(--kota-yellow))",
+        "kota-brown": "hsl(var(--kota-brown))",
+        "kota-cream": "hsl(var(--kota-cream))",
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
