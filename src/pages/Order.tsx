@@ -99,58 +99,60 @@ const Order = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="bg-gradient-to-r from-kota-red to-kota-yellow py-16">
+      <div className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl font-bold text-primary-foreground mb-4">
+          <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-primary-foreground mb-4">
             Place Your Order
           </h1>
-          <p className="text-xl text-primary-foreground/90 max-w-2xl mx-auto">
+          <p className="text-lg md:text-xl text-primary-foreground/90 max-w-2xl mx-auto">
             Select your favorites and we'll prepare them fresh for you!
           </p>
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 md:py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 md:gap-8">
 
           {/* Cart and Order Form */}
-          <div className="space-y-6">
+          <div className="lg:col-span-1 xl:col-span-2 space-y-6">
             {/* Cart Summary */}
             <Card>
               <CardHeader>
-                <CardTitle>Your Order</CardTitle>
+                <CardTitle className="text-lg md:text-xl">Your Order</CardTitle>
               </CardHeader>
               <CardContent>
                 {items.length === 0 ? (
-                  <p className="text-muted-foreground text-center py-4">
+                  <p className="text-muted-foreground text-center py-6 text-sm md:text-base">
                     Your cart is empty. Add some delicious items!
                   </p>
                 ) : (
                   <div className="space-y-4">
                     {items.map((item) => (
-                      <div key={item.id} className="flex items-center space-x-2">
+                      <div key={item.id} className="flex items-center space-x-3 py-2">
                         <img
                           src={item.image}
                           alt={item.name}
-                          className="w-12 h-12 object-cover rounded"
+                          className="w-12 h-12 md:w-14 md:h-14 object-cover rounded flex-shrink-0"
                         />
-                        <div className="flex-1">
-                          <h4 className="font-medium">{item.name}</h4>
-                          <p className="text-sm text-muted-foreground">R{item.price} each</p>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-medium text-sm md:text-base truncate">{item.name}</h4>
+                          <p className="text-xs md:text-sm text-muted-foreground">R{item.price} each</p>
                         </div>
                         <div className="flex items-center space-x-2">
                           <Button
                             size="sm"
                             variant="outline"
                             onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                            className="h-8 w-8 p-0 md:h-9 md:w-9"
                           >
                             <Minus className="h-3 w-3" />
                           </Button>
-                          <span className="w-8 text-center">{item.quantity}</span>
+                          <span className="w-6 md:w-8 text-center text-sm">{item.quantity}</span>
                           <Button
                             size="sm"
                             variant="outline"
                             onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                            className="h-8 w-8 p-0 md:h-9 md:w-9"
                           >
                             <Plus className="h-3 w-3" />
                           </Button>
@@ -161,7 +163,7 @@ const Order = () => {
                       </div>
                     ))}
                     <Separator />
-                    <div className="flex justify-between items-center font-bold text-lg">
+                    <div className="flex justify-between items-center font-bold text-lg md:text-xl">
                       <span>Total:</span>
                       <span className="text-kota-red">R{total.toFixed(2)}</span>
                     </div>
@@ -173,30 +175,34 @@ const Order = () => {
             {/* Customer Information Form */}
             <Card>
               <CardHeader>
-                <CardTitle>Your Details</CardTitle>
+                <CardTitle className="text-lg md:text-xl">Your Details</CardTitle>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmitOrder} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Your Name</Label>
-                    <Input
-                      id="name"
-                      value={customerInfo.name}
-                      onChange={(e) => setCustomerInfo({ ...customerInfo, name: e.target.value })}
-                      placeholder="Enter your name"
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="phone">Phone Number</Label>
-                    <Input
-                      id="phone"
-                      type="tel"
-                      value={customerInfo.phone}
-                      onChange={(e) => setCustomerInfo({ ...customerInfo, phone: e.target.value })}
-                      placeholder="Your phone number"
-                      required
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="name">Your Name</Label>
+                      <Input
+                        id="name"
+                        value={customerInfo.name}
+                        onChange={(e) => setCustomerInfo({ ...customerInfo, name: e.target.value })}
+                        placeholder="Enter your name"
+                        className="min-h-[44px]"
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="phone">Phone Number</Label>
+                      <Input
+                        id="phone"
+                        type="tel"
+                        value={customerInfo.phone}
+                        onChange={(e) => setCustomerInfo({ ...customerInfo, phone: e.target.value })}
+                        placeholder="Your phone number"
+                        className="min-h-[44px]"
+                        required
+                      />
+                    </div>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="delivery">Delivery Option</Label>
@@ -205,7 +211,7 @@ const Order = () => {
                       onValueChange={(value) => setCustomerInfo({ ...customerInfo, deliveryOption: value })}
                       required
                     >
-                      <SelectTrigger>
+                      <SelectTrigger className="min-h-[44px]">
                         <SelectValue placeholder="Choose pickup or delivery" />
                       </SelectTrigger>
                       <SelectContent>
@@ -223,6 +229,7 @@ const Order = () => {
                         onChange={(e) => setCustomerInfo({ ...customerInfo, address: e.target.value })}
                         placeholder="Enter your full delivery address"
                         rows={2}
+                        className="min-h-[88px] resize-none"
                         required={customerInfo.deliveryOption === "delivery"}
                       />
                     </div>
@@ -235,9 +242,10 @@ const Order = () => {
                       onChange={(e) => setCustomerInfo({ ...customerInfo, notes: e.target.value })}
                       placeholder="Any special requests or dietary requirements?"
                       rows={2}
+                      className="min-h-[88px] resize-none"
                     />
                   </div>
-                  <div className="flex justify-center">
+                  <div className="flex justify-center pt-4">
                     <AnimatedOrderButton
                       onClick={() => handleSubmitOrder({ preventDefault: () => {} } as React.FormEvent)}
                       disabled={items.length === 0}

@@ -34,50 +34,50 @@ const CartDrawer = () => {
         </Button>
       </SheetTrigger>
       <SheetContent className="w-full sm:max-w-md flex flex-col h-full">
-        <SheetHeader className="flex-shrink-0">
-          <SheetTitle>Your Cart ({itemCount} items)</SheetTitle>
+        <SheetHeader className="flex-shrink-0 pb-4">
+          <SheetTitle className="text-lg md:text-xl">Your Cart ({itemCount} items)</SheetTitle>
         </SheetHeader>
         
-        <div className="flex-1 flex flex-col min-h-0 mt-6">
+        <div className="flex-1 flex flex-col min-h-0 mt-2">
           {items.length === 0 ? (
             <div className="flex-1 flex items-center justify-center">
               <div className="text-center">
                 <ShoppingCart className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                <p className="text-muted-foreground">Your cart is empty</p>
+                <p className="text-muted-foreground text-sm md:text-base">Your cart is empty</p>
               </div>
             </div>
           ) : (
             <>
               {/* Scrollable cart items */}
-              <div className="flex-1 overflow-y-auto space-y-4 pr-2">
+              <div className="flex-1 overflow-y-auto space-y-3 pr-2">
                 {items.map((item) => (
                   <Card key={item.id}>
-                    <CardContent className="p-4">
-                      <div className="flex items-start space-x-4">
+                    <CardContent className="p-3 md:p-4">
+                      <div className="flex items-start space-x-3">
                         <img 
                           src={item.image} 
                           alt={item.name}
-                          className="w-16 h-16 object-cover rounded-md flex-shrink-0"
+                          className="w-12 h-12 md:w-16 md:h-16 object-cover rounded-md flex-shrink-0"
                         />
                         <div className="flex-1 min-w-0">
-                          <h4 className="font-semibold text-sm truncate">{item.name}</h4>
-                          <p className="text-sm text-muted-foreground">R{item.price}</p>
+                          <h4 className="font-semibold text-sm md:text-base truncate">{item.name}</h4>
+                          <p className="text-xs md:text-sm text-muted-foreground">R{item.price}</p>
                           
                           <div className="flex items-center justify-between mt-2">
                             <div className="flex items-center space-x-2">
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className="h-8 w-8 p-0"
+                                className="h-7 w-7 md:h-8 md:w-8 p-0"
                                 onClick={() => updateQuantity(item.id, item.quantity - 1)}
                               >
                                 <Minus className="h-3 w-3" />
                               </Button>
-                              <span className="w-8 text-center text-sm">{item.quantity}</span>
+                              <span className="w-6 md:w-8 text-center text-xs md:text-sm">{item.quantity}</span>
                               <Button
                                 variant="outline"
                                 size="sm"
-                                className="h-8 w-8 p-0"
+                                className="h-7 w-7 md:h-8 md:w-8 p-0"
                                 onClick={() => updateQuantity(item.id, item.quantity + 1)}
                               >
                                 <Plus className="h-3 w-3" />
@@ -96,15 +96,15 @@ const CartDrawer = () => {
               </div>
               
               {/* Fixed footer with total and buttons */}
-              <div className="flex-shrink-0 border-t pt-4 mt-4 space-y-4 bg-background">
-                <div className="flex justify-between items-center text-lg font-semibold">
+              <div className="flex-shrink-0 border-t pt-4 mt-4 space-y-3 md:space-y-4 bg-background">
+                <div className="flex justify-between items-center font-semibold text-base md:text-lg">
                   <span>Total:</span>
-                  <span>R{total.toFixed(2)}</span>
+                  <span className="text-kota-red">R{total.toFixed(2)}</span>
                 </div>
                 
                 <div className="space-y-2">
                    <Button 
-                     className="w-full" 
+                     className="w-full min-h-[48px] text-sm md:text-base" 
                      size="lg"
                      onClick={handleProceedToCheckout}
                    >
@@ -112,7 +112,7 @@ const CartDrawer = () => {
                   </Button>
                   <Button 
                     variant="outline" 
-                    className="w-full" 
+                    className="w-full min-h-[44px] text-sm md:text-base" 
                     onClick={clearCart}
                   >
                     Clear Cart

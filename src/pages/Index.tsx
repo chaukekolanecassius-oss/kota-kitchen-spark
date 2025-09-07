@@ -28,8 +28,8 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="relative h-screen bg-gradient-to-br from-kota-cream via-background to-kota-cream">
-        <div className="relative h-full w-full">
+      <section className="relative min-h-screen bg-gradient-to-br from-kota-cream via-background to-kota-cream">
+        <div className="relative h-full w-full min-h-screen">
           {/* Background Image */}
           <div className="absolute inset-0">
             <img
@@ -41,9 +41,15 @@ const Index = () => {
           </div>
           
           {/* Centered Content */}
-          <div className="relative z-10 flex items-center justify-center h-full">
-            <div className="text-center px-4">
-              <div className="flex flex-col sm:flex-row gap-6 justify-center">
+          <div className="relative z-10 flex items-center justify-center min-h-screen px-4 py-20">
+            <div className="text-center max-w-4xl mx-auto">
+              <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
+                The Best Kotas in Town
+              </h1>
+              <p className="text-lg md:text-xl text-white/90 mb-8 max-w-2xl mx-auto">
+                Fresh ingredients, authentic flavors, and made with love in our township kitchen
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 md:gap-6 justify-center items-center">
                 <Link to="/order">
                   <AnimatedGlowButton variant="primary">
                     Order Now
@@ -61,25 +67,25 @@ const Index = () => {
       </section>
 
       {/* Features Section */}
-      <section className="py-20 bg-muted/30">
+      <section className="py-12 md:py-20 bg-muted/30">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+          <div className="text-center mb-12 md:mb-16">
+            <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-4">
               Why Choose Kota Kings?
             </h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
               We're not just serving food - we're serving community, tradition, and love
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
             {features.map((feature, index) => (
               <Card key={index} className="text-center hover:shadow-lg transition-all duration-300 border-0 bg-card/50 backdrop-blur-sm">
-                <CardContent className="p-8">
-                  <div className="w-16 h-16 bg-gradient-to-r from-kota-red to-kota-yellow rounded-full flex items-center justify-center text-primary-foreground mx-auto mb-4">
+                <CardContent className="p-6 md:p-8">
+                  <div className="w-14 h-14 md:w-16 md:h-16 bg-gradient-to-r from-kota-red to-kota-yellow rounded-full flex items-center justify-center text-primary-foreground mx-auto mb-4">
                     {feature.icon}
                   </div>
-                  <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
-                  <p className="text-muted-foreground">{feature.description}</p>
+                  <h3 className="text-lg md:text-xl font-semibold mb-2">{feature.title}</h3>
+                  <p className="text-sm md:text-base text-muted-foreground">{feature.description}</p>
                 </CardContent>
               </Card>
             ))}
@@ -88,29 +94,29 @@ const Index = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-kota-red to-kota-yellow">
+      <section className="py-12 md:py-20 bg-gradient-to-r from-kota-red to-kota-yellow">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
+          <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-primary-foreground mb-4">
             Ready for the Best Kota in Town?
           </h2>
-          <p className="text-xl text-primary-foreground/90 mb-8 max-w-2xl mx-auto">
+          <p className="text-lg md:text-xl text-primary-foreground/90 mb-6 md:mb-8 max-w-2xl mx-auto">
             Don't wait - your taste buds are calling! Order now and taste why we're the talk of the township.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/order">
+          <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center items-center max-w-md sm:max-w-none mx-auto">
+            <Link to="/order" className="w-full sm:w-auto">
               <Button 
                 size="lg" 
                 variant="secondary"
-                className="bg-card text-kota-red hover:bg-card/90 font-semibold px-8 py-6 text-lg"
+                className="bg-card text-kota-red hover:bg-card/90 font-semibold px-6 md:px-8 py-4 md:py-6 text-base md:text-lg w-full sm:w-auto min-h-[48px]"
               >
                 Start Your Order
               </Button>
             </Link>
-            <Link to="/contact">
+            <Link to="/contact" className="w-full sm:w-auto">
               <Button 
                 size="lg" 
                 variant="outline"
-                className="border-2 border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-kota-red px-8 py-6 text-lg"
+                className="border-2 border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-kota-red px-6 md:px-8 py-4 md:py-6 text-base md:text-lg w-full sm:w-auto min-h-[48px]"
               >
                 Contact Us
               </Button>
@@ -120,14 +126,14 @@ const Index = () => {
       </section>
 
       {/* Testimonials/Social Proof */}
-      <section className="py-20">
+      <section className="py-12 md:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+          <div className="text-center mb-12 md:mb-16">
+            <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-4">
               What Our Customers Say
             </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
             {[
               {
                 name: "Thabo M.",
@@ -146,14 +152,14 @@ const Index = () => {
               }
             ].map((testimonial, index) => (
               <Card key={index} className="hover:shadow-lg transition-shadow">
-                <CardContent className="p-6">
+                <CardContent className="p-4 md:p-6">
                   <div className="flex items-center mb-2">
                     {[...Array(testimonial.rating)].map((_, i) => (
                       <Star key={i} className="h-4 w-4 fill-kota-yellow text-kota-yellow" />
                     ))}
                   </div>
-                  <p className="text-muted-foreground mb-4 italic">"{testimonial.text}"</p>
-                  <p className="font-semibold text-kota-brown">- {testimonial.name}</p>
+                  <p className="text-sm md:text-base text-muted-foreground mb-4 italic">"{testimonial.text}"</p>
+                  <p className="text-sm md:text-base font-semibold text-kota-brown">- {testimonial.name}</p>
                 </CardContent>
               </Card>
             ))}

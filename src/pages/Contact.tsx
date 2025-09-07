@@ -33,26 +33,26 @@ const Contact = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="bg-gradient-to-r from-kota-red to-kota-yellow py-16">
+      <div className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl font-bold text-primary-foreground mb-4">
+          <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-primary-foreground mb-4">
             Get in Touch
           </h1>
-          <p className="text-xl text-primary-foreground/90 max-w-2xl mx-auto">
+          <p className="text-lg md:text-xl text-primary-foreground/90 max-w-2xl mx-auto">
             Have questions? Want to place a special order? We'd love to hear from you!
           </p>
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
           {/* Contact Form */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-2xl">Send us a Message</CardTitle>
+              <CardTitle className="text-xl md:text-2xl">Send us a Message</CardTitle>
             </CardHeader>
             <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form onSubmit={handleSubmit} className="space-y-4 md:space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="name">Your Name</Label>
@@ -62,6 +62,7 @@ const Contact = () => {
                       value={formData.name}
                       onChange={handleChange}
                       placeholder="Enter your name"
+                      className="min-h-[44px]"
                       required
                     />
                   </div>
@@ -74,6 +75,7 @@ const Contact = () => {
                       value={formData.phone}
                       onChange={handleChange}
                       placeholder="Your phone number"
+                      className="min-h-[44px]"
                       required
                     />
                   </div>
@@ -87,6 +89,7 @@ const Contact = () => {
                     value={formData.email}
                     onChange={handleChange}
                     placeholder="your.email@example.com"
+                    className="min-h-[44px]"
                   />
                 </div>
                 <div className="space-y-2">
@@ -98,13 +101,14 @@ const Contact = () => {
                     onChange={handleChange}
                     placeholder="Tell us how we can help you..."
                     rows={4}
+                    className="min-h-[110px] resize-none"
                     required
                   />
                 </div>
                 <Button
                   type="submit"
                   size="lg"
-                  className="w-full bg-gradient-to-r from-kota-red to-kota-yellow hover:from-kota-red/90 hover:to-kota-yellow/90 text-primary-foreground font-semibold"
+                  className="w-full bg-gradient-to-r from-kota-red to-kota-yellow hover:from-kota-red/90 hover:to-kota-yellow/90 text-primary-foreground font-semibold min-h-[48px] text-base md:text-lg"
                 >
                   Send Message
                 </Button>
@@ -116,14 +120,14 @@ const Contact = () => {
           <div className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle className="text-2xl">Visit Our Kitchen</CardTitle>
+                <CardTitle className="text-xl md:text-2xl">Visit Our Kitchen</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-start space-x-3">
-                  <MapPin className="h-5 w-5 text-kota-red mt-1" />
+                  <MapPin className="h-5 w-5 text-kota-red mt-1 flex-shrink-0" />
                   <div>
-                    <h3 className="font-semibold">Location</h3>
-                    <p className="text-muted-foreground">
+                    <h3 className="font-semibold text-sm md:text-base">Location</h3>
+                    <p className="text-muted-foreground text-sm md:text-base">
                       123 Township Road<br />
                       Soweto, Johannesburg<br />
                       South Africa
@@ -131,21 +135,21 @@ const Contact = () => {
                   </div>
                 </div>
                 <div className="flex items-start space-x-3">
-                  <Phone className="h-5 w-5 text-kota-red mt-1" />
+                  <Phone className="h-5 w-5 text-kota-red mt-1 flex-shrink-0" />
                   <div>
-                    <h3 className="font-semibold">Phone</h3>
-                    <p className="text-muted-foreground">+27 11 123 4567</p>
+                    <h3 className="font-semibold text-sm md:text-base">Phone</h3>
+                    <p className="text-muted-foreground text-sm md:text-base">+27 11 123 4567</p>
                   </div>
                 </div>
                 <div className="flex items-start space-x-3">
-                  <MessageCircle className="h-5 w-5 text-kota-red mt-1" />
+                  <MessageCircle className="h-5 w-5 text-kota-red mt-1 flex-shrink-0" />
                   <div>
-                    <h3 className="font-semibold">WhatsApp</h3>
-                    <p className="text-muted-foreground">+27 82 123 4567</p>
+                    <h3 className="font-semibold text-sm md:text-base">WhatsApp</h3>
+                    <p className="text-muted-foreground text-sm md:text-base">+27 82 123 4567</p>
                     <Button
                       variant="outline"
                       size="sm"
-                      className="mt-2"
+                      className="mt-2 min-h-[40px] text-sm"
                       onClick={() => window.open('https://wa.me/27821234567', '_blank')}
                     >
                       Message on WhatsApp
@@ -153,10 +157,10 @@ const Contact = () => {
                   </div>
                 </div>
                 <div className="flex items-start space-x-3">
-                  <Clock className="h-5 w-5 text-kota-red mt-1" />
+                  <Clock className="h-5 w-5 text-kota-red mt-1 flex-shrink-0" />
                   <div>
-                    <h3 className="font-semibold">Hours</h3>
-                    <div className="text-muted-foreground text-sm">
+                    <h3 className="font-semibold text-sm md:text-base">Hours</h3>
+                    <div className="text-muted-foreground text-xs md:text-sm">
                       <p>Monday - Friday: 10:00 AM - 9:00 PM</p>
                       <p>Saturday: 9:00 AM - 10:00 PM</p>
                       <p>Sunday: 12:00 PM - 8:00 PM</p>
@@ -167,15 +171,15 @@ const Contact = () => {
             </Card>
 
             <Card className="bg-gradient-to-r from-kota-red to-kota-yellow text-primary-foreground">
-              <CardContent className="p-6">
-                <h3 className="text-xl font-bold mb-2">Quick Order</h3>
-                <p className="text-primary-foreground/90 mb-4">
+              <CardContent className="p-4 md:p-6">
+                <h3 className="text-lg md:text-xl font-bold mb-2">Quick Order</h3>
+                <p className="text-primary-foreground/90 mb-4 text-sm md:text-base">
                   Need your usual? Call us directly and we'll have it ready for pickup!
                 </p>
                 <Button
                   variant="secondary"
                   size="lg"
-                  className="w-full"
+                  className="w-full min-h-[48px] text-base"
                   onClick={() => window.location.href = 'tel:+27111234567'}
                 >
                   Call Now

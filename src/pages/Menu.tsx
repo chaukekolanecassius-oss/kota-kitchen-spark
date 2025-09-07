@@ -167,20 +167,20 @@ const Menu = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="bg-gradient-to-r from-kota-red to-kota-yellow py-16">
+      <div className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl font-bold text-primary-foreground mb-4">
+          <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-primary-foreground mb-4">
             Our Delicious Menu
           </h1>
-          <p className="text-xl text-primary-foreground/90 max-w-2xl mx-auto">
+          <p className="text-lg md:text-xl text-primary-foreground/90 max-w-2xl mx-auto">
             Fresh ingredients, authentic flavors, and the best kotas in town!
           </p>
         </div>
       </div>
 
       {/* Menu Grid */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
           {menuItems.map((item) => (
             <Card key={item.id} className="overflow-hidden hover:shadow-xl transition-all duration-300 group">
               <CardHeader className="p-0">
@@ -192,19 +192,19 @@ const Menu = () => {
                   />
                 </div>
               </CardHeader>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-2">
-                  <CardTitle className="text-lg">{item.name}</CardTitle>
-                  <Badge variant="secondary">{item.category}</Badge>
+              <CardContent className="p-4 md:p-6">
+                <div className="flex items-start justify-between mb-2 gap-2">
+                  <CardTitle className="text-base md:text-lg leading-tight flex-1">{item.name}</CardTitle>
+                  <Badge variant="secondary" className="text-xs shrink-0">{item.category}</Badge>
                 </div>
-                <p className="text-muted-foreground text-sm mb-4">
+                <p className="text-muted-foreground text-xs md:text-sm mb-3 md:mb-4 line-clamp-2">
                   {item.description}
                 </p>
-                <div className="text-2xl font-bold text-kota-red">
+                <div className="text-xl md:text-2xl font-bold text-kota-red">
                   R{item.price}
                 </div>
               </CardContent>
-              <CardFooter className="p-6 pt-0 flex justify-center">
+              <CardFooter className="p-4 md:p-6 pt-0 flex justify-center">
                 <AnimatedCartButton
                   onClick={() => handleAddToCart(item)}
                 />
@@ -214,14 +214,14 @@ const Menu = () => {
         </div>
 
         {/* Call to Action */}
-        <div className="text-center mt-16">
-          <h2 className="text-2xl font-bold mb-4">Ready to Order?</h2>
-          <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
+        <div className="text-center mt-12 md:mt-16">
+          <h2 className="text-xl md:text-2xl font-bold mb-3 md:mb-4">Ready to Order?</h2>
+          <p className="text-sm md:text-base text-muted-foreground mb-4 md:mb-6 max-w-2xl mx-auto px-4">
             Pick your favorites and let us prepare a fresh, delicious meal just for you!
           </p>
           <Button
             size="lg"
-            className="bg-gradient-to-r from-kota-red to-kota-yellow hover:from-kota-red/90 hover:to-kota-yellow/90 text-primary-foreground font-semibold px-8"
+            className="bg-gradient-to-r from-kota-red to-kota-yellow hover:from-kota-red/90 hover:to-kota-yellow/90 text-primary-foreground font-semibold px-6 md:px-8 py-3 md:py-4 min-h-[48px] text-base md:text-lg"
           >
             Start Your Order
           </Button>

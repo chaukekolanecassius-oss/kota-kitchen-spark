@@ -3,16 +3,34 @@
     border: 0;
     background: hsl(var(--primary));
     position: relative;
-    height: 63px;
-    width: 240px;
+    height: 56px;
+    width: 220px;
     padding: 0;
     outline: none;
     cursor: pointer;
-    border-radius: 32px;
+    border-radius: 28px;
     -webkit-mask-image: -webkit-radial-gradient(white, black);
     -webkit-tap-highlight-color: transparent;
     overflow: hidden;
     transition: transform 0.3s ease;
+    touch-action: manipulation;
+    min-height: 48px;
+}
+
+@media (min-width: 640px) {
+  .order-button {
+    height: 60px;
+    width: 230px;
+    border-radius: 30px;
+  }
+}
+
+@media (min-width: 768px) {
+  .order-button {
+    height: 63px;
+    width: 240px;
+    border-radius: 32px;
+  }
 }
 
 .order-button:disabled:not(.animate) {
@@ -26,13 +44,29 @@
     left: 0;
     right: 0;
     text-align: center;
-    top: 19px;
-    line-height: 24px;
+    top: 17px;
+    line-height: 22px;
     color: hsl(var(--primary-foreground));
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 500;
     opacity: var(--o);
     transition: opacity 0.3s ease;
+}
+
+@media (min-width: 640px) {
+  .order-button span {
+    top: 18px;
+    line-height: 23px;
+    font-size: 15px;
+  }
+}
+
+@media (min-width: 768px) {
+  .order-button span {
+    top: 19px;
+    line-height: 24px;
+    font-size: 16px;
+  }
 }
 
 .order-button span.default {
