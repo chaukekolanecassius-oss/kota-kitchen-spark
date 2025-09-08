@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Navigation, MapPin, ExternalLink, Smartphone } from "lucide-react";
+import { Navigation, MapPin, ExternalLink, Smartphone, Map } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Capacitor } from "@capacitor/core";
 
@@ -21,7 +21,7 @@ export const WazeNavigation = ({
 }: WazeNavigationProps) => {
   const [isNavigating, setIsNavigating] = useState(false);
 
-  const openWazeNavigation = async () => {
+  const openGoogleMapsNavigation = async () => {
     if (!address) {
       toast({
         title: "No Address",
@@ -38,25 +38,25 @@ export const WazeNavigation = ({
       const isNative = Capacitor.isNativePlatform();
       
       if (isNative) {
-        // Mobile: Try native app first, fallback to web
-        const mobileWazeUrl = `waze://?q=${encodedAddress}&navigate=yes`;
-        const wazeWebUrl = `https://waze.com/ul?q=${encodedAddress}&navigate=yes`;
+        // Mobile: Try Google Maps app first, fallback to web
+        const mobileGoogleMapsUrl = `comgooglemaps://?q=${encodedAddress}&directionsmode=driving`;
+        const googleMapsWebUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodedAddress}`;
         
         try {
-          // Try to open native Waze app
-          window.open(mobileWazeUrl, '_system');
+          // Try to open Google Maps app
+          window.open(mobileGoogleMapsUrl, '_system');
           
           // Fallback to web version after a short delay
           setTimeout(() => {
-            window.open(wazeWebUrl, '_system');
+            window.open(googleMapsWebUrl, '_system');
           }, 1000);
           
         } catch (error) {
-          // Fallback to web Waze
-          window.open(wazeWebUrl, '_system');
+          // Fallback to web Google Maps
+          window.open(googleMapsWebUrl, '_system');
         }
       } else {
-        // PC/Web: Use Google Maps since Waze may be blocked
+        // PC/Web: Use Google Maps
         const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodedAddress}`;
         
         // Open Google Maps navigation
@@ -80,14 +80,14 @@ export const WazeNavigation = ({
 
       toast({
         title: "Navigation Started",
-        description: `Opening Waze navigation to ${customerName ? `${customerName}'s location` : 'delivery address'}.`,
+        description: `Opening Google Maps navigation to ${customerName ? `${customerName}'s location` : 'delivery address'}.`,
       });
 
     } catch (error) {
-      console.error('Waze navigation error:', error);
+      console.error('Google Maps navigation error:', error);
       toast({
         title: "Navigation Failed",
-        description: "Unable to open Waze navigation. Please check if Waze is installed.",
+        description: "Unable to open Google Maps navigation. Please check if Google Maps is available.",
         variant: "destructive",
       });
     } finally {
@@ -133,9 +133,9 @@ export const WazeNavigation = ({
       {/* Navigation Buttons */}
       <div className="flex gap-2">
         <Button 
-          onClick={openWazeNavigation}
+          onClick={openGoogleMapsNavigation}
           disabled={isNavigating || !address}
-          className="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white border-0 shadow-md hover:shadow-lg transition-all duration-200"
+          className="flex-1 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white border-0 shadow-md hover:shadow-lg transition-all duration-200"
         >
           {isNavigating ? (
             <div className="flex items-center gap-2">
@@ -144,8 +144,8 @@ export const WazeNavigation = ({
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <Navigation className="h-4 w-4" />
-              <span>Navigate with Waze</span>
+              <Map className="h-4 w-4" />
+              <span>Navigate with Google Maps</span>
               <ExternalLink className="h-3 w-3 opacity-70" />
             </div>
           )}
@@ -166,8 +166,8 @@ export const WazeNavigation = ({
         <Smartphone className="h-3 w-3" />
         <span>
           {Capacitor.isNativePlatform() 
-            ? "Will open Waze app or web fallback" 
-            : "Opens Waze in new tab"}
+            ? "Will open Google Maps app or web fallback" 
+            : "Opens Google Maps in new tab"}
         </span>
       </div>
     </div>
