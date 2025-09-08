@@ -59,23 +59,31 @@ const Navbar = () => {
                           <User className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
-                       <DropdownMenuContent align="end" className="min-w-[200px]">
-                         {isAdmin && (
-                           <>
-                             <DropdownMenuItem asChild>
-                               <Link to="/admin" className="flex items-center gap-2">
-                                 <Crown className="h-4 w-4" />
-                                 Admin Panel
-                               </Link>
-                             </DropdownMenuItem>
-                             <DropdownMenuItem asChild>
-                               <Link to="/orders" className="flex items-center gap-2">
-                                 <Package className="h-4 w-4" />
-                                 Orders Management
-                               </Link>
-                             </DropdownMenuItem>
-                           </>
-                         )}
+                      <DropdownMenuContent align="end" className="min-w-[200px]">
+                        {isAdmin && (
+                          <>
+                            <DropdownMenuItem asChild>
+                              <Link to="/admin" className="flex items-center gap-2">
+                                <Crown className="h-4 w-4" />
+                                Admin Panel
+                              </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild>
+                              <Link to="/orders" className="flex items-center gap-2">
+                                <Package className="h-4 w-4" />
+                                Orders Management
+                              </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                          </>
+                        )}
+                        <DropdownMenuItem 
+                          onClick={signOut}
+                          className="flex items-center gap-2 text-red-600 focus:text-red-600 focus:bg-red-50"
+                        >
+                          <LogOut className="h-4 w-4" />
+                          Sign Out
+                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   )}
@@ -122,23 +130,31 @@ const Navbar = () => {
                     <User className="h-5 w-5" />
                   </Button>
                 </DropdownMenuTrigger>
-                 <DropdownMenuContent align="end">
-                   {isAdmin && (
-                     <>
-                       <DropdownMenuItem asChild>
-                         <Link to="/admin" className="flex items-center gap-2">
-                           <Crown className="h-4 w-4" />
-                           Admin Panel
-                         </Link>
-                       </DropdownMenuItem>
-                       <DropdownMenuItem asChild>
-                         <Link to="/orders" className="flex items-center gap-2">
-                           <Package className="h-4 w-4" />
-                           Orders Management
-                         </Link>
-                       </DropdownMenuItem>
-                     </>
-                   )}
+                <DropdownMenuContent align="end">
+                  {isAdmin && (
+                    <>
+                      <DropdownMenuItem asChild>
+                        <Link to="/admin" className="flex items-center gap-2">
+                          <Crown className="h-4 w-4" />
+                          Admin Panel
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link to="/orders" className="flex items-center gap-2">
+                          <Package className="h-4 w-4" />
+                          Orders Management
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                    </>
+                  )}
+                  <DropdownMenuItem 
+                    onClick={signOut}
+                    className="flex items-center gap-2 text-red-600 focus:text-red-600 focus:bg-red-50"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Sign Out
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
@@ -176,27 +192,37 @@ const Navbar = () => {
               {/* Mobile Auth Section - Only show for logged in users */}
               {!loading && user && (
                 <div className="border-t border-white/20 pt-2 mt-2">
-                   <div className="space-y-1">
-                     {isAdmin && (
-                       <>
-                         <Link
-                           to="/admin"
-                           onClick={() => setMobileMenuOpen(false)}
-                           className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
-                         >
-                           <Crown className="h-4 w-4" />
-                           Admin Panel
-                         </Link>
-                         <Link
-                           to="/orders"
-                           onClick={() => setMobileMenuOpen(false)}
-                           className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
-                         >
-                           <Package className="h-4 w-4" />
-                           Orders Management
-                         </Link>
-                       </>
-                     )}
+                  <div className="space-y-1">
+                    {isAdmin && (
+                      <>
+                        <Link
+                          to="/admin"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
+                        >
+                          <Crown className="h-4 w-4" />
+                          Admin Panel
+                        </Link>
+                        <Link
+                          to="/orders"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
+                        >
+                          <Package className="h-4 w-4" />
+                          Orders Management
+                        </Link>
+                      </>
+                    )}
+                    <button
+                      onClick={() => {
+                        signOut();
+                        setMobileMenuOpen(false);
+                      }}
+                      className="flex items-center gap-2 px-4 py-3 text-red-300 rounded-lg hover:bg-white/10 min-h-[44px] w-full text-left"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      Sign Out
+                    </button>
                   </div>
                 </div>
               )}

@@ -175,17 +175,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = async () => {
     try {
       setLoading(true);
-      const { error } = await supabase.auth.signOut();
       
-      if (error) {
-        console.error('Sign out error:', error);
-        toast({
-          variant: "destructive",
-          title: "Sign Out Error",
-          description: error.message || "Failed to sign out. Please try again.",
-        });
-      } else {
-        // Clear local state
+      // Check if there's actually a session to sign out from
+      const { data: { session: currentSession } } = await supabase.auth.getSession();
+      
+      if (!currentSession) {
+        // No session exists, just clear local state
+        console.log('No active session found, clearing local state');
         setUser(null);
         setSession(null);
         setProfile(null);
@@ -195,13 +191,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           title: "Signed out",
           description: "You have been signed out successfully.",
         });
+        return;
       }
-    } catch (error) {
-      console.error('Unexpected sign out error:', error);
+      
+      // Attempt to sign out from Supabase
+      const { error } = await supabase.auth.signOut();
+      
+      if (error && error.message !== "Auth session missing!") {
+        // Only throw if it's not the session missing error
+        throw error;
+      }
+      
+      // Clear local state regardless of the sign out result
+      setUser(null);
+      setSession(null);
+      setProfile(null);
+      setIsAdmin(false);
+      
       toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to sign out. Please try again.",
+        title: "Signed out",
+        description: "You have been signed out successfully.",
+      });
+      
+    } catch (error: any) {
+      console.error('Sign out error:', error);
+      
+      // Even if sign out fails, clear local state
+      setUser(null);
+      setSession(null);
+      setProfile(null);
+      setIsAdmin(false);
+      
+      // Show a more gentle error message
+      toast({
+        title: "Signed out",
+        description: "You have been signed out (session may have already expired).",
       });
     } finally {
       setLoading(false);
