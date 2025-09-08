@@ -59,12 +59,15 @@ const statusConfig = {
 };
 
 const OrdersManagement = () => {
+  // ALL HOOKS MUST BE AT THE TOP - BEFORE ANY CONDITIONAL LOGIC
   const { user, isAdmin, loading: authLoading } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingStatus, setUpdatingStatus] = useState<Set<string>>(new Set());
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
 
+  // CONDITIONAL LOGIC AND EARLY RETURNS COME AFTER ALL HOOKS
+  
   // Redirect if not authenticated or not admin
   if (!authLoading && (!user || !isAdmin)) {
     return <Navigate to="/auth" replace />;
