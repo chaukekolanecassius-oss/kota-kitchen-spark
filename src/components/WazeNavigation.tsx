@@ -56,15 +56,15 @@ export const WazeNavigation = ({
           window.open(wazeWebUrl, '_system');
         }
       } else {
-        // PC/Web: Force web version of Waze
-        const wazeWebUrl = `https://waze.com/ul?q=${encodedAddress}&navigate=yes`;
+        // PC/Web: Use Waze live map
+        const wazeLiveMapUrl = `http://www.waze.com/live-map`;
         
-        // Open Waze web directly in new tab
-        window.open(wazeWebUrl, '_blank', 'noopener,noreferrer');
+        // Open Waze live map directly in new tab
+        window.open(wazeLiveMapUrl, '_blank', 'noopener,noreferrer');
         
         toast({
-          title: "Waze Navigation",
-          description: "Opened Waze web navigation in new tab.",
+          title: "Waze Live Map",
+          description: "Opened Waze live map in new tab. Search for your destination there.",
         });
         
         return; // Skip the general success message
