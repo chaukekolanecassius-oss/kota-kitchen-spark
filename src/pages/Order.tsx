@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Minus, Plus, ShoppingCart, LogIn } from "lucide-react";
+import { Minus, Plus, ShoppingCart } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -69,8 +69,8 @@ interface CartItem {
 const Order = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
-  const { user, profile, loading } = useAuth();
   const { items, total, updateQuantity, removeItem, clearCart } = useCart();
+  const { user, profile, loading } = useAuth();
   const [customerInfo, setCustomerInfo] = useState({
     name: "",
     phone: "",
@@ -83,17 +83,24 @@ const Order = () => {
   // Redirect to auth if not logged in
   useEffect(() => {
     if (!loading && !user) {
-      navigate('/auth');
+      toast({
+        title: "Authentication Required",
+        description: "Please sign in to place an order.",
+        variant: "destructive",
+      });
+      navigate("/auth");
     }
-  }, [user, loading, navigate]);
+  }, [user, loading, navigate, toast]);
 
-  // Pre-fill name if profile exists
+  // Pre-fill customer info from profile
   useEffect(() => {
-    if (profile?.full_name && !customerInfo.name) {
-      setCustomerInfo(prev => ({ ...prev, name: profile.full_name }));
+    if (profile) {
+      setCustomerInfo(prev => ({
+        ...prev,
+        name: profile.full_name || prev.name,
+      }));
     }
-  }, [profile, customerInfo.name]);
-
+  }, [profile]);
 
   const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,7 +111,7 @@ const Order = () => {
         description: "Please sign in to place an order.",
         variant: "destructive",
       });
-      navigate('/auth');
+      navigate("/auth");
       return;
     }
 
@@ -116,7 +123,7 @@ const Order = () => {
       });
       return;
     }
-
+    
     setIsSubmitting(true);
     
     try {
@@ -129,27 +136,34 @@ const Order = () => {
           delivery_option: customerInfo.deliveryOption,
           delivery_address: customerInfo.deliveryOption === 'delivery' ? customerInfo.address : null,
           special_notes: customerInfo.notes || null,
-          order_items: JSON.parse(JSON.stringify(items)),
-          total_amount: total
+          order_items: items as any,
+          total_amount: total,
         });
 
       if (error) {
-        throw error;
+        console.error('Order submission error:', error);
+        toast({
+          title: "Order Failed",
+          description: "There was an error placing your order. Please try again.",
+          variant: "destructive",
+        });
+        return;
       }
 
       toast({
-        title: "Order Placed Successfully!",
+        title: "Order Placed!",
         description: "Thank you! We'll call you to confirm your order details.",
       });
       
       // Reset form and cart
       clearCart();
-      setCustomerInfo({ name: profile?.full_name || "", phone: "", deliveryOption: "", address: "", notes: "" });
+      setCustomerInfo({ name: "", phone: "", deliveryOption: "", address: "", notes: "" });
+      
     } catch (error) {
-      console.error('Error placing order:', error);
+      console.error('Unexpected error:', error);
       toast({
         title: "Order Failed",
-        description: "There was an error placing your order. Please try again.",
+        description: "There was an unexpected error. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -157,39 +171,21 @@ const Order = () => {
     }
   };
 
-  // Show loading or redirect if not authenticated
+  // Show loading while checking auth
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-kota-red mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-kota-red mx-auto mb-4"></div>
           <p className="text-muted-foreground">Loading...</p>
         </div>
       </div>
     );
   }
 
+  // Redirect if not authenticated (handled by useEffect, but this is a fallback)
   if (!user) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Card className="w-full max-w-md mx-4">
-          <CardHeader className="text-center">
-            <CardTitle className="flex items-center justify-center gap-2 text-xl">
-              <LogIn className="h-6 w-6" />
-              Authentication Required
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4 text-center">
-            <p className="text-muted-foreground">
-              You need to be signed in to place an order.
-            </p>
-            <Button onClick={() => navigate('/auth')} className="w-full">
-              Sign In to Continue
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
+    return null;
   }
 
   return (
