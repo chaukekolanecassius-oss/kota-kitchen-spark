@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -7,9 +8,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Minus, Plus, ShoppingCart } from "lucide-react";
+import { Minus, Plus, ShoppingCart, LogIn } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 import AnimatedOrderButton from "@/components/AnimatedOrderButton";
 import AnimatedDeleteButton from "@/components/AnimatedDeleteButton";
 import kota1 from "/lovable-uploads/0f77c19b-35a6-4f03-ba01-5e87c60cbe75.png";
@@ -65,6 +68,8 @@ interface CartItem {
 
 const Order = () => {
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const { user, profile, loading } = useAuth();
   const { items, total, updateQuantity, removeItem, clearCart } = useCart();
   const [customerInfo, setCustomerInfo] = useState({
     name: "",
@@ -73,10 +78,36 @@ const Order = () => {
     address: "",
     notes: "",
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Redirect to auth if not logged in
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate('/auth');
+    }
+  }, [user, loading, navigate]);
+
+  // Pre-fill name if profile exists
+  useEffect(() => {
+    if (profile?.full_name && !customerInfo.name) {
+      setCustomerInfo(prev => ({ ...prev, name: profile.full_name }));
+    }
+  }, [profile, customerInfo.name]);
 
 
-  const handleSubmitOrder = (e: React.FormEvent) => {
+  const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!user) {
+      toast({
+        title: "Authentication Required",
+        description: "Please sign in to place an order.",
+        variant: "destructive",
+      });
+      navigate('/auth');
+      return;
+    }
+
     if (items.length === 0) {
       toast({
         title: "Empty Cart",
@@ -85,16 +116,81 @@ const Order = () => {
       });
       return;
     }
+
+    setIsSubmitting(true);
     
-    toast({
-      title: "Order Placed!",
-      description: "Thank you! We'll call you to confirm your order details.",
-    });
-    
-    // Reset form and cart
-    clearCart();
-    setCustomerInfo({ name: "", phone: "", deliveryOption: "", address: "", notes: "" });
+    try {
+      const { error } = await supabase
+        .from('orders')
+        .insert({
+          user_id: user.id,
+          customer_name: customerInfo.name,
+          customer_phone: customerInfo.phone,
+          delivery_option: customerInfo.deliveryOption,
+          delivery_address: customerInfo.deliveryOption === 'delivery' ? customerInfo.address : null,
+          special_notes: customerInfo.notes || null,
+          order_items: JSON.parse(JSON.stringify(items)),
+          total_amount: total
+        });
+
+      if (error) {
+        throw error;
+      }
+
+      toast({
+        title: "Order Placed Successfully!",
+        description: "Thank you! We'll call you to confirm your order details.",
+      });
+      
+      // Reset form and cart
+      clearCart();
+      setCustomerInfo({ name: profile?.full_name || "", phone: "", deliveryOption: "", address: "", notes: "" });
+    } catch (error) {
+      console.error('Error placing order:', error);
+      toast({
+        title: "Order Failed",
+        description: "There was an error placing your order. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
+
+  // Show loading or redirect if not authenticated
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-kota-red mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Card className="w-full max-w-md mx-4">
+          <CardHeader className="text-center">
+            <CardTitle className="flex items-center justify-center gap-2 text-xl">
+              <LogIn className="h-6 w-6" />
+              Authentication Required
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4 text-center">
+            <p className="text-muted-foreground">
+              You need to be signed in to place an order.
+            </p>
+            <Button onClick={() => navigate('/auth')} className="w-full">
+              Sign In to Continue
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -248,7 +344,7 @@ const Order = () => {
                   <div className="flex justify-center pt-4">
                     <AnimatedOrderButton
                       onClick={() => handleSubmitOrder({ preventDefault: () => {} } as React.FormEvent)}
-                      disabled={items.length === 0}
+                      disabled={items.length === 0 || isSubmitting}
                     />
                   </div>
                 </form>
