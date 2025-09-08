@@ -66,18 +66,19 @@ const OrdersManagement = () => {
   const [updatingStatus, setUpdatingStatus] = useState<Set<string>>(new Set());
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
 
+  // ALL useEffect hooks must also be at the top
+  useEffect(() => {
+    if (isAdmin) {
+      fetchOrders();
+    }
+  }, [isAdmin]);
+
   // CONDITIONAL LOGIC AND EARLY RETURNS COME AFTER ALL HOOKS
   
   // Redirect if not authenticated or not admin
   if (!authLoading && (!user || !isAdmin)) {
     return <Navigate to="/auth" replace />;
   }
-
-  useEffect(() => {
-    if (isAdmin) {
-      fetchOrders();
-    }
-  }, [isAdmin]);
 
   const fetchOrders = async () => {
     try {
