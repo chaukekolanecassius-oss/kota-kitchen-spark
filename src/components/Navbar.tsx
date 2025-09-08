@@ -126,11 +126,11 @@ const Navbar = () => {
             {!loading && user && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="text-white hover:bg-white/20 p-2 min-h-[44px] min-w-[44px]">
+                  <Button variant="ghost" size="sm" className="!text-white hover:bg-white/20 p-2 min-h-[44px] min-w-[44px]">
                     <User className="h-5 w-5" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="bg-background border border-border z-50">
                   {isAdmin && (
                     <>
                       <DropdownMenuItem asChild>
@@ -159,11 +159,12 @@ const Navbar = () => {
               </DropdownMenu>
             )}
             
+            {/* Hamburger Menu - Always visible on mobile */}
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="!text-white hover:bg-white/20 h-[44px] w-[44px] flex items-center justify-center"
+              className="!text-white hover:bg-white/20 h-[44px] w-[44px] flex items-center justify-center !bg-transparent"
               aria-label="Toggle mobile menu"
             >
               {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
