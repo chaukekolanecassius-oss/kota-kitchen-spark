@@ -7,8 +7,11 @@ import AnimatedGlowButton from "@/components/AnimatedGlowButton";
 import { useAuth } from "@/hooks/useAuth";
 import heroImage from "/lovable-uploads/3a17847e-013f-4215-97ba-813f0cca7c52.png";
 const Index = () => {
-  const { user, loading, signOut } = useAuth();
-  
+  const {
+    user,
+    loading,
+    signOut
+  } = useAuth();
   const features = [{
     icon: <Heart className="h-6 w-6" />,
     title: "Made with Love",
@@ -35,9 +38,7 @@ const Index = () => {
           {/* Centered Content */}
           <div className="relative z-10 flex items-center justify-center min-h-screen px-4 py-20">
             <div className="text-center max-w-4xl mx-auto">
-              <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
-                The Best Kotas in Town
-              </h1>
+              <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">FAST FOOD</h1>
               <p className="text-lg md:text-xl text-white/90 mb-8 max-w-2xl mx-auto">
                 Fresh ingredients, authentic flavors, and made with love in our township kitchen
               </p>
@@ -52,20 +53,16 @@ const Index = () => {
                     View Menu
                   </AnimatedGlowButton>
                 </Link>
-                {!loading && user && (
-                  <button onClick={signOut}>
+                {!loading && user && <button onClick={signOut}>
                     <AnimatedGlowButton variant="primary">
                       Sign Out
                     </AnimatedGlowButton>
-                  </button>
-                )}
-                {!loading && !user && (
-                  <Link to="/auth">
+                  </button>}
+                {!loading && !user && <Link to="/auth">
                     <AnimatedGlowButton variant="secondary">
                       Sign In
                     </AnimatedGlowButton>
-                  </Link>
-                )}
+                  </Link>}
               </div>
             </div>
           </div>
