@@ -56,21 +56,21 @@ export const WazeNavigation = ({
           window.open(wazeWebUrl, '_system');
         }
       } else {
-        // PC/Web: Use Waze live map with fallback
-        const wazeLiveMapUrl = `https://www.waze.com/live-map`;
+        // PC/Web: Use Google Maps since Waze may be blocked
+        const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodedAddress}`;
         
-        // Try to open Waze live map
-        const wazeWindow = window.open(wazeLiveMapUrl, '_blank', 'noopener,noreferrer');
+        // Open Google Maps navigation
+        const mapsWindow = window.open(googleMapsUrl, '_blank', 'noopener,noreferrer');
         
-        if (wazeWindow) {
+        if (mapsWindow) {
           toast({
-            title: "Waze Live Map",
-            description: "Opened Waze live map in new tab. Search for your destination there.",
+            title: "Navigation Opened",
+            description: "Opened Google Maps navigation in new tab.",
           });
         } else {
           toast({
             title: "Popup Blocked",
-            description: "Please allow popups for this site and try again, or manually visit waze.com/live-map",
+            description: "Please allow popups for this site and try again.",
             variant: "destructive",
           });
         }
