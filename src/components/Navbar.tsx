@@ -6,6 +6,7 @@ import CartDrawer from "./CartDrawer";
 import { ThemeToggle } from "./ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import AnimatedHamburger from "./AnimatedHamburger";
 
 const Navbar = () => {
   const location = useLocation();
@@ -164,20 +165,11 @@ const Navbar = () => {
               </DropdownMenu>
             )}
             
-            {/* Hamburger Menu - Always visible on mobile */}
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="!text-white hover:bg-white/20 !bg-transparent min-h-[40px] min-w-[40px] flex items-center justify-center border-0 p-2"
-              style={{ color: 'white !important', backgroundColor: 'transparent !important' }}
-              aria-label="Toggle mobile menu"
-            >
-              {mobileMenuOpen ? 
-                <X className="h-5 w-5" style={{ color: 'white !important' }} /> : 
-                <Menu className="h-5 w-5" style={{ color: 'white !important' }} />
-              }
-            </Button>
+            {/* Animated Hamburger Menu - Always visible on mobile */}
+            <AnimatedHamburger 
+              isOpen={mobileMenuOpen}
+              onToggle={() => setMobileMenuOpen(!mobileMenuOpen)}
+            />
           </div>
         </div>
 
