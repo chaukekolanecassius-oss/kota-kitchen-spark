@@ -1,0 +1,429 @@
+import { useEffect, useState } from 'react';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { 
+  Loader2, 
+  Package, 
+  Clock, 
+  CheckCircle, 
+  XCircle, 
+  RefreshCw,
+  Phone,
+  User,
+  MapPin,
+  Navigation
+} from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
+import WazeNavigation from '@/components/WazeNavigation';
+import WazeMapDisplay from '@/components/WazeMapDisplay';
+
+interface OrderItem {
+  id: number;
+  name: string;
+  price: number;
+  quantity: number;
+  category: string;
+  image: string;
+}
+
+interface Order {
+  id: string;
+  user_id: string;
+  customer_name: string;
+  customer_phone: string;
+  delivery_option: 'pickup' | 'delivery';
+  delivery_address: string | null;
+  special_notes: string | null;
+  order_items: OrderItem[];
+  total_amount: number;
+  status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'completed' | 'cancelled';
+  created_at: string;
+  updated_at: string;
+}
+
+const statusConfig = {
+  pending: { label: 'Pending', color: 'bg-yellow-100 text-yellow-800 border-yellow-200', icon: Clock },
+  confirmed: { label: 'Confirmed', color: 'bg-blue-100 text-blue-800 border-blue-200', icon: CheckCircle },
+  preparing: { label: 'Preparing', color: 'bg-orange-100 text-orange-800 border-orange-200', icon: Package },
+  ready: { label: 'Ready', color: 'bg-green-100 text-green-800 border-green-200', icon: CheckCircle },
+  completed: { label: 'Completed', color: 'bg-gray-100 text-gray-800 border-gray-200', icon: CheckCircle },
+  cancelled: { label: 'Cancelled', color: 'bg-red-100 text-red-800 border-red-200', icon: XCircle },
+};
+
+const OrdersManagement = () => {
+  const { user, isAdmin, loading: authLoading } = useAuth();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [updatingStatus, setUpdatingStatus] = useState<Set<string>>(new Set());
+  const [selectedStatus, setSelectedStatus] = useState<string>('all');
+
+  // Redirect if not authenticated or not admin
+  if (!authLoading && (!user || !isAdmin)) {
+    return <Navigate to="/auth" replace />;
+  }
+
+  useEffect(() => {
+    if (isAdmin) {
+      fetchOrders();
+    }
+  }, [isAdmin]);
+
+  const fetchOrders = async () => {
+    try {
+      setLoading(true);
+      
+      const { data: ordersData, error } = await supabase
+        .from('orders')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      setOrders((ordersData || []) as unknown as Order[]);
+    } catch (error) {
+      console.error('Error fetching orders:', error);
+      toast({
+        title: "Error",
+        description: "Failed to fetch orders. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const updateOrderStatus = async (orderId: string, newStatus: Order['status']) => {
+    try {
+      setUpdatingStatus(prev => new Set(prev).add(orderId));
+
+      const { error } = await supabase
+        .from('orders')
+        .update({ 
+          status: newStatus,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', orderId);
+
+      if (error) throw error;
+
+      setOrders(prev => prev.map(order => 
+        order.id === orderId 
+          ? { ...order, status: newStatus, updated_at: new Date().toISOString() }
+          : order
+      ));
+
+      toast({
+        title: "Status Updated",
+        description: `Order status updated to ${statusConfig[newStatus].label}.`,
+      });
+
+    } catch (error) {
+      console.error('Error updating order status:', error);
+      toast({
+        title: "Update Failed",
+        description: "Failed to update order status. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setUpdatingStatus(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(orderId);
+        return newSet;
+      });
+    }
+  };
+
+  const filteredOrders = selectedStatus === 'all' 
+    ? orders 
+    : orders.filter(order => order.status === selectedStatus);
+
+  const getOrderStats = () => {
+    const stats = {
+      total: orders.length,
+      pending: orders.filter(o => o.status === 'pending').length,
+      preparing: orders.filter(o => o.status === 'preparing').length,
+      ready: orders.filter(o => o.status === 'ready').length,
+      completed: orders.filter(o => o.status === 'completed').length,
+    };
+    return stats;
+  };
+
+  const stats = getOrderStats();
+
+  if (authLoading || loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
+          <p className="text-muted-foreground">Loading orders...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <div className="bg-gradient-to-r from-kota-red to-kota-yellow py-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl md:text-3xl font-bold text-white">
+                Orders Management
+              </h1>
+              <p className="text-white/90 mt-1">
+                Manage customer orders and delivery navigation
+              </p>
+            </div>
+            <Button 
+              onClick={fetchOrders}
+              variant="secondary"
+              className="bg-white/20 hover:bg-white/30 text-white border-white/30"
+            >
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Refresh
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+        {/* Stats Cards */}
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+          <Card>
+            <CardContent className="p-4 text-center">
+              <div className="text-2xl font-bold text-foreground">{stats.total}</div>
+              <div className="text-sm text-muted-foreground">Total Orders</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4 text-center">
+              <div className="text-2xl font-bold text-yellow-600">{stats.pending}</div>
+              <div className="text-sm text-muted-foreground">Pending</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4 text-center">
+              <div className="text-2xl font-bold text-orange-600">{stats.preparing}</div>
+              <div className="text-sm text-muted-foreground">Preparing</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4 text-center">
+              <div className="text-2xl font-bold text-green-600">{stats.ready}</div>
+              <div className="text-sm text-muted-foreground">Ready</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4 text-center">
+              <div className="text-2xl font-bold text-gray-600">{stats.completed}</div>
+              <div className="text-sm text-muted-foreground">Completed</div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Live Map Display */}
+        <WazeMapDisplay 
+          deliveryLocations={filteredOrders
+            .filter(order => order.delivery_option === 'delivery' && order.delivery_address)
+            .map(order => ({
+              id: order.id,
+              address: order.delivery_address!,
+              customerName: order.customer_name,
+              status: order.status,
+              orderId: order.id
+            }))}
+          className="mb-6"
+        />
+
+        {/* Filter */}
+        <Card className="mb-6">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-4">
+              <span className="text-sm font-medium">Filter by status:</span>
+              <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+                <SelectTrigger className="w-48">
+                  <SelectValue placeholder="All orders" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Orders</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                  <SelectItem value="confirmed">Confirmed</SelectItem>
+                  <SelectItem value="preparing">Preparing</SelectItem>
+                  <SelectItem value="ready">Ready</SelectItem>
+                  <SelectItem value="completed">Completed</SelectItem>
+                  <SelectItem value="cancelled">Cancelled</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Orders List */}
+        <div className="space-y-4">
+          {filteredOrders.length === 0 ? (
+            <Card>
+              <CardContent className="p-8 text-center">
+                <Package className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                <p className="text-muted-foreground">
+                  {selectedStatus === 'all' ? 'No orders found.' : `No ${selectedStatus} orders found.`}
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            filteredOrders.map((order) => {
+              const StatusIcon = statusConfig[order.status].icon;
+              return (
+                <Card key={order.id} className="overflow-hidden">
+                  <CardHeader className="pb-4">
+                    <div className="flex items-start justify-between">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-3">
+                          <h3 className="text-lg font-semibold">Order #{order.id.slice(-8)}</h3>
+                          <Badge 
+                            variant="outline" 
+                            className={`${statusConfig[order.status].color} border`}
+                          >
+                            <StatusIcon className="h-3 w-3 mr-1" />
+                            {statusConfig[order.status].label}
+                          </Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          Placed on {new Date(order.created_at).toLocaleDateString()} at {new Date(order.created_at).toLocaleTimeString()}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-lg font-bold text-primary">R{order.total_amount.toFixed(2)}</div>
+                        <Badge variant={order.delivery_option === 'delivery' ? 'default' : 'secondary'}>
+                          {order.delivery_option === 'delivery' ? 'Delivery' : 'Pickup'}
+                        </Badge>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  
+                  <CardContent className="space-y-6">
+                    <div className="grid md:grid-cols-2 gap-6">
+                      {/* Customer Info */}
+                      <div className="space-y-4">
+                        <h4 className="font-medium text-foreground">Customer Information</h4>
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-2">
+                            <User className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-sm">{order.customer_name}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Phone className="h-4 w-4 text-muted-foreground" />
+                            <a 
+                              href={`tel:${order.customer_phone}`}
+                              className="text-sm text-primary hover:underline"
+                            >
+                              {order.customer_phone}
+                            </a>
+                          </div>
+                        </div>
+
+                        {/* Waze Navigation - Only for delivery orders */}
+                        {order.delivery_option === 'delivery' && order.delivery_address && (
+                          <div className="space-y-2">
+                            <h5 className="font-medium text-foreground flex items-center gap-2">
+                              <Navigation className="h-4 w-4" />
+                              Delivery Navigation
+                            </h5>
+                            <WazeNavigation 
+                              address={order.delivery_address}
+                              customerName={order.customer_name}
+                              orderId={order.id}
+                            />
+                          </div>
+                        )}
+
+                        {/* Special Notes */}
+                        {order.special_notes && (
+                          <div className="space-y-2">
+                            <h5 className="font-medium text-foreground">Special Notes</h5>
+                            <p className="text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg">
+                              {order.special_notes}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Order Items */}
+                      <div className="space-y-4">
+                        <h4 className="font-medium text-foreground">Order Items</h4>
+                        <ScrollArea className="h-48 border rounded-lg">
+                          <div className="p-4 space-y-3">
+                            {order.order_items.map((item, index) => (
+                              <div key={`${item.id}-${index}`} className="flex items-center gap-3">
+                                <img 
+                                  src={item.image} 
+                                  alt={item.name}
+                                  className="w-10 h-10 object-cover rounded"
+                                />
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-sm font-medium truncate">{item.name}</p>
+                                  <p className="text-xs text-muted-foreground">
+                                    R{item.price} × {item.quantity}
+                                  </p>
+                                </div>
+                                <span className="text-sm font-medium">
+                                  R{(item.price * item.quantity).toFixed(2)}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </ScrollArea>
+                      </div>
+                    </div>
+
+                    <Separator />
+
+                    {/* Status Update */}
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <span className="text-sm font-medium">Update Status:</span>
+                        <Select 
+                          value={order.status} 
+                          onValueChange={(newStatus) => updateOrderStatus(order.id, newStatus as Order['status'])}
+                          disabled={updatingStatus.has(order.id)}
+                        >
+                          <SelectTrigger className="w-40">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="pending">Pending</SelectItem>
+                            <SelectItem value="confirmed">Confirmed</SelectItem>
+                            <SelectItem value="preparing">Preparing</SelectItem>
+                            <SelectItem value="ready">Ready</SelectItem>
+                            <SelectItem value="completed">Completed</SelectItem>
+                            <SelectItem value="cancelled">Cancelled</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        {updatingStatus.has(order.id) && (
+                          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Last updated: {new Date(order.updated_at).toLocaleString()}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default OrdersManagement;
