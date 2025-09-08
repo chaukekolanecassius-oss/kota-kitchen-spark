@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Navigation, ExternalLink, RefreshCw } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { Capacitor } from "@capacitor/core";
 
 interface DeliveryLocation {
   id: string;
@@ -62,13 +63,35 @@ export const WazeMapDisplay = ({
   };
 
   const openWazeOverview = () => {
-    // Open Waze with general view of the area
-    const wazeUrl = `https://waze.com/ul?ll=${mapCenter.lat},${mapCenter.lng}&navigate=yes`;
-    window.open(wazeUrl, '_blank', 'noopener,noreferrer');
+    const isNative = Capacitor.isNativePlatform();
+    
+    if (isNative) {
+      // Mobile: Open Waze with general view
+      const wazeUrl = `https://waze.com/ul?ll=${mapCenter.lat},${mapCenter.lng}&navigate=yes`;
+      window.open(wazeUrl, '_blank', 'noopener,noreferrer');
+    } else {
+      // PC: Open both Waze and Google Maps for better coverage
+      const wazeUrl = `https://waze.com/ul?ll=${mapCenter.lat},${mapCenter.lng}&navigate=yes`;
+      const googleMapsUrl = `https://www.google.com/maps/@${mapCenter.lat},${mapCenter.lng},15z`;
+      
+      // Open Waze Web in a popup window
+      const wazeWindow = window.open(wazeUrl, 'waze', 'width=1200,height=800,scrollbars=yes,resizable=yes');
+      
+      // Also provide Google Maps option
+      setTimeout(() => {
+        if (!wazeWindow || wazeWindow.closed) {
+          window.open(googleMapsUrl, '_blank', 'noopener,noreferrer');
+          toast({
+            title: "Maps Opened",
+            description: "Opened Google Maps as backup navigation for delivery area overview.",
+          });
+        }
+      }, 1000);
+    }
     
     toast({
-      title: "Waze Opened",
-      description: "Opening Waze with overview of delivery area.",
+      title: "Navigation Opened", 
+      description: isNative ? "Opening Waze with overview of delivery area." : "Opening Waze web app with delivery area overview.",
     });
   };
 
@@ -82,16 +105,49 @@ export const WazeMapDisplay = ({
       return;
     }
 
-    // For multiple destinations, open Waze planner (note: this is a simplified approach)
-    const firstLocation = deliveryLocations[0];
-    const encodedAddress = encodeURIComponent(firstLocation.address);
-    const wazeUrl = `https://waze.com/ul?q=${encodedAddress}&navigate=yes`;
+    const isNative = Capacitor.isNativePlatform();
     
-    window.open(wazeUrl, '_blank', 'noopener,noreferrer');
+    if (isNative) {
+      // Mobile: Simple approach - open first location
+      const firstLocation = deliveryLocations[0];
+      const encodedAddress = encodeURIComponent(firstLocation.address);
+      const wazeUrl = `https://waze.com/ul?q=${encodedAddress}&navigate=yes`;
+      
+      window.open(wazeUrl, '_blank', 'noopener,noreferrer');
+    } else {
+      // PC: Enhanced multi-destination planning
+      if (deliveryLocations.length === 1) {
+        // Single destination
+        const encodedAddress = encodeURIComponent(deliveryLocations[0].address);
+        const wazeUrl = `https://waze.com/ul?q=${encodedAddress}&navigate=yes`;
+        const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodedAddress}`;
+        
+        window.open(wazeUrl, 'waze', 'width=1200,height=800');
+        
+        // Backup with Google Maps
+        setTimeout(() => {
+          window.open(googleMapsUrl, '_blank', 'noopener,noreferrer');
+        }, 2000);
+      } else {
+        // Multiple destinations - create waypoints for Google Maps
+        const waypoints = deliveryLocations.map(loc => encodeURIComponent(loc.address)).join('|');
+        const googleMapsMultiUrl = `https://www.google.com/maps/dir/?api=1&waypoints=${waypoints}&travelmode=driving`;
+        
+        // Open Google Maps for multi-stop routing (Waze web doesn't support this well)
+        window.open(googleMapsMultiUrl, '_blank', 'noopener,noreferrer');
+        
+        // Also open Waze for the first location
+        const firstAddress = encodeURIComponent(deliveryLocations[0].address);
+        const wazeFirstUrl = `https://waze.com/ul?q=${firstAddress}&navigate=yes`;
+        setTimeout(() => {
+          window.open(wazeFirstUrl, 'waze', 'width=1200,height=800');
+        }, 1000);
+      }
+    }
     
     toast({
       title: "Route Planning",
-      description: `Opening Waze to plan route for ${deliveryLocations.length} deliveries.`,
+      description: `Opening navigation for ${deliveryLocations.length} deliveries. ${!isNative && deliveryLocations.length > 1 ? 'Google Maps for multi-stop, Waze for first location.' : ''}`,
     });
   };
 
@@ -242,8 +298,22 @@ export const WazeMapDisplay = ({
                     variant="outline"
                     onClick={() => {
                       const encodedAddress = encodeURIComponent(location.address);
-                      const wazeUrl = `https://waze.com/ul?q=${encodedAddress}&navigate=yes`;
-                      window.open(wazeUrl, '_blank', 'noopener,noreferrer');
+                      const isNative = Capacitor.isNativePlatform();
+                      
+                      if (isNative) {
+                        const wazeUrl = `https://waze.com/ul?q=${encodedAddress}&navigate=yes`;
+                        window.open(wazeUrl, '_blank', 'noopener,noreferrer');
+                      } else {
+                        // PC: Open both Waze and Google Maps
+                        const wazeUrl = `https://waze.com/ul?q=${encodedAddress}&navigate=yes`;
+                        const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodedAddress}`;
+                        
+                        const wazeWindow = window.open(wazeUrl, 'waze', 'width=1200,height=800');
+                        
+                        if (!wazeWindow) {
+                          window.open(googleMapsUrl, '_blank', 'noopener,noreferrer');
+                        }
+                      }
                     }}
                     className="ml-3 flex-shrink-0"
                   >

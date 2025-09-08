@@ -37,12 +37,10 @@ export const WazeNavigation = ({
       const encodedAddress = encodeURIComponent(address.trim());
       const isNative = Capacitor.isNativePlatform();
       
-      // Create Waze deep link URL
-      const wazeUrl = `https://waze.com/ul?q=${encodedAddress}&navigate=yes`;
-      
       if (isNative) {
-        // On mobile, try to open Waze app first, fallback to web
+        // Mobile: Try native app first, fallback to web
         const mobileWazeUrl = `waze://?q=${encodedAddress}&navigate=yes`;
+        const wazeWebUrl = `https://waze.com/ul?q=${encodedAddress}&navigate=yes`;
         
         try {
           // Try to open native Waze app
@@ -50,16 +48,36 @@ export const WazeNavigation = ({
           
           // Fallback to web version after a short delay
           setTimeout(() => {
-            window.open(wazeUrl, '_system');
+            window.open(wazeWebUrl, '_system');
           }, 1000);
           
         } catch (error) {
           // Fallback to web Waze
-          window.open(wazeUrl, '_system');
+          window.open(wazeWebUrl, '_system');
         }
       } else {
-        // On web, open Waze in new tab
-        window.open(wazeUrl, '_blank', 'noopener,noreferrer');
+        // PC/Web: Enhanced options for desktop users
+        const wazeWebUrl = `https://waze.com/ul?q=${encodedAddress}&navigate=yes`;
+        const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodedAddress}`;
+        
+        // Primary: Open Waze Web
+        const wazeWindow = window.open(wazeWebUrl, '_blank', 'noopener,noreferrer,width=1200,height=800');
+        
+        // If Waze doesn't open, provide Google Maps as backup
+        if (!wazeWindow) {
+          window.open(googleMapsUrl, '_blank', 'noopener,noreferrer');
+          toast({
+            title: "Navigation Opened",
+            description: "Opened Google Maps as backup navigation.",
+          });
+        } else {
+          toast({
+            title: "Waze Navigation",
+            description: "Opened Waze web navigation in new window. For best experience, install Waze desktop app.",
+          });
+        }
+        
+        return; // Skip the general success message
       }
 
       toast({
