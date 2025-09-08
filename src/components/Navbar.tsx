@@ -161,9 +161,9 @@ const Navbar = () => {
             
             <Button
               variant="ghost"
-              size="sm"
+              size="icon"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="text-white hover:bg-white/20 p-2 min-h-[44px] min-w-[44px] flex items-center justify-center"
+              className="!text-white hover:bg-white/20 h-[44px] w-[44px] flex items-center justify-center"
               aria-label="Toggle mobile menu"
             >
               {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
