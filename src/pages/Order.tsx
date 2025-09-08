@@ -123,10 +123,42 @@ const Order = () => {
       });
       return;
     }
+
+    // Validate required fields
+    if (!customerInfo.name || !customerInfo.phone || !customerInfo.deliveryOption) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields (Name, Phone, Delivery Option).",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate delivery address if delivery is selected
+    if (customerInfo.deliveryOption === 'delivery' && !customerInfo.address) {
+      toast({
+        title: "Missing Delivery Address",
+        description: "Please provide a delivery address.",
+        variant: "destructive",
+      });
+      return;
+    }
     
     setIsSubmitting(true);
     
     try {
+      // Debug logging
+      console.log('Order submission data:', {
+        user_id: user.id,
+        customer_name: customerInfo.name,
+        customer_phone: customerInfo.phone,
+        delivery_option: customerInfo.deliveryOption,
+        delivery_address: customerInfo.deliveryOption === 'delivery' ? customerInfo.address : null,
+        special_notes: customerInfo.notes || null,
+        order_items: items,
+        total_amount: total,
+      });
+
       const { error } = await supabase
         .from('orders')
         .insert({

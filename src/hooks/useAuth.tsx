@@ -174,17 +174,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     try {
-      await supabase.auth.signOut();
-      toast({
-        title: "Signed out",
-        description: "You have been signed out successfully.",
-      });
+      setLoading(true);
+      const { error } = await supabase.auth.signOut();
+      
+      if (error) {
+        console.error('Sign out error:', error);
+        toast({
+          variant: "destructive",
+          title: "Sign Out Error",
+          description: error.message || "Failed to sign out. Please try again.",
+        });
+      } else {
+        // Clear local state
+        setUser(null);
+        setSession(null);
+        setProfile(null);
+        setIsAdmin(false);
+        
+        toast({
+          title: "Signed out",
+          description: "You have been signed out successfully.",
+        });
+      }
     } catch (error) {
+      console.error('Unexpected sign out error:', error);
       toast({
         variant: "destructive",
         title: "Error",
         description: "Failed to sign out. Please try again.",
       });
+    } finally {
+      setLoading(false);
     }
   };
 
