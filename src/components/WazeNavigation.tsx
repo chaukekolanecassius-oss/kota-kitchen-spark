@@ -56,26 +56,16 @@ export const WazeNavigation = ({
           window.open(wazeWebUrl, '_system');
         }
       } else {
-        // PC/Web: Enhanced options for desktop users
+        // PC/Web: Force web version of Waze
         const wazeWebUrl = `https://waze.com/ul?q=${encodedAddress}&navigate=yes`;
-        const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodedAddress}`;
         
-        // Primary: Open Waze Web
-        const wazeWindow = window.open(wazeWebUrl, '_blank', 'noopener,noreferrer,width=1200,height=800');
+        // Open Waze web directly in new tab
+        window.open(wazeWebUrl, '_blank', 'noopener,noreferrer');
         
-        // If Waze doesn't open, provide Google Maps as backup
-        if (!wazeWindow) {
-          window.open(googleMapsUrl, '_blank', 'noopener,noreferrer');
-          toast({
-            title: "Navigation Opened",
-            description: "Opened Google Maps as backup navigation.",
-          });
-        } else {
-          toast({
-            title: "Waze Navigation",
-            description: "Opened Waze web navigation in new window. For best experience, install Waze desktop app.",
-          });
-        }
+        toast({
+          title: "Waze Navigation",
+          description: "Opened Waze web navigation in new tab.",
+        });
         
         return; // Skip the general success message
       }
