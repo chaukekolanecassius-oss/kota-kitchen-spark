@@ -117,17 +117,22 @@ const Navbar = () => {
         </div>
 
         {/* Mobile Navigation */}
-        <div className="md:hidden flex items-center justify-between px-4 py-3 min-h-[60px] w-full">
-          <h1 className="text-white font-bold text-lg">Kota Kings</h1>
-          <div className="flex items-center space-x-3">
+        <div className="md:hidden flex items-center justify-between px-3 py-2 min-h-[60px] w-full">
+          <h1 className="text-white font-bold text-lg flex-shrink-0">Kota Kings</h1>
+          <div className="flex items-center gap-2 flex-shrink-0">
             <ThemeToggle />
             
             {/* Mobile Auth Dropdown - Only show if user is logged in */}
             {!loading && user && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="!text-white hover:bg-white/20 p-2 min-h-[44px] min-w-[44px]">
-                    <User className="h-5 w-5" />
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="!text-white hover:bg-white/20 !bg-transparent p-2 min-h-[40px] min-w-[40px] border-0"
+                    style={{ color: 'white !important' }}
+                  >
+                    <User className="h-4 w-4" style={{ color: 'white !important' }} />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="bg-background border border-border z-50">
@@ -164,10 +169,14 @@ const Navbar = () => {
               variant="ghost"
               size="icon"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="!text-white hover:bg-white/20 h-[44px] w-[44px] flex items-center justify-center !bg-transparent"
+              className="!text-white hover:bg-white/20 !bg-transparent min-h-[40px] min-w-[40px] flex items-center justify-center border-0 p-2"
+              style={{ color: 'white !important', backgroundColor: 'transparent !important' }}
               aria-label="Toggle mobile menu"
             >
-              {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              {mobileMenuOpen ? 
+                <X className="h-5 w-5" style={{ color: 'white !important' }} /> : 
+                <Menu className="h-5 w-5" style={{ color: 'white !important' }} />
+              }
             </Button>
           </div>
         </div>
