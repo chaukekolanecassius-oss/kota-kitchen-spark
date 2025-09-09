@@ -119,20 +119,20 @@ const Navbar = () => {
 
         {/* Mobile Navigation */}
         <div className="md:hidden flex items-center justify-between px-3 py-2 min-h-[60px] w-full relative z-50">
-          {/* Hamburger Menu - Left side */}
-          <div className="relative z-50 min-w-[44px] min-h-[44px] flex items-center justify-center">
+          {/* Hamburger Menu - ALWAYS on the left, regardless of auth status */}
+          <div className="relative z-50 min-w-[44px] min-h-[44px] flex items-center justify-center flex-shrink-0">
             <AnimatedHamburger 
               isOpen={mobileMenuOpen}
               onToggle={() => setMobileMenuOpen(!mobileMenuOpen)}
             />
           </div>
           
-          {/* Right side controls */}
-          <div className="flex items-center gap-1 flex-shrink-0 relative">
-            <ThemeToggle />
-            
-            {/* Mobile Auth Dropdown - Only show if user is logged in */}
-            {!loading && user && (
+          {/* Right side controls - only show when logged in */}
+          {!loading && user && (
+            <div className="flex items-center gap-1 flex-shrink-0 relative">
+              <ThemeToggle />
+              
+              {/* Mobile Auth Dropdown */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button 
@@ -171,8 +171,15 @@ const Navbar = () => {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-            )}
-          </div>
+            </div>
+          )}
+          
+          {/* Show theme toggle only when not logged in */}
+          {!loading && !user && (
+            <div className="flex items-center">
+              <ThemeToggle />
+            </div>
+          )}
         </div>
 
         {/* Mobile Menu Dropdown */}
