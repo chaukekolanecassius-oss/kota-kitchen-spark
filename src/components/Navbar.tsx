@@ -119,7 +119,15 @@ const Navbar = () => {
 
         {/* Mobile Navigation */}
         <div className="md:hidden flex items-center justify-between px-3 py-2 min-h-[60px] w-full relative z-50">
-          <h1 className="text-white font-bold text-lg flex-shrink-0">Kota Kings</h1>
+          {/* Hamburger Menu - Left side */}
+          <div className="relative z-50 min-w-[44px] min-h-[44px] flex items-center justify-center">
+            <AnimatedHamburger 
+              isOpen={mobileMenuOpen}
+              onToggle={() => setMobileMenuOpen(!mobileMenuOpen)}
+            />
+          </div>
+          
+          {/* Right side controls */}
           <div className="flex items-center gap-1 flex-shrink-0 relative">
             <ThemeToggle />
             
@@ -164,14 +172,6 @@ const Navbar = () => {
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
-            
-            {/* Animated Hamburger Menu - ALWAYS visible on mobile with forced styling */}
-            <div className="relative z-50 min-w-[44px] min-h-[44px] flex items-center justify-center ml-1">
-              <AnimatedHamburger 
-                isOpen={mobileMenuOpen}
-                onToggle={() => setMobileMenuOpen(!mobileMenuOpen)}
-              />
-            </div>
           </div>
         </div>
 
