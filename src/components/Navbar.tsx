@@ -243,9 +243,9 @@ const Navbar = () => {
         )}
       </nav>
       
-      {/* Display Name - Fixed position on the left like cart */}
+      {/* Display Name - Positioned below navbar on mobile, left side on desktop */}
       {!loading && user && (
-        <div className="fixed top-3 left-3 md:top-4 md:left-4 z-50">
+        <div className="fixed top-16 left-3 md:top-4 md:left-4 z-40">
           <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-2 border border-white/20">
             <div className="text-white text-sm font-medium">
               Welcome, {profile?.full_name || user.email?.split('@')[0]}
