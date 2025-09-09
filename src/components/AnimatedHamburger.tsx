@@ -7,8 +7,8 @@ interface AnimatedHamburgerProps {
 
 const AnimatedHamburger: React.FC<AnimatedHamburgerProps> = ({ isOpen, onToggle }) => {
   return (
-    <div className="hamburger-wrapper">
-      <label className="cursor-pointer block">
+    <div className="hamburger-wrapper relative z-50 block visible opacity-100 md:hidden">
+      <label className="cursor-pointer block relative">
         <input 
           type="checkbox" 
           className="hidden"
@@ -17,9 +17,10 @@ const AnimatedHamburger: React.FC<AnimatedHamburgerProps> = ({ isOpen, onToggle 
         />
         <svg 
           viewBox="0 0 32 32" 
-          className={`h-10 w-10 transition-transform duration-600 ${isOpen ? 'rotate-[-45deg]' : ''}`}
+          className={`h-10 w-10 transition-transform duration-600 ${isOpen ? 'rotate-[-45deg]' : ''} block visible opacity-100`}
           style={{ 
             transitionTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)',
+            zIndex: 50
           }}
         >
           <path 

@@ -118,9 +118,9 @@ const Navbar = () => {
         </div>
 
         {/* Mobile Navigation */}
-        <div className="md:hidden flex items-center justify-between px-3 py-2 min-h-[60px] w-full">
+        <div className="md:hidden flex items-center justify-between px-3 py-2 min-h-[60px] w-full relative z-50">
           <h1 className="text-white font-bold text-lg flex-shrink-0">Kota Kings</h1>
-          <div className="flex items-center gap-2 flex-shrink-0">
+          <div className="flex items-center gap-1 flex-shrink-0 relative">
             <ThemeToggle />
             
             {/* Mobile Auth Dropdown - Only show if user is logged in */}
@@ -130,13 +130,13 @@ const Navbar = () => {
                   <Button 
                     variant="ghost" 
                     size="sm" 
-                    className="!text-white hover:bg-white/20 !bg-transparent p-2 min-h-[40px] min-w-[40px] border-0"
+                    className="!text-white hover:bg-white/20 !bg-transparent p-2 min-h-[40px] min-w-[40px] border-0 relative z-50"
                     style={{ color: 'white !important' }}
                   >
                     <User className="h-4 w-4" style={{ color: 'white !important' }} />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="bg-background border border-border z-50">
+                <DropdownMenuContent align="end" className="bg-background border border-border z-[60]">
                   {isAdmin && (
                     <>
                       <DropdownMenuItem asChild>
@@ -165,11 +165,13 @@ const Navbar = () => {
               </DropdownMenu>
             )}
             
-            {/* Animated Hamburger Menu - Always visible on mobile */}
-            <AnimatedHamburger 
-              isOpen={mobileMenuOpen}
-              onToggle={() => setMobileMenuOpen(!mobileMenuOpen)}
-            />
+            {/* Animated Hamburger Menu - ALWAYS visible on mobile with forced styling */}
+            <div className="relative z-50 min-w-[44px] min-h-[44px] flex items-center justify-center ml-1">
+              <AnimatedHamburger 
+                isOpen={mobileMenuOpen}
+                onToggle={() => setMobileMenuOpen(!mobileMenuOpen)}
+              />
+            </div>
           </div>
         </div>
 
