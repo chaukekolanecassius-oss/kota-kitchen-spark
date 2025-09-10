@@ -80,6 +80,10 @@ const Order = () => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Calculate delivery fee and final total
+  const deliveryFee = customerInfo.deliveryOption === 'delivery' ? 15 : 0;
+  const finalTotal = total + deliveryFee;
+
   // Redirect to auth if not logged in
   useEffect(() => {
     if (!loading && !user) {
@@ -169,7 +173,7 @@ const Order = () => {
           delivery_address: customerInfo.deliveryOption === 'delivery' ? customerInfo.address : null,
           special_notes: customerInfo.notes || null,
           order_items: items as any,
-          total_amount: total,
+          total_amount: finalTotal,
         });
 
       if (error) {
@@ -287,9 +291,22 @@ const Order = () => {
                       </div>
                     ))}
                     <Separator />
-                    <div className="flex justify-between items-center font-bold text-lg md:text-xl">
-                      <span>Total:</span>
-                      <span className="text-kota-red">R{total.toFixed(2)}</span>
+                    <div className="space-y-2">
+                      <div className="flex justify-between items-center">
+                        <span>Subtotal:</span>
+                        <span>R{total.toFixed(2)}</span>
+                      </div>
+                      {customerInfo.deliveryOption === 'delivery' && (
+                        <div className="flex justify-between items-center">
+                          <span>Delivery Fee:</span>
+                          <span>R{deliveryFee.toFixed(2)}</span>
+                        </div>
+                      )}
+                      <Separator />
+                      <div className="flex justify-between items-center font-bold text-lg md:text-xl">
+                        <span>Total:</span>
+                        <span className="text-kota-red">R{finalTotal.toFixed(2)}</span>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -305,7 +322,7 @@ const Order = () => {
                 <form onSubmit={handleSubmitOrder} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="name">Your Name</Label>
+                      <Label htmlFor="name">Your Name *</Label>
                       <Input
                         id="name"
                         value={customerInfo.name}
@@ -316,7 +333,7 @@ const Order = () => {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="phone">Phone Number</Label>
+                      <Label htmlFor="phone">Phone Number *</Label>
                       <Input
                         id="phone"
                         type="tel"
@@ -329,7 +346,7 @@ const Order = () => {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="delivery">Delivery Option</Label>
+                    <Label htmlFor="delivery">Delivery Option *</Label>
                     <Select
                       value={customerInfo.deliveryOption}
                       onValueChange={(value) => setCustomerInfo({ ...customerInfo, deliveryOption: value })}
@@ -346,7 +363,7 @@ const Order = () => {
                   </div>
                   {customerInfo.deliveryOption === "delivery" && (
                     <div className="space-y-2">
-                      <Label htmlFor="address">Delivery Address</Label>
+                      <Label htmlFor="address">Delivery Address * (R15 delivery fee)</Label>
                       <Textarea
                         id="address"
                         value={customerInfo.address}
