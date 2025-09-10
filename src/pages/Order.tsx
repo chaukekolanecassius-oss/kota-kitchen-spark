@@ -84,6 +84,12 @@ const Order = () => {
   const deliveryFee = customerInfo.deliveryOption === 'delivery' ? 15 : 0;
   const finalTotal = total + deliveryFee;
 
+  // Check if all required fields are filled
+  const isFormValid = customerInfo.name.trim() !== '' && 
+                     customerInfo.phone.trim() !== '' && 
+                     customerInfo.deliveryOption !== '' &&
+                     (customerInfo.deliveryOption !== 'delivery' || customerInfo.address.trim() !== '');
+
   // Redirect to auth if not logged in
   useEffect(() => {
     if (!loading && !user) {
@@ -389,7 +395,7 @@ const Order = () => {
                   <div className="flex justify-center pt-4">
                     <AnimatedOrderButton
                       onClick={() => handleSubmitOrder({ preventDefault: () => {} } as React.FormEvent)}
-                      disabled={items.length === 0 || isSubmitting}
+                      disabled={items.length === 0 || isSubmitting || !isFormValid}
                     />
                   </div>
                 </form>
