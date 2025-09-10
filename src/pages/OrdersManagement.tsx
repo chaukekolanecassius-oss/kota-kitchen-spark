@@ -25,6 +25,7 @@ import {
 import { toast } from '@/hooks/use-toast';
 import WazeNavigation from '@/components/WazeNavigation';
 import WazeMapDisplay from '@/components/WazeMapDisplay';
+import { DebugAuthInfo } from '@/components/DebugAuthInfo';
 
 interface OrderItem {
   id: number;
@@ -70,15 +71,29 @@ const OrdersManagement = () => {
 
   // ALL useEffect hooks must also be at the top
   useEffect(() => {
-    if (isAdmin) {
+    console.log('Auth state changed:', { user: !!user, isAdmin, authLoading });
+    if (!authLoading && user && isAdmin) {
       fetchOrders();
     }
-  }, [isAdmin]);
+  }, [user, isAdmin, authLoading]);
 
   // CONDITIONAL LOGIC AND EARLY RETURNS COME AFTER ALL HOOKS
   
+  // Show loading while checking auth
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
+          <p className="text-muted-foreground">Checking authentication...</p>
+        </div>
+      </div>
+    );
+  }
+  
   // Redirect if not authenticated or not admin
-  if (!authLoading && (!user || !isAdmin)) {
+  if (!user || !isAdmin) {
+    console.log('Redirecting to auth:', { user: !!user, isAdmin });
     return <Navigate to="/auth" replace />;
   }
 
@@ -86,13 +101,19 @@ const OrdersManagement = () => {
     try {
       setLoading(true);
       
+      console.log('Fetching orders...', { user: !!user, isAdmin });
+      
       const { data: ordersData, error } = await supabase
         .from('orders')
         .select('*')
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
+      if (error) {
+        console.error('Orders fetch error:', error);
+        throw error;
+      }
 
+      console.log('Orders fetched successfully:', ordersData?.length || 0);
       setOrders((ordersData || []) as unknown as Order[]);
     } catch (error) {
       console.error('Error fetching orders:', error);
@@ -202,7 +223,8 @@ const OrdersManagement = () => {
 
   const stats = getOrderStats();
 
-  if (authLoading || loading) {
+  // Show loading while fetching orders
+  if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
@@ -240,36 +262,39 @@ const OrdersManagement = () => {
       </div>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+        {/* Debug Info - only shows in development */}
+        <DebugAuthInfo />
+        
         {/* Stats Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
           <Card>
-            <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-foreground">{stats.total}</div>
-              <div className="text-sm text-muted-foreground">Total Orders</div>
+            <CardContent className="p-3 md:p-4 text-center">
+              <div className="text-xl md:text-2xl font-bold text-foreground">{stats.total}</div>
+              <div className="text-xs md:text-sm text-muted-foreground">Total Orders</div>
             </CardContent>
           </Card>
           <Card>
-            <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-yellow-600">{stats.pending}</div>
-              <div className="text-sm text-muted-foreground">Pending</div>
+            <CardContent className="p-3 md:p-4 text-center">
+              <div className="text-xl md:text-2xl font-bold text-yellow-600">{stats.pending}</div>
+              <div className="text-xs md:text-sm text-muted-foreground">Pending</div>
             </CardContent>
           </Card>
           <Card>
-            <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-orange-600">{stats.preparing}</div>
-              <div className="text-sm text-muted-foreground">Preparing</div>
+            <CardContent className="p-3 md:p-4 text-center">
+              <div className="text-xl md:text-2xl font-bold text-orange-600">{stats.preparing}</div>
+              <div className="text-xs md:text-sm text-muted-foreground">Preparing</div>
             </CardContent>
           </Card>
           <Card>
-            <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-green-600">{stats.ready}</div>
-              <div className="text-sm text-muted-foreground">Ready</div>
+            <CardContent className="p-3 md:p-4 text-center">
+              <div className="text-xl md:text-2xl font-bold text-green-600">{stats.ready}</div>
+              <div className="text-xs md:text-sm text-muted-foreground">Ready</div>
             </CardContent>
           </Card>
           <Card>
-            <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-gray-600">{stats.completed}</div>
-              <div className="text-sm text-muted-foreground">Completed</div>
+            <CardContent className="p-3 md:p-4 text-center">
+              <div className="text-xl md:text-2xl font-bold text-gray-600">{stats.completed}</div>
+              <div className="text-xs md:text-sm text-muted-foreground">Completed</div>
             </CardContent>
           </Card>
         </div>
@@ -317,8 +342,11 @@ const OrdersManagement = () => {
             <Card>
               <CardContent className="p-8 text-center">
                 <Package className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                <p className="text-muted-foreground">
+                <p className="text-muted-foreground mb-2">
                   {selectedStatus === 'all' ? 'No orders found.' : `No ${selectedStatus} orders found.`}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Total orders in database: {orders.length} | Admin status: {isAdmin ? 'Yes' : 'No'}
                 </p>
               </CardContent>
             </Card>
@@ -353,10 +381,10 @@ const OrdersManagement = () => {
                     </div>
                   </CardHeader>
                   
-                  <CardContent className="space-y-6">
-                    <div className="grid md:grid-cols-2 gap-6">
-                      {/* Customer Info */}
-                      <div className="space-y-4">
+                   <CardContent className="space-y-4 md:space-y-6">
+                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+                       {/* Customer Info */}
+                       <div className="space-y-3 md:space-y-4">
                         <h4 className="font-medium text-foreground">Customer Information</h4>
                         <div className="space-y-3">
                           <div className="flex items-center gap-2">
@@ -400,25 +428,25 @@ const OrdersManagement = () => {
                         )}
                       </div>
 
-                      {/* Order Items */}
-                      <div className="space-y-4">
-                        <h4 className="font-medium text-foreground">Order Items</h4>
-                        <ScrollArea className="h-48 border rounded-lg">
-                          <div className="p-4 space-y-3">
-                            {order.order_items.map((item, index) => (
+                       {/* Order Items */}
+                       <div className="space-y-3 md:space-y-4">
+                         <h4 className="font-medium text-foreground">Order Items</h4>
+                         <ScrollArea className="h-32 md:h-48 border rounded-lg">
+                           <div className="p-3 md:p-4 space-y-2 md:space-y-3">
+                             {order.order_items.map((item, index) => (
                               <div key={`${item.id}-${index}`} className="flex items-center gap-3">
-                                <img 
-                                  src={item.image} 
-                                  alt={item.name}
-                                  className="w-10 h-10 object-cover rounded"
-                                />
-                                <div className="flex-1 min-w-0">
-                                  <p className="text-sm font-medium truncate">{item.name}</p>
-                                  <p className="text-xs text-muted-foreground">
-                                    R{item.price} × {item.quantity}
-                                  </p>
-                                </div>
-                                <span className="text-sm font-medium">
+                                 <img 
+                                   src={item.image} 
+                                   alt={item.name}
+                                   className="w-8 h-8 md:w-10 md:h-10 object-cover rounded"
+                                 />
+                                 <div className="flex-1 min-w-0">
+                                   <p className="text-xs md:text-sm font-medium truncate">{item.name}</p>
+                                   <p className="text-xs text-muted-foreground">
+                                     R{item.price} × {item.quantity}
+                                   </p>
+                                 </div>
+                                 <span className="text-xs md:text-sm font-medium">
                                   R{(item.price * item.quantity).toFixed(2)}
                                 </span>
                               </div>
@@ -430,18 +458,18 @@ const OrdersManagement = () => {
 
                     <Separator />
 
-                    {/* Status Update and Delete */}
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <span className="text-sm font-medium">Update Status:</span>
-                        <Select 
-                          value={order.status} 
-                          onValueChange={(newStatus) => updateOrderStatus(order.id, newStatus as Order['status'])}
-                          disabled={updatingStatus.has(order.id) || deletingOrder.has(order.id)}
-                        >
-                          <SelectTrigger className="w-40">
-                            <SelectValue />
-                          </SelectTrigger>
+                     {/* Status Update and Delete */}
+                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-0">
+                       <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                         <span className="text-sm font-medium">Update Status:</span>
+                         <Select 
+                           value={order.status} 
+                           onValueChange={(newStatus) => updateOrderStatus(order.id, newStatus as Order['status'])}
+                           disabled={updatingStatus.has(order.id) || deletingOrder.has(order.id)}
+                         >
+                           <SelectTrigger className="w-full sm:w-40">
+                             <SelectValue />
+                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="pending">Pending</SelectItem>
                             <SelectItem value="confirmed">Confirmed</SelectItem>
@@ -455,12 +483,12 @@ const OrdersManagement = () => {
                           <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                         )}
                       </div>
-                      
-                      <div className="flex items-center gap-3">
-                        <p className="text-xs text-muted-foreground">
-                          Last updated: {new Date(order.updated_at).toLocaleString()}
-                        </p>
-                        <Button
+                       
+                       <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                         <p className="text-xs text-muted-foreground">
+                           Last updated: {new Date(order.updated_at).toLocaleString()}
+                         </p>
+                         <Button
                           variant="destructive"
                           size="sm"
                           onClick={() => deleteOrder(order.id)}
