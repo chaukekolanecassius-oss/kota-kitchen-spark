@@ -19,7 +19,8 @@ import {
   Phone,
   User,
   MapPin,
-  Navigation
+  Navigation,
+  Trash2
 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import WazeNavigation from '@/components/WazeNavigation';
@@ -64,6 +65,7 @@ const OrdersManagement = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingStatus, setUpdatingStatus] = useState<Set<string>>(new Set());
+  const [deletingOrder, setDeletingOrder] = useState<Set<string>>(new Set());
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
 
   // ALL useEffect hooks must also be at the top
@@ -138,6 +140,44 @@ const OrdersManagement = () => {
       });
     } finally {
       setUpdatingStatus(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(orderId);
+        return newSet;
+      });
+    }
+  };
+
+  const deleteOrder = async (orderId: string) => {
+    if (!confirm('Are you sure you want to delete this order? This action cannot be undone.')) {
+      return;
+    }
+
+    try {
+      setDeletingOrder(prev => new Set(prev).add(orderId));
+
+      const { error } = await supabase
+        .from('orders')
+        .delete()
+        .eq('id', orderId);
+
+      if (error) throw error;
+
+      setOrders(prev => prev.filter(order => order.id !== orderId));
+
+      toast({
+        title: "Order Deleted",
+        description: "The order has been successfully deleted.",
+      });
+
+    } catch (error) {
+      console.error('Error deleting order:', error);
+      toast({
+        title: "Delete Failed",
+        description: "Failed to delete order. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setDeletingOrder(prev => {
         const newSet = new Set(prev);
         newSet.delete(orderId);
         return newSet;
@@ -390,14 +430,14 @@ const OrdersManagement = () => {
 
                     <Separator />
 
-                    {/* Status Update */}
+                    {/* Status Update and Delete */}
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <span className="text-sm font-medium">Update Status:</span>
                         <Select 
                           value={order.status} 
                           onValueChange={(newStatus) => updateOrderStatus(order.id, newStatus as Order['status'])}
-                          disabled={updatingStatus.has(order.id)}
+                          disabled={updatingStatus.has(order.id) || deletingOrder.has(order.id)}
                         >
                           <SelectTrigger className="w-40">
                             <SelectValue />
@@ -415,9 +455,26 @@ const OrdersManagement = () => {
                           <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                         )}
                       </div>
-                      <p className="text-xs text-muted-foreground">
-                        Last updated: {new Date(order.updated_at).toLocaleString()}
-                      </p>
+                      
+                      <div className="flex items-center gap-3">
+                        <p className="text-xs text-muted-foreground">
+                          Last updated: {new Date(order.updated_at).toLocaleString()}
+                        </p>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => deleteOrder(order.id)}
+                          disabled={deletingOrder.has(order.id) || updatingStatus.has(order.id)}
+                          className="h-8"
+                        >
+                          {deletingOrder.has(order.id) ? (
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-3 w-3" />
+                          )}
+                          <span className="sr-only">Delete order</span>
+                        </Button>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
