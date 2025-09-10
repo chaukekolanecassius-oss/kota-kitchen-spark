@@ -108,9 +108,7 @@ const Index = () => {
               </Button>
             </Link>
             <Link to="/contact" className="w-full sm:w-auto">
-              <Button size="lg" variant="outline" className="border-2 border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-kota-red px-6 md:px-8 py-4 md:py-6 text-base md:text-lg w-full sm:w-auto min-h-[48px]">
-                Contact Us
-              </Button>
+              
             </Link>
           </div>
         </div>
