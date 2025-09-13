@@ -194,12 +194,7 @@ const OrdersManagement = () => {
 
       if (error) throw error;
 
-      setOrders(prev => prev.map(order => 
-        order.id === orderId 
-          ? { ...order, status: newStatus, updated_at: new Date().toISOString() }
-          : order
-      ));
-
+      // Don't update local state - let real-time listener handle it
       toast({
         title: "Status Updated",
         description: `Order status updated to ${statusConfig[newStatus].label}.`,
