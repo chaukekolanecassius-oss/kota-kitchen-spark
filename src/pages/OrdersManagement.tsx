@@ -72,10 +72,56 @@ const OrdersManagement = () => {
   // ALL useEffect hooks must also be at the top
   useEffect(() => {
     console.log('Auth state changed:', { user: !!user, isAdmin, authLoading });
-    if (!authLoading && user && isAdmin) {
+    if (!authLoading && user) {
       fetchOrders();
     }
   }, [user, isAdmin, authLoading]);
+
+  // Add realtime subscription for order updates
+  useEffect(() => {
+    if (!user) return;
+
+    const channel = supabase
+      .channel('orders-realtime')
+      .on(
+        'postgres_changes',
+        {
+          event: '*', // Listen to all changes (INSERT, UPDATE, DELETE)
+          schema: 'public',
+          table: 'orders',
+        },
+        (payload) => {
+          console.log('Realtime order update:', payload);
+          
+          if (payload.eventType === 'INSERT') {
+            const newOrder = payload.new as Order;
+            // Only add if user is admin or it's their own order
+            if (isAdmin || newOrder.user_id === user.id) {
+              setOrders(prev => [newOrder, ...prev]);
+            }
+          } else if (payload.eventType === 'UPDATE') {
+            const updatedOrder = payload.new as Order;
+            // Only update if user is admin or it's their own order
+            if (isAdmin || updatedOrder.user_id === user.id) {
+              setOrders(prev => prev.map(order => 
+                order.id === updatedOrder.id ? updatedOrder : order
+              ));
+            }
+          } else if (payload.eventType === 'DELETE') {
+            const deletedOrder = payload.old as Order;
+            // Only remove if user is admin or it was their own order
+            if (isAdmin || deletedOrder.user_id === user.id) {
+              setOrders(prev => prev.filter(order => order.id !== deletedOrder.id));
+            }
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user, isAdmin]);
 
   // CONDITIONAL LOGIC AND EARLY RETURNS COME AFTER ALL HOOKS
   
@@ -91,8 +137,8 @@ const OrdersManagement = () => {
     );
   }
   
-  // Redirect if not authenticated or not admin
-  if (!user || !isAdmin) {
+  // Redirect if not authenticated
+  if (!user) {
     console.log('Redirecting to auth:', { user: !!user, isAdmin });
     return <Navigate to="/auth" replace />;
   }
@@ -103,10 +149,17 @@ const OrdersManagement = () => {
       
       console.log('Fetching orders...', { user: !!user, isAdmin });
       
-      const { data: ordersData, error } = await supabase
+      let query = supabase
         .from('orders')
         .select('*')
         .order('created_at', { ascending: false });
+
+      // If not admin, only fetch user's own orders
+      if (!isAdmin) {
+        query = query.eq('user_id', user?.id);
+      }
+
+      const { data: ordersData, error } = await query;
 
       if (error) {
         console.error('Orders fetch error:', error);
@@ -243,10 +296,10 @@ const OrdersManagement = () => {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-white">
-                Orders Management
+                {isAdmin ? 'Orders Management' : 'My Orders'}
               </h1>
               <p className="text-white/90 mt-1">
-                Manage customer orders and delivery navigation
+                {isAdmin ? 'Manage customer orders and delivery navigation' : 'Track your order status and history'}
               </p>
             </div>
             <Button 
@@ -299,19 +352,21 @@ const OrdersManagement = () => {
           </Card>
         </div>
 
-        {/* Live Map Display */}
-        <WazeMapDisplay 
-          deliveryLocations={filteredOrders
-            .filter(order => order.delivery_option === 'delivery' && order.delivery_address)
-            .map(order => ({
-              id: order.id,
-              address: order.delivery_address!,
-              customerName: order.customer_name,
-              status: order.status,
-              orderId: order.id
-            }))}
-          className="mb-6"
-        />
+        {/* Live Map Display - Only show for admin */}
+        {isAdmin && (
+          <WazeMapDisplay 
+            deliveryLocations={filteredOrders
+              .filter(order => order.delivery_option === 'delivery' && order.delivery_address)
+              .map(order => ({
+                id: order.id,
+                address: order.delivery_address!,
+                customerName: order.customer_name,
+                status: order.status,
+                orderId: order.id
+              }))}
+            className="mb-6"
+          />
+        )}
 
         {/* Filter */}
         <Card className="mb-6">
@@ -402,8 +457,8 @@ const OrdersManagement = () => {
                           </div>
                         </div>
 
-                        {/* Waze Navigation - Only for delivery orders */}
-                        {order.delivery_option === 'delivery' && order.delivery_address && (
+                        {/* Waze Navigation - Only for delivery orders and admin users */}
+                        {isAdmin && order.delivery_option === 'delivery' && order.delivery_address && (
                           <div className="space-y-2">
                             <h5 className="font-medium text-foreground flex items-center gap-2">
                               <Navigation className="h-4 w-4" />
@@ -458,52 +513,83 @@ const OrdersManagement = () => {
 
                     <Separator />
 
-                     {/* Status Update and Delete */}
-                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-0">
-                       <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-                         <span className="text-sm font-medium">Update Status:</span>
-                         <Select 
-                           value={order.status} 
-                           onValueChange={(newStatus) => updateOrderStatus(order.id, newStatus as Order['status'])}
-                           disabled={updatingStatus.has(order.id) || deletingOrder.has(order.id)}
-                         >
-                           <SelectTrigger className="w-full sm:w-40">
-                             <SelectValue />
-                           </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="pending">Pending</SelectItem>
-                            <SelectItem value="confirmed">Confirmed</SelectItem>
-                            <SelectItem value="preparing">Preparing</SelectItem>
-                            <SelectItem value="ready">Ready</SelectItem>
-                            <SelectItem value="completed">Completed</SelectItem>
-                            <SelectItem value="cancelled">Cancelled</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        {updatingStatus.has(order.id) && (
-                          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                        )}
+                     {/* Admin Controls or Customer Info */}
+                     {isAdmin ? (
+                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-0">
+                         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                           <span className="text-sm font-medium">Update Status:</span>
+                           <Select 
+                             value={order.status} 
+                             onValueChange={(newStatus) => updateOrderStatus(order.id, newStatus as Order['status'])}
+                             disabled={updatingStatus.has(order.id) || deletingOrder.has(order.id)}
+                           >
+                             <SelectTrigger className="w-full sm:w-40">
+                               <SelectValue />
+                             </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="pending">Pending</SelectItem>
+                              <SelectItem value="confirmed">Confirmed</SelectItem>
+                              <SelectItem value="preparing">Preparing</SelectItem>
+                              <SelectItem value="ready">Ready</SelectItem>
+                              <SelectItem value="completed">Completed</SelectItem>
+                              <SelectItem value="cancelled">Cancelled</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          {updatingStatus.has(order.id) && (
+                            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                          )}
+                        </div>
+                         
+                         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                           <p className="text-xs text-muted-foreground">
+                             Last updated: {new Date(order.updated_at).toLocaleString()}
+                           </p>
+                           <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => deleteOrder(order.id)}
+                            disabled={deletingOrder.has(order.id) || updatingStatus.has(order.id)}
+                            className="h-8"
+                          >
+                            {deletingOrder.has(order.id) ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <Trash2 className="h-3 w-3" />
+                            )}
+                            <span className="sr-only">Delete order</span>
+                          </Button>
+                        </div>
                       </div>
-                       
-                       <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-                         <p className="text-xs text-muted-foreground">
+                     ) : (
+                       <div className="text-center py-2">
+                         <p className="text-sm text-muted-foreground">
+                           Order placed on {new Date(order.created_at).toLocaleDateString()} at {new Date(order.created_at).toLocaleTimeString()}
+                         </p>
+                         <p className="text-xs text-muted-foreground mt-1">
                            Last updated: {new Date(order.updated_at).toLocaleString()}
                          </p>
-                         <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => deleteOrder(order.id)}
-                          disabled={deletingOrder.has(order.id) || updatingStatus.has(order.id)}
-                          className="h-8"
-                        >
-                          {deletingOrder.has(order.id) ? (
-                            <Loader2 className="h-3 w-3 animate-spin" />
-                          ) : (
-                            <Trash2 className="h-3 w-3" />
-                          )}
-                          <span className="sr-only">Delete order</span>
-                        </Button>
-                      </div>
-                    </div>
+                         {order.status === 'pending' && (
+                           <p className="text-xs text-muted-foreground mt-2">
+                             We'll call you shortly to confirm your order details.
+                           </p>
+                         )}
+                         {order.status === 'ready' && order.delivery_option === 'pickup' && (
+                           <p className="text-sm font-medium text-green-600 mt-2">
+                             Your order is ready for pickup! 🎉
+                           </p>
+                         )}
+                         {order.status === 'ready' && order.delivery_option === 'delivery' && (
+                           <p className="text-sm font-medium text-green-600 mt-2">
+                             Your order is out for delivery! 🚗
+                           </p>
+                         )}
+                         {order.status === 'completed' && (
+                           <p className="text-sm font-medium text-gray-600 mt-2">
+                             Thank you for your order! Hope you enjoyed it! ⭐
+                           </p>
+                         )}
+                       </div>
+                     )}
                   </CardContent>
                 </Card>
               );
