@@ -3,139 +3,30 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Badge } from "@/components/ui/badge";
 import AnimatedCartButton from "@/components/AnimatedCartButton";
 import { useCart } from "@/context/CartContext";
-import kota1 from "/lovable-uploads/0f77c19b-35a6-4f03-ba01-5e87c60cbe75.png";
-import kota2 from "/lovable-uploads/728d15b5-056a-413e-81f6-e66b9780aa76.png";
-import kota3 from "/lovable-uploads/044f69d2-b4bb-4676-8dd1-09b2e44f3939.png";
-import kota4 from "/lovable-uploads/3c0ff9b5-9d4f-433d-8fc1-a32863a3aebc.png";
-import kota5 from "/lovable-uploads/75477f21-0908-4b9b-822f-09a7f4e243ca.png";
-import loadedChips1 from "/lovable-uploads/ae018fa4-7f1e-465c-9a1c-974cefd33c94.png";
-import loadedChips2 from "/lovable-uploads/fc82b585-6616-4060-b4d9-fc3314adf172.png";
-import loadedChips3 from "/lovable-uploads/d57998d3-ebf8-4235-b5c9-0020fd145051.png";
-import loadedChips4 from "/lovable-uploads/a8710750-47da-4617-822d-ca2e797a139e.png";
-import loadedChips5 from "/lovable-uploads/7b560bc3-854e-4f18-aff3-96d67b88c9f9.png";
-import coldDrinks from "/lovable-uploads/648d828e-e447-42f9-85ff-7d2808d4e705.png";
-import vetkoek1 from "/lovable-uploads/728a6097-f08f-4f6f-b252-19788a5adc6f.png";
-import vetkoek2 from "/lovable-uploads/1eab2415-77f8-407f-9679-8c38fedb7e1a.png";
-import vetkoek3 from "/lovable-uploads/a9509adc-1a4a-4373-bf14-589034765a9f.png";
+import loadedKotaBoard from "@/assets/loaded-kota-board.jpg";
+import gourmetLoadedKota from "@/assets/gourmet-loaded-kota.jpg";
+import classicKotaChips from "@/assets/classic-kota-chips.jpg";
 const menuItems = [{
   id: 1,
-  name: "Gourmet Kota Tower",
-  description: "Premium kota with bacon, cheese, lettuce, and special sauce - served with a refreshing drink",
-  price: 45,
-  image: kota1,
+  name: "Loaded Kota Board Special",
+  description: "Premium loaded kota with Russian sausage, chips, cheese, and signature sauces on a wooden board",
+  price: 65,
+  image: loadedKotaBoard,
   category: "Premium"
-}, {
-  id: 9,
-  name: "Ultimate Bacon Kota",
-  description: "Massive kota loaded with crispy bacon, cheese, eggs, and all the fixings",
-  price: 55,
-  image: kota2,
-  category: "Premium"
-}, {
-  id: 10,
-  name: "Deluxe Kota Special",
-  description: "Artisan kota with premium fillings, cheese, and gourmet sauces",
-  price: 40,
-  image: kota3,
-  category: "Main"
-}, {
-  id: 11,
-  name: "Triple Stack Kota",
-  description: "Triple-layer kota with multiple patties, cheese, and all the classics",
-  price: 60,
-  image: kota4,
-  category: "Premium"
-}, {
-  id: 12,
-  name: "Classic Loaded Kota",
-  description: "Traditional kota with bacon, chips, cheese, lettuce, and signature sauces",
-  price: 35,
-  image: kota5,
-  category: "Main"
 }, {
   id: 2,
-  name: "Small Loaded Slap Chips",
-  description: "Golden crispy chips loaded with cheese, mayo, and tomato sauce",
-  price: 18,
-  image: loadedChips1,
-  category: "Sides"
-}, {
-  id: 5,
-  name: "Medium Loaded Slap Chips",
-  description: "Perfect portion of loaded chips with cheese and sauces",
-  price: 22,
-  image: loadedChips2,
-  category: "Sides"
-}, {
-  id: 6,
-  name: "Large Loaded Slap Chips",
-  description: "Generous portion of crispy chips with cheese, mayo, and tomato sauce",
-  price: 28,
-  image: loadedChips3,
-  category: "Sides"
-}, {
-  id: 7,
-  name: "Extra Large Loaded Chips",
-  description: "Massive serving of loaded chips perfect for sharing",
-  price: 35,
-  image: loadedChips4,
-  category: "Sides"
-}, {
-  id: 8,
-  name: "Ultimate Loaded Chips",
-  description: "The ultimate loaded chips experience with all the toppings",
-  price: 40,
-  image: loadedChips5,
-  category: "Sides"
+  name: "Gourmet Loaded Kota",
+  description: "Artisan kota loaded with premium fillings, melted cheese, fresh vegetables, and gourmet sauces",
+  price: 55,
+  image: gourmetLoadedKota,
+  category: "Premium"
 }, {
   id: 3,
-  name: "Ice Cold Coca-Cola",
-  description: "Refreshing Coca-Cola to complement your meal - 440ml",
-  price: 12,
-  image: coldDrinks,
-  category: "Drinks"
-}, {
-  id: 15,
-  name: "Orange Fanta",
-  description: "Zesty orange Fanta for a citrus kick - 440ml",
-  price: 12,
-  image: coldDrinks,
-  category: "Drinks"
-}, {
-  id: 16,
-  name: "Sprite",
-  description: "Crisp and refreshing lemon-lime Sprite - 440ml",
-  price: 12,
-  image: coldDrinks,
-  category: "Drinks"
-}, {
-  id: 17,
-  name: "Creme Soda",
-  description: "Sweet and creamy green Creme Soda - 440ml",
-  price: 12,
-  image: coldDrinks,
-  category: "Drinks"
-}, {
-  id: 4,
-  name: "Fresh Golden Vetkoek",
-  description: "Traditional fried bread, soft and fluffy - perfect on its own or filled",
-  price: 15,
-  image: vetkoek1,
-  category: "Traditional"
-}, {
-  id: 13,
-  name: "Crispy Vetkoek Basket",
-  description: "Perfectly crispy vetkoek served in a basket - ideal for sharing",
-  price: 25,
-  image: vetkoek2,
-  category: "Traditional"
-}, {
-  id: 14,
-  name: "Premium Vetkoek Platter",
-  description: "Selection of freshly made vetkoek on a serving platter",
-  price: 35,
-  image: vetkoek3,
-  category: "Traditional"
+  name: "Classic Kota & Chips",
+  description: "Traditional kota cut into quarters with a side of golden chips - perfect for sharing",
+  price: 45,
+  image: classicKotaChips,
+  category: "Main"
 }];
 const Menu = () => {
   const {
