@@ -153,11 +153,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           title: "Sign up failed",
           description: error.message,
         });
-      } else {
-        toast({
-          title: "Account created",
-          description: "Please check your email to verify your account.",
-        });
       }
       
       return { error };
