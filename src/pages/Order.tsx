@@ -15,6 +15,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import AnimatedOrderButton from "@/components/AnimatedOrderButton";
 import AnimatedDeleteButton from "@/components/AnimatedDeleteButton";
+import LiveLocationPicker from "@/components/LiveLocationPicker";
 import kota1 from "/lovable-uploads/0f77c19b-35a6-4f03-ba01-5e87c60cbe75.png";
 import kota2 from "/lovable-uploads/728d15b5-056a-413e-81f6-e66b9780aa76.png";
 import kota3 from "/lovable-uploads/044f69d2-b4bb-4676-8dd1-09b2e44f3939.png";
@@ -77,6 +78,10 @@ const Order = () => {
     deliveryOption: "",
     address: "",
     notes: "",
+    liveLocation: null as {
+      coordinates: { lat: number; lng: number };
+      isLiveLocation: boolean;
+    } | null,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -88,7 +93,9 @@ const Order = () => {
   const isFormValid = customerInfo.name.trim() !== '' && 
                      customerInfo.phone.trim() !== '' && 
                      customerInfo.deliveryOption !== '' &&
-                     (customerInfo.deliveryOption !== 'delivery' || customerInfo.address.trim() !== '');
+                     (customerInfo.deliveryOption !== 'delivery' || 
+                      customerInfo.address.trim() !== '' || 
+                      customerInfo.liveLocation?.isLiveLocation === true);
 
   // Redirect to auth if not logged in
   useEffect(() => {
@@ -144,11 +151,13 @@ const Order = () => {
       return;
     }
 
-    // Validate delivery address if delivery is selected
-    if (customerInfo.deliveryOption === 'delivery' && !customerInfo.address) {
+    // Validate delivery address or live location if delivery is selected
+    if (customerInfo.deliveryOption === 'delivery' && 
+        !customerInfo.address && 
+        !customerInfo.liveLocation?.isLiveLocation) {
       toast({
-        title: "Missing Delivery Address",
-        description: "Please provide a delivery address.",
+        title: "Missing Delivery Information",
+        description: "Please provide a delivery address or use live location.",
         variant: "destructive",
       });
       return;
@@ -157,16 +166,25 @@ const Order = () => {
     setIsSubmitting(true);
     
     try {
+      // Prepare delivery data
+      const deliveryData = customerInfo.deliveryOption === 'delivery' ? {
+        address: customerInfo.address || 'Live Location',
+        coordinates: customerInfo.liveLocation?.coordinates || null,
+        isLiveLocation: customerInfo.liveLocation?.isLiveLocation || false,
+      } : null;
+
       // Debug logging
       console.log('Order submission data:', {
         user_id: user.id,
         customer_name: customerInfo.name,
         customer_phone: customerInfo.phone,
         delivery_option: customerInfo.deliveryOption,
-        delivery_address: customerInfo.deliveryOption === 'delivery' ? customerInfo.address : null,
+        delivery_address: deliveryData?.address,
+        delivery_coordinates: deliveryData?.coordinates,
+        live_location: deliveryData?.isLiveLocation,
         special_notes: customerInfo.notes || null,
         order_items: items,
-        total_amount: total,
+        total_amount: finalTotal,
       });
 
       const { error } = await supabase
@@ -176,7 +194,9 @@ const Order = () => {
           customer_name: customerInfo.name,
           customer_phone: customerInfo.phone,
           delivery_option: customerInfo.deliveryOption,
-          delivery_address: customerInfo.deliveryOption === 'delivery' ? customerInfo.address : null,
+          delivery_address: deliveryData?.address || null,
+          delivery_coordinates: deliveryData?.coordinates || null,
+          live_location: deliveryData?.isLiveLocation || false,
           special_notes: customerInfo.notes || null,
           order_items: items as any,
           total_amount: finalTotal,
@@ -199,7 +219,14 @@ const Order = () => {
       
       // Reset form and cart
       clearCart();
-      setCustomerInfo({ name: "", phone: "", deliveryOption: "", address: "", notes: "" });
+      setCustomerInfo({ 
+        name: "", 
+        phone: "", 
+        deliveryOption: "", 
+        address: "", 
+        notes: "",
+        liveLocation: null 
+      });
       
     } catch (error) {
       console.error('Unexpected error:', error);
@@ -368,17 +395,44 @@ const Order = () => {
                     </Select>
                   </div>
                   {customerInfo.deliveryOption === "delivery" && (
-                    <div className="space-y-2">
-                      <Label htmlFor="address">Delivery Address * (R15 delivery fee)</Label>
-                      <Textarea
-                        id="address"
-                        value={customerInfo.address}
-                        onChange={(e) => setCustomerInfo({ ...customerInfo, address: e.target.value })}
-                        placeholder="Enter your full delivery address"
-                        rows={2}
-                        className="min-h-[88px] resize-none"
-                        required={customerInfo.deliveryOption === "delivery"}
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="address">Delivery Address (R15 delivery fee)</Label>
+                        <p className="text-xs text-muted-foreground">
+                          Choose between manual address entry or live location tracking
+                        </p>
+                      </div>
+                      
+                      {/* Live Location Picker */}
+                      <LiveLocationPicker
+                        currentAddress={customerInfo.address}
+                        onLocationUpdate={(location) => {
+                          setCustomerInfo({
+                            ...customerInfo,
+                            address: location.address,
+                            liveLocation: location.isLiveLocation ? {
+                              coordinates: location.coordinates,
+                              isLiveLocation: location.isLiveLocation,
+                            } : null,
+                          });
+                        }}
                       />
+                      
+                      {/* Manual Address Entry (only show if not using live location) */}
+                      {!customerInfo.liveLocation?.isLiveLocation && (
+                        <div className="space-y-2">
+                          <Label htmlFor="address">Or enter address manually</Label>
+                          <Textarea
+                            id="address"
+                            value={customerInfo.address}
+                            onChange={(e) => setCustomerInfo({ ...customerInfo, address: e.target.value })}
+                            placeholder="Enter your full delivery address"
+                            rows={2}
+                            className="min-h-[88px] resize-none"
+                            required={customerInfo.deliveryOption === "delivery" && !customerInfo.liveLocation?.isLiveLocation}
+                          />
+                        </div>
+                      )}
                     </div>
                   )}
                   <div className="space-y-2">
