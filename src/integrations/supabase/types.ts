@@ -20,8 +20,10 @@ export type Database = {
           customer_name: string
           customer_phone: string
           delivery_address: string | null
+          delivery_coordinates: Json | null
           delivery_option: string
           id: string
+          live_location: boolean | null
           order_items: Json
           special_notes: string | null
           status: string
@@ -34,8 +36,10 @@ export type Database = {
           customer_name: string
           customer_phone: string
           delivery_address?: string | null
+          delivery_coordinates?: Json | null
           delivery_option: string
           id?: string
+          live_location?: boolean | null
           order_items: Json
           special_notes?: string | null
           status?: string
@@ -48,8 +52,10 @@ export type Database = {
           customer_name?: string
           customer_phone?: string
           delivery_address?: string | null
+          delivery_coordinates?: Json | null
           delivery_option?: string
           id?: string
+          live_location?: boolean | null
           order_items?: Json
           special_notes?: string | null
           status?: string
