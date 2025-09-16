@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { MapPin, Crosshair, CheckCircle, AlertCircle } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { LocationMap } from "./LocationMap";
 
 interface LiveLocationPickerProps {
   onLocationUpdate: (location: {
@@ -230,7 +231,7 @@ export const LiveLocationPicker = ({
             </div>
           </div>
 
-          {/* Location Display */}
+          {/* Location Status */}
           {liveLocationData && (
             <div className="mt-3 p-3 bg-muted/50 rounded-lg border">
               <div className="flex items-start gap-2">
@@ -251,6 +252,15 @@ export const LiveLocationPicker = ({
           )}
         </CardContent>
       </Card>
+
+      {/* Map Display */}
+      {liveLocationData && (
+        <LocationMap
+          coordinates={liveLocationData.coordinates}
+          address={currentAddress}
+          isLiveLocation={true}
+        />
+      )}
 
       {/* Info Card */}
       {!liveLocationData && (
