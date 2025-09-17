@@ -31,14 +31,15 @@ export const LocationMap = ({
   useEffect(() => {
     if (!mapRef.current || !coordinates.lat || !coordinates.lng) return;
 
-    // Create iframe with embedded Google Maps
+    // Create iframe with OpenStreetMap (no API key required)
     const iframe = document.createElement('iframe');
-    iframe.src = `https://www.google.com/maps/embed/v1/place?key=AIzaSyA0s1a7phLN0iaD6-UE7m4qP-z21pH0eSc&q=${coordinates.lat},${coordinates.lng}&zoom=16`;
+    iframe.src = `https://www.openstreetmap.org/export/embed.html?bbox=${coordinates.lng-0.01},${coordinates.lat-0.01},${coordinates.lng+0.01},${coordinates.lat+0.01}&layer=mapnik&marker=${coordinates.lat},${coordinates.lng}`;
     iframe.width = '100%';
     iframe.height = '300';
     iframe.style.border = '0';
     iframe.style.borderRadius = '8px';
     iframe.loading = 'lazy';
+    iframe.title = 'Location Map';
     
     // Clear previous map and add new one
     mapRef.current.innerHTML = '';
