@@ -24,6 +24,18 @@ export const LocationMap = ({
   const [gettingLocation, setGettingLocation] = useState(false);
   const { isAdmin } = useAuth();
 
+  // Normalize destination strings by stripping labels and extracting coordinates
+  const sanitizeDestination = (input?: string) => {
+    const raw = (input || '').trim();
+    // If coordinates are present anywhere, normalize to "lat,lng"
+    const coordMatch = raw.match(/([-+]?\d{1,3}\.\d+)[,\s]+([-+]?\d{1,3}\.\d+)/);
+    if (coordMatch) {
+      return `${coordMatch[1]},${coordMatch[2]}`;
+    }
+    // Remove common labels like "Live Location:", "Delivery Location:", etc.
+    return raw.replace(/^(live|delivery|customer)?\s*location\s*:\s*/i, '').trim();
+  };
+
   const getUserLocation = async () => {
     setGettingLocation(true);
     try {
@@ -77,26 +89,20 @@ export const LocationMap = ({
   };
 
   const updateMapWithRoute = () => {
-    if (!mapRef.current || !userLocation) return;
+    if (!mapRef.current) return;
 
-    // Use Google Maps Directions with address for better routing
+    const dest = sanitizeDestination(address) || `${coordinates.lat},${coordinates.lng}`;
+
+    // Public Google Maps embed without API key using saddr/daddr
     const iframe = document.createElement('iframe');
-    const destination = address || `${coordinates.lat},${coordinates.lng}`;
-    iframe.src = `https://www.google.com/maps/embed/v1/directions?key=AIzaSyDummyKey&origin=current+location&destination=${encodeURIComponent(destination)}&mode=driving`;
-    
-    // Fallback to direct Maps URL if embed doesn't work
-    if (!iframe.src.includes('current+location')) {
-      const directionsUrl = `https://www.google.com/maps/dir/?api=1&origin=${userLocation.lat},${userLocation.lng}&destination=${encodeURIComponent(destination)}`;
-      iframe.src = directionsUrl;
-    }
-    
+    iframe.src = `https://www.google.com/maps?saddr=Current+Location&daddr=${encodeURIComponent(dest)}&output=embed`;
     iframe.width = '100%';
     iframe.height = '300';
     iframe.style.border = '0';
     iframe.style.borderRadius = '8px';
     iframe.loading = 'lazy';
     iframe.title = 'Route Map';
-    
+
     // Clear previous map and add route map
     mapRef.current.innerHTML = '';
     mapRef.current.appendChild(iframe);
@@ -113,22 +119,20 @@ export const LocationMap = ({
       });
       return;
     }
-    const destination = address || `${coordinates.lat},${coordinates.lng}`;
-    const url = `https://www.google.com/maps/dir/current+location/${encodeURIComponent(destination)}`;
+    const destination = sanitizeDestination(address) || `${coordinates.lat},${coordinates.lng}`;
+    const url = `https://www.google.com/maps/dir/?api=1&origin=My+Location&destination=${encodeURIComponent(destination)}&travelmode=driving`;
     window.open(url, '_blank');
   };
 
   const openInGoogleMaps = () => {
-    const destination = address || `${coordinates.lat},${coordinates.lng}`;
-    const url = `https://www.google.com/maps/search/${encodeURIComponent(destination)}`;
+    const destination = sanitizeDestination(address) || `${coordinates.lat},${coordinates.lng}`;
+    const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(destination)}`;
     window.open(url, '_blank');
   };
 
   const openInWaze = () => {
-    const destination = address || `${coordinates.lat},${coordinates.lng}`;
-    const url = address 
-      ? `https://waze.com/ul?q=${encodeURIComponent(destination)}&navigate=yes`
-      : `https://waze.com/ul?ll=${coordinates.lat},${coordinates.lng}&navigate=yes`;
+    const destination = sanitizeDestination(address) || `${coordinates.lat},${coordinates.lng}`;
+    const url = `https://waze.com/ul?q=${encodeURIComponent(destination)}&navigate=yes`;
     window.open(url, '_blank');
   };
 
