@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { MapPin, ExternalLink } from "lucide-react";
+import { MapPin, ExternalLink, Navigation } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/hooks/use-toast";
 
 interface LocationMapProps {
   coordinates: { lat: number; lng: number };
@@ -17,6 +18,92 @@ export const LocationMap = ({
   className = "" 
 }: LocationMapProps) => {
   const mapRef = useRef<HTMLDivElement>(null);
+  const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [showingRoute, setShowingRoute] = useState(false);
+  const [gettingLocation, setGettingLocation] = useState(false);
+
+  const getUserLocation = async () => {
+    setGettingLocation(true);
+    try {
+      if (!navigator.geolocation) {
+        toast({
+          title: "Location not supported",
+          description: "Your browser doesn't support location services",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 60000
+        });
+      });
+
+      const userLoc = {
+        lat: position.coords.latitude,
+        lng: position.coords.longitude
+      };
+      setUserLocation(userLoc);
+      
+      toast({
+        title: "Location found",
+        description: "Ready to show route to customer"
+      });
+    } catch (error) {
+      toast({
+        title: "Location error",
+        description: "Could not get your current location",
+        variant: "destructive"
+      });
+    } finally {
+      setGettingLocation(false);
+    }
+  };
+
+  const showRoute = () => {
+    if (!userLocation) {
+      getUserLocation();
+      return;
+    }
+    setShowingRoute(true);
+    updateMapWithRoute();
+  };
+
+  const updateMapWithRoute = () => {
+    if (!mapRef.current || !userLocation) return;
+
+    // Use Google Maps Directions URL (opens in same frame but works without API key)
+    const iframe = document.createElement('iframe');
+    const origin = `${userLocation.lat},${userLocation.lng}`;
+    const destination = `${coordinates.lat},${coordinates.lng}`;
+    iframe.src = `https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d15282225.79979123!2d${coordinates.lng}!3d${coordinates.lat}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e0!4m5!1s${origin}!3m2!1d${userLocation.lat}!2d${userLocation.lng}!4m5!1s${destination}!3m2!1d${coordinates.lat}!2d${coordinates.lng}!5e0!3m2!1sen!2s!4v1000000000000!5m2!1sen!2s`;
+    iframe.width = '100%';
+    iframe.height = '300';
+    iframe.style.border = '0';
+    iframe.style.borderRadius = '8px';
+    iframe.loading = 'lazy';
+    iframe.title = 'Route Map';
+    
+    // Clear previous map and add route map
+    mapRef.current.innerHTML = '';
+    mapRef.current.appendChild(iframe);
+  };
+
+  const openInGoogleMapsRoute = () => {
+    if (!userLocation) {
+      toast({
+        title: "Location needed",
+        description: "Get your location first to show route",
+        variant: "destructive"
+      });
+      return;
+    }
+    const url = `https://www.google.com/maps/dir/${userLocation.lat},${userLocation.lng}/${coordinates.lat},${coordinates.lng}`;
+    window.open(url, '_blank');
+  };
 
   const openInGoogleMaps = () => {
     const url = `https://www.google.com/maps?q=${coordinates.lat},${coordinates.lng}`;
@@ -77,6 +164,16 @@ export const LocationMap = ({
 
             {/* Navigation buttons */}
             <div className="flex gap-1">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={showRoute}
+                disabled={gettingLocation}
+                className="text-xs bg-green-50 text-green-600 border-green-200 hover:bg-green-100"
+              >
+                <Navigation className="h-3 w-3 mr-1" />
+                {gettingLocation ? 'Getting...' : showingRoute ? 'Route' : 'Route'}
+              </Button>
               <Button
                 size="sm"
                 variant="outline"
