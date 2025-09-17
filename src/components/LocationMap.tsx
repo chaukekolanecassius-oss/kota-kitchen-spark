@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { MapPin, ExternalLink, Navigation } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 
 interface LocationMapProps {
   coordinates: { lat: number; lng: number };
@@ -21,6 +22,7 @@ export const LocationMap = ({
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [showingRoute, setShowingRoute] = useState(false);
   const [gettingLocation, setGettingLocation] = useState(false);
+  const { isAdmin } = useAuth();
 
   const getUserLocation = async () => {
     setGettingLocation(true);
@@ -50,7 +52,9 @@ export const LocationMap = ({
       
       toast({
         title: "Location found",
-        description: "Ready to show route to customer"
+        description: isAdmin 
+          ? "Ready to show route to customer" 
+          : "Ready to show route to destination"
       });
     } catch (error) {
       toast({
@@ -96,7 +100,9 @@ export const LocationMap = ({
     if (!userLocation) {
       toast({
         title: "Location needed",
-        description: "Get your location first to show route",
+        description: isAdmin 
+          ? "Get your location first to show route to customer"
+          : "Get your location first to show route",
         variant: "destructive"
       });
       return;
@@ -151,7 +157,10 @@ export const LocationMap = ({
               </div>
               <div>
                 <h4 className="font-medium text-sm">
-                  {isLiveLocation ? 'Live Customer Location' : 'Delivery Location'}
+                  {isLiveLocation 
+                    ? (isAdmin ? 'Live Customer Location' : 'Your Live Location')
+                    : (isAdmin ? 'Customer Delivery Location' : 'Delivery Location')
+                  }
                 </h4>
                 {isLiveLocation && (
                   <div className="flex items-center gap-1">
