@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Heart, Clock, MapPin, Star } from "lucide-react";
 import AnimatedGlowButton from "@/components/AnimatedGlowButton";
 import { useAuth } from "@/hooks/useAuth";
-import heroImage from "/lovable-uploads/3a17847e-013f-4215-97ba-813f0cca7c52.png";
+import heroImage from "@/assets/hero-kota.webp";
 const Index = () => {
   const {
     user,
