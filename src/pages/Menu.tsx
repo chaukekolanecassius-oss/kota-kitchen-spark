@@ -9,6 +9,12 @@ import monsterKota from "@/assets/monster-kota.jpg";
 import ultimateStack from "@/assets/ultimate-stack.jpg";
 import bunnyTower from "@/assets/bunny-tower.jpg";
 import tripleDecker from "@/assets/triple-decker.jpg";
+import loadedRussianChips from "@/assets/loaded-russian-chips.jpg";
+import meatLoverChips from "@/assets/meat-lover-chips.jpg";
+import baconLoadedChips from "@/assets/bacon-loaded-chips.jpg";
+import supremeLoadedChips from "@/assets/supreme-loaded-chips.jpg";
+import signatureKotaSpecial from "@/assets/signature-kota-special.jpg";
+import saucyLoadedChips from "@/assets/saucy-loaded-chips.jpg";
 
 const menuItems = [{
   id: 1,
@@ -52,6 +58,48 @@ const menuItems = [{
   price: 82,
   image: tripleDecker,
   category: "Premium"
+}, {
+  id: 7,
+  name: "Loaded Russian Chips",
+  description: "Golden crispy chips loaded with sliced Russian sausage, tangy sauce, and fresh herbs",
+  price: 45,
+  image: loadedRussianChips,
+  category: "Chips"
+}, {
+  id: 8,
+  name: "Meat Lover's Chips",
+  description: "Crispy chips topped with mixed grilled meats, peppers, onions, and savory sauce",
+  price: 52,
+  image: meatLoverChips,
+  category: "Chips"
+}, {
+  id: 9,
+  name: "Bacon Loaded Chips",
+  description: "Fresh cut chips generously topped with crispy bacon pieces and special sauce",
+  price: 48,
+  image: baconLoadedChips,
+  category: "Chips"
+}, {
+  id: 10,
+  name: "Supreme Loaded Chips",
+  description: "The ultimate chips experience with multiple meat toppings, cheese, and gourmet sauces",
+  price: 58,
+  image: supremeLoadedChips,
+  category: "Chips"
+}, {
+  id: 11,
+  name: "Signature Kota Special",
+  description: "Classic kota filled with premium ingredients, served with crispy chips and signature sauce",
+  price: 65,
+  image: signatureKotaSpecial,
+  category: "Main"
+}, {
+  id: 12,
+  name: "Saucy Loaded Chips",
+  description: "Perfectly seasoned chips drizzled with tangy tomato sauce and creamy mayo",
+  price: 42,
+  image: saucyLoadedChips,
+  category: "Chips"
 }];
 const Menu = () => {
   const {
