@@ -3,30 +3,55 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Badge } from "@/components/ui/badge";
 import AnimatedCartButton from "@/components/AnimatedCartButton";
 import { useCart } from "@/context/CartContext";
-import loadedKotaBoard from "@/assets/loaded-kota-board.jpg";
-import gourmetLoadedKota from "@/assets/gourmet-loaded-kota.jpg";
-import classicKotaChips from "@/assets/classic-kota-chips.jpg";
+import spatloSpecial from "@/assets/spatlo-special.jpg";
+import loadedBeast from "@/assets/loaded-beast.jpg";
+import monsterKota from "@/assets/monster-kota.jpg";
+import ultimateStack from "@/assets/ultimate-stack.jpg";
+import bunnyTower from "@/assets/bunny-tower.jpg";
+import tripleDecker from "@/assets/triple-decker.jpg";
+
 const menuItems = [{
   id: 1,
-  name: "Loaded Kota Board Special",
-  description: "Premium loaded kota with Russian sausage, chips, cheese, and signature sauces on a wooden board",
-  price: 65,
-  image: loadedKotaBoard,
-  category: "Premium"
+  name: "The Spatlo Special",
+  description: "Our signature tower of indulgence - loaded with Russian sausage, crispy chips, melted cheese, fresh lettuce, and premium sauces",
+  price: 89,
+  image: spatloSpecial,
+  category: "Signature"
 }, {
   id: 2,
-  name: "Gourmet Loaded Kota",
-  description: "Artisan kota loaded with premium fillings, melted cheese, fresh vegetables, and gourmet sauces",
-  price: 55,
-  image: gourmetLoadedKota,
+  name: "The Loaded Beast",
+  description: "A monster creation with layers of beef patty, crispy bacon, melted cheese, golden chips, and special sauce",
+  price: 79,
+  image: loadedBeast,
   category: "Premium"
 }, {
   id: 3,
-  name: "Classic Kota & Chips",
-  description: "Traditional kota cut into quarters with a side of golden chips - perfect for sharing",
-  price: 45,
-  image: classicKotaChips,
-  category: "Main"
+  name: "Monster Kota Burger",
+  description: "Towering beef burger with Russian sausage, chips, cheese, and all the fixings - a true beast of a meal",
+  price: 75,
+  image: monsterKota,
+  category: "Premium"
+}, {
+  id: 4,
+  name: "Ultimate Stack",
+  description: "Multi-layered masterpiece with beef, chicken, bacon, cheese, fresh veggies, and signature sauces",
+  price: 85,
+  image: ultimateStack,
+  category: "Premium"
+}, {
+  id: 5,
+  name: "Bunny Chow Tower",
+  description: "Elevated bunny chow experience with curry-filled bread, topped with crispy elements and fresh garnish",
+  price: 69,
+  image: bunnyTower,
+  category: "Specialty"
+}, {
+  id: 6,
+  name: "Triple Decker Supreme",
+  description: "Three layers of pure indulgence with multiple meats, cheese, crispy chips, and gourmet toppings",
+  price: 82,
+  image: tripleDecker,
+  category: "Premium"
 }];
 const Menu = () => {
   const {
