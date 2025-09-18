@@ -31,7 +31,7 @@ const Index = () => {
         <div className="relative h-full w-full min-h-screen">
           {/* Background Image */}
           <div className="absolute inset-0">
-            <img src={heroImage} alt="Delicious Kota Sandwich" className="w-full h-full object-cover" />
+            <img src={heroImage} alt="Delicious Kota Sandwich" className="w-full h-full object-cover" fetchPriority="high" />
             <div className="absolute inset-0 bg-black/40"></div>
           </div>
           
