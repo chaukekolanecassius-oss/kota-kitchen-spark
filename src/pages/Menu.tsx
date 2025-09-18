@@ -25,42 +25,42 @@ const menuItems = [{
   id: 1,
   name: "The Spatlo Special",
   description: "Our signature tower of indulgence - loaded with Russian sausage, crispy chips, melted cheese, fresh lettuce, and premium sauces",
-  price: 89,
+  price: 40,
   image: spatloSpecial,
   category: "Signature"
 }, {
   id: 2,
   name: "The Loaded Beast",
   description: "A monster creation with layers of beef patty, crispy bacon, melted cheese, golden chips, and special sauce",
-  price: 79,
+  price: 35,
   image: loadedBeast,
   category: "Premium"
 }, {
   id: 3,
   name: "Monster Kota Burger",
   description: "Towering beef burger with Russian sausage, chips, cheese, and all the fixings - a true beast of a meal",
-  price: 75,
+  price: 30,
   image: monsterKota,
   category: "Premium"
 }, {
   id: 4,
   name: "Ultimate Stack",
   description: "Multi-layered masterpiece with beef, chicken, bacon, cheese, fresh veggies, and signature sauces",
-  price: 85,
+  price: 50,
   image: ultimateStack,
   category: "Premium"
 }, {
   id: 5,
   name: "Bunny Chow Tower",
   description: "Elevated bunny chow experience with curry-filled bread, topped with crispy elements and fresh garnish",
-  price: 69,
+  price: 65,
   image: bunnyTower,
   category: "Specialty"
 }, {
   id: 6,
   name: "Triple Decker Supreme",
   description: "Three layers of pure indulgence with multiple meats, cheese, crispy chips, and gourmet toppings",
-  price: 82,
+  price: 25,
   image: tripleDecker,
   category: "Premium"
 }, {
@@ -81,21 +81,21 @@ const menuItems = [{
   id: 9,
   name: "Bacon Loaded Chips",
   description: "Fresh cut chips generously topped with crispy bacon pieces and special sauce",
-  price: 48,
+  price: 35,
   image: baconLoadedChips,
   category: "Chips"
 }, {
   id: 10,
   name: "Supreme Loaded Chips",
   description: "The ultimate chips experience with multiple meat toppings, cheese, and gourmet sauces",
-  price: 58,
+  price: 49,
   image: supremeLoadedChips,
   category: "Chips"
 }, {
   id: 11,
   name: "Signature Kota Special",
   description: "Classic kota filled with premium ingredients, served with crispy chips and signature sauce",
-  price: 65,
+  price: 25,
   image: signatureKotaSpecial,
   category: "Main"
 }, {
