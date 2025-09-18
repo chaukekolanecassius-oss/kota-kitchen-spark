@@ -76,25 +76,30 @@ const Menu = () => {
       {/* Menu Grid */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 md:py-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
-          {menuItems.map(item => <Card key={item.id} className="overflow-hidden hover:shadow-xl transition-all duration-300 group">
+          {menuItems.map(item => <Card key={item.id} className="overflow-hidden hover:shadow-xl transition-all duration-300 group bg-card/95 backdrop-blur-sm border-2 border-border/50">
               <CardHeader className="p-0">
-                <div className="aspect-square overflow-hidden">
-                  <img src={item.image} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                <div className="aspect-square overflow-hidden bg-muted/30">
+                  <img 
+                    src={item.image} 
+                    alt={item.name} 
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 filter brightness-110 contrast-110 saturate-110" 
+                    loading="lazy"
+                  />
                 </div>
               </CardHeader>
-              <CardContent className="p-4 md:p-6">
-                <div className="flex items-start justify-between mb-2 gap-2">
-                  <CardTitle className="text-base md:text-lg leading-tight flex-1">{item.name}</CardTitle>
-                  <Badge variant="secondary" className="text-xs shrink-0">{item.category}</Badge>
+              <CardContent className="p-4 md:p-6 bg-background/95">
+                <div className="flex items-start justify-between mb-3 gap-2">
+                  <CardTitle className="text-base md:text-lg leading-tight flex-1 font-semibold text-foreground">{item.name}</CardTitle>
+                  <Badge variant="secondary" className="text-xs shrink-0 font-medium">{item.category}</Badge>
                 </div>
-                <p className="text-muted-foreground text-xs md:text-sm mb-3 md:mb-4 line-clamp-2">
+                <p className="text-muted-foreground text-sm md:text-base mb-4 line-clamp-3 leading-relaxed">
                   {item.description}
                 </p>
                 <div className="text-xl md:text-2xl font-bold text-kota-red">
                   R{item.price}
                 </div>
               </CardContent>
-              <CardFooter className="p-4 md:p-6 pt-0 flex justify-center">
+              <CardFooter className="p-4 md:p-6 pt-0 flex justify-center bg-background/95">
                 <AnimatedCartButton onClick={() => handleAddToCart(item)} />
               </CardFooter>
             </Card>)}
