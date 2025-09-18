@@ -15,6 +15,11 @@ import baconLoadedChips from "@/assets/bacon-loaded-chips.jpg";
 import supremeLoadedChips from "@/assets/supreme-loaded-chips.jpg";
 import signatureKotaSpecial from "@/assets/signature-kota-special.jpg";
 import saucyLoadedChips from "@/assets/saucy-loaded-chips.jpg";
+import cappyOrangeJuice from "@/assets/cappy-orange-juice.jpg";
+import fantaOrange from "@/assets/fanta-orange.jpg";
+import pepsiCola from "@/assets/pepsi-cola.jpg";
+import spriteLemonLime from "@/assets/sprite-lemon-lime.webp";
+import cocaCola from "@/assets/coca-cola.jpg";
 
 const menuItems = [{
   id: 1,
@@ -100,6 +105,41 @@ const menuItems = [{
   price: 42,
   image: saucyLoadedChips,
   category: "Chips"
+}, {
+  id: 13,
+  name: "Cappy Orange Juice",
+  description: "100% fruit juice blend with orange, apple, grape and pear - refreshing and natural",
+  price: 18,
+  image: cappyOrangeJuice,
+  category: "Beverages"
+}, {
+  id: 14,
+  name: "Fanta Orange",
+  description: "Classic sparkling orange flavoured drink - bubbly and refreshing",
+  price: 15,
+  image: fantaOrange,
+  category: "Beverages"
+}, {
+  id: 15,
+  name: "Pepsi Cola",
+  description: "Original cola taste with that distinctive Pepsi flavour - bold and refreshing",
+  price: 15,
+  image: pepsiCola,
+  category: "Beverages"
+}, {
+  id: 16,
+  name: "Sprite Lemon Lime",
+  description: "Low kilojoule lemon lime flavoured sparkling drink - crisp and refreshing",
+  price: 15,
+  image: spriteLemonLime,
+  category: "Beverages"
+}, {
+  id: 17,
+  name: "Coca-Cola",
+  description: "The original taste of Coca-Cola - classic, refreshing and timeless",
+  price: 15,
+  image: cocaCola,
+  category: "Beverages"
 }];
 const Menu = () => {
   const {
