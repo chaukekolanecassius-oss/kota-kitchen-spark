@@ -2,10 +2,11 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import AnimatedGlowButton from "@/components/AnimatedGlowButton";
 import AnimatedHeart from "@/components/AnimatedHeart";
 import AnimatedClock from "@/components/AnimatedClock";
+import AnimatedLocationPin from "@/components/AnimatedLocationPin";
 import { useAuth } from "@/hooks/useAuth";
 import heroImage from "@/assets/hero-kota.webp";
 const Index = () => {
@@ -23,7 +24,7 @@ const Index = () => {
     title: "Fresh & Fast",
     description: "Quick service without compromising on taste and quality"
   }, {
-    icon: <MapPin className="h-6 w-6" />,
+    icon: <AnimatedLocationPin className="h-6 w-6" />,
     title: "Local Favorite",
     description: "Proudly serving our township community with authentic flavors"
   }];

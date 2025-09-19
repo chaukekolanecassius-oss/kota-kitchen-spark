@@ -1,0 +1,109 @@
+.location-pin-container {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: inline-block;
+}
+
+.pin-box {
+  width: 24px;
+  height: 18px;
+  display: block;
+  margin: auto;
+  background: none;
+  animation: pin-updown 1s ease 0.2s infinite;
+  z-index: 99;
+  position: relative;
+}
+
+.pin-circle {
+  position: relative;
+  background-color: hsl(var(--kota-red));
+  width: 16px;
+  height: 16px;
+  margin: auto;
+  padding: 0;
+  top: 2px;
+  border-radius: 50%;
+}
+
+.pin-inner {
+  position: relative;
+  background-color: hsl(var(--background));
+  width: 6px;
+  height: 6px;
+  margin: auto;
+  padding: 0;
+  top: 5px;
+  border-radius: 50%;
+  z-index: 3;
+}
+
+.pin-highlight {
+  position: relative;
+  width: 15px;
+  height: 16px;
+  margin: auto;
+  padding: 0;
+  z-index: 3;
+  top: -6px;
+  left: 0.2px;
+  border-radius: 50%;
+  border-top: hsl(var(--kota-yellow)) 2px solid;
+  transform: rotate(30deg);
+}
+
+.pin-square {
+  position: relative;
+  background-color: hsl(var(--kota-red));
+  width: 8px;
+  height: 8px;
+  margin: auto;
+  padding: 0;
+  bottom: 1px;
+  transform: rotate(-45deg);
+  z-index: 2;
+  border-bottom-left-radius: 2px;
+}
+
+.pin-shadow {
+  position: absolute;
+  background-color: hsl(var(--foreground));
+  width: 14px;
+  height: 3px;
+  border-radius: 50%;
+  margin: auto;
+  padding: 0;
+  top: 16px;
+  left: 5px;
+  opacity: 0.20;
+  z-index: 0;
+  animation: pin-shadow 1s ease 0.2s infinite;
+}
+
+@keyframes pin-updown {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(2px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+@keyframes pin-shadow {
+  0% {
+    transform: scale(1);
+    opacity: 0.20;
+  }
+  50% {
+    transform: scale(0.95);
+    opacity: 0.28;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.20;
+  }
+}
