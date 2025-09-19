@@ -1,0 +1,45 @@
+.animated-clock {
+  position: relative;
+  border-radius: 50%;
+  border: 2px solid hsl(var(--foreground)); 
+  width: 24px;
+  height: 24px;
+  display: inline-block;
+}
+
+.animated-clock:after {
+  position: absolute;
+  width: 0px;
+  height: 10px;
+  display: block;
+  border-left: 2px solid hsl(var(--foreground));
+  content: '';
+  left: 9px;
+  top: 2px;
+  animation-duration: 1s;
+  transform-origin: bottom;
+  animation-name: dial;
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
+
+.animated-clock:before {
+  position: absolute;
+  width: 0px;
+  height: 8px;
+  display: block;
+  border-left: 2px solid hsl(var(--foreground));
+  content: '';
+  left: 9px;
+  top: 3px;
+  animation-duration: 60s;
+  transform-origin: bottom;
+  animation-name: dial;
+  animation-iteration-count: infinite;
+  animation-timing-function: linear;
+}
+
+@keyframes dial {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
