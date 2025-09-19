@@ -1,13 +1,13 @@
 .location-pin-container {
   position: relative;
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   display: inline-block;
 }
 
 .pin-box {
-  width: 24px;
-  height: 18px;
+  width: 32px;
+  height: 24px;
   display: block;
   margin: auto;
   background: none;
@@ -19,8 +19,8 @@
 .pin-circle {
   position: relative;
   background-color: hsl(var(--kota-red));
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   margin: auto;
   padding: 0;
   top: 2px;
@@ -30,23 +30,23 @@
 .pin-inner {
   position: relative;
   background-color: hsl(var(--background));
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
   margin: auto;
   padding: 0;
-  top: 5px;
+  top: 6px;
   border-radius: 50%;
   z-index: 3;
 }
 
 .pin-highlight {
   position: relative;
-  width: 15px;
-  height: 16px;
+  width: 19px;
+  height: 20px;
   margin: auto;
   padding: 0;
   z-index: 3;
-  top: -6px;
+  top: -8px;
   left: 0.2px;
   border-radius: 50%;
   border-top: hsl(var(--kota-yellow)) 2px solid;
@@ -56,8 +56,8 @@
 .pin-square {
   position: relative;
   background-color: hsl(var(--kota-red));
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   margin: auto;
   padding: 0;
   bottom: 1px;
@@ -69,13 +69,13 @@
 .pin-shadow {
   position: absolute;
   background-color: hsl(var(--foreground));
-  width: 14px;
-  height: 3px;
+  width: 18px;
+  height: 4px;
   border-radius: 50%;
   margin: auto;
   padding: 0;
-  top: 16px;
-  left: 5px;
+  top: 22px;
+  left: 7px;
   opacity: 0.20;
   z-index: 0;
   animation: pin-shadow 1s ease 0.2s infinite;

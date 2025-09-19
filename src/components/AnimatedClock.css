@@ -2,20 +2,20 @@
   position: relative;
   border-radius: 50%;
   border: 2px solid hsl(var(--foreground)); 
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   display: inline-block;
 }
 
 .animated-clock:after {
   position: absolute;
   width: 0px;
-  height: 10px;
+  height: 14px;
   display: block;
   border-left: 2px solid hsl(var(--foreground));
   content: '';
-  left: 9px;
-  top: 2px;
+  left: 13px;
+  top: 3px;
   animation-duration: 1s;
   transform-origin: bottom;
   animation-name: dial;
@@ -26,12 +26,12 @@
 .animated-clock:before {
   position: absolute;
   width: 0px;
-  height: 8px;
+  height: 11px;
   display: block;
   border-left: 2px solid hsl(var(--foreground));
   content: '';
-  left: 9px;
-  top: 3px;
+  left: 13px;
+  top: 4px;
   animation-duration: 60s;
   transform-origin: bottom;
   animation-name: dial;
