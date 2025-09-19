@@ -2,8 +2,9 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Heart, Clock, MapPin, Star } from "lucide-react";
+import { Clock, MapPin, Star } from "lucide-react";
 import AnimatedGlowButton from "@/components/AnimatedGlowButton";
+import AnimatedHeart from "@/components/AnimatedHeart";
 import { useAuth } from "@/hooks/useAuth";
 import heroImage from "@/assets/hero-kota.webp";
 const Index = () => {
@@ -13,7 +14,7 @@ const Index = () => {
     signOut
   } = useAuth();
   const features = [{
-    icon: <Heart className="h-6 w-6" />,
+    icon: <AnimatedHeart className="h-6 w-6" />,
     title: "Made with Love",
     description: "Every kota is prepared with care using fresh, quality ingredients"
   }, {

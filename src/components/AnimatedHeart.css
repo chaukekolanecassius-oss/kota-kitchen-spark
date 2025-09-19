@@ -1,0 +1,37 @@
+.animated-heart-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.animated-heart {
+  width: 24px;
+  height: 24px;
+}
+
+.heart-path {
+  fill: transparent;
+  stroke-width: 2;
+  stroke: hsl(var(--kota-red));
+  stroke-dasharray: 70;
+  stroke-dashoffset: 70;
+  animation: animate-heart 2.5s linear infinite;
+}
+
+@keyframes animate-heart {
+  50% {
+    stroke-dashoffset: 0;
+    fill: transparent;
+  }
+  75% {
+    fill: hsl(var(--kota-red));
+  }
+   80% {
+    stroke-dashoffset: 0;
+    fill: hsl(var(--kota-red));
+  }
+  100% {
+    stroke-dashoffset: 0;
+    fill: hsl(var(--kota-red));
+  }
+}
