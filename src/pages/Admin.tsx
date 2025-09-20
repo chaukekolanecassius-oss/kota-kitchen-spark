@@ -200,13 +200,14 @@ const Admin = () => {
     ready: { label: "Ready", color: "hsl(var(--chart-3))" },
     delivered: { label: "Delivered", color: "hsl(var(--chart-4))" },
     cancelled: { label: "Cancelled", color: "hsl(var(--chart-5))" },
-    pickup: { label: "Pickup", color: "hsl(var(--primary))" },
+    pickup: { label: "Pickup", color: "hsl(var(--accent))" },
     delivery: { label: "Delivery", color: "hsl(var(--secondary))" },
     revenue: { label: "Revenue", color: "hsl(var(--primary))" },
-    orders: { label: "Orders", color: "hsl(var(--secondary))" },
+    orders: { label: "Orders", color: "hsl(var(--accent))" },
   };
 
   const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))'];
+  const DELIVERY_COLORS = ['hsl(var(--accent))', 'hsl(var(--secondary))'];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background to-muted">
@@ -297,14 +298,15 @@ const Admin = () => {
                       type="monotone" 
                       dataKey="amount" 
                       stroke="hsl(var(--primary))" 
-                      strokeWidth={2}
+                      strokeWidth={3}
                       name="Revenue (R)"
+                      strokeDasharray="5 5"
                     />
                     <Line 
                       yAxisId="right" 
                       type="monotone" 
                       dataKey="value" 
-                      stroke="hsl(var(--secondary))" 
+                      stroke="hsl(var(--accent))" 
                       strokeWidth={2}
                       name="Orders"
                     />
@@ -359,7 +361,11 @@ const Admin = () => {
                     <XAxis dataKey="name" />
                     <YAxis />
                     <ChartTooltip content={<ChartTooltipContent />} />
-                    <Bar dataKey="value" fill="hsl(var(--primary))" />
+                    <Bar dataKey="value">
+                      {deliveryData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={DELIVERY_COLORS[index % DELIVERY_COLORS.length]} />
+                      ))}
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </ChartContainer>
@@ -380,7 +386,7 @@ const Admin = () => {
                     <XAxis dataKey="name" />
                     <YAxis />
                     <ChartTooltip content={<ChartTooltipContent />} />
-                    <Bar dataKey="value" fill="hsl(var(--secondary))" />
+                    <Bar dataKey="value" fill="hsl(var(--chart-3))" />
                   </BarChart>
                 </ResponsiveContainer>
               </ChartContainer>
