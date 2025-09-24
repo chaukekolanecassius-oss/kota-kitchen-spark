@@ -82,7 +82,7 @@ const Order = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Calculate delivery fee and final total
-  const deliveryFee = customerInfo.deliveryOption === 'delivery' ? 6 : 0;
+  const deliveryFee = customerInfo.deliveryOption === 'delivery' ? 15 : 0;
   const finalTotal = total + deliveryFee;
 
   // Check if all required fields are filled
@@ -382,7 +382,7 @@ const Order = () => {
                   </div>
                   {customerInfo.deliveryOption === "delivery" && (
                     <div className="space-y-2">
-                      <Label htmlFor="address">Delivery Address (R15 delivery fee) *</Label>
+                      <Label htmlFor="address">Delivery Address (R6 delivery fee) *</Label>
                       <Textarea
                         id="address"
                         value={customerInfo.address}
