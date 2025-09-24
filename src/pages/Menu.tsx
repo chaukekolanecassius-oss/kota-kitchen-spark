@@ -16,14 +16,14 @@ const menuItems = [{
   id: 1,
   name: "Loaded Kota Special",
   description: "Premium kota loaded with Russian sausage, crispy chips, fresh salad, and signature sauce drizzles",
-  price: 45,
+  price: 40,
   image: loadedKotaSpecial,
   category: "Signature"
 }, {
   id: 2,
   name: "Saucy Loaded Chips",
   description: "Golden crispy chips generously drizzled with tangy tomato sauce and creamy mayo",
-  price: 35,
+  price: 20,
   image: saucyLoadedChipsSpecial,
   category: "Chips"
 }, {
@@ -44,28 +44,28 @@ const menuItems = [{
   id: 5,
   name: "Tower Kota Deluxe",
   description: "Ultimate tower kota with chips, Russian sausage, sauce drizzles, and fresh bread topping",
-  price: 50,
+  price: 27,
   image: towerKotaDeluxe,
   category: "Premium"
 }, {
   id: 6,
   name: "Russian Feast Chips",
   description: "Loaded chips topped with multiple Russian sausages and signature sauce medley",
-  price: 42,
+  price: 40,
   image: russianFeastChips,
   category: "Chips"
 }, {
   id: 7,
   name: "Loaded Chips Combo",
   description: "Crispy chips loaded with sauce, perfectly seasoned and served fresh",
-  price: 32,
+  price: 30,
   image: loadedChipsCombo,
   category: "Chips"
 }, {
   id: 8,
   name: "Ultimate Kota Russian",
   description: "The ultimate kota experience with Russian sausage, golden chips, and signature sauce drizzles",
-  price: 48,
+  price: 23,
   image: ultimateKotaRussian,
   category: "Premium"
 }, {
