@@ -104,16 +104,7 @@ const Contact = () => {
                     <p className="text-muted-foreground text-sm md:text-base">076 972 8766</p>
                   </div>
                 </div>
-                <div className="flex items-start space-x-3">
-                  <MessageCircle className="h-5 w-5 text-kota-red mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-semibold text-sm md:text-base">WhatsApp</h3>
-                    <p className="text-muted-foreground text-sm md:text-base">+27 82 123 4567</p>
-                    <Button variant="outline" size="sm" className="mt-2 min-h-[40px] text-sm" onClick={() => window.open('https://wa.me/27821234567', '_blank')}>
-                      Message on WhatsApp
-                    </Button>
-                  </div>
-                </div>
+                
                 <div className="flex items-start space-x-3">
                   <Clock className="h-5 w-5 text-kota-red mt-1 flex-shrink-0" />
                   <div>
