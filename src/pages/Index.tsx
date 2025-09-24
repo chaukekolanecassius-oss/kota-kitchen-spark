@@ -102,7 +102,7 @@ const Index = () => {
             Ready for the Best Kota?
           </h2>
           <p className="text-lg md:text-xl text-primary-foreground/90 mb-6 md:mb-8 max-w-2xl mx-auto">
-            Don't wait - your taste buds are calling! Order now and taste why we're the talk of the township.
+            Don't wait - your taste buds are calling! Order now and taste why we're the best.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center items-center max-w-md sm:max-w-none mx-auto">
             <Link to="/order" className="w-full sm:w-auto">
