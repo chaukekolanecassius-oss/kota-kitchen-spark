@@ -3,142 +3,98 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Badge } from "@/components/ui/badge";
 import AnimatedCartButton from "@/components/AnimatedCartButton";
 import { useCart } from "@/context/CartContext";
-import spatloSpecial from "@/assets/spatlo-special.jpg";
-import loadedBeast from "@/assets/loaded-beast.jpg";
-import monsterKota from "@/assets/monster-kota.jpg";
-import ultimateStack from "@/assets/ultimate-stack.jpg";
-import bunnyTower from "@/assets/bunny-tower.jpg";
-import tripleDecker from "@/assets/triple-decker.jpg";
-import loadedRussianChips from "@/assets/loaded-russian-chips.jpg";
-import meatLoverChips from "@/assets/meat-lover-chips.jpg";
-import baconLoadedChips from "@/assets/bacon-loaded-chips.jpg";
-import supremeLoadedChips from "@/assets/supreme-loaded-chips.jpg";
-import signatureKotaSpecial from "@/assets/signature-kota-special.jpg";
-import saucyLoadedChips from "@/assets/saucy-loaded-chips.jpg";
-import cappyOrangeJuice from "@/assets/cappy-orange-juice.jpg";
-import fantaOrange from "@/assets/fanta-orange.jpg";
-import pepsiCola from "@/assets/pepsi-cola.jpg";
-import spriteLemonLime from "@/assets/sprite-lemon-lime.webp";
-import cocaCola from "@/assets/coca-cola.jpg";
+import loadedKotaSpecial from "@/assets/loaded-kota-special.jpg";
+import saucyLoadedChipsSpecial from "@/assets/saucy-loaded-chips-special.jpg";
+import megaKotaRussian from "@/assets/mega-kota-russian.jpg";
+import clubSandwichCombo from "@/assets/club-sandwich-combo.jpg";
+import towerKotaDeluxe from "@/assets/tower-kota-deluxe.jpg";
+import russianFeastChips from "@/assets/russian-feast-chips.jpg";
+import loadedChipsCombo from "@/assets/loaded-chips-combo.jpg";
+import ultimateKotaRussian from "@/assets/ultimate-kota-russian.jpg";
 
 const menuItems = [{
   id: 1,
-  name: "The Spatlo Special",
-  description: "Our signature tower of indulgence - loaded with Russian sausage, crispy chips, melted cheese, fresh lettuce, and premium sauces",
-  price: 40,
-  image: spatloSpecial,
+  name: "Loaded Kota Special",
+  description: "Premium kota loaded with Russian sausage, crispy chips, fresh salad, and signature sauce drizzles",
+  price: 45,
+  image: loadedKotaSpecial,
   category: "Signature"
 }, {
   id: 2,
-  name: "The Loaded Beast",
-  description: "A monster creation with layers of beef patty, crispy bacon, melted cheese, golden chips, and special sauce",
+  name: "Saucy Loaded Chips",
+  description: "Golden crispy chips generously drizzled with tangy tomato sauce and creamy mayo",
   price: 35,
-  image: loadedBeast,
-  category: "Premium"
+  image: saucyLoadedChipsSpecial,
+  category: "Chips"
 }, {
   id: 3,
-  name: "Monster Kota Burger",
-  description: "Towering beef burger with Russian sausage, chips, cheese, and all the fixings - a true beast of a meal",
-  price: 30,
-  image: monsterKota,
-  category: "Premium"
+  name: "Mega Kota Russian",
+  description: "Massive kota packed with Russian sausage, fresh fillings, and all the trimmings",
+  price: 40,
+  image: megaKotaRussian,
+  category: "Main"
 }, {
   id: 4,
-  name: "Ultimate Stack",
-  description: "Multi-layered masterpiece with beef, chicken, bacon, cheese, fresh veggies, and signature sauces",
-  price: 50,
-  image: ultimateStack,
-  category: "Premium"
+  name: "Club Sandwich Combo",
+  description: "Triple-layer club sandwich with polony, cheese, served with golden chips and Russian sausage",
+  price: 38,
+  image: clubSandwichCombo,
+  category: "Combos"
 }, {
   id: 5,
-  name: "Bunny Chow Tower",
-  description: "Elevated bunny chow experience with curry-filled bread, topped with crispy elements and fresh garnish",
-  price: 65,
-  image: bunnyTower,
-  category: "Specialty"
-}, {
-  id: 6,
-  name: "Triple Decker Supreme",
-  description: "Three layers of pure indulgence with multiple meats, cheese, crispy chips, and gourmet toppings",
-  price: 25,
-  image: tripleDecker,
+  name: "Tower Kota Deluxe",
+  description: "Ultimate tower kota with chips, Russian sausage, sauce drizzles, and fresh bread topping",
+  price: 50,
+  image: towerKotaDeluxe,
   category: "Premium"
 }, {
+  id: 6,
+  name: "Russian Feast Chips",
+  description: "Loaded chips topped with multiple Russian sausages and signature sauce medley",
+  price: 42,
+  image: russianFeastChips,
+  category: "Chips"
+}, {
   id: 7,
-  name: "Loaded Russian Chips",
-  description: "Golden crispy chips loaded with sliced Russian sausage, tangy sauce, and fresh herbs",
-  price: 45,
-  image: loadedRussianChips,
+  name: "Loaded Chips Combo",
+  description: "Crispy chips loaded with sauce, perfectly seasoned and served fresh",
+  price: 32,
+  image: loadedChipsCombo,
   category: "Chips"
 }, {
   id: 8,
-  name: "Meat Lover's Chips",
-  description: "Crispy chips topped with mixed grilled meats, peppers, onions, and savory sauce",
-  price: 52,
-  image: meatLoverChips,
-  category: "Chips"
+  name: "Ultimate Kota Russian",
+  description: "The ultimate kota experience with Russian sausage, golden chips, and signature sauce drizzles",
+  price: 48,
+  image: ultimateKotaRussian,
+  category: "Premium"
 }, {
   id: 9,
-  name: "Bacon Loaded Chips",
-  description: "Fresh cut chips generously topped with crispy bacon pieces and special sauce",
-  price: 35,
-  image: baconLoadedChips,
-  category: "Chips"
+  name: "Coca-Cola",
+  description: "Coming Soon",
+  price: 15,
+  image: "",
+  category: "Beverages"
 }, {
   id: 10,
-  name: "Supreme Loaded Chips",
-  description: "The ultimate chips experience with multiple meat toppings, cheese, and gourmet sauces",
-  price: 49,
-  image: supremeLoadedChips,
-  category: "Chips"
+  name: "Pepsi Cola",
+  description: "Coming Soon",
+  price: 15,
+  image: "",
+  category: "Beverages"
 }, {
   id: 11,
-  name: "Signature Kota Special",
-  description: "Classic kota filled with premium ingredients, served with crispy chips and signature sauce",
-  price: 25,
-  image: signatureKotaSpecial,
-  category: "Main"
+  name: "Fanta Orange",
+  description: "Coming Soon",
+  price: 15,
+  image: "",
+  category: "Beverages"
 }, {
   id: 12,
-  name: "Saucy Loaded Chips",
-  description: "Perfectly seasoned chips drizzled with tangy tomato sauce and creamy mayo",
-  price: 42,
-  image: saucyLoadedChips,
-  category: "Chips"
-}, {
-  id: 13,
-  name: "Cappy Orange Juice",
-  description: "100% fruit juice blend with orange, apple, grape and pear - refreshing and natural",
-  price: 18,
-  image: cappyOrangeJuice,
-  category: "Beverages"
-}, {
-  id: 14,
-  name: "Fanta Orange",
-  description: "Classic sparkling orange flavoured drink - bubbly and refreshing",
+  name: "Sprite",
+  description: "Coming Soon",
   price: 15,
-  image: fantaOrange,
-  category: "Beverages"
-}, {
-  id: 15,
-  name: "Pepsi Cola",
-  description: "Original cola taste with that distinctive Pepsi flavour - bold and refreshing",
-  price: 15,
-  image: pepsiCola,
-  category: "Beverages"
-}, {
-  id: 16,
-  name: "Sprite Lemon Lime",
-  description: "Low kilojoule lemon lime flavoured sparkling drink - crisp and refreshing",
-  price: 15,
-  image: spriteLemonLime,
-  category: "Beverages"
-}, {
-  id: 17,
-  name: "Coca-Cola",
-  description: "The original taste of Coca-Cola - classic, refreshing and timeless",
-  price: 15,
-  image: cocaCola,
+  image: "",
   category: "Beverages"
 }];
 const Menu = () => {
@@ -166,14 +122,23 @@ const Menu = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
           {menuItems.map(item => <Card key={item.id} className="overflow-hidden hover:shadow-xl transition-all duration-300 group bg-card/95 backdrop-blur-sm border-2 border-border/50">
               <CardHeader className="p-0">
-                <div className="aspect-square overflow-hidden bg-muted/30">
-                  <img 
-                    src={item.image} 
-                    alt={item.name} 
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 filter brightness-110 contrast-110 saturate-110" 
-                    loading="lazy"
-                  />
-                </div>
+                {item.image ? (
+                  <div className="aspect-square overflow-hidden bg-muted/30">
+                    <img 
+                      src={item.image} 
+                      alt={item.name} 
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 filter brightness-110 contrast-110 saturate-110" 
+                      loading="lazy"
+                    />
+                  </div>
+                ) : (
+                  <div className="aspect-square overflow-hidden bg-muted/30 flex items-center justify-center">
+                    <div className="text-center p-8">
+                      <div className="text-4xl mb-2">🥤</div>
+                      <div className="text-lg font-semibold text-muted-foreground">Coming Soon</div>
+                    </div>
+                  </div>
+                )}
               </CardHeader>
               <CardContent className="p-4 md:p-6 bg-background/95">
                 <div className="flex items-start justify-between mb-3 gap-2">
