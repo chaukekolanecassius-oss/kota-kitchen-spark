@@ -82,7 +82,7 @@ const Order = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Calculate delivery fee and final total
-  const deliveryFee = customerInfo.deliveryOption === 'delivery' ? 15 : 0;
+  const deliveryFee = customerInfo.deliveryOption === 'delivery' ? 6 : 0;
   const finalTotal = total + deliveryFee;
 
   // Check if all required fields are filled
