@@ -156,7 +156,7 @@ const Menu = () => {
             Our Delicious Menu
           </h1>
           <p className="text-lg md:text-xl text-primary-foreground/90 max-w-2xl mx-auto">
-            Fresh ingredients, authentic flavors, and the best kotas in town!
+            Fresh ingredients, authentic flavors, and the best kotas!
           </p>
         </div>
       </div>
