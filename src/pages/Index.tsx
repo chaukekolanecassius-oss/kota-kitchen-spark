@@ -99,7 +99,7 @@ const Index = () => {
       <section className="py-12 md:py-20 bg-gradient-to-r from-kota-red to-kota-yellow">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-primary-foreground mb-4">
-            Ready for the Best Kota in Town?
+            Ready for the Best Kota?
           </h2>
           <p className="text-lg md:text-xl text-primary-foreground/90 mb-6 md:mb-8 max-w-2xl mx-auto">
             Don't wait - your taste buds are calling! Order now and taste why we're the talk of the township.
