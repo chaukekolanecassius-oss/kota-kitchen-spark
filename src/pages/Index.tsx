@@ -30,11 +30,19 @@ const Index = () => {
   }];
   return <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="relative min-h-screen bg-gradient-to-br from-kota-cream via-background to-kota-cream">
+      <section className="relative min-h-screen bg-gradient-to-br from-kota-cream via-background to-kota-cream hero-container">
         <div className="relative h-full w-full min-h-screen">
           {/* Background Image */}
           <div className="absolute inset-0">
-            <img src={heroImage} alt="Delicious Kota Sandwich" className="w-full h-full object-cover" fetchPriority="high" />
+            <img 
+              src={heroImage} 
+              alt="Delicious Kota Sandwich" 
+              className="w-full h-full object-cover" 
+              fetchPriority="high"
+              width="1920"
+              height="1080"
+              decoding="async"
+            />
             <div className="absolute inset-0 bg-black/40"></div>
           </div>
           

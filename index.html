@@ -11,6 +11,9 @@
     <!-- Preload critical resources to optimize loading performance -->
     <link rel="modulepreload" href="/src/main.tsx">
     
+    <!-- Preload hero image for LCP optimization -->
+    <link rel="preload" as="image" href="/src/assets/hero-kota-optimized.webp" fetchpriority="high">
+    
     <!-- Async CSS loading to prevent render blocking -->
     <link rel="preload" href="/src/index.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="/src/index.css"></noscript>
@@ -19,6 +22,8 @@
     <style>
       body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
       #root { min-height: 100vh; }
+      /* Prevent layout shift for hero section */
+      .hero-container { min-height: 100vh; }
     </style>
 
     
