@@ -11,14 +11,13 @@
     <!-- Preload critical resources to optimize loading performance -->
     <link rel="modulepreload" href="/src/main.tsx">
     
+    <!-- Preload critical JS bundle to break dependency chain -->
+    <link rel="preload" as="script" href="/assets/index-BYy1O_PQ.js" crossorigin>
+    
     <!-- Preload hero image for LCP optimization with exact path -->
     <link rel="preload" as="image" href="/src/assets/hero-kota-lcp-optimized.webp" fetchpriority="high" type="image/webp">
     
-    <!-- Async CSS loading to prevent render blocking -->
-    <link rel="preload" href="/src/index.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="/src/index.css"></noscript>
-    
-    <!-- Critical inline styles for immediate rendering -->
+    <!-- Critical CSS inline to prevent render blocking -->
     <style>
       body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
       #root { min-height: 100vh; }
@@ -26,7 +25,17 @@
       .hero-container { min-height: 100vh; }
       /* Optimize image rendering */
       .hero-image { content-visibility: auto; }
+      /* Critical above-the-fold styles */
+      .min-h-screen { min-height: 100vh; }
+      .bg-background { background-color: hsl(var(--background)); }
+      .relative { position: relative; }
+      .absolute { position: absolute; }
+      .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
     </style>
+    
+    <!-- Async CSS loading to prevent render blocking -->
+    <link rel="preload" href="/src/index.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="/src/index.css"></noscript>
 
     
     
