@@ -80,9 +80,23 @@
       }
     </style>
     
-    <!-- Async CSS loading for non-critical styles -->
-    <link rel="preload" href="/src/index.css" as="style" onload="this.onload=null;this.rel='stylesheet'" media="print">
+    <!-- Async CSS loading for non-critical styles - load after page render -->
+    <link rel="preload" href="/src/index.css" as="style" onload="this.onload=null;this.rel='stylesheet';this.media='all'" media="print">
     <noscript><link rel="stylesheet" href="/src/index.css"></noscript>
+    
+    <!-- Alternative async method for better compatibility -->
+    <script>
+      (function() {
+        var link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = '/src/index.css';
+        link.media = 'only x';
+        document.head.appendChild(link);
+        setTimeout(function() {
+          link.media = 'all';
+        });
+      })();
+    </script>
 
     
     
