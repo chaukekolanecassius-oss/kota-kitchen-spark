@@ -1,18 +1,21 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HashRouter, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
-import Index from "./pages/Index";
-import Menu from "./pages/Menu";
-import Order from "./pages/Order";
-import Contact from "./pages/Contact";
-import Auth from "./pages/Auth";
-import Admin from "./pages/Admin";
-import OrdersManagement from "./pages/OrdersManagement";
-import NotFound from "./pages/NotFound";
+
+// Lazy load pages for code splitting
+const Index = React.lazy(() => import("./pages/Index"));
+const Menu = React.lazy(() => import("./pages/Menu"));
+const Order = React.lazy(() => import("./pages/Order"));
+const Contact = React.lazy(() => import("./pages/Contact"));
+const Auth = React.lazy(() => import("./pages/Auth"));
+const Admin = React.lazy(() => import("./pages/Admin"));
+const OrdersManagement = React.lazy(() => import("./pages/OrdersManagement"));
+const NotFound = React.lazy(() => import("./pages/NotFound"));
+
 import { CartProvider } from "./context/CartContext";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { AuthProvider } from "./hooks/useAuth";
@@ -29,17 +32,19 @@ const App = () => (
             <Sonner />
             <HashRouter>
               <Navbar />
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/menu" element={<Menu />} />
-                <Route path="/order" element={<Order />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/auth" element={<Auth />} />
-                <Route path="/admin" element={<Admin />} />
-                <Route path="/orders" element={<OrdersManagement />} />
-                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                <Route path="*" element={<NotFound />} />
-              </Routes>
+              <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><div className="text-lg">Loading...</div></div>}>
+                <Routes>
+                  <Route path="/" element={<Index />} />
+                  <Route path="/menu" element={<Menu />} />
+                  <Route path="/order" element={<Order />} />
+                  <Route path="/contact" element={<Contact />} />
+                  <Route path="/auth" element={<Auth />} />
+                  <Route path="/admin" element={<Admin />} />
+                  <Route path="/orders" element={<OrdersManagement />} />
+                  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
             </HashRouter>
           </CartProvider>
         </AuthProvider>
