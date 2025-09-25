@@ -8,7 +8,7 @@ import AnimatedHeart from "@/components/AnimatedHeart";
 import AnimatedClock from "@/components/AnimatedClock";
 import AnimatedLocationPin from "@/components/AnimatedLocationPin";
 import { useAuth } from "@/hooks/useAuth";
-import heroImage from "@/assets/hero-kota-optimized.webp";
+import heroImage from "@/assets/hero-kota-lcp-optimized.webp";
 const Index = () => {
   const {
     user,
@@ -37,11 +37,13 @@ const Index = () => {
             <img 
               src={heroImage} 
               alt="Delicious Kota Sandwich" 
-              className="w-full h-full object-cover" 
+              className="w-full h-full object-cover hero-image" 
               fetchPriority="high"
+              loading="eager"
               width="1920"
               height="1080"
-              decoding="async"
+              decoding="sync"
+              sizes="100vw"
             />
             <div className="absolute inset-0 bg-black/40"></div>
           </div>

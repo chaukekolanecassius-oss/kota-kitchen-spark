@@ -11,8 +11,8 @@
     <!-- Preload critical resources to optimize loading performance -->
     <link rel="modulepreload" href="/src/main.tsx">
     
-    <!-- Preload hero image for LCP optimization -->
-    <link rel="preload" as="image" href="/src/assets/hero-kota-optimized.webp" fetchpriority="high">
+    <!-- Preload hero image for LCP optimization with exact path -->
+    <link rel="preload" as="image" href="/src/assets/hero-kota-lcp-optimized.webp" fetchpriority="high" type="image/webp">
     
     <!-- Async CSS loading to prevent render blocking -->
     <link rel="preload" href="/src/index.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -24,6 +24,8 @@
       #root { min-height: 100vh; }
       /* Prevent layout shift for hero section */
       .hero-container { min-height: 100vh; }
+      /* Optimize image rendering */
+      .hero-image { content-visibility: auto; }
     </style>
 
     
