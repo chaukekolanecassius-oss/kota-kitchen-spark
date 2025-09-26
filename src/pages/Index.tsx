@@ -8,7 +8,7 @@ import AnimatedHeart from "@/components/AnimatedHeart";
 import AnimatedClock from "@/components/AnimatedClock";
 import AnimatedLocationPin from "@/components/AnimatedLocationPin";
 import { useAuth } from "@/hooks/useAuth";
-import heroImage from "@/assets/hero-kota-new.jpg";
+import heroImage from "@/assets/hero-kota-final.jpg";
 const Index = () => {
   const {
     user,
