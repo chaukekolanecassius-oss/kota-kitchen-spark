@@ -112,7 +112,7 @@ const Contact = () => {
                     <div className="text-muted-foreground text-xs md:text-sm">
                       <p>Monday - Friday: 09:00 AM - 08:00 PM</p>
                       <p>Saturday: 09:00 AM - 09:00 PM</p>
-                      <p>Sunday: 12:00 PM - 8:00 PM</p>
+                      <p>Sunday: 09:00 PM - 8:00 PM</p>
                     </div>
                   </div>
                 </div>
