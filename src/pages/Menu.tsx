@@ -100,8 +100,8 @@ const menuItems = [
   {
     id: 11,
     name: "Loaded Chips with Salsa",
-    description: "Crispy chips loaded with fresh salsa, mayo and delicious toppings",
-    price: 28,
+    description: "",
+    price: 32,
     image: loadedChipsSalsa,
     category: "Chips"
   },
