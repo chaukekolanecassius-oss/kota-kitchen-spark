@@ -14,11 +14,11 @@ import ultimateKotaRussian from "@/assets/ultimate-kota-russian.jpg";
 
 const menuItems = [{
   id: 1,
-  name: "Loaded Kota Special",
-  description: "Premium kota loaded with Russian sausage, crispy chips, fresh salad, and signature sauce drizzles",
-  price: 40,
+  name: "",
+  description: "Achar, Chips, Lettuce and Polony",
+  price: 18,
   image: loadedKotaSpecial,
-  category: "Signature"
+  category: ""
 }, {
   id: 2,
   name: "Saucy Loaded Chips",
