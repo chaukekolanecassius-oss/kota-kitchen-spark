@@ -13,47 +13,45 @@ import polonyKotaClassic from "@/assets/polony-kota-classic.jpg";
 import doubleKotaSpecial from "@/assets/double-kota-special.jpg";
 import loadedChipsDeluxe from "@/assets/loaded-chips-deluxe.jpg";
 import megaLoadedKota from "@/assets/mega-loaded-kota.jpg";
-import loadedChipsSalsa from "@/assets/loaded-chips-salsa.jpg";
-import gourmetBurgers from "@/assets/gourmet-burgers.jpg";
 
 const menuItems = [
   {
     id: 1,
-    name: "Loaded Chips with Polony",
-    description: "Golden crispy chips topped with sliced polony and drizzled with tangy tomato sauce",
-    price: 25,
+    name: "",
+    description: "",
+    price: 37,
     image: loadedChipsWithPolony,
     category: "Chips"
   },
   {
     id: 2,
-    name: "Wrapped Kotas",
-    description: "Fresh kotas wrapped and ready to go, packed with colorful fillings and sauce",
-    price: 30,
+    name: "",
+    description: "Achar, Chips, Lettuce, and polony",
+    price: 18,
     image: wrappedKotas,
-    category: "Kotas"
+    category: ""
   },
   {
     id: 3,
-    name: "Classic Kota Cut",
-    description: "Traditional kota cut in half showing all the delicious fillings and fresh bread",
-    price: 28,
+    name: "",
+    description: "Achar, Chips, Lettuce, Polony, Vienna, Cheese, and Full Russian",
+    price: 30,
     image: classicKotaCut,
-    category: "Kotas"
+    category: ""
   },
   {
     id: 4,
-    name: "Breakfast Kota Supreme",
-    description: "Ultimate breakfast kota with fried egg, cheese, bacon, polony and all the fixings",
-    price: 45,
+    name: "",
+    description: "Athar, Chips, Lettuce, Polony, Vienna, Cheese, Half Russian and Egg",
+    price: 44,
     image: breakfastKotaSupreme,
-    category: "Premium"
+    category: ""
   },
   {
     id: 5,
     name: "Saucy Chips Takeaway",
-    description: "Perfect takeaway portion of chips drizzled with our signature tomato sauce",
-    price: 18,
+    description: "",
+    price: 25,
     image: saucyChipsTakeaway,
     category: "Chips"
   },
@@ -76,10 +74,10 @@ const menuItems = [
   {
     id: 8,
     name: "Double Kota Special",
-    description: "Two massive kota halves loaded with fillings and artistic sauce drizzles",
-    price: 50,
+    description: "Achar, Chips, Lettuce, polony, Vienna, Cheese and Full Russian",
+    price: 38,
     image: doubleKotaSpecial,
-    category: "Premium"
+    category: ""
   },
   {
     id: 9,
@@ -96,22 +94,6 @@ const menuItems = [
     price: 55,
     image: megaLoadedKota,
     category: "Premium"
-  },
-  {
-    id: 11,
-    name: "Loaded Chips with Salsa",
-    description: "Crispy golden chips topped with fresh tomato salsa and colorful vegetables",
-    price: 28,
-    image: loadedChipsSalsa,
-    category: "Chips"
-  },
-  {
-    id: 12,
-    name: "Gourmet Burgers",
-    description: "Two juicy beef patties with cheese, lettuce, tomato and special sauce on fresh buns",
-    price: 65,
-    image: gourmetBurgers,
-    category: "Burgers"
   }
 ];
 
