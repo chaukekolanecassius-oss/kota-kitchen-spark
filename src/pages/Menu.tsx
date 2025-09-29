@@ -8,13 +8,8 @@ import wrappedKotas from "@/assets/wrapped-kotas.jpg";
 import classicKotaCut from "@/assets/classic-kota-cut.jpg";
 import breakfastKotaSupreme from "@/assets/breakfast-kota-supreme.jpg";
 import saucyChipsTakeaway from "@/assets/saucy-chips-takeaway.jpg";
-import loadedKotaTower from "@/assets/loaded-kota-tower.jpg";
-import polonyKotaClassic from "@/assets/polony-kota-classic.jpg";
 import doubleKotaSpecial from "@/assets/double-kota-special.jpg";
-import loadedChipsDeluxe from "@/assets/loaded-chips-deluxe.jpg";
-import megaLoadedKota from "@/assets/mega-loaded-kota.jpg";
 import loadedChipsSalsa from "@/assets/loaded-chips-salsa.jpg";
-import gourmetBurgers from "@/assets/gourmet-burgers.jpg";
 
 const menuItems = [
   {
@@ -58,22 +53,6 @@ const menuItems = [
     category: "Chips"
   },
   {
-    id: 6,
-    name: "Loaded Kota Tower",
-    description: "Towering kota with mountains of fillings, sauce and fresh ingredients",
-    price: 35,
-    image: loadedKotaTower,
-    category: "Premium"
-  },
-  {
-    id: 7,
-    name: "Polony Kota Classic",
-    description: "Classic kota featuring sliced polony, fresh vegetables and tangy sauce",
-    price: 32,
-    image: polonyKotaClassic,
-    category: "Kotas"
-  },
-  {
     id: 8,
     name: "Double Kota Special",
     description: "Achar, Chips, Lettuce, polony, Vienna, Cheese and Full Russian",
@@ -82,36 +61,12 @@ const menuItems = [
     category: ""
   },
   {
-    id: 9,
-    name: "Loaded Chips Deluxe",
-    description: "Premium chips loaded with sauce, mayo and perfectly seasoned to perfection",
-    price: 22,
-    image: loadedChipsDeluxe,
-    category: "Chips"
-  },
-  {
-    id: 10,
-    name: "Mega Loaded Kota",
-    description: "The ultimate kota experience with corn, sausages, egg, lettuce and endless fillings",
-    price: 55,
-    image: megaLoadedKota,
-    category: "Premium"
-  },
-  {
     id: 11,
     name: "Loaded Chips with Salsa",
     description: "Medium Chips",
     price: 32,
     image: loadedChipsSalsa,
     category: "Chips"
-  },
-  {
-    id: 12,
-    name: "Gourmet Burgers",
-    description: "Premium beef burgers with gourmet toppings and artisanal sauces",
-    price: 45,
-    image: gourmetBurgers,
-    category: "Burgers"
   }
 ];
 
