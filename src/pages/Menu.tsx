@@ -13,6 +13,8 @@ import polonyKotaClassic from "@/assets/polony-kota-classic.jpg";
 import doubleKotaSpecial from "@/assets/double-kota-special.jpg";
 import loadedChipsDeluxe from "@/assets/loaded-chips-deluxe.jpg";
 import megaLoadedKota from "@/assets/mega-loaded-kota.jpg";
+import loadedChipsSalsa from "@/assets/loaded-chips-salsa.jpg";
+import gourmetBurgers from "@/assets/gourmet-burgers.jpg";
 
 const menuItems = [
   {
@@ -94,6 +96,22 @@ const menuItems = [
     price: 55,
     image: megaLoadedKota,
     category: "Premium"
+  },
+  {
+    id: 11,
+    name: "Loaded Chips with Salsa",
+    description: "Crispy golden chips topped with fresh tomato salsa and colorful vegetables",
+    price: 28,
+    image: loadedChipsSalsa,
+    category: "Chips"
+  },
+  {
+    id: 12,
+    name: "Gourmet Burgers",
+    description: "Two juicy beef patties with cheese, lettuce, tomato and special sauce on fresh buns",
+    price: 65,
+    image: gourmetBurgers,
+    category: "Burgers"
   }
 ];
 
