@@ -3,111 +3,97 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Badge } from "@/components/ui/badge";
 import AnimatedCartButton from "@/components/AnimatedCartButton";
 import { useCart } from "@/context/CartContext";
-import loadedKotaSpecial from "@/assets/loaded-kota-special.jpg";
-import saucyLoadedChipsSpecial from "@/assets/saucy-loaded-chips-special.jpg";
-import megaKotaRussian from "@/assets/mega-kota-russian.jpg";
-import clubSandwichCombo from "@/assets/club-sandwich-combo.jpg";
-import towerKotaDeluxe from "@/assets/tower-kota-deluxe.jpg";
-import russianFeastChips from "@/assets/russian-feast-chips.jpg";
-import loadedChipsCombo from "@/assets/loaded-chips-combo.jpg";
-import ultimateKotaRussian from "@/assets/ultimate-kota-russian.jpg";
+import loadedChipsWithPolony from "@/assets/loaded-chips-with-polony.jpg";
+import wrappedKotas from "@/assets/wrapped-kotas.jpg";
+import classicKotaCut from "@/assets/classic-kota-cut.jpg";
+import breakfastKotaSupreme from "@/assets/breakfast-kota-supreme.jpg";
+import saucyChipsTakeaway from "@/assets/saucy-chips-takeaway.jpg";
+import loadedKotaTower from "@/assets/loaded-kota-tower.jpg";
+import polonyKotaClassic from "@/assets/polony-kota-classic.jpg";
+import doubleKotaSpecial from "@/assets/double-kota-special.jpg";
+import loadedChipsDeluxe from "@/assets/loaded-chips-deluxe.jpg";
+import megaLoadedKota from "@/assets/mega-loaded-kota.jpg";
 
 const menuItems = [
   {
     id: 1,
-    name: "Loaded Kota Special",
-    description: "Our signature loaded kota with premium fillings, fresh bread, and special sauce",
-    price: 35,
-    image: loadedKotaSpecial,
-    category: "Premium"
+    name: "Loaded Chips with Polony",
+    description: "Golden crispy chips topped with sliced polony and drizzled with tangy tomato sauce",
+    price: 25,
+    image: loadedChipsWithPolony,
+    category: "Chips"
   },
   {
     id: 2,
-    name: "Saucy Loaded Chips",
-    description: "Golden crispy chips generously drizzled with tangy tomato sauce and creamy mayo",
-    price: 20,
-    image: saucyLoadedChipsSpecial,
-    category: "Chips"
+    name: "Wrapped Kotas",
+    description: "Fresh kotas wrapped and ready to go, packed with colorful fillings and sauce",
+    price: 30,
+    image: wrappedKotas,
+    category: "Kotas"
   },
   {
     id: 3,
-    name: "Mega Kota Russian",
-    description: "Massive kota packed with Russian sausage, fresh fillings, and all the trimmings",
-    price: 40,
-    image: megaKotaRussian,
-    category: "Main"
+    name: "Classic Kota Cut",
+    description: "Traditional kota cut in half showing all the delicious fillings and fresh bread",
+    price: 28,
+    image: classicKotaCut,
+    category: "Kotas"
   },
   {
     id: 4,
-    name: "Club Sandwich Combo",
-    description: "Triple-layer club sandwich with polony, cheese, served with golden chips and Russian sausage",
-    price: 38,
-    image: clubSandwichCombo,
-    category: "Combos"
-  },
-  {
-    id: 5,
-    name: "Tower Kota Deluxe",
-    description: "Ultimate tower kota with chips, Russian sausage, sauce drizzles, and fresh bread topping",
-    price: 27,
-    image: towerKotaDeluxe,
+    name: "Breakfast Kota Supreme",
+    description: "Ultimate breakfast kota with fried egg, cheese, bacon, polony and all the fixings",
+    price: 45,
+    image: breakfastKotaSupreme,
     category: "Premium"
   },
   {
-    id: 6,
-    name: "Russian Feast Chips",
-    description: "Loaded chips topped with multiple Russian sausages and signature sauce medley",
-    price: 40,
-    image: russianFeastChips,
+    id: 5,
+    name: "Saucy Chips Takeaway",
+    description: "Perfect takeaway portion of chips drizzled with our signature tomato sauce",
+    price: 18,
+    image: saucyChipsTakeaway,
     category: "Chips"
+  },
+  {
+    id: 6,
+    name: "Loaded Kota Tower",
+    description: "Towering kota with mountains of fillings, sauce and fresh ingredients",
+    price: 35,
+    image: loadedKotaTower,
+    category: "Premium"
   },
   {
     id: 7,
-    name: "Loaded Chips Combo",
-    description: "Crispy chips loaded with sauce, perfectly seasoned and served fresh",
-    price: 30,
-    image: loadedChipsCombo,
-    category: "Chips"
+    name: "Polony Kota Classic",
+    description: "Classic kota featuring sliced polony, fresh vegetables and tangy sauce",
+    price: 32,
+    image: polonyKotaClassic,
+    category: "Kotas"
   },
   {
     id: 8,
-    name: "Ultimate Kota Russian",
-    description: "The ultimate kota experience with Russian sausage, golden chips, and signature sauce drizzles",
-    price: 23,
-    image: ultimateKotaRussian,
+    name: "Double Kota Special",
+    description: "Two massive kota halves loaded with fillings and artistic sauce drizzles",
+    price: 50,
+    image: doubleKotaSpecial,
     category: "Premium"
   },
   {
     id: 9,
-    name: "Coca-Cola",
-    description: "Coming Soon",
-    price: 15,
-    image: "",
-    category: "Beverages"
+    name: "Loaded Chips Deluxe",
+    description: "Premium chips loaded with sauce, mayo and perfectly seasoned to perfection",
+    price: 22,
+    image: loadedChipsDeluxe,
+    category: "Chips"
   },
   {
     id: 10,
-    name: "Pepsi Cola",
-    description: "Coming Soon",
-    price: 15,
-    image: "",
-    category: "Beverages"
-  },
-  {
-    id: 11,
-    name: "Fanta Orange",
-    description: "Coming Soon",
-    price: 15,
-    image: "",
-    category: "Beverages"
-  },
-  {
-    id: 12,
-    name: "Sprite",
-    description: "Coming Soon",
-    price: 15,
-    image: "",
-    category: "Beverages"
+    name: "Mega Loaded Kota",
+    description: "The ultimate kota experience with corn, sausages, egg, lettuce and endless fillings",
+    price: 55,
+    image: megaLoadedKota,
+    category: "Premium"
   }
 ];
 
