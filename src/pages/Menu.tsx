@@ -15,8 +15,8 @@ import ultimateKotaRussian from "@/assets/ultimate-kota-russian.jpg";
 const menuItems = [{
   id: 1,
   name: "",
-  description: "Achar, Chips, Lettuce and Polony",
-  price: 18,
+  description: "",
+  price: ,
   image: loadedKotaSpecial,
   category: ""
 }, {
