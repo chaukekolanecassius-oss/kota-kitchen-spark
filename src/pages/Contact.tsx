@@ -101,7 +101,7 @@ const Contact = () => {
                   <Phone className="h-5 w-5 text-kota-red mt-1 flex-shrink-0" />
                   <div>
                     <h3 className="font-semibold text-sm md:text-base">Phone</h3>
-                    <p className="text-muted-foreground text-sm md:text-base">076 972 8766</p>
+                    <p className="text-muted-foreground text-sm md:text-base">060 901 6979</p>
                   </div>
                 </div>
                 
