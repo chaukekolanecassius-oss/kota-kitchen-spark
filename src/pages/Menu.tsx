@@ -20,7 +20,7 @@ const menuItems = [
   {
     id: 1,
     name: "",
-    description: "",
+    description: "Large Chips",
     price: 37,
     image: loadedChipsWithPolony,
     category: "Chips"
@@ -51,8 +51,8 @@ const menuItems = [
   },
   {
     id: 5,
-    name: "Saucy Chips Takeaway",
-    description: "",
+    name: "",
+    description: "Small Chips",
     price: 25,
     image: saucyChipsTakeaway,
     category: "Chips"
@@ -100,7 +100,7 @@ const menuItems = [
   {
     id: 11,
     name: "Loaded Chips with Salsa",
-    description: "",
+    description: "Medium Chips",
     price: 32,
     image: loadedChipsSalsa,
     category: "Chips"
