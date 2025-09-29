@@ -110,7 +110,7 @@ const Contact = () => {
                   <div>
                     <h3 className="font-semibold text-sm md:text-base">Hours</h3>
                     <div className="text-muted-foreground text-xs md:text-sm">
-                      <p>Monday - Friday: 10:00 AM - 9:00 PM</p>
+                      <p>Monday - Friday: 09:00 AM - 9:00 PM</p>
                       <p>Saturday: 9:00 AM - 10:00 PM</p>
                       <p>Sunday: 12:00 PM - 8:00 PM</p>
                     </div>
