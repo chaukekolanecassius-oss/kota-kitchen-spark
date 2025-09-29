@@ -14,11 +14,11 @@ import ultimateKotaRussian from "@/assets/ultimate-kota-russian.jpg";
 
 const menuItems = [{
   id: 1,
-  name: "",
-  description: "",
-  price: ,
+  name: "Loaded Kota Special",
+  description: "Our signature loaded kota with premium fillings, fresh bread, and special sauce",
+  price: 35,
   image: loadedKotaSpecial,
-  category: ""
+  category: "Premium"
 }, {
   id: 2,
   name: "Saucy Loaded Chips",
