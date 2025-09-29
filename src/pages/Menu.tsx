@@ -62,7 +62,7 @@ const menuItems = [
   },
   {
     id: 11,
-    name: "Loaded Chips with Salsa",
+    name: "",
     description: "Medium Chips",
     price: 32,
     image: loadedChipsSalsa,
