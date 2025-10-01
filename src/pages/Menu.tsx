@@ -54,7 +54,7 @@ const menuItems = [
   },
   {
     id: 8,
-    name: "Double Kota Special",
+    name: "",
     description: "Achar, Chips, Lettuce, polony, Vienna, Cheese and Full Russian",
     price: 38,
     image: doubleKotaSpecial,
