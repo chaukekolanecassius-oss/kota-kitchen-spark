@@ -1,0 +1,213 @@
+import React, { useEffect, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Clock, Users, DollarSign, Package } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+
+interface DeliveryGroup {
+  id: string;
+  status: 'waiting' | 'active' | 'closed' | 'delivered';
+  order_count: number;
+  delivery_fee_per_person: number;
+  countdown_started_at: string | null;
+  countdown_ends_at: string | null;
+  closed_at: string | null;
+  created_at: string;
+}
+
+const AdminDeliveryGroups: React.FC = () => {
+  const [groups, setGroups] = useState<DeliveryGroup[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchGroups();
+    
+    const channel = supabase
+      .channel('admin-delivery-groups')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'delivery_groups'
+        },
+        () => {
+          fetchGroups();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, []);
+
+  const fetchGroups = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('delivery_groups')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      if (error) throw error;
+      setGroups(data || []);
+    } catch (error) {
+      console.error('Error fetching delivery groups:', error);
+      toast.error('Failed to load delivery groups');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const markAsDelivered = async (groupId: string) => {
+    try {
+      const { error } = await supabase
+        .from('delivery_groups')
+        .update({ status: 'delivered' })
+        .eq('id', groupId);
+
+      if (error) throw error;
+      toast.success('Group marked as delivered');
+      fetchGroups();
+    } catch (error) {
+      console.error('Error updating group:', error);
+      toast.error('Failed to update group status');
+    }
+  };
+
+  const getTimeRemaining = (endsAt: string | null) => {
+    if (!endsAt) return null;
+    
+    const now = new Date().getTime();
+    const end = new Date(endsAt).getTime();
+    const distance = end - now;
+
+    if (distance < 0) return "Expired";
+
+    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+    return `${minutes}m ${seconds}s`;
+  };
+
+  const statusColor = (status: string) => ({
+    waiting: 'bg-yellow-500',
+    active: 'bg-green-500',
+    closed: 'bg-red-500',
+    delivered: 'bg-blue-500'
+  }[status] || 'bg-gray-500');
+
+  if (loading) {
+    return (
+      <Card>
+        <CardContent className="py-6">
+          <p className="text-center text-muted-foreground">Loading delivery groups...</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Package className="h-5 w-5" />
+            Delivery Groups Management
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
+            <div className="text-center p-4 bg-yellow-500/10 rounded-lg">
+              <p className="text-2xl font-bold">{groups.filter(g => g.status === 'waiting').length}</p>
+              <p className="text-sm text-muted-foreground">Waiting</p>
+            </div>
+            <div className="text-center p-4 bg-green-500/10 rounded-lg">
+              <p className="text-2xl font-bold">{groups.filter(g => g.status === 'active').length}</p>
+              <p className="text-sm text-muted-foreground">Active</p>
+            </div>
+            <div className="text-center p-4 bg-red-500/10 rounded-lg">
+              <p className="text-2xl font-bold">{groups.filter(g => g.status === 'closed').length}</p>
+              <p className="text-sm text-muted-foreground">Ready</p>
+            </div>
+            <div className="text-center p-4 bg-blue-500/10 rounded-lg">
+              <p className="text-2xl font-bold">{groups.filter(g => g.status === 'delivered').length}</p>
+              <p className="text-sm text-muted-foreground">Delivered</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {groups.length === 0 ? (
+        <Card>
+          <CardContent className="py-6">
+            <p className="text-center text-muted-foreground">No delivery groups yet</p>
+          </CardContent>
+        </Card>
+      ) : (
+        groups.map((group) => (
+          <Card key={group.id} className="border-2">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-lg">Group #{group.id.slice(0, 8)}</CardTitle>
+                <Badge className={statusColor(group.status)}>
+                  {group.status.toUpperCase()}
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div className="flex items-center gap-2">
+                  <Users className="h-5 w-5 text-primary" />
+                  <div>
+                    <p className="text-sm text-muted-foreground">Orders</p>
+                    <p className="font-bold">{group.order_count} / 6</p>
+                  </div>
+                </div>
+
+                {group.delivery_fee_per_person && (
+                  <div className="flex items-center gap-2">
+                    <DollarSign className="h-5 w-5 text-green-500" />
+                    <div>
+                      <p className="text-sm text-muted-foreground">Fee per Person</p>
+                      <p className="font-bold">R{group.delivery_fee_per_person.toFixed(2)}</p>
+                    </div>
+                  </div>
+                )}
+
+                {group.status === 'active' && group.countdown_ends_at && (
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-5 w-5 text-orange-500" />
+                    <div>
+                      <p className="text-sm text-muted-foreground">Time Remaining</p>
+                      <p className="font-bold">{getTimeRemaining(group.countdown_ends_at)}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex justify-between items-center pt-4 border-t">
+                <p className="text-sm text-muted-foreground">
+                  Created: {new Date(group.created_at).toLocaleString()}
+                </p>
+                {group.status === 'closed' && (
+                  <Button 
+                    onClick={() => markAsDelivered(group.id)}
+                    size="sm"
+                    variant="default"
+                  >
+                    Mark as Delivered
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        ))
+      )}
+    </div>
+  );
+};
+
+export default AdminDeliveryGroups;

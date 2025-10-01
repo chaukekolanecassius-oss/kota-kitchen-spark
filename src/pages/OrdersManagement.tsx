@@ -26,6 +26,7 @@ import { toast } from '@/hooks/use-toast';
 import WazeNavigation from '@/components/WazeNavigation';
 import WazeMapDisplay from '@/components/WazeMapDisplay';
 import { DebugAuthInfo } from '@/components/DebugAuthInfo';
+import AdminDeliveryGroups from '@/components/AdminDeliveryGroups';
 
 interface OrderItem {
   id: number;
@@ -346,6 +347,13 @@ const OrdersManagement = () => {
             </CardContent>
           </Card>
         </div>
+
+        {/* Admin Delivery Groups Management */}
+        {isAdmin && (
+          <div className="mb-8">
+            <AdminDeliveryGroups />
+          </div>
+        )}
 
         {/* Live Map Display - Only show for admin */}
         {isAdmin && (

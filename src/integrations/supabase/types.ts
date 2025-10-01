@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      delivery_groups: {
+        Row: {
+          closed_at: string | null
+          countdown_ends_at: string | null
+          countdown_started_at: string | null
+          created_at: string
+          delivery_fee_per_person: number | null
+          id: string
+          order_count: number
+          status: Database["public"]["Enums"]["delivery_group_status"]
+          updated_at: string
+        }
+        Insert: {
+          closed_at?: string | null
+          countdown_ends_at?: string | null
+          countdown_started_at?: string | null
+          created_at?: string
+          delivery_fee_per_person?: number | null
+          id?: string
+          order_count?: number
+          status?: Database["public"]["Enums"]["delivery_group_status"]
+          updated_at?: string
+        }
+        Update: {
+          closed_at?: string | null
+          countdown_ends_at?: string | null
+          countdown_started_at?: string | null
+          created_at?: string
+          delivery_fee_per_person?: number | null
+          id?: string
+          order_count?: number
+          status?: Database["public"]["Enums"]["delivery_group_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           created_at: string
@@ -21,6 +57,7 @@ export type Database = {
           customer_phone: string
           delivery_address: string | null
           delivery_coordinates: Json | null
+          delivery_group_id: string | null
           delivery_option: string
           id: string
           live_location: boolean | null
@@ -37,6 +74,7 @@ export type Database = {
           customer_phone: string
           delivery_address?: string | null
           delivery_coordinates?: Json | null
+          delivery_group_id?: string | null
           delivery_option: string
           id?: string
           live_location?: boolean | null
@@ -53,6 +91,7 @@ export type Database = {
           customer_phone?: string
           delivery_address?: string | null
           delivery_coordinates?: Json | null
+          delivery_group_id?: string | null
           delivery_option?: string
           id?: string
           live_location?: boolean | null
@@ -63,7 +102,15 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "orders_delivery_group_id_fkey"
+            columns: ["delivery_group_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_groups"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -118,6 +165,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      close_expired_delivery_groups: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      get_or_create_delivery_group: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -128,6 +183,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "user"
+      delivery_group_status: "waiting" | "active" | "closed" | "delivered"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -256,6 +312,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "user"],
+      delivery_group_status: ["waiting", "active", "closed", "delivered"],
     },
   },
 } as const

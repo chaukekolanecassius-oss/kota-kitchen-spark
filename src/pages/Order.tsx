@@ -15,6 +15,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import AnimatedOrderButton from "@/components/AnimatedOrderButton";
 import AnimatedDeleteButton from "@/components/AnimatedDeleteButton";
+import DeliveryGroupStatus from "@/components/DeliveryGroupStatus";
 
 import kota1 from "/lovable-uploads/0f77c19b-35a6-4f03-ba01-5e87c60cbe75.png";
 import kota2 from "/lovable-uploads/728d15b5-056a-413e-81f6-e66b9780aa76.png";
@@ -80,9 +81,59 @@ const Order = () => {
     notes: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [deliveryGroupFee, setDeliveryGroupFee] = useState<number | null>(null);
+
+  // Fetch current delivery group fee for delivery orders
+  useEffect(() => {
+    if (customerInfo.deliveryOption === 'delivery') {
+      const fetchGroupFee = async () => {
+        try {
+          const { data, error } = await supabase
+            .from('delivery_groups')
+            .select('delivery_fee_per_person')
+            .in('status', ['waiting', 'active'])
+            .order('created_at', { ascending: true })
+            .limit(1)
+            .maybeSingle();
+
+          if (error) throw error;
+          setDeliveryGroupFee(data?.delivery_fee_per_person || null);
+        } catch (error) {
+          console.error('Error fetching delivery group fee:', error);
+        }
+      };
+
+      fetchGroupFee();
+      
+      // Subscribe to real-time updates
+      const channel = supabase
+        .channel('delivery-fee-updates')
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'delivery_groups',
+            filter: 'status=in.(waiting,active)'
+          },
+          () => {
+            fetchGroupFee();
+          }
+        )
+        .subscribe();
+
+      return () => {
+        supabase.removeChannel(channel);
+      };
+    } else {
+      setDeliveryGroupFee(null);
+    }
+  }, [customerInfo.deliveryOption]);
 
   // Calculate delivery fee and final total
-  const deliveryFee = customerInfo.deliveryOption === 'delivery' ? 6 : 0;
+  const deliveryFee = customerInfo.deliveryOption === 'delivery' 
+    ? (deliveryGroupFee || 50 / 3) // Use group fee or default estimate for first 3 orders
+    : 0;
   const finalTotal = total + deliveryFee;
 
   // Check if all required fields are filled
@@ -159,6 +210,26 @@ const Order = () => {
     setIsSubmitting(true);
     
     try {
+      // Get or create delivery group if delivery is selected
+      let deliveryGroupId = null;
+      if (customerInfo.deliveryOption === 'delivery') {
+        const { data: groupId, error: groupError } = await supabase
+          .rpc('get_or_create_delivery_group');
+
+        if (groupError) {
+          console.error('Error getting delivery group:', groupError);
+          toast({
+            title: "Delivery Group Error",
+            description: "Unable to assign delivery group. Please try again.",
+            variant: "destructive",
+          });
+          setIsSubmitting(false);
+          return;
+        }
+        
+        deliveryGroupId = groupId;
+      }
+
       // Prepare delivery data
       const deliveryData = customerInfo.deliveryOption === 'delivery' ? {
         address: customerInfo.address,
@@ -184,6 +255,7 @@ const Order = () => {
           customer_phone: customerInfo.phone,
           delivery_option: customerInfo.deliveryOption,
           delivery_address: deliveryData?.address || null,
+          delivery_group_id: deliveryGroupId,
           special_notes: customerInfo.notes || null,
           order_items: items as any,
           total_amount: finalTotal,
@@ -262,6 +334,10 @@ const Order = () => {
 
           {/* Cart and Order Form */}
           <div className="lg:col-span-1 xl:col-span-2 space-y-6">
+            {/* Delivery Group Status - Only show if delivery is selected */}
+            {customerInfo.deliveryOption === 'delivery' && (
+              <DeliveryGroupStatus showForCustomer={true} />
+            )}
             {/* Cart Summary */}
             <Card>
               <CardHeader>
@@ -382,7 +458,9 @@ const Order = () => {
                   </div>
                   {customerInfo.deliveryOption === "delivery" && (
                     <div className="space-y-2">
-                      <Label htmlFor="address">Delivery Address (R6 delivery fee) *</Label>
+                      <Label htmlFor="address">
+                        Delivery Address * {deliveryGroupFee && `(R${deliveryGroupFee.toFixed(2)} group delivery fee)`}
+                      </Label>
                       <Textarea
                         id="address"
                         value={customerInfo.address}
