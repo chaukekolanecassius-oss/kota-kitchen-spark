@@ -47,26 +47,43 @@ const DeliveryGroupStatus: React.FC<DeliveryGroupStatusProps> = ({ showForCustom
   }, []);
 
   useEffect(() => {
-    if (!group?.countdown_ends_at) return;
+    if (!group?.countdown_ends_at) {
+      setTimeRemaining("");
+      return;
+    }
 
-    const interval = setInterval(() => {
+    // Update immediately
+    const updateTimer = () => {
       const now = new Date().getTime();
       const end = new Date(group.countdown_ends_at!).getTime();
       const distance = end - now;
 
       if (distance < 0) {
         setTimeRemaining("Delivery closed!");
-        clearInterval(interval);
         closeExpiredGroups();
-        return;
+        return false;
       }
 
       const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
       const seconds = Math.floor((distance % (1000 * 60)) / 1000);
       setTimeRemaining(`${minutes}m ${seconds}s`);
-    }, 1000);
+      return true;
+    };
 
-    return () => clearInterval(interval);
+    // Run immediately
+    const shouldContinue = updateTimer();
+    
+    // Set up interval only if time remaining
+    if (shouldContinue) {
+      const interval = setInterval(() => {
+        const shouldContinue = updateTimer();
+        if (!shouldContinue) {
+          clearInterval(interval);
+        }
+      }, 1000);
+
+      return () => clearInterval(interval);
+    }
   }, [group?.countdown_ends_at]);
 
   const fetchActiveGroup = async () => {
@@ -143,42 +160,43 @@ const DeliveryGroupStatus: React.FC<DeliveryGroupStatusProps> = ({ showForCustom
   }[group.status];
 
   return (
-    <Card className="border-2 border-primary/20 bg-gradient-to-br from-card to-card/50">
+    <Card className="border-2 border-primary/20 bg-gradient-to-br from-card to-card/50 shadow-lg">
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <CardTitle className="flex items-center gap-2 text-base md:text-lg">
             <Users className="h-5 w-5" />
             Delivery Group Status
           </CardTitle>
-          <Badge className={statusColor}>{statusText}</Badge>
+          <Badge className={statusColor + " text-xs md:text-sm"}>{statusText}</Badge>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="flex items-center gap-3 p-3 bg-background/50 rounded-lg">
-            <Users className="h-8 w-8 text-primary" />
-            <div>
-              <p className="text-sm text-muted-foreground">Current Orders</p>
-              <p className="text-2xl font-bold">{group.order_count} / 6</p>
+        {/* Key Stats - Always Visible */}
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+          <div className="flex items-center gap-2 md:gap-3 p-3 bg-background/50 rounded-lg border border-primary/10">
+            <Users className="h-6 w-6 md:h-8 md:w-8 text-primary flex-shrink-0" />
+            <div className="min-w-0">
+              <p className="text-xs md:text-sm text-muted-foreground">Orders</p>
+              <p className="text-xl md:text-2xl font-bold">{group.order_count} / 6</p>
             </div>
           </div>
 
-          {group.delivery_fee_per_person && (
-            <div className="flex items-center gap-3 p-3 bg-background/50 rounded-lg">
-              <DollarSign className="h-8 w-8 text-green-500" />
-              <div>
-                <p className="text-sm text-muted-foreground">Delivery Fee Each</p>
-                <p className="text-2xl font-bold">R{group.delivery_fee_per_person.toFixed(2)}</p>
-              </div>
+          <div className="flex items-center gap-2 md:gap-3 p-3 bg-background/50 rounded-lg border border-green-500/20">
+            <DollarSign className="h-6 w-6 md:h-8 md:w-8 text-green-500 flex-shrink-0" />
+            <div className="min-w-0">
+              <p className="text-xs md:text-sm text-muted-foreground">Fee Each</p>
+              <p className="text-xl md:text-2xl font-bold">R{group.delivery_fee_per_person?.toFixed(2) || '16.67'}</p>
             </div>
-          )}
+          </div>
 
-          {group.status === 'active' && timeRemaining && (
-            <div className="flex items-center gap-3 p-3 bg-background/50 rounded-lg animate-pulse">
-              <Clock className="h-8 w-8 text-orange-500" />
-              <div>
-                <p className="text-sm text-muted-foreground">Time Remaining</p>
-                <p className="text-2xl font-bold">{timeRemaining}</p>
+          {group.status === 'active' && (
+            <div className="flex items-center gap-2 md:gap-3 p-3 bg-orange-500/10 rounded-lg border-2 border-orange-500/30 animate-pulse col-span-2 md:col-span-1">
+              <Clock className="h-6 w-6 md:h-8 md:w-8 text-orange-500 flex-shrink-0" />
+              <div className="min-w-0">
+                <p className="text-xs md:text-sm text-muted-foreground">Time Left</p>
+                <p className="text-xl md:text-2xl font-bold text-orange-600 dark:text-orange-400">
+                  {timeRemaining || 'Calculating...'}
+                </p>
               </div>
             </div>
           )}
