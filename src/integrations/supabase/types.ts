@@ -180,6 +180,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      reset_delivery_groups: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "user"

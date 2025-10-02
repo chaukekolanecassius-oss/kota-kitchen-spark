@@ -572,30 +572,54 @@ const OrdersManagement = () => {
                         </div>
                       </div>
                      ) : (
-                       <div className="text-center py-2">
-                         <p className="text-sm text-muted-foreground">
-                           Order placed on {new Date(order.created_at).toLocaleDateString()} at {new Date(order.created_at).toLocaleTimeString()}
-                         </p>
-                         <p className="text-xs text-muted-foreground mt-1">
-                           Last updated: {new Date(order.updated_at).toLocaleString()}
-                         </p>
-                         {order.status === 'pending' && (
-                           <p className="text-xs text-muted-foreground mt-2">
-                             We'll call you shortly to confirm your order details.
+                       <div className="space-y-3 py-2">
+                         <div className="text-center">
+                           <p className="text-sm text-muted-foreground">
+                             Order placed on {new Date(order.created_at).toLocaleDateString()} at {new Date(order.created_at).toLocaleTimeString()}
                            </p>
+                           <p className="text-xs text-muted-foreground mt-1">
+                             Last updated: {new Date(order.updated_at).toLocaleString()}
+                           </p>
+                         </div>
+                         
+                         {order.status === 'pending' && (
+                           <div className="flex flex-col items-center gap-3">
+                             <p className="text-xs text-muted-foreground">
+                               We'll call you shortly to confirm your order details.
+                             </p>
+                             <Button
+                               variant="destructive"
+                               size="sm"
+                               onClick={() => deleteOrder(order.id)}
+                               disabled={deletingOrder.has(order.id)}
+                               className="w-fit"
+                             >
+                               {deletingOrder.has(order.id) ? (
+                                 <>
+                                   <Loader2 className="h-3 w-3 mr-2 animate-spin" />
+                                   Cancelling...
+                                 </>
+                               ) : (
+                                 <>
+                                   <Trash2 className="h-3 w-3 mr-2" />
+                                   Cancel Order
+                                 </>
+                               )}
+                             </Button>
+                           </div>
                          )}
                          {order.status === 'ready' && order.delivery_option === 'pickup' && (
-                           <p className="text-sm font-medium text-green-600 mt-2">
+                           <p className="text-sm font-medium text-green-600 text-center">
                              Your order is ready for pickup! 🎉
                            </p>
                          )}
                          {order.status === 'ready' && order.delivery_option === 'delivery' && (
-                           <p className="text-sm font-medium text-green-600 mt-2">
+                           <p className="text-sm font-medium text-green-600 text-center">
                              Your order is out for delivery! 🚗
                            </p>
                          )}
                          {order.status === 'completed' && (
-                           <p className="text-sm font-medium text-gray-600 mt-2">
+                           <p className="text-sm font-medium text-gray-600 text-center">
                              Thank you for your order! Hope you enjoyed it! ⭐
                            </p>
                          )}

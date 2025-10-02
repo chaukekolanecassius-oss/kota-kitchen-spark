@@ -21,6 +21,7 @@ const AdminDeliveryGroups: React.FC = () => {
   const [groups, setGroups] = useState<DeliveryGroup[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentTime, setCurrentTime] = useState(new Date().getTime());
+  const [resetting, setResetting] = useState(false);
 
   useEffect(() => {
     fetchGroups();
@@ -88,6 +89,26 @@ const AdminDeliveryGroups: React.FC = () => {
     }
   };
 
+  const resetGroups = async () => {
+    if (!confirm('Are you sure you want to reset all delivery groups? This will clear all waiting/active/closed groups and remove group assignments from pending orders.')) {
+      return;
+    }
+
+    try {
+      setResetting(true);
+      const { error } = await supabase.rpc('reset_delivery_groups');
+
+      if (error) throw error;
+      toast.success('All delivery groups have been reset');
+      fetchGroups();
+    } catch (error) {
+      console.error('Error resetting groups:', error);
+      toast.error('Failed to reset delivery groups');
+    } finally {
+      setResetting(false);
+    }
+  };
+
   const getTimeRemaining = (endsAt: string | null) => {
     if (!endsAt) return null;
     
@@ -122,10 +143,20 @@ const AdminDeliveryGroups: React.FC = () => {
     <div className="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Package className="h-5 w-5" />
-            Delivery Groups Management
-          </CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2">
+              <Package className="h-5 w-5" />
+              Delivery Groups Management
+            </CardTitle>
+            <Button
+              onClick={resetGroups}
+              disabled={resetting || groups.filter(g => g.status !== 'delivered').length === 0}
+              variant="destructive"
+              size="sm"
+            >
+              {resetting ? 'Resetting...' : 'Reset All Groups'}
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
