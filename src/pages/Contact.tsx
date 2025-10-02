@@ -6,6 +6,14 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { MapPin, Phone, MessageCircle, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { z } from "zod";
+
+const contactSchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(100),
+  phone: z.string().trim().min(1, "Phone number is required").max(20),
+  email: z.string().trim().optional(),
+  message: z.string().trim().min(1, "Message is required").max(1000),
+});
 const Contact = () => {
   const {
     toast
@@ -18,17 +26,44 @@ const Contact = () => {
   });
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Form submission logic would go here
-    toast({
-      title: "Message Sent!",
-      description: "Thanks for reaching out! We'll get back to you soon."
-    });
-    setFormData({
-      name: "",
-      phone: "",
-      email: "",
-      message: ""
-    });
+    
+    // Validate form data
+    try {
+      const validatedData = contactSchema.parse(formData);
+      
+      // Format message for WhatsApp
+      const whatsappMessage = `*New Contact Message*\n\nName: ${validatedData.name}\nPhone: ${validatedData.phone}${validatedData.email ? `\nEmail: ${validatedData.email}` : ''}\n\nMessage:\n${validatedData.message}`;
+      
+      // WhatsApp number (060 901 6979 formatted for international)
+      const whatsappNumber = "27609016979";
+      
+      // Create WhatsApp link
+      const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`;
+      
+      // Open WhatsApp
+      window.open(whatsappUrl, '_blank');
+      
+      toast({
+        title: "Opening WhatsApp",
+        description: "Your message is ready to send via WhatsApp!"
+      });
+      
+      // Clear form
+      setFormData({
+        name: "",
+        phone: "",
+        email: "",
+        message: ""
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        toast({
+          title: "Validation Error",
+          description: error.errors[0].message,
+          variant: "destructive"
+        });
+      }
+    }
   };
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({
