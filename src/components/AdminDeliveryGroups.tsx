@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, Users, DollarSign, Package } from "lucide-react";
+import { Clock, Users, DollarSign, Package, Trash2, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -22,6 +22,7 @@ const AdminDeliveryGroups: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [currentTime, setCurrentTime] = useState(new Date().getTime());
   const [resetting, setResetting] = useState(false);
+  const [deletingGroups, setDeletingGroups] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     fetchGroups();
@@ -106,6 +107,44 @@ const AdminDeliveryGroups: React.FC = () => {
       toast.error('Failed to reset delivery groups');
     } finally {
       setResetting(false);
+    }
+  };
+
+  const deleteGroup = async (groupId: string) => {
+    if (!confirm('Are you sure you want to delete this delivery group? All orders in this group will have their delivery_group_id removed.')) {
+      return;
+    }
+
+    try {
+      setDeletingGroups(prev => new Set(prev).add(groupId));
+
+      // First, remove delivery_group_id from all orders in this group
+      const { error: ordersError } = await supabase
+        .from('orders')
+        .update({ delivery_group_id: null })
+        .eq('delivery_group_id', groupId);
+
+      if (ordersError) throw ordersError;
+
+      // Then delete the group
+      const { error: groupError } = await supabase
+        .from('delivery_groups')
+        .delete()
+        .eq('id', groupId);
+
+      if (groupError) throw groupError;
+
+      toast.success('Delivery group deleted successfully');
+      fetchGroups();
+    } catch (error) {
+      console.error('Error deleting group:', error);
+      toast.error('Failed to delete delivery group');
+    } finally {
+      setDeletingGroups(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(groupId);
+        return newSet;
+      });
     }
   };
 
@@ -232,15 +271,30 @@ const AdminDeliveryGroups: React.FC = () => {
                 <p className="text-sm text-muted-foreground">
                   Created: {new Date(group.created_at).toLocaleString()}
                 </p>
-                {group.status === 'closed' && (
-                  <Button 
-                    onClick={() => markAsDelivered(group.id)}
+                <div className="flex gap-2">
+                  {group.status === 'closed' && (
+                    <Button 
+                      onClick={() => markAsDelivered(group.id)}
+                      size="sm"
+                      variant="default"
+                      disabled={deletingGroups.has(group.id)}
+                    >
+                      Mark as Delivered
+                    </Button>
+                  )}
+                  <Button
+                    onClick={() => deleteGroup(group.id)}
                     size="sm"
-                    variant="default"
+                    variant="destructive"
+                    disabled={deletingGroups.has(group.id)}
                   >
-                    Mark as Delivered
+                    {deletingGroups.has(group.id) ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-4 w-4" />
+                    )}
                   </Button>
-                )}
+                </div>
               </div>
             </CardContent>
           </Card>
