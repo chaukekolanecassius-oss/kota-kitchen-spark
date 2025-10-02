@@ -20,6 +20,7 @@ interface DeliveryGroup {
 const AdminDeliveryGroups: React.FC = () => {
   const [groups, setGroups] = useState<DeliveryGroup[]>([]);
   const [loading, setLoading] = useState(true);
+  const [currentTime, setCurrentTime] = useState(new Date().getTime());
 
   useEffect(() => {
     fetchGroups();
@@ -42,6 +43,15 @@ const AdminDeliveryGroups: React.FC = () => {
     return () => {
       supabase.removeChannel(channel);
     };
+  }, []);
+
+  // Update timer every second for active groups
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date().getTime());
+    }, 1000);
+
+    return () => clearInterval(timer);
   }, []);
 
   const fetchGroups = async () => {
@@ -81,9 +91,8 @@ const AdminDeliveryGroups: React.FC = () => {
   const getTimeRemaining = (endsAt: string | null) => {
     if (!endsAt) return null;
     
-    const now = new Date().getTime();
     const end = new Date(endsAt).getTime();
-    const distance = end - now;
+    const distance = end - currentTime;
 
     if (distance < 0) return "Expired";
 
