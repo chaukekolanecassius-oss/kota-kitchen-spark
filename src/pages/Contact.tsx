@@ -119,17 +119,7 @@ const Contact = () => {
               </CardContent>
             </Card>
 
-            <Card className="bg-gradient-to-r from-kota-red to-kota-yellow text-primary-foreground">
-              <CardContent className="p-4 md:p-6">
-                <h3 className="text-lg md:text-xl font-bold mb-2">Quick Order</h3>
-                <p className="text-primary-foreground/90 mb-4 text-sm md:text-base">
-                  Need your usual? Call us directly and we'll have it ready for pickup!
-                </p>
-                <Button variant="secondary" size="lg" className="w-full min-h-[48px] text-base" onClick={() => window.location.href = 'tel:+27111234567'}>
-                  Call Now
-                </Button>
-              </CardContent>
-            </Card>
+            
           </div>
         </div>
       </div>
