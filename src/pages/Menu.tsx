@@ -10,6 +10,7 @@ import breakfastKotaSupreme from "@/assets/breakfast-kota-supreme.jpg";
 import saucyChipsTakeaway from "@/assets/saucy-chips-takeaway.jpg";
 import doubleKotaSpecial from "@/assets/double-kota-special.jpg";
 import loadedChipsSalsa from "@/assets/loaded-chips-salsa.jpg";
+import mediumChipsSaucy from "@/assets/medium-chips-saucy.jpg";
 
 const menuItems = [
   {
@@ -65,7 +66,7 @@ const menuItems = [
     name: "",
     description: "Medium Chips",
     price: 32,
-    image: loadedChipsSalsa,
+    image: mediumChipsSaucy,
     category: "Chips"
   }
 ];
