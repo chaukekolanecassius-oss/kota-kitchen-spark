@@ -132,7 +132,7 @@ const Order = () => {
 
   // Calculate delivery fee and final total
   const deliveryFee = customerInfo.deliveryOption === 'delivery' 
-    ? (deliveryGroupFee || 50 / 3) // Use group fee or default estimate for first 3 orders
+    ? (deliveryGroupFee || 50) // Default R50 for first customer, then splits as more join
     : 0;
   const finalTotal = total + deliveryFee;
 
