@@ -12,13 +12,17 @@ export const PWAInstallPrompt = () => {
   const [showPrompt, setShowPrompt] = useState(false);
 
   useEffect(() => {
+    // Check if app is already installed
+    const isInstalled = window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as any).standalone ||
+      document.referrer.includes('android-app://');
+
     const handler = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
       
-      // Check if user has dismissed before
-      const dismissed = localStorage.getItem('pwa-install-dismissed');
-      if (!dismissed) {
+      // Show prompt immediately unless app is already installed
+      if (!isInstalled) {
         setShowPrompt(true);
       }
     };
@@ -44,7 +48,6 @@ export const PWAInstallPrompt = () => {
 
   const handleCancel = () => {
     setShowPrompt(false);
-    localStorage.setItem('pwa-install-dismissed', 'true');
   };
 
   if (!showPrompt) return null;
