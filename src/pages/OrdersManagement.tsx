@@ -186,6 +186,12 @@ const OrdersManagement = () => {
     try {
       setUpdatingStatus(prev => new Set(prev).add(orderId));
 
+      // Get the order to find the user_id
+      const order = orders.find(o => o.id === orderId);
+      if (!order) {
+        throw new Error('Order not found');
+      }
+
       const { error } = await supabase
         .from('orders')
         .update({ 
@@ -195,6 +201,30 @@ const OrdersManagement = () => {
         .eq('id', orderId);
 
       if (error) throw error;
+
+      // Send push notification to the customer
+      try {
+        const statusMessages = {
+          pending: 'Your order has been received and is pending confirmation.',
+          confirmed: 'Your order has been confirmed! We\'ll start preparing it soon.',
+          preparing: 'Your order is being prepared with love!',
+          ready: 'Your order is ready for pickup/delivery!',
+          completed: 'Your order has been completed. Thank you!',
+          cancelled: 'Your order has been cancelled.',
+        };
+
+        await supabase.functions.invoke('send-push-notification', {
+          body: {
+            userId: order.user_id,
+            title: 'Order Update',
+            body: statusMessages[newStatus],
+            url: '/orders'
+          }
+        });
+      } catch (notifError) {
+        console.error('Error sending notification:', notifError);
+        // Don't fail the status update if notification fails
+      }
 
       // Don't update local state - let real-time listener handle it
       toast({

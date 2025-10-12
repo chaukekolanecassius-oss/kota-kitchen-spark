@@ -78,7 +78,7 @@ export const usePushNotifications = () => {
       if (!sub) {
         // You'll need to generate VAPID keys and add them to Supabase secrets
         // For now, using a placeholder - this will be replaced with actual keys
-        const response = await supabase.functions.invoke('get-vapid-public-key');
+        const response = await supabase.functions.invoke('get-vapid-key');
         const { publicKey } = response.data;
 
         sub = await registration.pushManager.subscribe({
