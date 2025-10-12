@@ -7,19 +7,19 @@ import { useToast } from '@/hooks/use-toast';
 const QRCodeDownload = () => {
   const { toast } = useToast();
   
-  // Get the download page URL
-  const getDownloadUrl = () => {
+  // Get the website URL
+  const getWebsiteUrl = () => {
     const currentUrl = window.location.origin;
     
     // If it's the internal lovableproject.com URL, use the public .lovable.app domain
     if (currentUrl.includes('lovableproject.com')) {
-      return 'https://f01bf97c-a59f-4efb-8542-869bc94f0305.lovable.app/#/download';
+      return 'https://f01bf97c-a59f-4efb-8542-869bc94f0305.lovable.app';
     }
     
-    return `${currentUrl}/#/download`;
+    return currentUrl;
   };
   
-  const downloadUrl = getDownloadUrl();
+  const websiteUrl = getWebsiteUrl();
 
   const downloadQR = () => {
     const svg = document.getElementById('qr-code-svg');
@@ -79,12 +79,12 @@ const QRCodeDownload = () => {
           </style>
         </head>
         <body>
-          <h1>Download Kota Kings App</h1>
-          <p>Scan to get the app</p>
+          <h1>Visit Kota Kings</h1>
+          <p>Scan to access our website</p>
           <div class="qr-container">
             ${svg.outerHTML}
           </div>
-          <p style="margin-top: 20px; font-size: 12px;">${downloadUrl}</p>
+          <p style="margin-top: 20px; font-size: 12px;">${websiteUrl}</p>
         </body>
       </html>
     `);
@@ -95,26 +95,26 @@ const QRCodeDownload = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Kota Kings App QR Code</CardTitle>
+        <CardTitle>Kota Kings Website QR Code</CardTitle>
         <CardDescription>
-          Download or print this QR code so customers can access the Kota Kings app
+          Print this QR code so customers can visit your website. They'll get a prompt to install the app when they visit.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-4">
         <div className="p-6 bg-white rounded-lg">
           <QRCodeSVG
             id="qr-code-svg"
-            value={downloadUrl}
+            value={websiteUrl}
             size={200}
             level="H"
             includeMargin={true}
           />
         </div>
         <p className="text-sm text-muted-foreground text-center">
-          Scan to download the Kota Kings app
+          Scan to visit Kota Kings
         </p>
         <p className="text-xs text-muted-foreground text-center">
-          {downloadUrl}
+          {websiteUrl}
         </p>
         <div className="flex gap-2">
           <Button onClick={downloadQR} variant="default">
