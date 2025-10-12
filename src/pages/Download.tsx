@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Smartphone, Apple, Chrome } from 'lucide-react';
+import { Smartphone, Chrome } from 'lucide-react';
+import { useToast } from '@/components/ui/use-toast';
 
 const Download = () => {
   const [deviceType, setDeviceType] = useState<'ios' | 'android' | 'other'>('other');
+  const [apkAvailable, setApkAvailable] = useState<boolean | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     const userAgent = navigator.userAgent.toLowerCase();
@@ -15,16 +18,39 @@ const Download = () => {
     }
   }, []);
 
-  const handleDownloadAPK = () => {
-    // TODO: Replace with your actual APK file path after building
-    // For now, this will download from the public folder
-    const apkUrl = '/kota-kings.apk';
-    const link = document.createElement('a');
-    link.href = apkUrl;
-    link.download = 'kota-kings.apk';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  useEffect(() => {
+    const url = `${window.location.origin}/kota-kings.apk`;
+    fetch(url, { method: 'HEAD' })
+      .then((res) => setApkAvailable(res.ok))
+      .catch(() => setApkAvailable(false));
+  }, []);
+
+  const handleDownloadAPK = async () => {
+    const apkUrl = `${window.location.origin}/kota-kings.apk`;
+    try {
+      const head = await fetch(apkUrl, { method: 'HEAD' });
+      if (!head.ok) {
+        toast({
+          title: 'Download unavailable',
+          description: 'APK not found on the server. Please try Add to Home Screen or come back later.',
+          variant: 'destructive',
+        });
+        setApkAvailable(false);
+        return;
+      }
+      const link = document.createElement('a');
+      link.href = apkUrl;
+      link.download = 'kota-kings.apk';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (e) {
+      toast({
+        title: 'Download failed',
+        description: 'Your device blocked the download or the file is missing.',
+        variant: 'destructive',
+      });
+    }
   };
 
   const handleInstallPWA = () => {
@@ -53,14 +79,17 @@ const Download = () => {
         
         <CardContent className="space-y-4">
           {deviceType === 'android' && (
-            <Button 
-              onClick={handleDownloadAPK} 
-              className="w-full h-14 text-lg"
-              size="lg"
-            >
-              <Smartphone className="mr-2 h-5 w-5" />
-              Download APK
-            </Button>
+            <div className="space-y-2">
+              <Button 
+                onClick={handleDownloadAPK} 
+                className="w-full h-14 text-lg"
+                size="lg"
+                disabled={apkAvailable === false}
+              >
+                <Smartphone className="mr-2 h-5 w-5" />
+                {apkAvailable === false ? 'APK not available' : 'Download APK'}
+              </Button>
+            </div>
           )}
 
           <Button 
