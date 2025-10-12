@@ -95,8 +95,10 @@ export const usePushNotifications = () => {
           .from('push_subscriptions')
           .upsert({
             user_id: user.id,
-            subscription: sub.toJSON(),
+            subscription: sub.toJSON() as any,
             endpoint: sub.endpoint
+          }, {
+            onConflict: 'endpoint'
           });
 
         if (error) throw error;
