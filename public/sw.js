@@ -16,11 +16,17 @@ self.addEventListener('push', (event) => {
   const options = {
     body: data.body || 'You have a new notification',
     icon: '/kota-kings-icon.png',
+    badge: '/kota-kings-icon.png',
+    image: data.image || null,
     data: data.url || '/orders',
     tag: data.tag || 'notification',
-    requireInteraction: false,
-    vibrate: [200, 100, 200],
-    actions: [] // Explicitly no action buttons
+    requireInteraction: data.requireInteraction || false,
+    vibrate: [200, 100, 200, 100, 200],
+    silent: false,
+    renotify: true,
+    timestamp: Date.now(),
+    dir: 'auto',
+    actions: []
   };
 
   event.waitUntil(
