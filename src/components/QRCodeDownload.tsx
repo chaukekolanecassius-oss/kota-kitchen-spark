@@ -96,9 +96,6 @@ const QRCodeDownload = () => {
     <Card>
       <CardHeader>
         <CardTitle>Kota Kings Website QR Code</CardTitle>
-        <CardDescription>
-          Print this QR code so customers can visit your website. They'll get a prompt to install the app when they visit.
-        </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-4">
         <div className="p-6 bg-white rounded-lg">
