@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useState } from "react";
-import { Menu, X, User, LogOut, Crown, Package } from "lucide-react";
+import { Menu, X, User, LogOut, Crown, Package, Settings } from "lucide-react";
+import { usePWAInstalled } from "@/hooks/usePWAInstalled";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import CartDrawer from "./CartDrawer";
 import { ThemeToggle } from "./ThemeToggle";
@@ -12,6 +13,7 @@ const Navbar = () => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, profile, signOut, isAdmin, loading } = useAuth();
+  const isInstalled = usePWAInstalled();
 
   const navigation = [
     { name: "Home", href: "/" },
@@ -73,6 +75,17 @@ const Navbar = () => {
                               <Link to="/admin" className="flex items-center gap-2">
                                 <Crown className="h-4 w-4" />
                                 Admin Panel
+                              </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                          </>
+                        )}
+                        {isInstalled && (
+                          <>
+                            <DropdownMenuItem asChild>
+                              <Link to="/settings" className="flex items-center gap-2">
+                                <Settings className="h-4 w-4" />
+                                Settings
                               </Link>
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
@@ -162,6 +175,17 @@ const Navbar = () => {
                       <DropdownMenuSeparator />
                     </>
                   )}
+                  {isInstalled && (
+                    <>
+                      <DropdownMenuItem asChild>
+                        <Link to="/settings" className="flex items-center gap-2">
+                          <Settings className="h-4 w-4" />
+                          Settings
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                    </>
+                  )}
                   <DropdownMenuItem 
                     onClick={signOut}
                     className="flex items-center gap-2 text-red-600 focus:text-red-600 focus:bg-red-50"
@@ -221,6 +245,16 @@ const Navbar = () => {
                       >
                         <Crown className="h-4 w-4" />
                         Admin Panel
+                      </Link>
+                    )}
+                    {isInstalled && (
+                      <Link
+                        to="/settings"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
+                      >
+                        <Settings className="h-4 w-4" />
+                        Settings
                       </Link>
                     )}
                     <button
