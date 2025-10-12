@@ -21,6 +21,7 @@ import { CartProvider } from "./context/CartContext";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { AuthProvider } from "./hooks/useAuth";
 import Loader from "./components/Loader";
+import { PWAInstallPrompt } from "./components/PWAInstallPrompt";
 
 const queryClient = new QueryClient();
 
@@ -30,6 +31,7 @@ const App = () => (
       <ThemeProvider defaultTheme="light" storageKey="kota-theme">
         <AuthProvider>
           <CartProvider>
+            <PWAInstallPrompt />
             <Toaster />
             <Sonner />
             <HashRouter>
