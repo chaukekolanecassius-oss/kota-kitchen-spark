@@ -32,7 +32,9 @@ self.addEventListener('notificationclick', (event) => {
   console.log('Notification clicked:', event);
   event.notification.close();
 
+  const urlToOpen = new URL(event.notification.data || '/', self.location.origin).href;
+  
   event.waitUntil(
-    clients.openWindow(event.notification.data || '/')
+    clients.openWindow(urlToOpen)
   );
 });
