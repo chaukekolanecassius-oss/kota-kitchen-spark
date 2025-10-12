@@ -1,0 +1,17 @@
+{
+  "name": "Kota Kings",
+  "short_name": "Kota Kings",
+  "description": "Order delicious kotas, loaded chips, and more from Kota Kings",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#F97316",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

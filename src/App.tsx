@@ -11,6 +11,7 @@ const Index = React.lazy(() => import("./pages/Index"));
 const Menu = React.lazy(() => import("./pages/Menu"));
 const Order = React.lazy(() => import("./pages/Order"));
 const Contact = React.lazy(() => import("./pages/Contact"));
+const Download = React.lazy(() => import("./pages/Download"));
 const Auth = React.lazy(() => import("./pages/Auth"));
 const Admin = React.lazy(() => import("./pages/Admin"));
 const OrdersManagement = React.lazy(() => import("./pages/OrdersManagement"));
@@ -39,6 +40,7 @@ const App = () => (
                   <Route path="/menu" element={<Menu />} />
                   <Route path="/order" element={<Order />} />
                   <Route path="/contact" element={<Contact />} />
+                  <Route path="/download" element={<Download />} />
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/admin" element={<Admin />} />
                   <Route path="/orders" element={<OrdersManagement />} />
