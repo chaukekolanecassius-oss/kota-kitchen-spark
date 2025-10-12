@@ -16,7 +16,7 @@ self.addEventListener('push', (event) => {
   const options = {
     body: data.body || 'You have a new notification',
     icon: '/kota-kings-icon.png',
-    data: data.url || '/',
+    data: data.url || '/orders',
     tag: data.tag || 'notification',
     requireInteraction: false,
     vibrate: [200, 100, 200],
@@ -32,7 +32,7 @@ self.addEventListener('notificationclick', (event) => {
   console.log('Notification clicked:', event);
   event.notification.close();
 
-  const raw = event.notification.data || '/';
+  const raw = event.notification.data || '/orders';
   let urlToOpen;
   try {
     if (typeof raw === 'string') {
@@ -47,10 +47,10 @@ self.addEventListener('notificationclick', (event) => {
         urlToOpen = `${self.location.origin}/#${raw.replace(/^\/+/, '')}`;
       }
     } else {
-      urlToOpen = `${self.location.origin}/#/`;
+      urlToOpen = `${self.location.origin}/#/orders`;
     }
   } catch (e) {
-    urlToOpen = `${self.location.origin}/#/`;
+    urlToOpen = `${self.location.origin}/#/orders`;
   }
 
   event.waitUntil(
