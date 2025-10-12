@@ -22,6 +22,7 @@ import { ThemeProvider } from "./components/ThemeProvider";
 import { AuthProvider } from "./hooks/useAuth";
 import Loader from "./components/Loader";
 import { PWAInstallPrompt } from "./components/PWAInstallPrompt";
+import { AutoPushNotifications } from "./components/AutoPushNotifications";
 
 const queryClient = new QueryClient();
 
@@ -32,6 +33,7 @@ const App = () => (
         <AuthProvider>
           <CartProvider>
             <PWAInstallPrompt />
+            <AutoPushNotifications />
             <Toaster />
             <Sonner />
             <HashRouter>

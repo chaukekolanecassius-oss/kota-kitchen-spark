@@ -16,7 +16,6 @@ import { supabase } from "@/integrations/supabase/client";
 import AnimatedOrderButton from "@/components/AnimatedOrderButton";
 import AnimatedDeleteButton from "@/components/AnimatedDeleteButton";
 import DeliveryGroupStatus from "@/components/DeliveryGroupStatus";
-import { NotificationSettings } from "@/components/NotificationSettings";
 
 import kota1 from "/lovable-uploads/0f77c19b-35a6-4f03-ba01-5e87c60cbe75.png";
 import kota2 from "/lovable-uploads/728d15b5-056a-413e-81f6-e66b9780aa76.png";
@@ -335,8 +334,6 @@ const Order = () => {
 
           {/* Cart and Order Form */}
           <div className="lg:col-span-1 xl:col-span-2 space-y-6">
-            {/* Notification Settings */}
-            <NotificationSettings />
             
             {/* Delivery Group Status - Only show if delivery is selected */}
             {customerInfo.deliveryOption === 'delivery' && (
