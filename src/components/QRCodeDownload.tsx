@@ -6,7 +6,20 @@ import { useToast } from '@/hooks/use-toast';
 
 const QRCodeDownload = () => {
   const { toast } = useToast();
-  const websiteUrl = window.location.origin;
+  
+  // Use the actual domain, filtering out internal Lovable project URLs
+  const getWebsiteUrl = () => {
+    const currentUrl = window.location.origin;
+    
+    // If it's the internal lovableproject.com URL, use the public .lovable.app domain instead
+    if (currentUrl.includes('lovableproject.com')) {
+      return 'https://f01bf97c-a59f-4efb-8542-869bc94f0305.lovable.app';
+    }
+    
+    return currentUrl;
+  };
+  
+  const websiteUrl = getWebsiteUrl();
 
   const downloadQR = () => {
     const svg = document.getElementById('qr-code-svg');
