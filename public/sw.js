@@ -15,8 +15,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'Kota Kings';
   const options = {
     body: data.body || 'You have a new notification',
-    icon: '/favicon.ico',
-    badge: '/favicon.ico',
+    icon: '/kota-kings-icon.png',
+    badge: '/kota-kings-icon.png',
     data: data.url || '/',
     tag: data.tag || 'notification',
     requireInteraction: false,
