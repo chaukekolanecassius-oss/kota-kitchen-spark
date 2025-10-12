@@ -7,13 +7,22 @@ import { useToast } from '@/hooks/use-toast';
 const QRCodeDownload = () => {
   const { toast } = useToast();
   
+  // App download configuration
+  const APP_DOWNLOAD_CONFIG = {
+    // Update these with your actual app store links once published
+    playStoreUrl: 'https://play.google.com/store/apps/details?id=app.lovable.f01bf97ca59f4efb8542869bc94f0305',
+    appStoreUrl: 'https://apps.apple.com/app/kota-kings/id123456789', // Update with actual App Store ID
+    // Fallback to website for now
+    fallbackUrl: 'https://f01bf97c-a59f-4efb-8542-869bc94f0305.lovable.app'
+  };
+  
   // Use the actual domain, filtering out internal Lovable project URLs
   const getWebsiteUrl = () => {
     const currentUrl = window.location.origin;
     
     // If it's the internal lovableproject.com URL, use the public .lovable.app domain instead
     if (currentUrl.includes('lovableproject.com')) {
-      return 'https://f01bf97c-a59f-4efb-8542-869bc94f0305.lovable.app';
+      return APP_DOWNLOAD_CONFIG.fallbackUrl;
     }
     
     return currentUrl;
@@ -79,11 +88,12 @@ const QRCodeDownload = () => {
           </style>
         </head>
         <body>
-          <h1>Scan for Menu</h1>
-          <p>${websiteUrl}</p>
+          <h1>Download Kota Kings App</h1>
+          <p>Scan to get the app</p>
           <div class="qr-container">
             ${svg.outerHTML}
           </div>
+          <p style="margin-top: 20px; font-size: 12px;">${websiteUrl}</p>
         </body>
       </html>
     `);
@@ -94,9 +104,9 @@ const QRCodeDownload = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Menu QR Code</CardTitle>
+        <CardTitle>Kota Kings App QR Code</CardTitle>
         <CardDescription>
-          Download or print this QR code for your tables and flyers
+          Download or print this QR code so customers can access the Kota Kings app
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-4">
@@ -110,7 +120,10 @@ const QRCodeDownload = () => {
           />
         </div>
         <p className="text-sm text-muted-foreground text-center">
-          Scan to view our menu
+          Scan to download the Kota Kings app
+        </p>
+        <p className="text-xs text-muted-foreground text-center">
+          {websiteUrl}
         </p>
         <div className="flex gap-2">
           <Button onClick={downloadQR} variant="default">
