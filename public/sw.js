@@ -32,8 +32,27 @@ self.addEventListener('notificationclick', (event) => {
   console.log('Notification clicked:', event);
   event.notification.close();
 
-  const urlToOpen = new URL(event.notification.data || '/', self.location.origin).href;
-  
+  const raw = event.notification.data || '/';
+  let urlToOpen;
+  try {
+    if (typeof raw === 'string') {
+      if (/^https?:\/\//i.test(raw)) {
+        // Absolute URL
+        urlToOpen = raw;
+      } else if (raw.startsWith('#')) {
+        // Hash URL already
+        urlToOpen = new URL(raw, self.location.origin).href;
+      } else {
+        // Convert relative path to HashRouter URL
+        urlToOpen = `${self.location.origin}/#${raw.replace(/^\/+/, '')}`;
+      }
+    } else {
+      urlToOpen = `${self.location.origin}/#/`;
+    }
+  } catch (e) {
+    urlToOpen = `${self.location.origin}/#/`;
+  }
+
   event.waitUntil(
     clients.openWindow(urlToOpen)
   );
