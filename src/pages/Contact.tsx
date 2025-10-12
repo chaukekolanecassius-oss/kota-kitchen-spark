@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { MapPin, Phone, MessageCircle, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
+import QRCodeDownload from "@/components/QRCodeDownload";
 
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(100),
@@ -154,7 +155,7 @@ const Contact = () => {
               </CardContent>
             </Card>
 
-            
+            <QRCodeDownload />
           </div>
         </div>
       </div>
