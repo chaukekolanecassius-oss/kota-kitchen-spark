@@ -15,14 +15,16 @@ const Download = () => {
     }
   }, []);
 
-  const handleDownload = () => {
-    if (deviceType === 'android') {
-      // TODO: Replace with your actual Google Play Store URL after publishing
-      window.location.href = 'https://play.google.com/store/apps/details?id=app.lovable.f01bf97ca59f4efb8542869bc94f0305';
-    } else if (deviceType === 'ios') {
-      // TODO: Replace with your actual Apple App Store URL after publishing
-      window.location.href = 'https://apps.apple.com/app/kota-kings/id123456789';
-    }
+  const handleDownloadAPK = () => {
+    // TODO: Replace with your actual APK file path after building
+    // For now, this will download from the public folder
+    const apkUrl = '/kota-kings.apk';
+    const link = document.createElement('a');
+    link.href = apkUrl;
+    link.download = 'kota-kings.apk';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const handleInstallPWA = () => {
@@ -51,35 +53,14 @@ const Download = () => {
         
         <CardContent className="space-y-4">
           {deviceType === 'android' && (
-            <>
-              <Button 
-                onClick={handleDownload} 
-                className="w-full h-14 text-lg"
-                size="lg"
-              >
-                <Smartphone className="mr-2 h-5 w-5" />
-                Get it on Google Play
-              </Button>
-              <p className="text-sm text-muted-foreground text-center">
-                Or install directly from browser
-              </p>
-            </>
-          )}
-
-          {deviceType === 'ios' && (
-            <>
-              <Button 
-                onClick={handleDownload} 
-                className="w-full h-14 text-lg"
-                size="lg"
-              >
-                <Apple className="mr-2 h-5 w-5" />
-                Download on App Store
-              </Button>
-              <p className="text-sm text-muted-foreground text-center">
-                Or install from Safari
-              </p>
-            </>
+            <Button 
+              onClick={handleDownloadAPK} 
+              className="w-full h-14 text-lg"
+              size="lg"
+            >
+              <Smartphone className="mr-2 h-5 w-5" />
+              Download APK
+            </Button>
           )}
 
           <Button 
@@ -89,14 +70,14 @@ const Download = () => {
             size="lg"
           >
             <Chrome className="mr-2 h-5 w-5" />
-            Install Web App
+            Add to Home Screen
           </Button>
 
           <div className="pt-4 border-t">
             <p className="text-sm text-muted-foreground text-center">
-              {deviceType === 'android' && 'Android users can install directly from Chrome'}
-              {deviceType === 'ios' && 'iOS users can install from Safari'}
-              {deviceType === 'other' && 'Click Install Web App to add to your device'}
+              {deviceType === 'android' && 'Download the app or add to home screen from Chrome'}
+              {deviceType === 'ios' && 'Add to home screen from Safari'}
+              {deviceType === 'other' && 'Add to home screen from your browser'}
             </p>
           </div>
         </CardContent>
