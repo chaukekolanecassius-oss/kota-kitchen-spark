@@ -26,7 +26,19 @@ export const AutoPushNotifications = () => {
       if (permission === 'default') {
         console.log('📝 Requesting notification permission...');
         try {
-          await requestPermission();
+          const granted = await requestPermission();
+          // If permission changed to granted immediately, attempt subscribe now
+          if (granted && !subscription) {
+            console.log('📡 Subscribing to push notifications (post-permission)...');
+            try {
+              await subscribeToPush();
+              console.log('✅ Successfully subscribed to push notifications!');
+              toast.success('Push notifications enabled');
+            } catch (error) {
+              console.error('❌ Error subscribing:', error);
+              toast.error('Failed to enable notifications');
+            }
+          }
         } catch (error) {
           console.error('❌ Error requesting permission:', error);
           return;

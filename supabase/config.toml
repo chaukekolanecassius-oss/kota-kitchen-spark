@@ -8,3 +8,6 @@ verify_jwt = true
 
 [functions.notify-admins-new-order]
 verify_jwt = true
+
+[functions.save-push-subscription]
+verify_jwt = true

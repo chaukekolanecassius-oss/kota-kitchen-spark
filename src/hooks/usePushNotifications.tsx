@@ -33,16 +33,17 @@ export const usePushNotifications = () => {
         } else {
           // Ensure it's saved in DB for the current user
           if (user) {
-            await supabase
-              .from('push_subscriptions')
-              .upsert(
-                {
-                  user_id: user.id,
-                  subscription: existing.toJSON() as any,
+            try {
+              await supabase.functions.invoke('save-push-subscription', {
+                body: {
+                  userId: user.id,
+                  subscription: existing.toJSON(),
                   endpoint: existing.endpoint,
                 },
-                { onConflict: 'endpoint' }
-              );
+              });
+            } catch (err) {
+              console.error('Failed to save existing subscription via function:', err);
+            }
           }
           setSubscription(existing);
         }
@@ -123,18 +124,15 @@ export const usePushNotifications = () => {
 
       setSubscription(sub);
 
-      // Save subscription to database
+      // Save subscription to database (server-side to handle ownership changes)
       if (user) {
-        const { error } = await supabase
-          .from('push_subscriptions')
-          .upsert({
-            user_id: user.id,
-            subscription: sub.toJSON() as any,
-            endpoint: sub.endpoint
-          }, {
-            onConflict: 'endpoint'
-          });
-
+        const { error } = await supabase.functions.invoke('save-push-subscription', {
+          body: {
+            userId: user.id,
+            subscription: sub.toJSON(),
+            endpoint: sub.endpoint,
+          },
+        });
         if (error) throw error;
       }
 
