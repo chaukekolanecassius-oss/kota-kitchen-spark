@@ -32,28 +32,20 @@ self.addEventListener('notificationclick', (event) => {
   console.log('Notification clicked:', event);
   event.notification.close();
 
-  const raw = event.notification.data || '/orders';
-  let urlToOpen;
-  try {
-    if (typeof raw === 'string') {
-      if (/^https?:\/\//i.test(raw)) {
-        // Absolute URL
-        urlToOpen = raw;
-      } else if (raw.startsWith('#')) {
-        // Hash URL already
-        urlToOpen = new URL(raw, self.location.origin).href;
-      } else {
-        // Convert relative path to HashRouter URL
-        urlToOpen = `${self.location.origin}/#${raw.replace(/^\/+/, '')}`;
-      }
-    } else {
-      urlToOpen = `${self.location.origin}/#/orders`;
-    }
-  } catch (e) {
-    urlToOpen = `${self.location.origin}/#/orders`;
-  }
+  const urlToOpen = `${self.location.origin}/#/orders`;
 
-  event.waitUntil(
-    clients.openWindow(urlToOpen)
-  );
+  event.waitUntil((async () => {
+    const allClients = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of allClients) {
+      try {
+        if ('navigate' in client) {
+          await client.navigate(urlToOpen);
+        }
+        if ('focus' in client) {
+          return client.focus();
+        }
+      } catch (_) {}
+    }
+    return clients.openWindow(urlToOpen);
+  })());
 });
