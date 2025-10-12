@@ -19,6 +19,40 @@ export const usePushNotifications = () => {
     }
   }, []);
 
+  // Auto-subscribe if permission already granted
+  useEffect(() => {
+    const ensureSubscribed = async () => {
+      if (!isSupported) return;
+      if (permission !== 'granted') return;
+      // Only subscribe if we don't already have a subscription
+      try {
+        const registration = await navigator.serviceWorker.ready;
+        const existing = await registration.pushManager.getSubscription();
+        if (!existing) {
+          await subscribeToPush();
+        } else {
+          // Ensure it's saved in DB for the current user
+          if (user) {
+            await supabase
+              .from('push_subscriptions')
+              .upsert(
+                {
+                  user_id: user.id,
+                  subscription: existing.toJSON() as any,
+                  endpoint: existing.endpoint,
+                },
+                { onConflict: 'endpoint' }
+              );
+          }
+          setSubscription(existing);
+        }
+      } catch (e) {
+        console.error('Auto-subscribe check failed:', e);
+      }
+    };
+    ensureSubscribed();
+  }, [isSupported, permission, user]);
+
   const registerServiceWorker = async () => {
     if (!('serviceWorker' in navigator)) {
       console.log('Service workers are not supported');
