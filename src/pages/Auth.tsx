@@ -6,12 +6,15 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Loader2, Mail, Lock, User } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 const Auth = () => {
   const { signIn, signUp, user, loading: authLoading } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
+  const [isForgotPassword, setIsForgotPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   
   // Redirect if already authenticated
   if (user && !authLoading) {
@@ -43,6 +46,27 @@ const Auth = () => {
     setIsLoading(false);
   };
 
+  const handleForgotPassword = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsLoading(true);
+    
+    const formData = new FormData(e.currentTarget);
+    const email = formData.get('email') as string;
+    
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/#/auth`,
+    });
+    
+    if (error) {
+      toast.error(error.message);
+    } else {
+      toast.success('Password reset email sent! Check your inbox.');
+      setIsForgotPassword(false);
+    }
+    
+    setIsLoading(false);
+  };
+
   if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-auth-gradient">
@@ -67,8 +91,8 @@ const Auth = () => {
           </div>
 
           {/* Form */}
-          <form onSubmit={isSignUp ? handleSignUp : handleSignIn} className="space-y-6">
-            {isSignUp && (
+          <form onSubmit={isForgotPassword ? handleForgotPassword : (isSignUp ? handleSignUp : handleSignIn)} className="space-y-6">
+            {!isForgotPassword && isSignUp && (
               <div className="relative">
                 <User className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5" />
                 <Input
@@ -87,27 +111,29 @@ const Auth = () => {
               <Input
                 name="email"
                 type="email"
-                placeholder="Email ID"
+                placeholder={isForgotPassword ? "Enter your email" : "Email ID"}
                 required
                 disabled={isLoading}
                 className="bg-white/10 border-white/20 text-white placeholder:text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all"
               />
             </div>
             
-            <div className="relative">
-              <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5" />
-              <Input
-                name="password"
-                type="password"
-                placeholder="Password"
-                required
-                disabled={isLoading}
-                minLength={6}
-                className="bg-white/10 border-white/20 text-white placeholder:text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all"
-              />
-            </div>
+            {!isForgotPassword && (
+              <div className="relative">
+                <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5" />
+                <Input
+                  name="password"
+                  type="password"
+                  placeholder="Password"
+                  required
+                  disabled={isLoading}
+                  minLength={6}
+                  className="bg-white/10 border-white/20 text-white placeholder:text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all"
+                />
+              </div>
+            )}
 
-            {!isSignUp && (
+            {!isSignUp && !isForgotPassword && (
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
                   <Checkbox
@@ -122,6 +148,7 @@ const Auth = () => {
                 </div>
                 <button
                   type="button"
+                  onClick={() => setIsForgotPassword(true)}
                   className="text-white/60 hover:text-white/80 text-sm transition-colors"
                 >
                   Forgot Password?
@@ -137,26 +164,36 @@ const Auth = () => {
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {isSignUp ? 'Creating account...' : 'Signing in...'}
+                  {isForgotPassword ? 'Sending email...' : (isSignUp ? 'Creating account...' : 'Signing in...')}
                 </>
               ) : (
-                isSignUp ? 'SIGN UP' : 'LOGIN'
+                isForgotPassword ? 'SEND RESET EMAIL' : (isSignUp ? 'SIGN UP' : 'LOGIN')
               )}
             </Button>
           </form>
 
           {/* Toggle between sign in and sign up */}
-          <div className="mt-6 text-center">
-            <button
-              type="button"
-              onClick={() => setIsSignUp(!isSignUp)}
-              className="text-white/80 hover:text-white text-sm transition-colors"
-            >
-              {isSignUp 
-                ? "Already have an account? Sign In" 
-                : "Don't have an account? Sign Up"
-              }
-            </button>
+          <div className="mt-6 text-center space-y-2">
+            {isForgotPassword ? (
+              <button
+                type="button"
+                onClick={() => setIsForgotPassword(false)}
+                className="text-white/80 hover:text-white text-sm transition-colors"
+              >
+                Back to Sign In
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setIsSignUp(!isSignUp)}
+                className="text-white/80 hover:text-white text-sm transition-colors"
+              >
+                {isSignUp 
+                  ? "Already have an account? Sign In" 
+                  : "Don't have an account? Sign Up"
+                }
+              </button>
+            )}
           </div>
         </div>
       </div>
