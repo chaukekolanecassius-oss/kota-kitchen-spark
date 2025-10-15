@@ -4,8 +4,11 @@ import { Label } from "@/components/ui/label";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { usePWAInstalled } from "@/hooks/usePWAInstalled";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Bell, Info, Palette } from "lucide-react";
+import { Bell, Info, Palette, FileText, Shield, HelpCircle, Mail } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import { Separator } from "@/components/ui/separator";
 
 const Settings = () => {
   const isInstalled = usePWAInstalled();
@@ -96,6 +99,65 @@ const Settings = () => {
             )}
           </CardContent>
         </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5" />
+              Legal & Privacy
+            </CardTitle>
+            <CardDescription>
+              View our policies and legal documents
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <Link to="/terms">
+              <Button variant="outline" className="w-full justify-start">
+                <FileText className="h-4 w-4 mr-2" />
+                Terms and Conditions
+              </Button>
+            </Link>
+            <Link to="/privacy">
+              <Button variant="outline" className="w-full justify-start">
+                <Shield className="h-4 w-4 mr-2" />
+                Privacy Policy
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <HelpCircle className="h-5 w-5" />
+              Support & Information
+            </CardTitle>
+            <CardDescription>
+              Get help and learn more about us
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <Link to="/about">
+              <Button variant="outline" className="w-full justify-start">
+                <Info className="h-4 w-4 mr-2" />
+                About Kota Kings
+              </Button>
+            </Link>
+            <Link to="/contact">
+              <Button variant="outline" className="w-full justify-start">
+                <Mail className="h-4 w-4 mr-2" />
+                Contact Us
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+
+        <Separator className="my-6" />
+        
+        <div className="text-center text-sm text-muted-foreground">
+          <p>Kota Kings © 2025. All rights reserved.</p>
+          <p className="mt-1">Version 1.0.0</p>
+        </div>
       </div>
     </div>
   );
