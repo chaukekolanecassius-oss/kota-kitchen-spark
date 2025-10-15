@@ -416,6 +416,14 @@ const Order = () => {
                         <span>Total:</span>
                         <span className="text-kota-red">R{finalTotal.toFixed(2)}</span>
                       </div>
+                      <div className="mt-3 pt-3 border-t border-border/50">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-foreground">Payment Method:</span>
+                          <Badge variant="outline" className="font-medium">
+                            Cash on Delivery
+                          </Badge>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )}
