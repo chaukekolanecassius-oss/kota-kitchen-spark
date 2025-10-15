@@ -46,7 +46,8 @@ const Contact = () => {
       
       toast({
         title: "Opening WhatsApp",
-        description: "Your message is ready to send via WhatsApp!"
+        description: "Your message is ready to send via WhatsApp!",
+        variant: "success"
       });
       
       // Clear form

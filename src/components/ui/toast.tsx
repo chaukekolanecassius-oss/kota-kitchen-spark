@@ -23,15 +23,15 @@ const ToastViewport = React.forwardRef<
 ToastViewport.displayName = ToastPrimitives.Viewport.displayName;
 
 const toastVariants = cva(
-  "group pointer-events-auto relative flex w-full items-center justify-between space-x-4 overflow-hidden rounded-lg border p-6 pr-8 shadow-xl backdrop-blur-sm transition-all duration-300 data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:slide-out-to-right-full data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full",
+  "group pointer-events-auto relative flex w-full items-center justify-between space-x-4 overflow-hidden rounded-lg border p-6 pr-8 shadow-xl backdrop-blur-md transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:zoom-out-90 data-[state=closed]:slide-out-to-right-full data-[state=open]:fade-in-0 data-[state=open]:zoom-in-90 data-[state=open]:slide-in-from-top-2 data-[state=open]:sm:slide-in-from-bottom-full data-[state=open]:duration-300 data-[state=closed]:duration-200",
   {
     variants: {
       variant: {
-        default: "border-border bg-card/95 text-card-foreground shadow-lg",
-        success: "border-primary/50 bg-gradient-to-r from-primary/20 to-primary/10 text-primary-foreground shadow-[0_0_20px_rgba(var(--primary-rgb),0.3)]",
-        destructive: "destructive group border-destructive/50 bg-gradient-to-r from-destructive/20 to-destructive/10 text-destructive-foreground shadow-[0_0_20px_rgba(220,38,38,0.3)]",
-        warning: "border-yellow-500/50 bg-gradient-to-r from-yellow-500/20 to-yellow-500/10 text-yellow-900 dark:text-yellow-100 shadow-[0_0_20px_rgba(234,179,8,0.3)]",
-        info: "border-blue-500/50 bg-gradient-to-r from-blue-500/20 to-blue-500/10 text-blue-900 dark:text-blue-100 shadow-[0_0_20px_rgba(59,130,246,0.3)]",
+        default: "border-primary/30 bg-gradient-to-r from-primary/15 to-primary/5 text-foreground shadow-[0_0_25px_hsl(var(--primary)/0.25)]",
+        success: "border-green-500/40 bg-gradient-to-r from-green-500/20 to-green-500/5 text-foreground shadow-[0_0_25px_rgba(34,197,94,0.35)]",
+        destructive: "destructive group border-destructive/50 bg-gradient-to-r from-destructive/25 to-destructive/10 text-destructive-foreground shadow-[0_0_25px_rgba(220,38,38,0.4)]",
+        warning: "border-yellow-500/50 bg-gradient-to-r from-yellow-500/25 to-yellow-500/10 text-foreground shadow-[0_0_25px_rgba(234,179,8,0.4)]",
+        info: "border-blue-500/50 bg-gradient-to-r from-blue-500/25 to-blue-500/10 text-foreground shadow-[0_0_25px_rgba(59,130,246,0.4)]",
       },
     },
     defaultVariants: {
