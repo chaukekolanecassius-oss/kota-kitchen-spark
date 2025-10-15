@@ -56,7 +56,8 @@ const TermsAndConditions = () => {
               <ul className="list-disc list-inside space-y-2 text-muted-foreground">
                 <li>All orders are subject to availability and acceptance</li>
                 <li>Prices are subject to change without notice</li>
-                <li>Payment must be made at the time of order placement</li>
+                <li>We currently accept cash on delivery only - payment is made when your order is delivered</li>
+                <li>Please have the exact amount ready when receiving your order</li>
                 <li>We reserve the right to refuse or cancel any order</li>
                 <li>Delivery times are estimates and not guaranteed</li>
               </ul>

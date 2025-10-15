@@ -33,9 +33,11 @@ const PrivacyPolicy = () => {
                   <ul className="list-disc list-inside space-y-1 text-muted-foreground">
                     <li>Name and contact information (email, phone number)</li>
                     <li>Delivery address</li>
-                    <li>Payment information</li>
                     <li>Account credentials</li>
                   </ul>
+                  <p className="text-sm text-muted-foreground mt-2 italic">
+                    Note: We do not collect or store payment card information as we currently operate on a cash-on-delivery basis only.
+                  </p>
                 </div>
                 <div>
                   <h4 className="font-semibold mb-2">Usage Information</h4>
@@ -82,7 +84,6 @@ const PrivacyPolicy = () => {
               <p className="text-muted-foreground mb-2">We may share your information with:</p>
               <ul className="list-disc list-inside space-y-2 text-muted-foreground">
                 <li>Delivery partners to fulfill your orders</li>
-                <li>Payment processors to handle transactions</li>
                 <li>Service providers who assist in our operations</li>
                 <li>Law enforcement when required by law</li>
                 <li>Business partners with your explicit consent</li>

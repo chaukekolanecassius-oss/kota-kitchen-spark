@@ -122,6 +122,12 @@ const About = () => {
                     Passionate team dedicated to customer satisfaction
                   </span>
                 </li>
+                <li className="flex gap-2">
+                  <span className="text-primary font-bold">•</span>
+                  <span className="text-muted-foreground">
+                    Convenient cash-on-delivery payment for your peace of mind
+                  </span>
+                </li>
               </ul>
             </CardContent>
           </Card>
