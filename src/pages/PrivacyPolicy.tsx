@@ -150,20 +150,7 @@ const PrivacyPolicy = () => {
 
           <Card>
             <CardHeader>
-              <CardTitle>9. Children's Privacy</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-muted-foreground">
-                Our services are not directed to children under 13. We do not knowingly collect personal 
-                information from children. If you believe we have collected information from a child, 
-                please contact us immediately.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>10. Changes to Privacy Policy</CardTitle>
+              <CardTitle>9. Changes to Privacy Policy</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-muted-foreground">
@@ -175,7 +162,7 @@ const PrivacyPolicy = () => {
 
           <Card>
             <CardHeader>
-              <CardTitle>11. Contact Us</CardTitle>
+              <CardTitle>10. Contact Us</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-muted-foreground">

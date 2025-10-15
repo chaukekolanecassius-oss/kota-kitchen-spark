@@ -71,39 +71,14 @@ const TermsAndConditions = () => {
             <CardContent className="space-y-4">
               <p className="text-muted-foreground">
                 Order cancellations may be subject to our cancellation policy. Refunds will be processed 
-                according to our refund policy and may take 5-10 business days to reflect in your account.
+                according to our refund policy and will take 1 business day to complete.
               </p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>6. Intellectual Property</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-muted-foreground">
-                All content, trademarks, and intellectual property on our platform are owned by Kota Kings. 
-                You may not use, copy, or distribute any content without our express written permission.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>7. Limitation of Liability</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-muted-foreground">
-                Kota Kings shall not be liable for any indirect, incidental, special, consequential, or 
-                punitive damages resulting from your use of our services. Our total liability shall not 
-                exceed the amount paid by you for the specific order in question.
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>8. Privacy</CardTitle>
+              <CardTitle>6. Privacy</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-muted-foreground">
@@ -115,7 +90,7 @@ const TermsAndConditions = () => {
 
           <Card>
             <CardHeader>
-              <CardTitle>9. Changes to Terms</CardTitle>
+              <CardTitle>7. Changes to Terms</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-muted-foreground">
@@ -128,7 +103,7 @@ const TermsAndConditions = () => {
 
           <Card>
             <CardHeader>
-              <CardTitle>10. Contact Information</CardTitle>
+              <CardTitle>8. Contact Information</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-muted-foreground">
