@@ -274,10 +274,12 @@ const Navbar = () => {
         </div>
       )}
       
-      {/* Cart positioned outside navbar on the right */}
-      <div className="fixed top-3 right-3 md:top-4 md:right-4 z-50">
-        <CartDrawer />
-      </div>
+      {/* Cart positioned outside navbar on the right - Only show when logged in */}
+      {!loading && user && (
+        <div className="fixed top-3 right-3 md:top-4 md:right-4 z-50">
+          <CartDrawer />
+        </div>
+      )}
     </>
   );
 };
