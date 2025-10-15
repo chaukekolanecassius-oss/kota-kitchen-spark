@@ -4,7 +4,6 @@ import { Menu, X, User, LogOut, Crown, Package, Settings } from "lucide-react";
 import { usePWAInstalled } from "@/hooks/usePWAInstalled";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import CartDrawer from "./CartDrawer";
-import { ThemeToggle } from "./ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import AnimatedHamburger from "./AnimatedHamburger";
@@ -52,8 +51,6 @@ const Navbar = () => {
                   ))}
                 </div>
                 <div className="ml-2 flex items-center gap-2">
-                  <ThemeToggle />
-                  
                   {/* Desktop Auth Dropdown - Only show if user is logged in */}
                   {!loading && user && (
                     <DropdownMenu>
@@ -143,8 +140,6 @@ const Navbar = () => {
           {/* Right side controls - only show when logged in */}
           {!loading && user && (
             <div className="flex items-center gap-1 flex-shrink-0 relative">
-              <ThemeToggle />
-              
               {/* Mobile Auth Dropdown */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -195,13 +190,6 @@ const Navbar = () => {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-            </div>
-          )}
-          
-          {/* Show theme toggle only when not logged in */}
-          {!loading && !user && (
-            <div className="flex items-center">
-              <ThemeToggle />
             </div>
           )}
         </div>
