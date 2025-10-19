@@ -1,3 +1,4 @@
+import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -85,6 +86,64 @@ serve(async (req) => {
     if (!twilioResponse.ok) {
       const errorText = await twilioResponse.text();
       console.error('Twilio API error:', errorText);
+      // Fallback to VAPI if configured
+      try {
+        const vapiKey = Deno.env.get('VAPI_API_KEY');
+        const vapiPhoneId = Deno.env.get('VAPI_PHONE_NUMBER_ID') || Deno.env.get('VAPI_PHONE_NUMBER');
+        if (vapiKey && vapiPhoneId) {
+          const assistantConfig = {
+            model: {
+              provider: "openai",
+              model: "gpt-4",
+              messages: [
+                {
+                  role: "system",
+                  content: `You are Cassius from Kota Kings, a friendly AI voice assistant. Keep it bilingual (Sepedi/English). Customer name: ${customerName || 'Customer'}. Order ID: ${orderId}`
+                }
+              ],
+              temperature: 0.7,
+            },
+            voice: { provider: "11labs", voiceId: "pFZP5JQG7iQjIQuC4Bku" },
+            recordingEnabled: true,
+            endCallFunctionEnabled: true,
+          };
+
+          const vapiResp = await fetch('https://api.vapi.ai/call/phone', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${vapiKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              phoneNumberId: vapiPhoneId,
+              customer: { number: normalizedCustomer, name: customerName || 'Customer' },
+              assistant: assistantConfig,
+            }),
+          });
+
+          if (!vapiResp.ok) {
+            const vapiErr = await vapiResp.text();
+            console.error('VAPI fallback failed:', vapiErr);
+            throw new Error(`Twilio failed and VAPI fallback failed: ${vapiErr}`);
+          }
+
+          const vapiData = await vapiResp.json();
+          await supabase.from('call_logs').insert({
+            order_id: orderId,
+            user_id: order.user_id,
+            vapi_call_id: vapiData.id,
+            phone_number: normalizedCustomer,
+            call_status: 'initiated',
+          });
+
+          return new Response(
+            JSON.stringify({ success: true, fallback: 'vapi', callId: vapiData.id }),
+            { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+      } catch (fbErr) {
+        console.error('Fallback to VAPI errored:', fbErr);
+      }
       throw new Error(`Twilio call failed: ${errorText}`);
     }
 
