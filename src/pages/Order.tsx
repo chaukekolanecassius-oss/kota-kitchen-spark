@@ -16,7 +16,6 @@ import { supabase } from "@/integrations/supabase/client";
 import AnimatedOrderButton from "@/components/AnimatedOrderButton";
 import AnimatedDeleteButton from "@/components/AnimatedDeleteButton";
 import DeliveryGroupStatus from "@/components/DeliveryGroupStatus";
-import VoiceInterface from "@/components/VoiceInterface";
 
 import kota1 from "/lovable-uploads/0f77c19b-35a6-4f03-ba01-5e87c60cbe75.png";
 import kota2 from "/lovable-uploads/728d15b5-056a-413e-81f6-e66b9780aa76.png";
@@ -83,8 +82,6 @@ const Order = () => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [deliveryGroupFee, setDeliveryGroupFee] = useState<number | null>(null);
-  const [showVoiceInterface, setShowVoiceInterface] = useState(false);
-  const [currentOrderId, setCurrentOrderId] = useState<string | null>(null);
 
   // Fetch current delivery group fee for delivery orders
   useEffect(() => {
@@ -362,14 +359,10 @@ const Order = () => {
         console.error('Error sending customer notification:', notifError);
         // Don't block order placement if notification fails
       }
-
-      // Show voice interface instead of external call
-      setCurrentOrderId(newOrderId);
-      setShowVoiceInterface(true);
       
       toast({
         title: "Order Placed Successfully! 🎉",
-        description: "Please confirm your order details with Cassius using voice.",
+        description: "Your order has been confirmed and our team will prepare it shortly.",
       });
       
       // Reset form and cart
@@ -413,22 +406,6 @@ const Order = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Voice Interface Modal */}
-      {showVoiceInterface && currentOrderId && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <VoiceInterface 
-              orderId={currentOrderId}
-              customerName={profile?.full_name || 'Customer'}
-              autoStart={true}
-              onClose={() => {
-                setShowVoiceInterface(false);
-                setCurrentOrderId(null);
-                navigate('/');
-              }}
-            />
-        </div>
-      )}
-
       {/* Header */}
       <div className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
