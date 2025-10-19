@@ -416,15 +416,16 @@ const Order = () => {
       {/* Voice Interface Modal */}
       {showVoiceInterface && currentOrderId && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <VoiceInterface 
-            orderId={currentOrderId}
-            customerName={profile?.full_name || 'Customer'}
-            onClose={() => {
-              setShowVoiceInterface(false);
-              setCurrentOrderId(null);
-              navigate('/');
-            }}
-          />
+            <VoiceInterface 
+              orderId={currentOrderId}
+              customerName={profile?.full_name || 'Customer'}
+              autoStart={true}
+              onClose={() => {
+                setShowVoiceInterface(false);
+                setCurrentOrderId(null);
+                navigate('/');
+              }}
+            />
         </div>
       )}
 

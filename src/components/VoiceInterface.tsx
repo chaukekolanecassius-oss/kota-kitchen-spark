@@ -9,9 +9,10 @@ interface VoiceInterfaceProps {
   orderId: string;
   customerName: string;
   onClose: () => void;
+  autoStart?: boolean;
 }
 
-const VoiceInterface: React.FC<VoiceInterfaceProps> = ({ orderId, customerName, onClose }) => {
+const VoiceInterface: React.FC<VoiceInterfaceProps> = ({ orderId, customerName, onClose, autoStart = true }) => {
   const { toast } = useToast();
   const [isConnected, setIsConnected] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
@@ -74,10 +75,12 @@ const VoiceInterface: React.FC<VoiceInterfaceProps> = ({ orderId, customerName, 
   };
 
   useEffect(() => {
-    return () => {
-      chatRef.current?.disconnect();
-    };
-  }, []);
+    // Auto-start conversation on mount if enabled
+    if (autoStart && !isConnected && !isConnecting) {
+      startConversation();
+    }
+    return () => chatRef.current?.disconnect();
+  }, [autoStart]);
 
   return (
     <Card className="w-full max-w-md mx-auto">
