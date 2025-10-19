@@ -286,11 +286,23 @@ const Order = () => {
 
       // Send appreciation notification to customer
       try {
+        const appreciationMessages = [
+          `Thank you ${customerInfo.name}! 🎉 Your order of R${finalTotal.toFixed(2)} is confirmed. We'll call you shortly!`,
+          `Order received, ${customerInfo.name}! ✨ Your R${finalTotal.toFixed(2)} order is being prepared. Expect our call soon!`,
+          `Awesome choice, ${customerInfo.name}! 🔥 Your R${finalTotal.toFixed(2)} order is locked in. We'll be in touch!`,
+          `Thanks ${customerInfo.name}! 🙌 We've got your R${finalTotal.toFixed(2)} order. A call is coming your way soon!`,
+          `Order confirmed, ${customerInfo.name}! 🎊 R${finalTotal.toFixed(2)} - we'll ring you shortly to finalize!`,
+          `You're all set, ${customerInfo.name}! 💯 Your R${finalTotal.toFixed(2)} order is ready. Call incoming!`,
+          `Great taste, ${customerInfo.name}! 🌟 Your R${finalTotal.toFixed(2)} order is confirmed. We'll call soon!`
+        ];
+        
+        const randomMessage = appreciationMessages[Math.floor(Math.random() * appreciationMessages.length)];
+        
         await supabase.functions.invoke('send-push-notification', {
           body: {
             userId: user.id,
-            title: "Order Confirmed! 🎉",
-            body: `Thank you ${customerInfo.name}! Your order of R${finalTotal.toFixed(2)} has been received. We'll call you shortly to confirm.`,
+            title: "Order Confirmed!",
+            body: randomMessage,
             url: "/orders"
           }
         });
