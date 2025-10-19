@@ -283,6 +283,21 @@ const Order = () => {
         console.error('Error notifying admins:', notifError);
         // Don't block order placement if notification fails
       }
+
+      // Send appreciation notification to customer
+      try {
+        await supabase.functions.invoke('send-push-notification', {
+          body: {
+            userId: user.id,
+            title: "Order Confirmed! 🎉",
+            body: `Thank you ${customerInfo.name}! Your order of R${finalTotal.toFixed(2)} has been received. We'll call you shortly to confirm.`,
+            url: "/orders"
+          }
+        });
+      } catch (notifError) {
+        console.error('Error sending customer notification:', notifError);
+        // Don't block order placement if notification fails
+      }
       
       // Reset form and cart
       clearCart();
