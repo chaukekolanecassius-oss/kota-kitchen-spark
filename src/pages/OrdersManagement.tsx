@@ -249,13 +249,20 @@ const OrdersManagement = () => {
   };
 
   const deleteOrder = async (orderId: string) => {
-    if (!confirm('Are you sure you want to delete this order? This action cannot be undone.')) {
+    if (!confirm('Are you sure you want to cancel this order? This action cannot be undone.')) {
       return;
     }
 
     try {
       setDeletingOrder(prev => new Set(prev).add(orderId));
 
+      // Get order details before deleting for notifications
+      const orderToDelete = orders.find(o => o.id === orderId);
+      if (!orderToDelete) {
+        throw new Error('Order not found');
+      }
+
+      // Delete the order
       const { error } = await supabase
         .from('orders')
         .delete()
@@ -263,18 +270,44 @@ const OrdersManagement = () => {
 
       if (error) throw error;
 
+      // Send notification to customer
+      try {
+        await supabase.functions.invoke('send-push-notification', {
+          body: {
+            userId: orderToDelete.user_id,
+            title: "Order Cancelled",
+            body: `Your order of R${orderToDelete.total_amount.toFixed(2)} has been cancelled.`,
+            url: "/orders"
+          }
+        });
+      } catch (notifError) {
+        console.error('Error sending customer notification:', notifError);
+      }
+
+      // Send notification to all admins
+      try {
+        await supabase.functions.invoke('notify-admins-order-cancelled', {
+          body: {
+            customerName: orderToDelete.customer_name,
+            orderTotal: orderToDelete.total_amount.toFixed(2)
+          }
+        });
+      } catch (notifError) {
+        console.error('Error notifying admins:', notifError);
+      }
+
       setOrders(prev => prev.filter(order => order.id !== orderId));
 
       toast({
-        title: "Order Deleted",
-        description: "The order has been successfully deleted.",
+        title: "Order Cancelled",
+        description: "The order has been successfully cancelled.",
       });
 
     } catch (error) {
-      console.error('Error deleting order:', error);
+      console.error('Error cancelling order:', error);
       toast({
-        title: "Delete Failed",
-        description: "Failed to delete order. Please try again.",
+        title: "Cancellation Failed",
+        description: "Failed to cancel order. Please try again.",
         variant: "destructive",
       });
     } finally {
