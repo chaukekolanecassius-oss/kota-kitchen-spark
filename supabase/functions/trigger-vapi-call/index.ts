@@ -6,6 +6,23 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// Normalize South African numbers to E.164 (+27)
+// Accepts inputs like "0731234567", "27...", "+27..."
+function toE164(input: string): string | null {
+  let s = (input || '').trim();
+  if (!s) return null;
+  // keep + and digits
+  s = s.replace(/[^0-9+]/g, '');
+  if (s.startsWith('+')) return s;
+  if (s.startsWith('27')) return `+${s}`;
+  if (s.startsWith('0') && s.length >= 10) return `+27${s.slice(1)}`;
+  return null;
+}
+
+// Basic UUID v4 check
+const isUuid = (val: string | null | undefined) =>
+  !!val && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(val);
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -18,14 +35,23 @@ serve(async (req) => {
       throw new Error('Order ID and customer phone are required');
     }
 
-    const VAPI_API_KEY = Deno.env.get('VAPI_API_KEY');
-    const VAPI_PHONE_NUMBER = Deno.env.get('VAPI_PHONE_NUMBER');
-    const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
-    const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+const VAPI_API_KEY = Deno.env.get('VAPI_API_KEY');
+const VAPI_PHONE_NUMBER_ID = Deno.env.get('VAPI_PHONE_NUMBER_ID') || null;
+const VAPI_PHONE_NUMBER_LEGACY = Deno.env.get('VAPI_PHONE_NUMBER') || null;
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 
-    if (!VAPI_API_KEY || !VAPI_PHONE_NUMBER) {
-      throw new Error('VAPI credentials not configured');
-    }
+if (!VAPI_API_KEY) {
+  throw new Error('VAPI_API_KEY not configured');
+}
+
+const phoneNumberId = isUuid(VAPI_PHONE_NUMBER_ID) ? VAPI_PHONE_NUMBER_ID
+  : isUuid(VAPI_PHONE_NUMBER_LEGACY) ? VAPI_PHONE_NUMBER_LEGACY
+  : null;
+
+if (!phoneNumberId) {
+  throw new Error('VAPI_PHONE_NUMBER_ID must be set to your VAPI Phone Number ID (UUID).');
+}
 
     const supabase = createClient(SUPABASE_URL!, SUPABASE_SERVICE_ROLE_KEY!);
 
@@ -38,6 +64,11 @@ serve(async (req) => {
 
     if (orderError || !order) {
       throw new Error('Order not found');
+    }
+
+    const normalizedCustomer = toE164(customerPhone);
+    if (!normalizedCustomer) {
+      throw new Error('Customer phone must be E.164 (e.g., +27XXXXXXXXX).');
     }
 
     // Create VAPI assistant configuration with bilingual script
@@ -95,9 +126,9 @@ Order ID: ${orderId}`
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        phoneNumberId: VAPI_PHONE_NUMBER,
+        phoneNumberId: phoneNumberId,
         customer: {
-          number: customerPhone,
+          number: normalizedCustomer,
           name: customerName || 'Customer',
         },
         assistant: assistantConfig,
@@ -120,7 +151,7 @@ Order ID: ${orderId}`
         order_id: orderId,
         user_id: order.user_id,
         vapi_call_id: vapiData.id,
-        phone_number: customerPhone,
+        phone_number: normalizedCustomer,
         call_status: 'initiated',
       })
       .select()
