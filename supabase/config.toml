@@ -22,7 +22,7 @@ verify_jwt = true
 verify_jwt = false
 
 [functions.trigger-twilio-call]
-verify_jwt = true
+verify_jwt = false
 
 [functions.twilio-voice-response]
 verify_jwt = false

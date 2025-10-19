@@ -301,7 +301,7 @@ const Order = () => {
         console.error('Error sending push notification:', pushError);
       }
 
-      // Trigger Twilio call to customer
+      // Trigger call to customer: try Twilio, fallback to VAPI
       console.log('Triggering Twilio call for order:', newOrderId);
       try {
         await supabase.functions.invoke('trigger-twilio-call', {
@@ -311,9 +311,26 @@ const Order = () => {
             customerName: customerInfo.name,
           },
         });
+        console.log('Twilio call initiated successfully');
       } catch (twilioError) {
-        console.error('Error triggering Twilio call:', twilioError);
-        // Don't block order placement if call fails
+        console.error('Error triggering Twilio call, falling back to VAPI:', twilioError);
+        try {
+          await supabase.functions.invoke('trigger-vapi-call', {
+            body: {
+              orderId: newOrderId,
+              customerPhone: customerInfo.phone,
+              customerName: customerInfo.name,
+            },
+          });
+          console.log('VAPI call initiated successfully');
+        } catch (vapiError) {
+          console.error('Error triggering VAPI call:', vapiError);
+          toast({
+            title: 'Call Failed',
+            description: 'We could not place the confirmation call. We will still prepare your order.',
+            variant: 'destructive',
+          });
+        }
       }
 
       // Send appreciation notification to customer
@@ -343,24 +360,7 @@ const Order = () => {
         // Don't block order placement if notification fails
       }
 
-      // Trigger Twilio call to customer
-      if (newOrderId) {
-        try {
-          console.log('Triggering Twilio call for order:', newOrderId);
-          await supabase.functions.invoke('trigger-twilio-call', {
-            body: {
-              orderId: newOrderId,
-              userId: user.id,
-              customerName: customerInfo.name,
-              customerPhone: customerInfo.phone
-            }
-          });
-          console.log('Twilio call initiated successfully');
-        } catch (twilioError) {
-          console.error('Error triggering Twilio call:', twilioError);
-          // Don't block order placement if Twilio call fails
-        }
-      }
+      // Call already triggered above with fallback to VAPI
       
       // Reset form and cart
       clearCart();
