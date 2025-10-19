@@ -271,7 +271,7 @@ const Order = () => {
         return;
       }
 
-      // Notify admins of new order
+      // Notify admins of new order via push notification
       try {
         await supabase.functions.invoke('notify-admins-new-order', {
           body: {
@@ -283,11 +283,6 @@ const Order = () => {
         console.error('Error notifying admins:', notifError);
         // Don't block order placement if notification fails
       }
-
-      toast({
-        title: "Order Placed!",
-        description: "Thank you! We'll call you to confirm your order details.",
-      });
       
       // Reset form and cart
       clearCart();
