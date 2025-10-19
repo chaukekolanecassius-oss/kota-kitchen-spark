@@ -301,18 +301,18 @@ const Order = () => {
         console.error('Error sending push notification:', pushError);
       }
 
-      // Trigger VAPI call to customer
-      console.log('Triggering VAPI call for order:', newOrderId);
+      // Trigger Twilio call to customer
+      console.log('Triggering Twilio call for order:', newOrderId);
       try {
-        await supabase.functions.invoke('trigger-vapi-call', {
+        await supabase.functions.invoke('trigger-twilio-call', {
           body: {
             orderId: newOrderId,
             customerPhone: customerInfo.phone,
             customerName: customerInfo.name,
           },
         });
-      } catch (vapiError) {
-        console.error('Error triggering VAPI call:', vapiError);
+      } catch (twilioError) {
+        console.error('Error triggering Twilio call:', twilioError);
         // Don't block order placement if call fails
       }
 
@@ -343,11 +343,11 @@ const Order = () => {
         // Don't block order placement if notification fails
       }
 
-      // Trigger VAPI call to customer
+      // Trigger Twilio call to customer
       if (newOrderId) {
         try {
-          console.log('Triggering VAPI call for order:', newOrderId);
-          await supabase.functions.invoke('trigger-vapi-call', {
+          console.log('Triggering Twilio call for order:', newOrderId);
+          await supabase.functions.invoke('trigger-twilio-call', {
             body: {
               orderId: newOrderId,
               userId: user.id,
@@ -355,10 +355,10 @@ const Order = () => {
               customerPhone: customerInfo.phone
             }
           });
-          console.log('VAPI call initiated successfully');
-        } catch (vapiError) {
-          console.error('Error triggering VAPI call:', vapiError);
-          // Don't block order placement if VAPI call fails
+          console.log('Twilio call initiated successfully');
+        } catch (twilioError) {
+          console.error('Error triggering Twilio call:', twilioError);
+          // Don't block order placement if Twilio call fails
         }
       }
       

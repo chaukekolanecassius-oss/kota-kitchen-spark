@@ -21,8 +21,14 @@ verify_jwt = true
 [functions.vapi-webhook]
 verify_jwt = false
 
-[functions.trigger-vapi-call]
+[functions.trigger-twilio-call]
 verify_jwt = true
 
-[functions.vapi-webhook]
+[functions.twilio-voice-response]
+verify_jwt = false
+
+[functions.twilio-voice-gather]
+verify_jwt = false
+
+[functions.twilio-voice-final]
 verify_jwt = false
