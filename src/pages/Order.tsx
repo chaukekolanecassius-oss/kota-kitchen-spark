@@ -247,7 +247,7 @@ const Order = () => {
         total_amount: finalTotal,
       });
 
-      const { error } = await supabase
+      const { data: orderData, error } = await supabase
         .from('orders')
         .insert({
           user_id: user.id,
@@ -259,7 +259,11 @@ const Order = () => {
           special_notes: customerInfo.notes || null,
           order_items: items as any,
           total_amount: finalTotal,
-        });
+        })
+        .select()
+        .single();
+
+      const newOrderId = orderData?.id;
 
       if (error) {
         console.error('Order submission error:', error);
@@ -309,6 +313,25 @@ const Order = () => {
       } catch (notifError) {
         console.error('Error sending customer notification:', notifError);
         // Don't block order placement if notification fails
+      }
+
+      // Trigger VAPI call to customer
+      if (newOrderId) {
+        try {
+          console.log('Triggering VAPI call for order:', newOrderId);
+          await supabase.functions.invoke('trigger-vapi-call', {
+            body: {
+              orderId: newOrderId,
+              userId: user.id,
+              customerName: customerInfo.name,
+              customerPhone: customerInfo.phone
+            }
+          });
+          console.log('VAPI call initiated successfully');
+        } catch (vapiError) {
+          console.error('Error triggering VAPI call:', vapiError);
+          // Don't block order placement if VAPI call fails
+        }
       }
       
       // Reset form and cart

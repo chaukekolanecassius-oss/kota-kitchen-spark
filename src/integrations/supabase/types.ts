@@ -14,6 +14,62 @@ export type Database = {
   }
   public: {
     Tables: {
+      call_logs: {
+        Row: {
+          call_duration: number | null
+          call_status: string | null
+          collected_data: Json | null
+          created_at: string | null
+          id: string
+          language_preference: string | null
+          order_id: string
+          phone_number: string
+          recording_url: string | null
+          transcript: string | null
+          updated_at: string | null
+          user_id: string
+          vapi_call_id: string | null
+        }
+        Insert: {
+          call_duration?: number | null
+          call_status?: string | null
+          collected_data?: Json | null
+          created_at?: string | null
+          id?: string
+          language_preference?: string | null
+          order_id: string
+          phone_number: string
+          recording_url?: string | null
+          transcript?: string | null
+          updated_at?: string | null
+          user_id: string
+          vapi_call_id?: string | null
+        }
+        Update: {
+          call_duration?: number | null
+          call_status?: string | null
+          collected_data?: Json | null
+          created_at?: string | null
+          id?: string
+          language_preference?: string | null
+          order_id?: string
+          phone_number?: string
+          recording_url?: string | null
+          transcript?: string | null
+          updated_at?: string | null
+          user_id?: string
+          vapi_call_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "call_logs_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       delivery_groups: {
         Row: {
           closed_at: string | null
