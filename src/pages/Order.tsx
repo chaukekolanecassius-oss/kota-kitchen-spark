@@ -288,6 +288,34 @@ const Order = () => {
         // Don't block order placement if notification fails
       }
 
+      // Send push notification to customer
+      try {
+        await supabase.functions.invoke('send-push-notification', {
+          body: {
+            userId: user.id,
+            title: "Order Confirmed! 🎉",
+            body: `Your order has been received! We'll notify you when it's ready.`,
+          },
+        });
+      } catch (pushError) {
+        console.error('Error sending push notification:', pushError);
+      }
+
+      // Trigger VAPI call to customer
+      console.log('Triggering VAPI call for order:', newOrderId);
+      try {
+        await supabase.functions.invoke('trigger-vapi-call', {
+          body: {
+            orderId: newOrderId,
+            customerPhone: customerInfo.phone,
+            customerName: customerInfo.name,
+          },
+        });
+      } catch (vapiError) {
+        console.error('Error triggering VAPI call:', vapiError);
+        // Don't block order placement if call fails
+      }
+
       // Send appreciation notification to customer
       try {
         const appreciationMessages = [

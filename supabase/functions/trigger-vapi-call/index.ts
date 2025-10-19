@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -12,9 +12,11 @@ serve(async (req) => {
   }
 
   try {
-    const { orderId, userId, customerName, customerPhone } = await req.json();
+    const { orderId, customerPhone, customerName } = await req.json();
     
-    console.log(`Triggering VAPI call for order ${orderId}`);
+    if (!orderId || !customerPhone) {
+      throw new Error('Order ID and customer phone are required');
+    }
 
     const VAPI_API_KEY = Deno.env.get('VAPI_API_KEY');
     const VAPI_PHONE_NUMBER = Deno.env.get('VAPI_PHONE_NUMBER');
@@ -27,51 +29,65 @@ serve(async (req) => {
 
     const supabase = createClient(SUPABASE_URL!, SUPABASE_SERVICE_ROLE_KEY!);
 
-    // Create the VAPI assistant configuration
-    const vapiAssistant = {
+    // Get order details
+    const { data: order, error: orderError } = await supabase
+      .from('orders')
+      .select('*')
+      .eq('id', orderId)
+      .single();
+
+    if (orderError || !order) {
+      throw new Error('Order not found');
+    }
+
+    // Create VAPI assistant configuration with bilingual script
+    const assistantConfig = {
       model: {
         provider: "openai",
         model: "gpt-4",
         messages: [
           {
             role: "system",
-            content: `You are Cassius from Kota Kings, a friendly AI voice assistant. Your job is to call customers after they place an order.
+            content: `You are Cassius from Kota Kings, a friendly AI voice assistant. Your job is to call customers right after they place an order.
 
-GREETING: Start with "Dumela / Hello! This is Cassius from Kota Kings. O ka rata gore re bolelane ka Sepedi goba English? Which language would you like us to use?"
+GREETING & LANGUAGE SELECTION:
+Start every call with: "Dumela / Hello! This is Cassius from Kota Kings. O ka rata gore re bolelane ka Sepedi goba English? Which language would you like us to use?"
 
-LANGUAGE HANDLING:
 - If they choose Sepedi → continue fully in Sepedi
-- If they choose English → continue fully in English  
-- If they mix → match their style
+- If they choose English → continue fully in English
+- If they mix → match their style naturally
 
-CONFIRM ORDER: Briefly say "I see you just placed a kota order. I just need to confirm a few things."
+CONFIRM THE ORDER:
+Briefly confirm: "I see you just placed a kota order. I just need to confirm a few things." (English)
+Or: "Ke bone gore o dirile order ya kota. Re nyaka go netefatsa dilo tše dingwe pele re tšwela pele." (Sepedi)
 
-COLLECT DETAILS: Ask for:
-1. 📍 Delivery location/address
-2. 📞 Contact number (confirm: ${customerPhone})
+COLLECT THESE DETAILS:
+1. 📍 Delivery location/address (if not provided)
+2. 📞 Contact number confirmation
 3. 🧾 Special instructions (no atchar, extra cheese, drinks, sides)
-4. 👤 Confirm name: ${customerName}
+4. 👤 Name confirmation
 
-Make it conversational, not robotic. Use short, simple sentences.
+Make it conversational, not robotic. Keep your tone friendly, polite, and human.
 
-END CALL:
+END THE CALL:
 English: "Thank you! Your order is confirmed. We'll contact you when it's ready. Enjoy your kota!"
 Sepedi: "Re a leboga! Order ya gago e netefaditše. Re tla go go tsebiša ge e feditše. Natefelo ka kota ya gago!"
 
-Record all collected information for the admin.`
+Customer name: ${customerName || 'Customer'}
+Order ID: ${orderId}`
           }
-        ]
+        ],
+        temperature: 0.7,
       },
       voice: {
         provider: "11labs",
-        voiceId: "pqHfZKP75CvOlQylNhV4" // Bill - warm, friendly voice
+        voiceId: "pFZP5JQG7iQjIQuC4Bku", // Lily voice
       },
-      firstMessage: "Dumela! This is Cassius from Kota Kings calling about your order.",
       recordingEnabled: true,
-      endCallFunctionEnabled: true
+      endCallFunctionEnabled: true,
     };
 
-    // Make the VAPI outbound call
+    // Make outbound call via VAPI
     const vapiResponse = await fetch('https://api.vapi.ai/call/phone', {
       method: 'POST',
       headers: {
@@ -82,10 +98,10 @@ Record all collected information for the admin.`
         phoneNumberId: VAPI_PHONE_NUMBER,
         customer: {
           number: customerPhone,
-          name: customerName
+          name: customerName || 'Customer',
         },
-        assistant: vapiAssistant
-      })
+        assistant: assistantConfig,
+      }),
     });
 
     if (!vapiResponse.ok) {
@@ -97,31 +113,26 @@ Record all collected information for the admin.`
     const vapiData = await vapiResponse.json();
     console.log('VAPI call initiated:', vapiData);
 
-    // Log the call in database
-    const { error: logError } = await supabase
+    // Log call in database
+    const { data: callLog, error: logError } = await supabase
       .from('call_logs')
       .insert({
         order_id: orderId,
-        user_id: userId,
+        user_id: order.user_id,
         vapi_call_id: vapiData.id,
         phone_number: customerPhone,
-        call_status: 'initiated'
-      });
+        call_status: 'initiated',
+      })
+      .select()
+      .single();
 
     if (logError) {
-      console.error('Error logging call:', logError);
+      console.error('Failed to log call:', logError);
     }
 
     return new Response(
-      JSON.stringify({ 
-        success: true, 
-        callId: vapiData.id,
-        message: 'VAPI call initiated successfully' 
-      }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200 
-      }
+      JSON.stringify({ success: true, callId: vapiData.id, callLog }),
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 
   } catch (error) {
@@ -129,8 +140,8 @@ Record all collected information for the admin.`
     return new Response(
       JSON.stringify({ error: error.message }),
       { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500 
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       }
     );
   }
