@@ -360,11 +360,6 @@ const Order = () => {
         // Don't block order placement if notification fails
       }
       
-      toast({
-        title: "Order Placed Successfully! 🎉",
-        description: "Your order has been confirmed and our team will prepare it shortly.",
-      });
-      
       // Reset form and cart
       clearCart();
       setCustomerInfo({ 
