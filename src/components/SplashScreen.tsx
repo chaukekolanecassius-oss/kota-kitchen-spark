@@ -4,16 +4,38 @@ import "./SplashScreen.css";
 
 const SplashScreen = () => {
   const [isVisible, setIsVisible] = useState(true);
+  const [isStandalone, setIsStandalone] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsVisible(false);
-    }, 2000);
+    // Check if app is running in standalone mode (PWA/installed app)
+    const standalone = window.matchMedia('(display-mode: standalone)').matches ||
+                      (window.navigator as any).standalone ||
+                      document.referrer.includes('android-app://');
+    
+    setIsStandalone(standalone);
 
-    return () => clearTimeout(timer);
+    if (standalone) {
+      // Hide splash when the app is fully loaded
+      const handleLoad = () => {
+        // Add a small delay to ensure everything is rendered
+        setTimeout(() => {
+          setIsVisible(false);
+        }, 500);
+      };
+
+      if (document.readyState === 'complete') {
+        handleLoad();
+      } else {
+        window.addEventListener('load', handleLoad);
+        return () => window.removeEventListener('load', handleLoad);
+      }
+    } else {
+      // If not in standalone mode, don't show splash at all
+      setIsVisible(false);
+    }
   }, []);
 
-  if (!isVisible) return null;
+  if (!isVisible || !isStandalone) return null;
 
   return (
     <div className="splash-screen">
