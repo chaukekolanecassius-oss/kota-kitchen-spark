@@ -25,6 +25,7 @@ import { CartProvider } from "./context/CartContext";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { AuthProvider } from "./hooks/useAuth";
 import Loader from "./components/Loader";
+import SplashScreen from "./components/SplashScreen";
 import { PWAInstallPrompt } from "./components/PWAInstallPrompt";
 import { AutoPushNotifications } from "./components/AutoPushNotifications";
 
@@ -36,6 +37,7 @@ const App = () => (
       <ThemeProvider defaultTheme="light" storageKey="kota-theme">
         <AuthProvider>
           <CartProvider>
+            <SplashScreen />
             <PWAInstallPrompt />
             <AutoPushNotifications />
             <Toaster />
