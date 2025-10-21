@@ -24,7 +24,6 @@ const NotFound = React.lazy(() => import("./pages/NotFound"));
 import { CartProvider } from "./context/CartContext";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { AuthProvider } from "./hooks/useAuth";
-import Loader from "./components/Loader";
 import { PWAInstallPrompt } from "./components/PWAInstallPrompt";
 import { AutoPushNotifications } from "./components/AutoPushNotifications";
 
@@ -42,7 +41,7 @@ const App = () => (
             <Sonner />
             <HashRouter>
               <Navbar />
-              <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><Loader /></div>}>
+              <Suspense fallback={<div className="flex items-center justify-center min-h-screen">Loading...</div>}>
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/menu" element={<Menu />} />
