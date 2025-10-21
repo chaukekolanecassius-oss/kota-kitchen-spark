@@ -3,37 +3,12 @@ import "./Loader.css";
 const Loader = () => {
   return (
     <div className="loader-wrapper">
-      <svg height="108px" width="108px" viewBox="0 0 128 128" className="loader">
-        <defs>
-          <clipPath id="loader-eyes">
-            <circle transform="rotate(-40,64,64) translate(0,-56)" r={8} cy={64} cx={64} className="loader__eye1" />
-            <circle transform="rotate(40,64,64) translate(0,-56)" r={8} cy={64} cx={64} className="loader__eye2" />
-          </clipPath>
-          <linearGradient y2={1} x2={0} y1={0} x1={0} id="loader-grad">
-            <stop stopColor="#000" offset="0%" />
-            <stop stopColor="#fff" offset="100%" />
-          </linearGradient>
-          <mask id="loader-mask">
-            <rect fill="url(#loader-grad)" height={128} width={128} y={0} x={0} />
-          </mask>
-        </defs>
-        <g strokeDasharray="175.93 351.86" strokeWidth={12} strokeLinecap="round">
-          <g>
-            <rect clipPath="url(#loader-eyes)" height={64} width={128} fill="hsl(193,90%,50%)" />
-            <g stroke="hsl(193,90%,50%)" fill="none">
-              <circle transform="rotate(180,64,64)" r={56} cy={64} cx={64} className="loader__mouth1" />
-              <circle transform="rotate(0,64,64)" r={56} cy={64} cx={64} className="loader__mouth2" />
-            </g>
-          </g>
-          <g mask="url(#loader-mask)">
-            <rect clipPath="url(#loader-eyes)" height={64} width={128} fill="hsl(223,90%,50%)" />
-            <g stroke="hsl(223,90%,50%)" fill="none">
-              <circle transform="rotate(180,64,64)" r={56} cy={64} cx={64} className="loader__mouth1" />
-              <circle transform="rotate(0,64,64)" r={56} cy={64} cx={64} className="loader__mouth2" />
-            </g>
-          </g>
-        </g>
-      </svg>
+      <div className="loader">
+        <svg className="container" x="0px" y="0px" viewBox="0 0 40 40" height={40} width={40} preserveAspectRatio="xMidYMid meet">
+          <path className="track" fill="none" strokeWidth={4} pathLength={100} d="M29.760000000000005 18.72 c0 7.28 -3.9200000000000004 13.600000000000001 -9.840000000000002 16.96 c -2.8800000000000003 1.6800000000000002 -6.24 2.64 -9.840000000000002 2.64 c -3.6 0 -6.88 -0.96 -9.76 -2.64 c0 -7.28 3.9200000000000004 -13.52 9.840000000000002 -16.96 c2.8800000000000003 -1.6800000000000002 6.24 -2.64 9.76 -2.64 S26.880000000000003 17.040000000000003 29.760000000000005 18.72 c5.84 3.3600000000000003 9.76 9.68 9.840000000000002 16.96 c -2.8800000000000003 1.6800000000000002 -6.24 2.64 -9.76 2.64 c -3.6 0 -6.88 -0.96 -9.840000000000002 -2.64 c -5.84 -3.3600000000000003 -9.76 -9.68 -9.76 -16.96 c0 -7.28 3.9200000000000004 -13.600000000000001 9.76 -16.96 C25.84 5.120000000000001 29.760000000000005 11.440000000000001 29.760000000000005 18.72z" />
+          <path className="car" fill="none" strokeWidth={4} pathLength={100} d="M29.760000000000005 18.72 c0 7.28 -3.9200000000000004 13.600000000000001 -9.840000000000002 16.96 c -2.8800000000000003 1.6800000000000002 -6.24 2.64 -9.840000000000002 2.64 c -3.6 0 -6.88 -0.96 -9.76 -2.64 c0 -7.28 3.9200000000000004 -13.52 9.840000000000002 -16.96 c2.8800000000000003 -1.6800000000000002 6.24 -2.64 9.76 -2.64 S26.880000000000003 17.040000000000003 29.760000000000005 18.72 c5.84 3.3600000000000003 9.76 9.68 9.840000000000002 16.96 c -2.8800000000000003 1.6800000000000002 -6.24 2.64 -9.76 2.64 c -3.6 0 -6.88 -0.96 -9.840000000000002 -2.64 c -5.84 -3.3600000000000003 -9.76 -9.68 -9.76 -16.96 c0 -7.28 3.9200000000000004 -13.600000000000001 9.76 -16.96 C25.84 5.120000000000001 29.760000000000005 11.440000000000001 29.760000000000005 18.72z" />
+        </svg>
+      </div>
     </div>
   );
 };
