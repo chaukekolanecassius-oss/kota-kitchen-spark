@@ -248,14 +248,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      close_expired_delivery_groups: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
-      get_or_create_delivery_group: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
+      close_expired_delivery_groups: { Args: never; Returns: undefined }
+      get_or_create_delivery_group: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -263,10 +257,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      reset_delivery_groups: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      reset_delivery_groups: { Args: never; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "user"

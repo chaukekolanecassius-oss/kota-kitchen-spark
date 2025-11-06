@@ -32,3 +32,6 @@ verify_jwt = false
 
 [functions.twilio-voice-final]
 verify_jwt = false
+
+[functions.submit-order]
+verify_jwt = true

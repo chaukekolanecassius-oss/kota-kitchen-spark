@@ -247,40 +247,41 @@ const Order = () => {
         total_amount: finalTotal,
       });
 
-      const { data: orderData, error } = await supabase
-        .from('orders')
-        .insert({
-          user_id: user.id,
+      // Submit order via secure edge function with server-side validation
+      const { data: responseData, error } = await supabase.functions.invoke('submit-order', {
+        body: {
           customer_name: customerInfo.name,
           customer_phone: customerInfo.phone,
           delivery_option: customerInfo.deliveryOption,
           delivery_address: deliveryData?.address || null,
           delivery_group_id: deliveryGroupId,
           special_notes: customerInfo.notes || null,
-          order_items: items as any,
-          total_amount: finalTotal,
-        })
-        .select()
-        .single();
+          order_items: items,
+          delivery_coordinates: customerInfo.deliveryOption === 'delivery' ? null : null,
+          live_location: false,
+        },
+      });
 
-      const newOrderId = orderData?.id;
-
-      if (error) {
-        console.error('Order submission error:', error);
+      if (error || !responseData?.success) {
+        console.error('Order submission error:', error || responseData);
+        const errorMessage = responseData?.error || error?.message || 'Unknown error';
         toast({
           title: "Order Failed",
-          description: "There was an error placing your order. Please try again.",
+          description: errorMessage,
           variant: "destructive",
         });
         return;
       }
+
+      const orderData = responseData.order;
+      const newOrderId = orderData?.id;
 
       // Notify admins of new order via push notification
       try {
         await supabase.functions.invoke('notify-admins-new-order', {
           body: {
             customerName: customerInfo.name,
-            orderTotal: finalTotal.toFixed(2)
+            orderTotal: responseData.calculated_total.toFixed(2)
           }
         });
       } catch (notifError) {
