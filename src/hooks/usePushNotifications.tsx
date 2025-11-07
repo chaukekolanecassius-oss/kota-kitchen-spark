@@ -2,57 +2,91 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useAuth } from './useAuth';
+import { PushNotifications } from '@capacitor/push-notifications';
+import { Capacitor } from '@capacitor/core';
 
 export const usePushNotifications = () => {
   const [permission, setPermission] = useState<NotificationPermission>('default');
   const [subscription, setSubscription] = useState<PushSubscription | null>(null);
   const [isSupported, setIsSupported] = useState(false);
+  const [isNative, setIsNative] = useState(false);
   const { user } = useAuth();
 
   useEffect(() => {
-    // Check if push notifications are supported
-    const supported = 'serviceWorker' in navigator && 'PushManager' in window;
-    setIsSupported(supported);
-
-    if (supported) {
-      setPermission(Notification.permission);
+    // Check if running in native app
+    const native = Capacitor.isNativePlatform();
+    setIsNative(native);
+    
+    if (native) {
+      // Native push notifications are always supported
+      setIsSupported(true);
+      checkNativePermission();
+    } else {
+      // Check if web push notifications are supported
+      const supported = 'serviceWorker' in navigator && 'PushManager' in window;
+      setIsSupported(supported);
+      if (supported) {
+        setPermission(Notification.permission);
+      }
     }
   }, []);
+
+  const checkNativePermission = async () => {
+    try {
+      const result = await PushNotifications.checkPermissions();
+      // Map native permission to NotificationPermission
+      if (result.receive === 'granted') {
+        setPermission('granted');
+      } else if (result.receive === 'denied') {
+        setPermission('denied');
+      } else {
+        setPermission('default');
+      }
+    } catch (error) {
+      console.error('Error checking native permissions:', error);
+    }
+  };
 
   // Auto-subscribe if permission already granted
   useEffect(() => {
     const ensureSubscribed = async () => {
       if (!isSupported) return;
       if (permission !== 'granted') return;
-      // Only subscribe if we don't already have a subscription
-      try {
-        const registration = await navigator.serviceWorker.ready;
-        const existing = await registration.pushManager.getSubscription();
-        if (!existing) {
-          await subscribeToPush();
-        } else {
-          // Ensure it's saved in DB for the current user
-          if (user) {
-            try {
-              await supabase.functions.invoke('save-push-subscription', {
-                body: {
-                  userId: user.id,
-                  subscription: existing.toJSON(),
-                  endpoint: existing.endpoint,
-                },
-              });
-            } catch (err) {
-              console.error('Failed to save existing subscription via function:', err);
+      
+      if (isNative) {
+        // Handle native push notifications
+        await setupNativePush();
+      } else {
+        // Handle web push notifications
+        try {
+          const registration = await navigator.serviceWorker.ready;
+          const existing = await registration.pushManager.getSubscription();
+          if (!existing) {
+            await subscribeToPush();
+          } else {
+            // Ensure it's saved in DB for the current user
+            if (user) {
+              try {
+                await supabase.functions.invoke('save-push-subscription', {
+                  body: {
+                    userId: user.id,
+                    subscription: existing.toJSON(),
+                    endpoint: existing.endpoint,
+                  },
+                });
+              } catch (err) {
+                console.error('Failed to save existing subscription via function:', err);
+              }
             }
+            setSubscription(existing);
           }
-          setSubscription(existing);
+        } catch (e) {
+          console.error('Auto-subscribe check failed:', e);
         }
-      } catch (e) {
-        console.error('Auto-subscribe check failed:', e);
       }
     };
     ensureSubscribed();
-  }, [isSupported, permission, user]);
+  }, [isSupported, permission, user, isNative]);
 
   const registerServiceWorker = async () => {
     if (!('serviceWorker' in navigator)) {
@@ -70,6 +104,50 @@ export const usePushNotifications = () => {
     }
   };
 
+  const setupNativePush = async () => {
+    if (!user) return;
+
+    try {
+      // Add listeners for native push notifications
+      await PushNotifications.addListener('registration', async (token) => {
+        console.log('Native push registration success:', token.value);
+        
+        // Save the FCM token to database
+        await supabase.functions.invoke('save-push-subscription', {
+          body: {
+            userId: user.id,
+            subscription: { token: token.value, type: 'native' },
+            endpoint: `native:${token.value}`,
+          },
+        });
+      });
+
+      await PushNotifications.addListener('registrationError', (error) => {
+        console.error('Native push registration error:', error);
+        toast.error('Failed to register for push notifications');
+      });
+
+      await PushNotifications.addListener('pushNotificationReceived', (notification) => {
+        console.log('Push notification received:', notification);
+        // Show local notification if app is in foreground
+        toast.info(notification.title || 'New notification', {
+          description: notification.body,
+        });
+      });
+
+      await PushNotifications.addListener('pushNotificationActionPerformed', (notification) => {
+        console.log('Push notification action performed:', notification);
+        // Navigate to orders page when notification is tapped
+        window.location.hash = '/orders';
+      });
+
+      // Register for push notifications
+      await PushNotifications.register();
+    } catch (error) {
+      console.error('Error setting up native push:', error);
+    }
+  };
+
   const requestPermission = async () => {
     if (!isSupported) {
       toast.error('Push notifications are not supported on this device');
@@ -77,16 +155,33 @@ export const usePushNotifications = () => {
     }
 
     try {
-      const result = await Notification.requestPermission();
-      setPermission(result);
-
-      if (result === 'granted') {
-        toast.success('Notifications enabled successfully!');
-        await subscribeToPush();
-        return true;
+      if (isNative) {
+        // Request native permissions
+        const result = await PushNotifications.requestPermissions();
+        const granted = result.receive === 'granted';
+        setPermission(granted ? 'granted' : 'denied');
+        
+        if (granted) {
+          toast.success('Notifications enabled successfully!');
+          await setupNativePush();
+          return true;
+        } else {
+          toast.error('Notification permission denied');
+          return false;
+        }
       } else {
-        toast.error('Notification permission denied');
-        return false;
+        // Request web permissions
+        const result = await Notification.requestPermission();
+        setPermission(result);
+
+        if (result === 'granted') {
+          toast.success('Notifications enabled successfully!');
+          await subscribeToPush();
+          return true;
+        } else {
+          toast.error('Notification permission denied');
+          return false;
+        }
       }
     } catch (error) {
       console.error('Error requesting notification permission:', error);
@@ -145,23 +240,45 @@ export const usePushNotifications = () => {
   };
 
   const unsubscribe = async () => {
-    if (!subscription) return;
-
-    try {
-      await subscription.unsubscribe();
-      
-      if (user) {
-        await supabase
-          .from('push_subscriptions')
-          .delete()
-          .eq('user_id', user.id);
+    if (isNative) {
+      // Unregister from native push notifications
+      try {
+        await PushNotifications.removeAllListeners();
+        
+        if (user) {
+          await supabase
+            .from('push_subscriptions')
+            .delete()
+            .eq('user_id', user.id)
+            .like('endpoint', 'native:%');
+        }
+        
+        setPermission('default');
+        toast.success('Push notifications disabled');
+      } catch (error) {
+        console.error('Error unsubscribing from native push:', error);
+        toast.error('Failed to disable push notifications');
       }
+    } else {
+      // Unsubscribe from web push
+      if (!subscription) return;
 
-      setSubscription(null);
-      toast.success('Push notifications disabled');
-    } catch (error) {
-      console.error('Error unsubscribing:', error);
-      toast.error('Failed to disable push notifications');
+      try {
+        await subscription.unsubscribe();
+        
+        if (user) {
+          await supabase
+            .from('push_subscriptions')
+            .delete()
+            .eq('user_id', user.id);
+        }
+
+        setSubscription(null);
+        toast.success('Push notifications disabled');
+      } catch (error) {
+        console.error('Error unsubscribing:', error);
+        toast.error('Failed to disable push notifications');
+      }
     }
   };
 
@@ -169,6 +286,7 @@ export const usePushNotifications = () => {
     permission,
     subscription,
     isSupported,
+    isNative,
     requestPermission,
     unsubscribe,
     subscribeToPush

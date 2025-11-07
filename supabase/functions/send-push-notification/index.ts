@@ -63,59 +63,88 @@ serve(async (req) => {
 
     console.log(`Found ${subscriptions.length} subscription(s)`);
 
-    const vapidPublicKey = Deno.env.get('VAPID_PUBLIC_KEY');
-    const vapidPrivateKey = Deno.env.get('VAPID_PRIVATE_KEY');
+    // Separate native and web subscriptions
+    const nativeSubscriptions = subscriptions.filter(sub => 
+      sub.endpoint && sub.endpoint.startsWith('native:')
+    );
+    const webSubscriptions = subscriptions.filter(sub => 
+      sub.endpoint && !sub.endpoint.startsWith('native:')
+    );
 
-    if (!vapidPublicKey || !vapidPrivateKey) {
-      throw new Error('VAPID keys not configured');
+    console.log(`Native: ${nativeSubscriptions.length}, Web: ${webSubscriptions.length}`);
+
+    let webResults = [];
+    let nativeResults = [];
+
+    // Handle web push notifications
+    if (webSubscriptions.length > 0) {
+      const vapidPublicKey = Deno.env.get('VAPID_PUBLIC_KEY');
+      const vapidPrivateKey = Deno.env.get('VAPID_PRIVATE_KEY');
+
+      if (!vapidPublicKey || !vapidPrivateKey) {
+        console.error('VAPID keys not configured');
+      } else {
+        const webPush = await import('npm:web-push@3.6.7');
+        
+        webPush.setVapidDetails(
+          'mailto:support@kotakings.com',
+          vapidPublicKey,
+          vapidPrivateKey
+        );
+
+        const payload = JSON.stringify({
+          title,
+          body,
+          url: url || '/',
+          tag: 'order-update',
+        });
+
+        webResults = await Promise.allSettled(
+          webSubscriptions.map(async (sub) => {
+            try {
+              console.log('Sending web push to:', sub.endpoint.substring(0, 50) + '...');
+              
+              const subscription = sub.subscription as any;
+              await webPush.sendNotification(subscription, payload);
+              
+              console.log('Web notification sent successfully');
+              return { success: true };
+            } catch (error: any) {
+              console.error(`Failed to send web notification:`, error.message);
+              
+              if (error.statusCode === 410) {
+                console.log('Web subscription expired, deleting:', sub.id);
+                await supabaseClient
+                  .from('push_subscriptions')
+                  .delete()
+                  .eq('id', sub.id);
+              }
+              
+              return { success: false, error: error.message };
+            }
+          })
+        );
+      }
     }
 
-    // Use web-push library (imported via npm: specifier)
-    const webPush = await import('npm:web-push@3.6.7');
-    
-    webPush.setVapidDetails(
-      'mailto:support@kotakings.com',
-      vapidPublicKey,
-      vapidPrivateKey
-    );
+    // Handle native push notifications via FCM
+    if (nativeSubscriptions.length > 0) {
+      // For Firebase Cloud Messaging, you would need FCM server key
+      // For now, we'll log that native notifications are not yet implemented
+      console.log('Native push notifications found but FCM not configured');
+      console.log('Native tokens:', nativeSubscriptions.map(s => s.endpoint));
+      
+      // TODO: Implement FCM sending
+      // This requires setting up Firebase and using the FCM API
+      nativeResults = nativeSubscriptions.map(() => ({ 
+        success: false, 
+        error: 'FCM not configured' 
+      }));
+    }
 
-    const payload = JSON.stringify({
-      title,
-      body,
-      url: url || '/',
-      tag: 'order-update',
-    });
-
-    const results = await Promise.allSettled(
-      subscriptions.map(async (sub) => {
-        try {
-          console.log('Sending to subscription:', sub.endpoint.substring(0, 50) + '...');
-          
-          const subscription = sub.subscription as any;
-          
-          await webPush.sendNotification(subscription, payload);
-          
-          console.log('Notification sent successfully');
-          return { success: true };
-        } catch (error: any) {
-          console.error(`Failed to send notification:`, error.message);
-          
-          // If subscription is invalid (410 Gone), delete it
-          if (error.statusCode === 410) {
-            console.log('Subscription expired, deleting:', sub.id);
-            await supabaseClient
-              .from('push_subscriptions')
-              .delete()
-              .eq('id', sub.id);
-          }
-          
-          return { success: false, error: error.message };
-        }
-      })
-    );
-
-    const successful = results.filter(r => r.status === 'fulfilled' && (r.value as any).success).length;
-    const failed = results.length - successful;
+    const allResults = [...webResults, ...nativeResults];
+    const successful = allResults.filter(r => r.status === 'fulfilled' && (r.value as any).success).length;
+    const failed = allResults.length - successful;
 
     console.log(`Notification results: ${successful} successful, ${failed} failed`);
 
