@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'kota-kitchen-spark',
   webDir: 'dist',
   server: {
-    url: 'https://gsv-kotahub.online?forceHideBadge=true',
+    url: 'https://f01bf97c-a59f-4efb-8542-869bc94f0305.lovableproject.com?forceHideBadge=true',
     cleartext: true
   },
   plugins: {
