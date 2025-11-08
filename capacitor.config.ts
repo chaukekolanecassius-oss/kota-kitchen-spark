@@ -1,7 +1,7 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'app.lovable.f01bf97ca59f4efb8542869bc94f0305',
+  appId: 'co.median.android.bnajxop',
   appName: 'kota-kitchen-spark',
   webDir: 'dist',
   server: {
