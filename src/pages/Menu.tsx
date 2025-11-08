@@ -17,7 +17,7 @@ const menuItems = [
     id: 1,
     name: "",
     description: "Large Chips",
-    price: 37,
+    price: 38,
     image: loadedChipsWithPolony,
     category: "Chips"
   },

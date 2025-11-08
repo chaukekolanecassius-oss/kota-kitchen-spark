@@ -8,10 +8,13 @@ const corsHeaders = {
 
 // Menu pricing catalog - server-side source of truth
 const MENU_PRICES: Record<number, number> = {
-  1: 45, 9: 55, 10: 40, 11: 60, 12: 35, // Kotas
-  2: 18, 5: 22, 6: 28, 7: 35, 8: 40,    // Loaded Chips
-  3: 12, 15: 12, 16: 12, 17: 12,        // Cold Drinks
-  4: 15, 13: 25, 14: 35,                // Vetkoek
+  1: 38,  // Large Chips
+  2: 18,  // Achar, Chips, Lettuce, and polony
+  3: 30,  // Achar, Chips, Lettuce, Polony, Vienna, Cheese, and Full Russian
+  4: 44,  // Athar, Chips, Lettuce, Polony, Vienna, Cheese, Half Russian and Egg
+  5: 25,  // Small Chips
+  8: 38,  // Achar, Chips, Lettuce, polony, Vienna, Cheese and Full Russian
+  11: 32, // Medium Chips
 };
 
 interface OrderItem {
