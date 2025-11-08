@@ -19,6 +19,7 @@ const Navbar = () => {
     { name: "Menu", href: "/menu" },
     { name: "Order", href: "/order" },
     { name: "Contact", href: "/contact" },
+    { name: "Settings", href: "/settings" },
   ];
 
   return (
@@ -43,7 +44,8 @@ const Navbar = () => {
                           index === 0 ? '0 2 8 73.3 8 10.7' :
                           index === 1 ? '0 12.6 9.5 49.3 9.5 31.6' :
                           index === 2 ? '0 24.5 8.5 27.5 8.5 55.5' :
-                          '0 34.7 6.9 10.2 6.9 76'
+                          index === 3 ? '0 34.7 6.9 10.2 6.9 76' :
+                          '0 45 6 5 6 88'
                       } as React.CSSProperties}
                     >
                       {item.name}
