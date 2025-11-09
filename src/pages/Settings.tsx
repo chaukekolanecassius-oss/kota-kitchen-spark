@@ -2,16 +2,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
-import { usePWAInstalled } from "@/hooks/usePWAInstalled";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Bell, Info, Palette, FileText, Shield, HelpCircle, Mail } from "lucide-react";
+import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { Separator } from "@/components/ui/separator";
 
 const Settings = () => {
-  const isInstalled = usePWAInstalled();
   const { permission, isSupported, requestPermission, unsubscribe, subscription } = usePushNotifications();
 
   const handlePushToggle = async (checked: boolean) => {
@@ -21,19 +19,6 @@ const Settings = () => {
       await unsubscribe();
     }
   };
-
-  if (!isInstalled) {
-    return (
-      <div className="container max-w-4xl mx-auto px-4 py-8">
-        <Alert>
-          <Info className="h-4 w-4" />
-          <AlertDescription>
-            Settings are only available when the app is installed. Please install the app to access settings.
-          </AlertDescription>
-        </Alert>
-      </div>
-    );
-  }
 
   return (
     <div className="container max-w-4xl mx-auto px-4 py-8">
