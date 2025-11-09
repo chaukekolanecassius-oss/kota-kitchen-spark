@@ -79,7 +79,6 @@ const Navbar = () => {
                             <DropdownMenuSeparator />
                           </>
                         )}
-                        {isInstalled && (
                           <>
                             <DropdownMenuItem asChild>
                               <Link to="/settings" className="flex items-center gap-2">
@@ -89,7 +88,6 @@ const Navbar = () => {
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                           </>
-                        )}
                         <DropdownMenuItem 
                           onClick={signOut}
                           className="flex items-center gap-2 text-red-600 focus:text-red-600 focus:bg-red-50"
@@ -172,17 +170,15 @@ const Navbar = () => {
                       <DropdownMenuSeparator />
                     </>
                   )}
-                  {isInstalled && (
-                    <>
-                      <DropdownMenuItem asChild>
-                        <Link to="/settings" className="flex items-center gap-2">
-                          <Settings className="h-4 w-4" />
-                          Settings
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                    </>
-                  )}
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link to="/settings" className="flex items-center gap-2">
+                        <Settings className="h-4 w-4" />
+                        Settings
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                  </>
                   <DropdownMenuItem 
                     onClick={signOut}
                     className="flex items-center gap-2 text-red-600 focus:text-red-600 focus:bg-red-50"
@@ -237,16 +233,14 @@ const Navbar = () => {
                         Admin Panel
                       </Link>
                     )}
-                    {isInstalled && (
-                      <Link
-                        to="/settings"
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
-                      >
-                        <Settings className="h-4 w-4" />
-                        Settings
-                      </Link>
-                    )}
+                    <Link
+                      to="/settings"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
+                    >
+                      <Settings className="h-4 w-4" />
+                      Settings
+                    </Link>
                     <button
                       onClick={() => {
                         signOut();
