@@ -13,27 +13,45 @@ export const usePushNotifications = () => {
   const { user } = useAuth();
 
   useEffect(() => {
-    // Check if running in native app
-    const native = Capacitor.isNativePlatform();
-    setIsNative(native);
-    
-    if (native) {
-      // Native push notifications are always supported
-      setIsSupported(true);
-      checkNativePermission();
-    } else {
-      // Check if web push notifications are supported
-      const supported = 'serviceWorker' in navigator && 'PushManager' in window;
-      setIsSupported(supported);
-      if (supported) {
-        setPermission(Notification.permission);
+    const initPushNotifications = async () => {
+      try {
+        // Check if running in native app
+        const native = Capacitor.isNativePlatform();
+        console.log('Is native platform:', native);
+        setIsNative(native);
+        
+        if (native) {
+          // Native push notifications are always supported
+          console.log('Setting up native push notifications');
+          setIsSupported(true);
+          await checkNativePermission();
+        } else {
+          // Check if web push notifications are supported
+          const supported = 'serviceWorker' in navigator && 'PushManager' in window;
+          console.log('Web push supported:', supported);
+          setIsSupported(supported);
+          if (supported) {
+            setPermission(Notification.permission);
+          }
+        }
+      } catch (error) {
+        console.error('Error initializing push notifications:', error);
+        // On error, still set as supported for native
+        if (Capacitor.isNativePlatform()) {
+          setIsSupported(true);
+        }
       }
-    }
+    };
+    
+    initPushNotifications();
   }, []);
 
   const checkNativePermission = async () => {
     try {
+      console.log('Checking native push permissions...');
       const result = await PushNotifications.checkPermissions();
+      console.log('Native permission result:', result);
+      
       // Map native permission to NotificationPermission
       if (result.receive === 'granted') {
         setPermission('granted');
@@ -44,6 +62,8 @@ export const usePushNotifications = () => {
       }
     } catch (error) {
       console.error('Error checking native permissions:', error);
+      // Default to 'default' permission on error
+      setPermission('default');
     }
   };
 

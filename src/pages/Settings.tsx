@@ -62,7 +62,7 @@ const Settings = () => {
             {!isSupported && (
               <Alert variant="destructive">
                 <AlertDescription>
-                  Push notifications are not supported on this device
+                  Push notifications are not supported on this device. Please ensure you're using the latest version of the app.
                 </AlertDescription>
               </Alert>
             )}
@@ -79,8 +79,17 @@ const Settings = () => {
                   id="push-notifications"
                   checked={permission === 'granted' && !!subscription}
                   onCheckedChange={handlePushToggle}
+                  disabled={permission === 'denied'}
                 />
               </div>
+            )}
+            
+            {permission === 'denied' && isSupported && (
+              <Alert>
+                <AlertDescription>
+                  Notifications are blocked. Please enable them in your device settings.
+                </AlertDescription>
+              </Alert>
             )}
           </CardContent>
         </Card>
