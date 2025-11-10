@@ -15,29 +15,46 @@ export const usePushNotifications = () => {
   useEffect(() => {
     const initPushNotifications = async () => {
       try {
-        // Check if running in native app
-        const native = Capacitor.isNativePlatform();
-        console.log('Is native platform:', native);
+        // Robust native detection (covers remote URL builds)
+        const platform = (Capacitor as any).getPlatform?.() ?? 'web';
+        const native = Capacitor.isNativePlatform ? Capacitor.isNativePlatform() : platform !== 'web';
+        console.log('Platform:', platform, 'isNativePlatform:', native);
         setIsNative(native);
         
         if (native) {
-          // Native push notifications are always supported
-          console.log('Setting up native push notifications');
+          // Native push notifications are supported
+          console.log('Native environment detected - enabling push');
           setIsSupported(true);
           await checkNativePermission();
-        } else {
-          // Check if web push notifications are supported
-          const supported = 'serviceWorker' in navigator && 'PushManager' in window;
-          console.log('Web push supported:', supported);
-          setIsSupported(supported);
-          if (supported) {
-            setPermission(Notification.permission);
-          }
+          return;
+        }
+
+        // Fallback probe: some Android WebViews with remote URLs may report web
+        // Try calling the plugin directly; if it works, treat as native
+        try {
+          const probe = await PushNotifications.checkPermissions();
+          console.log('Push plugin available via probe:', probe);
+          setIsNative(true);
+          setIsSupported(true);
+          if (probe.receive === 'granted') setPermission('granted');
+          else if (probe.receive === 'denied') setPermission('denied');
+          else setPermission('default');
+          return;
+        } catch (probeErr) {
+          console.log('Push plugin not available on this platform:', probeErr);
+        }
+        
+        // Check if web push notifications are supported
+        const supported = 'serviceWorker' in navigator && 'PushManager' in window;
+        console.log('Web push supported:', supported);
+        setIsSupported(supported);
+        if (supported) {
+          setPermission(Notification.permission);
         }
       } catch (error) {
         console.error('Error initializing push notifications:', error);
         // On error, still set as supported for native
-        if (Capacitor.isNativePlatform()) {
+        if ((Capacitor.isNativePlatform && Capacitor.isNativePlatform()) || ((Capacitor as any).getPlatform && (Capacitor as any).getPlatform() !== 'web')) {
           setIsSupported(true);
         }
       }
