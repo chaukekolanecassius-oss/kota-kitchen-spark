@@ -33,17 +33,6 @@ serve(async (req) => {
       );
     }
 
-    // Extract keys from subscription object
-    const p256dh = subscription.keys?.p256dh;
-    const auth = subscription.keys?.auth;
-
-    if (!p256dh || !auth) {
-      return new Response(
-        JSON.stringify({ error: 'Missing subscription keys (p256dh or auth)' }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
-      );
-    }
-
     // Validate the caller identity
     const { data: userData, error: userError } = await supabaseAuthClient.auth.getUser();
     if (userError || !userData?.user) {
@@ -59,6 +48,30 @@ serve(async (req) => {
         JSON.stringify({ error: 'User ID mismatch' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 403 }
       );
+    }
+
+    // Determine if this is a native or web push subscription
+    let p256dh: string;
+    let auth: string;
+
+    if (subscription.type === 'native') {
+      // Native push notification (FCM token)
+      // Use placeholder values since native doesn't use web push keys
+      p256dh = 'native';
+      auth = subscription.token || 'native';
+      console.log('Saving native push subscription for user:', callerId);
+    } else {
+      // Web push notification
+      p256dh = subscription.keys?.p256dh;
+      auth = subscription.keys?.auth;
+
+      if (!p256dh || !auth) {
+        return new Response(
+          JSON.stringify({ error: 'Missing subscription keys (p256dh or auth)' }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+        );
+      }
+      console.log('Saving web push subscription for user:', callerId);
     }
 
     // Clean up any existing records for this endpoint owned by another user
@@ -89,6 +102,7 @@ serve(async (req) => {
       );
     }
 
+    console.log('Push subscription saved successfully for user:', callerId);
     return new Response(
       JSON.stringify({ success: true }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
