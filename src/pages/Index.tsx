@@ -66,11 +66,9 @@ const Index = () => {
                     View Menu
                   </AnimatedGlowButton>
                 </Link>
-                {!loading && user && <button onClick={signOut}>
-                    <AnimatedGlowButton variant="primary">
-                      Sign Out
-                    </AnimatedGlowButton>
-                  </button>}
+                {!loading && user && <AnimatedGlowButton variant="primary" onClick={signOut}>
+                    Sign Out
+                  </AnimatedGlowButton>}
                 {!loading && !user && <Link to="/auth">
                     <AnimatedGlowButton variant="secondary">
                       Sign In
