@@ -164,32 +164,19 @@ const Settings = () => {
 
     setIsDeleting(true);
     try {
-      // Delete user's orders
-      await supabase
-        .from('orders')
-        .delete()
-        .eq('user_id', user.id);
+      // Call edge function to delete user account and all related data
+      const { error } = await supabase.functions.invoke('delete-user-account');
 
-      // Delete user's push subscriptions
-      await supabase
-        .from('push_subscriptions')
-        .delete()
-        .eq('user_id', user.id);
-
-      // Delete user's profile
-      await supabase
-        .from('profiles')
-        .delete()
-        .eq('user_id', user.id);
+      if (error) throw error;
 
       // Sign out the user
       await signOut();
       
-      toast.success("Account data deleted. You have been signed out.");
+      toast.success("Account deleted successfully");
       navigate('/auth');
     } catch (error: any) {
       console.error("Error deleting account:", error);
-      toast.error(error.message || "Failed to delete account data");
+      toast.error(error.message || "Failed to delete account");
     } finally {
       setIsDeleting(false);
     }
