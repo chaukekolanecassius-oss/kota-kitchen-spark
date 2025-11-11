@@ -145,8 +145,6 @@ serve(async (req) => {
         special_notes: orderRequest.special_notes?.trim() || null,
         order_items: validatedItems,
         total_amount: calculatedTotal, // Server-calculated price
-        delivery_coordinates: orderRequest.delivery_coordinates || null,
-        live_location: orderRequest.live_location || false,
       })
       .select()
       .single();

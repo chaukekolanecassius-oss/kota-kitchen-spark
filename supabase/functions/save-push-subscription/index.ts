@@ -33,6 +33,17 @@ serve(async (req) => {
       );
     }
 
+    // Extract keys from subscription object
+    const p256dh = subscription.keys?.p256dh;
+    const auth = subscription.keys?.auth;
+
+    if (!p256dh || !auth) {
+      return new Response(
+        JSON.stringify({ error: 'Missing subscription keys (p256dh or auth)' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+      );
+    }
+
     // Validate the caller identity
     const { data: userData, error: userError } = await supabaseAuthClient.auth.getUser();
     if (userError || !userData?.user) {
@@ -64,10 +75,10 @@ serve(async (req) => {
         {
           user_id: callerId,
           endpoint,
-          subscription,
-          updated_at: new Date().toISOString(),
+          p256dh,
+          auth,
         },
-        { onConflict: 'endpoint' }
+        { onConflict: 'user_id,endpoint' }
       );
 
     if (upsertError) {
