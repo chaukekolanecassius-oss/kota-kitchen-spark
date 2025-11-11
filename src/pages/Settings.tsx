@@ -104,7 +104,7 @@ const Settings = () => {
 
       if (error) throw error;
 
-      toast.success("Email update initiated. Please check your new email to confirm.");
+      toast.success("Email changed successfully");
       setIsEmailDialogOpen(false);
       setNewEmail("");
       setCurrentPassword("");
