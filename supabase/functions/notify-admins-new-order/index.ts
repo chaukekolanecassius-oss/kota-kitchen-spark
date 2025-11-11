@@ -97,7 +97,16 @@ serve(async (req) => {
               try {
                 console.log('Sending to subscription:', sub.endpoint.substring(0, 50) + '...');
                 
-                const subscription = sub.subscription as any;
+                const subscription = {
+                  endpoint: sub.endpoint,
+                  keys: { p256dh: sub.p256dh, auth: sub.auth },
+                } as any;
+
+                if (!subscription.endpoint || !subscription.keys?.p256dh || !subscription.keys?.auth) {
+                  console.warn('Invalid subscription for admin, deleting:', sub.id);
+                  await supabaseClient.from('push_subscriptions').delete().eq('id', sub.id);
+                  return { success: false, error: 'invalid subscription' };
+                }
                 
                 await webPush.sendNotification(subscription, payload);
                 
@@ -107,8 +116,8 @@ serve(async (req) => {
                 console.error(`Failed to send notification:`, error.message);
                 
                 // If subscription is invalid (410 Gone), delete it
-                if (error.statusCode === 410) {
-                  console.log('Subscription expired, deleting:', sub.id);
+                if (error.statusCode === 410 || error.statusCode === 404) {
+                  console.log('Subscription expired/invalid, deleting:', sub.id);
                   await supabaseClient
                     .from('push_subscriptions')
                     .delete()

@@ -104,7 +104,18 @@ serve(async (req) => {
             try {
               console.log('Sending web push to:', sub.endpoint.substring(0, 50) + '...');
               
-              const subscription = sub.subscription as any;
+              // Reconstruct Web Push subscription object from stored columns
+              const subscription = {
+                endpoint: sub.endpoint,
+                keys: { p256dh: sub.p256dh, auth: sub.auth },
+              } as any;
+
+              if (!subscription.endpoint || !subscription.keys?.p256dh || !subscription.keys?.auth) {
+                console.warn('Invalid web subscription, missing endpoint/keys. Cleaning up:', sub.id);
+                await supabaseClient.from('push_subscriptions').delete().eq('id', sub.id);
+                return { success: false, error: 'invalid subscription' };
+              }
+
               await webPush.sendNotification(subscription, payload);
               
               console.log('Web notification sent successfully');
@@ -112,8 +123,8 @@ serve(async (req) => {
             } catch (error: any) {
               console.error(`Failed to send web notification:`, error.message);
               
-              if (error.statusCode === 410) {
-                console.log('Web subscription expired, deleting:', sub.id);
+              if (error.statusCode === 410 || error.statusCode === 404) {
+                console.log('Web subscription expired/invalid, deleting:', sub.id);
                 await supabaseClient
                   .from('push_subscriptions')
                   .delete()
