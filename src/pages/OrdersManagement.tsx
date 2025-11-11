@@ -26,8 +26,9 @@ import { toast } from '@/hooks/use-toast';
 import WazeNavigation from '@/components/WazeNavigation';
 import WazeMapDisplay from '@/components/WazeMapDisplay';
 import { DebugAuthInfo } from '@/components/DebugAuthInfo';
-import AdminDeliveryGroups from '@/components/AdminDeliveryGroups';
-import DeliveryGroupStatus from '@/components/DeliveryGroupStatus';
+// Temporarily disabled - missing database tables
+// import AdminDeliveryGroups from '@/components/AdminDeliveryGroups';
+// import DeliveryGroupStatus from '@/components/DeliveryGroupStatus';
 
 interface OrderItem {
   id: number;
@@ -412,19 +413,19 @@ const OrdersManagement = () => {
           </Card>
         </div>
 
-        {/* Admin Delivery Groups Management */}
-        {isAdmin && (
+        {/* Admin Delivery Groups Management - Temporarily disabled */}
+        {/* {isAdmin && (
           <div className="mb-8">
             <AdminDeliveryGroups />
           </div>
-        )}
+        )} */}
 
-        {/* Customer Delivery Group Status */}
-        {!isAdmin && (
+        {/* Customer Delivery Group Status - Temporarily disabled */}
+        {/* {!isAdmin && (
           <div className="mb-8">
             <DeliveryGroupStatus showForCustomer={true} />
           </div>
-        )}
+        )} */}
 
         {/* Live Map Display - Only show for admin */}
         {isAdmin && (
