@@ -43,16 +43,16 @@ const Admin = () => {
   const [loading, setLoading] = useState(true);
   const [updatingRoles, setUpdatingRoles] = useState<Set<string>>(new Set());
 
-  // Redirect if not authenticated or not admin
-  if (!authLoading && (!user || !isAdmin)) {
-    return <Navigate to="/auth" replace />;
-  }
-
   useEffect(() => {
     if (isAdmin) {
       fetchData();
     }
   }, [isAdmin]);
+
+  // Redirect if not authenticated or not admin
+  if (!authLoading && (!user || !isAdmin)) {
+    return <Navigate to="/auth" replace />;
+  }
 
   const fetchData = async () => {
     try {
