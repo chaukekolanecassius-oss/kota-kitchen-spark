@@ -302,48 +302,16 @@ const Order = () => {
         console.error('Error sending push notification:', pushError);
       }
 
-      // Trigger call to customer: try Twilio, fallback to VAPI
-      console.log('Triggering Twilio call for order:', newOrderId);
-      try {
-        await supabase.functions.invoke('trigger-twilio-call', {
-          body: {
-            orderId: newOrderId,
-            customerPhone: customerInfo.phone,
-            customerName: customerInfo.name,
-          },
-        });
-        console.log('Twilio call initiated successfully');
-      } catch (twilioError) {
-        console.error('Error triggering Twilio call, falling back to VAPI:', twilioError);
-        try {
-          await supabase.functions.invoke('trigger-vapi-call', {
-            body: {
-              orderId: newOrderId,
-              customerPhone: customerInfo.phone,
-              customerName: customerInfo.name,
-            },
-          });
-          console.log('VAPI call initiated successfully');
-        } catch (vapiError) {
-          console.error('Error triggering VAPI call:', vapiError);
-          toast({
-            title: 'Call Failed',
-            description: 'We could not place the confirmation call. We will still prepare your order.',
-            variant: 'destructive',
-          });
-        }
-      }
-
       // Send appreciation notification to customer
       try {
         const appreciationMessages = [
-          `Thank you ${customerInfo.name}! 🎉 Your order of R${finalTotal.toFixed(2)} is confirmed. We'll call you shortly!`,
-          `Order received, ${customerInfo.name}! ✨ Your R${finalTotal.toFixed(2)} order is being prepared. Expect our call soon!`,
-          `Awesome choice, ${customerInfo.name}! 🔥 Your R${finalTotal.toFixed(2)} order is locked in. We'll be in touch!`,
-          `Thanks ${customerInfo.name}! 🙌 We've got your R${finalTotal.toFixed(2)} order. A call is coming your way soon!`,
-          `Order confirmed, ${customerInfo.name}! 🎊 R${finalTotal.toFixed(2)} - we'll ring you shortly to finalize!`,
-          `You're all set, ${customerInfo.name}! 💯 Your R${finalTotal.toFixed(2)} order is ready. Call incoming!`,
-          `Great taste, ${customerInfo.name}! 🌟 Your R${finalTotal.toFixed(2)} order is confirmed. We'll call soon!`
+          `Thank you ${customerInfo.name}! 🎉 Your order of R${finalTotal.toFixed(2)} is confirmed. We're on it!`,
+          `Order received, ${customerInfo.name}! ✨ Your R${finalTotal.toFixed(2)} order is being prepared.`,
+          `Awesome choice, ${customerInfo.name}! 🔥 Your R${finalTotal.toFixed(2)} order is locked in!`,
+          `Thanks ${customerInfo.name}! 🙌 We've got your R${finalTotal.toFixed(2)} order. We'll have it ready soon!`,
+          `Order confirmed, ${customerInfo.name}! 🎊 R${finalTotal.toFixed(2)} - we're preparing it now!`,
+          `You're all set, ${customerInfo.name}! 💯 Your R${finalTotal.toFixed(2)} order is being made!`,
+          `Great taste, ${customerInfo.name}! 🌟 Your R${finalTotal.toFixed(2)} order is confirmed!`
         ];
         
         const randomMessage = appreciationMessages[Math.floor(Math.random() * appreciationMessages.length)];
