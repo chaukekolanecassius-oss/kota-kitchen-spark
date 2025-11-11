@@ -7,20 +7,27 @@ import CartDrawer from "./CartDrawer";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import AnimatedHamburger from "./AnimatedHamburger";
+import { Capacitor } from "@capacitor/core";
 
 const Navbar = () => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, profile, signOut, isAdmin, loading } = useAuth();
   const isInstalled = usePWAInstalled();
+  const isNativeApp = Capacitor.isNativePlatform();
 
-  const navigation = [
+  const allNavigation = [
     { name: "Home", href: "/" },
     { name: "Menu", href: "/menu" },
     { name: "Order", href: "/order" },
     { name: "Contact", href: "/contact" },
     { name: "Settings", href: "/settings" },
   ];
+
+  // Filter out Settings for web, keep it for native app
+  const navigation = isNativeApp 
+    ? allNavigation 
+    : allNavigation.filter(item => item.name !== "Settings");
 
   return (
     <>
@@ -79,16 +86,18 @@ const Navbar = () => {
                             <DropdownMenuSeparator />
                           </>
                         )}
-                          <>
-                            <DropdownMenuItem asChild>
-                              <Link to="/settings" className="flex items-center gap-2">
-                                <Settings className="h-4 w-4" />
-                                Settings
-                              </Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                          </>
-                        <DropdownMenuItem 
+                          {isNativeApp && (
+                            <>
+                              <DropdownMenuItem asChild>
+                                <Link to="/settings" className="flex items-center gap-2">
+                                  <Settings className="h-4 w-4" />
+                                  Settings
+                                </Link>
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                            </>
+                          )}
+                        <DropdownMenuItem
                           onClick={signOut}
                           className="flex items-center gap-2 text-red-600 focus:text-red-600 focus:bg-red-50"
                         >
@@ -170,16 +179,18 @@ const Navbar = () => {
                       <DropdownMenuSeparator />
                     </>
                   )}
-                  <>
-                    <DropdownMenuItem asChild>
-                      <Link to="/settings" className="flex items-center gap-2">
-                        <Settings className="h-4 w-4" />
-                        Settings
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                  </>
-                  <DropdownMenuItem 
+                  {isNativeApp && (
+                    <>
+                      <DropdownMenuItem asChild>
+                        <Link to="/settings" className="flex items-center gap-2">
+                          <Settings className="h-4 w-4" />
+                          Settings
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                    </>
+                  )}
+                  <DropdownMenuItem
                     onClick={signOut}
                     className="flex items-center gap-2 text-red-600 focus:text-red-600 focus:bg-red-50"
                   >
@@ -233,14 +244,16 @@ const Navbar = () => {
                         Admin Panel
                       </Link>
                     )}
-                    <Link
-                      to="/settings"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
-                    >
-                      <Settings className="h-4 w-4" />
-                      Settings
-                    </Link>
+                    {isNativeApp && (
+                      <Link
+                        to="/settings"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
+                      >
+                        <Settings className="h-4 w-4" />
+                        Settings
+                      </Link>
+                    )}
                     <button
                       onClick={() => {
                         signOut();
