@@ -15,8 +15,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/cloudClient";
 import AnimatedOrderButton from "@/components/AnimatedOrderButton";
 import AnimatedDeleteButton from "@/components/AnimatedDeleteButton";
-// Temporarily disabled - missing database tables
-// import DeliveryGroupStatus from "@/components/DeliveryGroupStatus";
+import DeliveryGroupStatus from "@/components/DeliveryGroupStatus";
 
 import kota1 from "/lovable-uploads/0f77c19b-35a6-4f03-ba01-5e87c60cbe75.png";
 import kota2 from "/lovable-uploads/728d15b5-056a-413e-81f6-e66b9780aa76.png";
@@ -389,10 +388,10 @@ const Order = () => {
           {/* Cart and Order Form */}
           <div className="lg:col-span-1 xl:col-span-2 space-y-6">
             
-            {/* Delivery Group Status - Temporarily disabled */}
-            {/* {customerInfo.deliveryOption === 'delivery' && (
+            {/* Delivery Group Status - Only show if delivery is selected */}
+            {customerInfo.deliveryOption === 'delivery' && (
               <DeliveryGroupStatus showForCustomer={true} />
-            )} */}
+            )}
             {/* Cart Summary */}
             <Card>
               <CardHeader>

@@ -96,8 +96,8 @@ const DeliveryGroupStatus: React.FC<DeliveryGroupStatusProps> = ({ showForCustom
         .limit(1)
         .maybeSingle();
 
-      if (error) throw error;
-      setGroup(data);
+        if (error) throw error;
+        setGroup(data as DeliveryGroup);
     } catch (error) {
       console.error('Error fetching delivery group:', error);
     } finally {

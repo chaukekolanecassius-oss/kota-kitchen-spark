@@ -65,7 +65,7 @@ const AdminDeliveryGroups: React.FC = () => {
         .limit(10);
 
       if (error) throw error;
-      setGroups(data || []);
+      setGroups((data || []) as DeliveryGroup[]);
     } catch (error) {
       console.error('Error fetching delivery groups:', error);
       toast.error('Failed to load delivery groups');

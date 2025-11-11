@@ -14,12 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      delivery_groups: {
+        Row: {
+          closed_at: string | null
+          countdown_ends_at: string | null
+          countdown_started_at: string | null
+          created_at: string
+          delivery_fee_per_person: number
+          id: string
+          order_count: number
+          status: string
+        }
+        Insert: {
+          closed_at?: string | null
+          countdown_ends_at?: string | null
+          countdown_started_at?: string | null
+          created_at?: string
+          delivery_fee_per_person?: number
+          id?: string
+          order_count?: number
+          status?: string
+        }
+        Update: {
+          closed_at?: string | null
+          countdown_ends_at?: string | null
+          countdown_started_at?: string | null
+          created_at?: string
+          delivery_fee_per_person?: number
+          id?: string
+          order_count?: number
+          status?: string
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           created_at: string
           customer_name: string
           customer_phone: string
           delivery_address: string | null
+          delivery_group_id: string | null
           delivery_option: string
           id: string
           order_items: Json
@@ -34,6 +68,7 @@ export type Database = {
           customer_name: string
           customer_phone: string
           delivery_address?: string | null
+          delivery_group_id?: string | null
           delivery_option: string
           id?: string
           order_items?: Json
@@ -48,6 +83,7 @@ export type Database = {
           customer_name?: string
           customer_phone?: string
           delivery_address?: string | null
+          delivery_group_id?: string | null
           delivery_option?: string
           id?: string
           order_items?: Json
@@ -57,7 +93,15 @@ export type Database = {
           updated_at?: string
           user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "orders_delivery_group_id_fkey"
+            columns: ["delivery_group_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_groups"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -83,6 +127,33 @@ export type Database = {
           id?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_id: string | null
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_id?: string | null
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -112,6 +183,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      close_expired_delivery_groups: { Args: never; Returns: undefined }
+      get_or_create_delivery_group: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -119,6 +192,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      reset_delivery_groups: { Args: never; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
