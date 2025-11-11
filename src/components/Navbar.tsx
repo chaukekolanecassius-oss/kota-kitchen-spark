@@ -18,7 +18,7 @@ const Navbar = () => {
 
   const navigation = [
     { name: "Home", href: "/" },
-    ...(isOwner ? [{ name: "Vendors", href: "/vendors" }] : []),
+    ...(isOwner || isAdmin ? [{ name: "Vendors", href: "/vendors" }] : []),
     { name: "Menu", href: "/menu" },
     { name: "Order", href: "/order" },
     { name: "Contact", href: "/contact" },
