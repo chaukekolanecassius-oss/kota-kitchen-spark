@@ -90,7 +90,7 @@ const Admin = () => {
         .from('user_roles')
         .insert({
           user_id: userId,
-          role: newRole as 'admin' | 'user' | 'owner'
+          role: newRole as 'admin' | 'user'
         });
 
       if (error) throw error;
@@ -203,7 +203,7 @@ const Admin = () => {
                       </TableCell>
                       <TableCell>{user.email}</TableCell>
                       <TableCell>
-                        <Badge variant={user.role === 'admin' ? 'default' : user.role === 'owner' ? 'default' : 'secondary'}>
+                        <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
                           {user.role}
                         </Badge>
                       </TableCell>
@@ -217,12 +217,11 @@ const Admin = () => {
                             onValueChange={(value) => updateUserRole(user.user_id, value)}
                             disabled={updatingRoles.has(user.user_id)}
                           >
-                            <SelectTrigger className="w-32">
+                            <SelectTrigger className="w-24">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                               <SelectItem value="user">User</SelectItem>
-                              <SelectItem value="owner">Owner</SelectItem>
                               <SelectItem value="admin">Admin</SelectItem>
                             </SelectContent>
                           </Select>

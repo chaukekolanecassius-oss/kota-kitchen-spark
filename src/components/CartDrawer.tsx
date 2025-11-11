@@ -9,7 +9,7 @@ import { useCart } from "@/context/CartContext";
 import AnimatedDeleteButton from "./AnimatedDeleteButton";
 
 const CartDrawer = () => {
-  const { items, total, itemCount, updateQuantity, removeItem, clearCart, vendorName, vendorSlug } = useCart();
+  const { items, total, itemCount, updateQuantity, removeItem, clearCart } = useCart();
   const navigate = useNavigate();
   const [open, setOpen] = React.useState(false);
 
@@ -36,11 +36,6 @@ const CartDrawer = () => {
       <SheetContent className="w-full sm:max-w-md flex flex-col h-full">
         <SheetHeader className="flex-shrink-0 pb-4">
           <SheetTitle className="text-lg md:text-xl">Your Cart ({itemCount} items)</SheetTitle>
-          {vendorName && (
-            <div className="text-sm text-muted-foreground">
-              From: {vendorName}
-            </div>
-          )}
         </SheetHeader>
         
         <div className="flex-1 flex flex-col min-h-0 mt-2">

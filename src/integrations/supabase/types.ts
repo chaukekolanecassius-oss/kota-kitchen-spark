@@ -22,7 +22,6 @@ export type Database = {
           created_at: string
           delivery_fee_per_person: number
           id: string
-          notes: string | null
           order_count: number
           status: string
         }
@@ -33,7 +32,6 @@ export type Database = {
           created_at?: string
           delivery_fee_per_person?: number
           id?: string
-          notes?: string | null
           order_count?: number
           status?: string
         }
@@ -44,61 +42,10 @@ export type Database = {
           created_at?: string
           delivery_fee_per_person?: number
           id?: string
-          notes?: string | null
           order_count?: number
           status?: string
         }
         Relationships: []
-      }
-      menu_items: {
-        Row: {
-          category: string
-          created_at: string
-          description: string | null
-          id: string
-          image_url: string | null
-          is_available: boolean | null
-          name: string
-          preparation_time: number | null
-          price: number
-          updated_at: string
-          vendor_id: string
-        }
-        Insert: {
-          category: string
-          created_at?: string
-          description?: string | null
-          id?: string
-          image_url?: string | null
-          is_available?: boolean | null
-          name: string
-          preparation_time?: number | null
-          price: number
-          updated_at?: string
-          vendor_id: string
-        }
-        Update: {
-          category?: string
-          created_at?: string
-          description?: string | null
-          id?: string
-          image_url?: string | null
-          is_available?: boolean | null
-          name?: string
-          preparation_time?: number | null
-          price?: number
-          updated_at?: string
-          vendor_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "menu_items_vendor_id_fkey"
-            columns: ["vendor_id"]
-            isOneToOne: false
-            referencedRelation: "vendors"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       orders: {
         Row: {
@@ -115,7 +62,6 @@ export type Database = {
           total_amount: number
           updated_at: string
           user_id: string | null
-          vendor_id: string | null
         }
         Insert: {
           created_at?: string
@@ -131,7 +77,6 @@ export type Database = {
           total_amount?: number
           updated_at?: string
           user_id?: string | null
-          vendor_id?: string | null
         }
         Update: {
           created_at?: string
@@ -147,7 +92,6 @@ export type Database = {
           total_amount?: number
           updated_at?: string
           user_id?: string | null
-          vendor_id?: string | null
         }
         Relationships: [
           {
@@ -155,13 +99,6 @@ export type Database = {
             columns: ["delivery_group_id"]
             isOneToOne: false
             referencedRelation: "delivery_groups"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "orders_vendor_id_fkey"
-            columns: ["vendor_id"]
-            isOneToOne: false
-            referencedRelation: "vendors"
             referencedColumns: ["id"]
           },
         ]
@@ -241,136 +178,6 @@ export type Database = {
         }
         Relationships: []
       }
-      vendor_roles: {
-        Row: {
-          created_at: string
-          id: string
-          role: string
-          user_id: string
-          vendor_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          role: string
-          user_id: string
-          vendor_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          role?: string
-          user_id?: string
-          vendor_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "vendor_roles_vendor_id_fkey"
-            columns: ["vendor_id"]
-            isOneToOne: false
-            referencedRelation: "vendors"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      vendor_settings: {
-        Row: {
-          accepts_delivery: boolean | null
-          accepts_pickup: boolean | null
-          auto_accept_orders: boolean | null
-          created_at: string
-          delivery_radius_km: number | null
-          id: string
-          minimum_order_amount: number | null
-          updated_at: string
-          vendor_id: string
-        }
-        Insert: {
-          accepts_delivery?: boolean | null
-          accepts_pickup?: boolean | null
-          auto_accept_orders?: boolean | null
-          created_at?: string
-          delivery_radius_km?: number | null
-          id?: string
-          minimum_order_amount?: number | null
-          updated_at?: string
-          vendor_id: string
-        }
-        Update: {
-          accepts_delivery?: boolean | null
-          accepts_pickup?: boolean | null
-          auto_accept_orders?: boolean | null
-          created_at?: string
-          delivery_radius_km?: number | null
-          id?: string
-          minimum_order_amount?: number | null
-          updated_at?: string
-          vendor_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "vendor_settings_vendor_id_fkey"
-            columns: ["vendor_id"]
-            isOneToOne: true
-            referencedRelation: "vendors"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      vendors: {
-        Row: {
-          banner_url: string | null
-          business_name: string
-          commission_rate: number | null
-          created_at: string
-          description: string | null
-          email: string | null
-          id: string
-          location: string | null
-          logo_url: string | null
-          operating_hours: Json | null
-          owner_id: string | null
-          phone: string | null
-          slug: string
-          status: string
-          updated_at: string
-        }
-        Insert: {
-          banner_url?: string | null
-          business_name: string
-          commission_rate?: number | null
-          created_at?: string
-          description?: string | null
-          email?: string | null
-          id?: string
-          location?: string | null
-          logo_url?: string | null
-          operating_hours?: Json | null
-          owner_id?: string | null
-          phone?: string | null
-          slug: string
-          status?: string
-          updated_at?: string
-        }
-        Update: {
-          banner_url?: string | null
-          business_name?: string
-          commission_rate?: number | null
-          created_at?: string
-          description?: string | null
-          email?: string | null
-          id?: string
-          location?: string | null
-          logo_url?: string | null
-          operating_hours?: Json | null
-          owner_id?: string | null
-          phone?: string | null
-          slug?: string
-          status?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
     }
     Views: {
       [_ in never]: never
@@ -378,7 +185,6 @@ export type Database = {
     Functions: {
       close_expired_delivery_groups: { Args: never; Returns: undefined }
       get_or_create_delivery_group: { Args: never; Returns: string }
-      get_user_vendor_ids: { Args: { _user_id: string }; Returns: string[] }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -386,25 +192,10 @@ export type Database = {
         }
         Returns: boolean
       }
-      has_vendor_role: {
-        Args: { _role: string; _user_id: string; _vendor_id: string }
-        Returns: boolean
-      }
-      is_vendor_staff: {
-        Args: { _user_id: string; _vendor_id: string }
-        Returns: boolean
-      }
       reset_delivery_groups: { Args: never; Returns: undefined }
     }
     Enums: {
-      app_role:
-        | "admin"
-        | "moderator"
-        | "user"
-        | "vendor_owner"
-        | "vendor_manager"
-        | "vendor_staff"
-        | "owner"
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -532,15 +323,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: [
-        "admin",
-        "moderator",
-        "user",
-        "vendor_owner",
-        "vendor_manager",
-        "vendor_staff",
-        "owner",
-      ],
+      app_role: ["admin", "moderator", "user"],
     },
   },
 } as const

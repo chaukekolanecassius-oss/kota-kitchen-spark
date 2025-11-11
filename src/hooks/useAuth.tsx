@@ -21,7 +21,6 @@ interface AuthContextType {
   signUp: (email: string, password: string, displayName: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
   isAdmin: boolean;
-  isOwner: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -32,7 +31,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [isOwner, setIsOwner] = useState(false);
 
   useEffect(() => {
     // Set up auth state listener first
@@ -45,12 +43,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (session?.user) {
           setTimeout(() => {
             checkAdminStatus(session.user.id);
-            checkOwnerStatus(session.user.id);
             fetchProfile(session.user.id);
           }, 0);
         } else {
           setIsAdmin(false);
-          setIsOwner(false);
           setProfile(null);
         }
         
@@ -65,7 +61,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       
       if (session?.user) {
         checkAdminStatus(session.user.id);
-        checkOwnerStatus(session.user.id);
         fetchProfile(session.user.id);
       }
       
@@ -107,22 +102,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error('Error checking admin status:', error);
       setIsAdmin(false);
-    }
-  };
-
-  const checkOwnerStatus = async (userId: string) => {
-    try {
-      const { data } = await supabase
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', userId)
-        .eq('role', 'owner')
-        .maybeSingle();
-      
-      setIsOwner(!!data);
-    } catch (error) {
-      console.error('Error checking owner status:', error);
-      setIsOwner(false);
     }
   };
 
@@ -223,7 +202,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(null);
       setProfile(null);
       setIsAdmin(false);
-      setIsOwner(false);
       
       toast({
         title: "Signed out",
@@ -238,7 +216,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(null);
       setProfile(null);
       setIsAdmin(false);
-      setIsOwner(false);
       
       // Show a more gentle error message
       toast({
@@ -259,7 +236,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signUp,
     signOut,
     isAdmin,
-    isOwner,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
