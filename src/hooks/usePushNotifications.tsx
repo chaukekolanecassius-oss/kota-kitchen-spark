@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase } from '@/integrations/supabase/cloudClient';
 import { toast } from 'sonner';
 import { useAuth } from './useAuth';
 import { PushNotifications } from '@capacitor/push-notifications';
