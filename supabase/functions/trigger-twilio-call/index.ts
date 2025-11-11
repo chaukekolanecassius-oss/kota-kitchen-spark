@@ -86,11 +86,18 @@ serve(async (req) => {
     if (!twilioResponse.ok) {
       const errorText = await twilioResponse.text();
       console.error('Twilio API error:', errorText);
+      
+      // Check if it's a trial account limitation error (code 21219)
+      const isTrialError = errorText.includes('"code":21219') || 
+                          errorText.includes('unverified') || 
+                          errorText.includes('Trial accounts');
+      
       // Fallback to VAPI if configured
       try {
         const vapiKey = Deno.env.get('VAPI_API_KEY');
         const vapiPhoneId = Deno.env.get('VAPI_PHONE_NUMBER_ID') || Deno.env.get('VAPI_PHONE_NUMBER');
         if (vapiKey && vapiPhoneId) {
+          console.log('Attempting VAPI fallback...');
           const assistantConfig = {
             model: {
               provider: "openai",
@@ -124,6 +131,20 @@ serve(async (req) => {
           if (!vapiResp.ok) {
             const vapiErr = await vapiResp.text();
             console.error('VAPI fallback failed:', vapiErr);
+            
+            // If trial error, return graceful response instead of 500
+            if (isTrialError) {
+              return new Response(
+                JSON.stringify({ 
+                  success: true, 
+                  warning: 'Trial account limitation - phone call skipped',
+                  message: 'Order received successfully. Phone verification not available with trial account.',
+                  requiresVerification: true,
+                  errorDetails: 'Twilio trial accounts can only call verified numbers'
+                }),
+                { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+              );
+            }
             throw new Error(`Twilio failed and VAPI fallback failed: ${vapiErr}`);
           }
 
@@ -144,6 +165,23 @@ serve(async (req) => {
       } catch (fbErr) {
         console.error('Fallback to VAPI errored:', fbErr);
       }
+      
+      // If it's a trial account error and no fallback worked, return graceful response
+      if (isTrialError) {
+        console.log('Trial account limitation detected - allowing order to proceed without call');
+        return new Response(
+          JSON.stringify({ 
+            success: true, 
+            warning: 'Trial account limitation - phone call skipped',
+            message: 'Order received successfully. To enable phone calls, verify your number in Twilio or upgrade to a paid account.',
+            requiresVerification: true,
+            errorDetails: errorText
+          }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      
+      // For other errors, throw as before
       throw new Error(`Twilio call failed: ${errorText}`);
     }
 
