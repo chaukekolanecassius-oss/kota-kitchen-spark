@@ -18,10 +18,10 @@ const Navbar = () => {
 
   const navigation = [
     { name: "Home", href: "/" },
+    { name: "Vendors", href: "/vendors" },
     { name: "Menu", href: "/menu" },
     { name: "Order", href: "/order" },
     { name: "Contact", href: "/contact" },
-    { name: "Settings", href: "/settings" },
   ];
 
   return (

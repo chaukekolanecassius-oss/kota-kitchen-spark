@@ -1,151 +1,110 @@
-import React from "react";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import React, { useState } from "react";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import AnimatedCartButton from "@/components/AnimatedCartButton";
 import { useCart } from "@/context/CartContext";
-import loadedChipsWithPolony from "@/assets/loaded-chips-with-polony.jpg";
-import wrappedKotas from "@/assets/wrapped-kotas.jpg";
-import classicKotaCut from "@/assets/classic-kota-cut.jpg";
-import breakfastKotaSupreme from "@/assets/breakfast-kota-supreme.jpg";
-import saucyChipsTakeaway from "@/assets/saucy-chips-takeaway.jpg";
-import doubleKotaSpecial from "@/assets/double-kota-special.jpg";
-import loadedChipsSalsa from "@/assets/loaded-chips-salsa.jpg";
-import mediumChipsSaucy from "@/assets/medium-chips-saucy.jpg";
-
-const menuItems = [
-  {
-    id: 1,
-    name: "",
-    description: "Large Chips",
-    price: 38,
-    image: loadedChipsWithPolony,
-    category: "Chips"
-  },
-  {
-    id: 2,
-    name: "",
-    description: "Achar, Chips, Lettuce, and polony",
-    price: 18,
-    image: wrappedKotas,
-    category: ""
-  },
-  {
-    id: 3,
-    name: "",
-    description: "Achar, Chips, Lettuce, Polony, Vienna, Cheese, and Full Russian",
-    price: 30,
-    image: classicKotaCut,
-    category: ""
-  },
-  {
-    id: 4,
-    name: "",
-    description: "Athar, Chips, Lettuce, Polony, Vienna, Cheese, Half Russian and Egg",
-    price: 44,
-    image: breakfastKotaSupreme,
-    category: ""
-  },
-  {
-    id: 5,
-    name: "",
-    description: "Small Chips",
-    price: 25,
-    image: saucyChipsTakeaway,
-    category: "Chips"
-  },
-  {
-    id: 8,
-    name: "",
-    description: "Achar, Chips, Lettuce, polony, Vienna, Cheese and Full Russian",
-    price: 38,
-    image: doubleKotaSpecial,
-    category: ""
-  },
-  {
-    id: 11,
-    name: "",
-    description: "Medium Chips",
-    price: 32,
-    image: mediumChipsSaucy,
-    category: "Chips"
-  }
-];
+import { useMenuItems } from "@/hooks/useMenuItems";
+import { useVendor } from "@/hooks/useVendor";
+import Loader from "@/components/Loader";
+import { toast } from "sonner";
 
 const Menu = () => {
   const { addItem } = useCart();
+  const { data: vendor, isLoading: vendorLoading } = useVendor("kota-kings");
+  const { data: menuItems, isLoading: menuLoading } = useMenuItems(vendor?.id);
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
-  const handleAddToCart = (item: typeof menuItems[0]) => {
-    addItem(item);
+  if (vendorLoading || menuLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader />
+      </div>
+    );
+  }
+
+  const categories = ["all", ...new Set(menuItems?.map((item) => item.category) || [])];
+  const filteredItems = selectedCategory === "all" 
+    ? menuItems 
+    : menuItems?.filter((item) => item.category === selectedCategory);
+
+  const handleAddToCart = (item: any) => {
+    if (!vendor) return;
+    
+    addItem(
+      {
+        id: item.id,
+        name: item.name,
+        price: Number(item.price),
+        image: item.image_url || "",
+        description: item.description || "",
+        category: item.category,
+      },
+      vendor.id,
+      vendor.business_name,
+      vendor.slug
+    );
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-primary-foreground mb-4">
-            Our Delicious Menu
-          </h1>
-          <p className="text-lg md:text-xl text-primary-foreground/90 max-w-2xl mx-auto">
-            Fresh ingredients, authentic flavors, and the best kotas!
+    <div className="min-h-screen bg-background pt-20 pb-12">
+      <div className="container mx-auto px-4">
+        <div className="text-center mb-12">
+          <h1 className="text-4xl md:text-5xl font-bold mb-4">Our Menu</h1>
+          <p className="text-xl text-muted-foreground">
+            Authentic Kota - South Africa's favorite street food!
           </p>
         </div>
-      </div>
 
-      {/* Menu Grid */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
-          {menuItems.map((item) => (
-            <Card 
-              key={item.id} 
-              className="overflow-hidden hover:shadow-xl transition-all duration-300 group bg-card/95 backdrop-blur-sm border-2 border-border/50"
+        {/* Category Filter */}
+        <div className="flex gap-2 mb-8 overflow-x-auto pb-2 justify-center">
+          {categories.map((category) => (
+            <Badge
+              key={category}
+              variant={selectedCategory === category ? "default" : "outline"}
+              className="cursor-pointer capitalize whitespace-nowrap"
+              onClick={() => setSelectedCategory(category)}
             >
-              <CardHeader className="p-0">
-                {item.image ? (
-                  <div className="aspect-square overflow-hidden bg-muted/30">
-                    <img 
-                      src={item.image} 
-                      alt={item.name} 
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 filter brightness-110 contrast-110 saturate-110" 
-                      loading="lazy"
-                    />
-                  </div>
-                ) : (
-                  <div className="aspect-square overflow-hidden bg-muted/30 flex items-center justify-center">
-                    <div className="text-center p-8">
-                      <div className="text-4xl mb-2">🥤</div>
-                      <div className="text-lg font-semibold text-muted-foreground">Coming Soon</div>
-                    </div>
-                  </div>
-                )}
-              </CardHeader>
-              <CardContent className="p-4 md:p-6 bg-background/95">
-                <div className="flex items-start justify-between mb-3 gap-2">
-                  <CardTitle className="text-base md:text-lg leading-tight flex-1 font-semibold text-foreground">
-                    {item.name}
-                  </CardTitle>
-                  <Badge variant="secondary" className="text-xs shrink-0 font-medium">
+              {category}
+            </Badge>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredItems?.map((item) => (
+            <Card key={item.id} className="overflow-hidden hover:shadow-lg transition-shadow">
+              {item.image_url && (
+                <div className="w-full h-48 overflow-hidden">
+                  <img
+                    src={item.image_url}
+                    alt={item.name}
+                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+              )}
+              <CardHeader>
+                <div className="flex justify-between items-start">
+                  <CardTitle className="text-xl">{item.name}</CardTitle>
+                  <Badge variant="secondary" className="ml-2">
                     {item.category}
                   </Badge>
                 </div>
-                <p className="text-muted-foreground text-sm md:text-base mb-4 line-clamp-3 leading-relaxed">
-                  {item.description}
-                </p>
-                <div className="text-xl md:text-2xl font-bold text-kota-red">
-                  R{item.price}
-                </div>
-              </CardContent>
-              <CardFooter className="p-4 md:p-6 pt-0 flex justify-center bg-background/95">
+                <CardDescription>{item.description}</CardDescription>
+              </CardHeader>
+              <CardFooter className="flex justify-between items-center">
+                <span className="text-2xl font-bold text-primary">
+                  R{Number(item.price).toFixed(2)}
+                </span>
                 <AnimatedCartButton onClick={() => handleAddToCart(item)} />
               </CardFooter>
             </Card>
           ))}
         </div>
 
-        {/* Call to Action */}
-        <div className="text-center mt-12 md:mt-16">
-          
-        </div>
+        {filteredItems?.length === 0 && (
+          <div className="text-center py-12">
+            <p className="text-xl text-muted-foreground">No items available</p>
+          </div>
+        )}
       </div>
     </div>
   );

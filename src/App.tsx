@@ -19,6 +19,8 @@ const Settings = React.lazy(() => import("./pages/Settings"));
 const TermsAndConditions = React.lazy(() => import("./pages/TermsAndConditions"));
 const PrivacyPolicy = React.lazy(() => import("./pages/PrivacyPolicy"));
 const About = React.lazy(() => import("./pages/About"));
+const Vendors = React.lazy(() => import("./pages/Vendors"));
+const VendorStorefront = React.lazy(() => import("./pages/VendorStorefront"));
 const NotFound = React.lazy(() => import("./pages/NotFound"));
 
 import { CartProvider } from "./context/CartContext";
@@ -46,6 +48,8 @@ const App = () => (
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/menu" element={<Menu />} />
+                  <Route path="/vendors" element={<Vendors />} />
+                  <Route path="/vendor/:slug" element={<VendorStorefront />} />
                   <Route path="/order" element={<Order />} />
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/download" element={<Download />} />

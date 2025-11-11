@@ -2,12 +2,12 @@ import React, { createContext, useContext, useReducer, ReactNode } from 'react';
 import { toast } from "sonner";
 
 export interface CartItem {
-  id: number;
+  id: string;
   name: string;
   price: number;
   image: string;
-  description: string;
-  category: string;
+  description?: string;
+  category?: string;
   quantity: number;
 }
 
@@ -15,18 +15,24 @@ interface CartState {
   items: CartItem[];
   total: number;
   itemCount: number;
+  vendorId: string | null;
+  vendorName: string | null;
+  vendorSlug: string | null;
 }
 
 type CartAction = 
-  | { type: 'ADD_ITEM'; payload: Omit<CartItem, 'quantity'> }
-  | { type: 'REMOVE_ITEM'; payload: number }
-  | { type: 'UPDATE_QUANTITY'; payload: { id: number; quantity: number } }
+  | { type: 'ADD_ITEM'; payload: Omit<CartItem, 'quantity'>; vendorId: string; vendorName: string; vendorSlug: string }
+  | { type: 'REMOVE_ITEM'; payload: string }
+  | { type: 'UPDATE_QUANTITY'; payload: { id: string; quantity: number } }
   | { type: 'CLEAR_CART' };
 
 const initialState: CartState = {
   items: [],
   total: 0,
   itemCount: 0,
+  vendorId: null,
+  vendorName: null,
+  vendorSlug: null,
 };
 
 const calculateTotal = (items: CartItem[]) => 
@@ -38,6 +44,12 @@ const calculateItemCount = (items: CartItem[]) =>
 const cartReducer = (state: CartState, action: CartAction): CartState => {
   switch (action.type) {
     case 'ADD_ITEM': {
+      // Check if trying to add from different vendor
+      if (state.vendorId && state.vendorId !== action.vendorId) {
+        console.warn('Cannot add items from different vendors to cart');
+        return state;
+      }
+
       const existingItem = state.items.find(item => item.id === action.payload.id);
       
       let newItems;
@@ -55,6 +67,9 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
         items: newItems,
         total: calculateTotal(newItems),
         itemCount: calculateItemCount(newItems),
+        vendorId: action.vendorId,
+        vendorName: action.vendorName,
+        vendorSlug: action.vendorSlug,
       };
     }
     
@@ -64,6 +79,9 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
         items: newItems,
         total: calculateTotal(newItems),
         itemCount: calculateItemCount(newItems),
+        vendorId: newItems.length === 0 ? null : state.vendorId,
+        vendorName: newItems.length === 0 ? null : state.vendorName,
+        vendorSlug: newItems.length === 0 ? null : state.vendorSlug,
       };
     }
     
@@ -78,6 +96,9 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
         items: newItems,
         total: calculateTotal(newItems),
         itemCount: calculateItemCount(newItems),
+        vendorId: newItems.length === 0 ? null : state.vendorId,
+        vendorName: newItems.length === 0 ? null : state.vendorName,
+        vendorSlug: newItems.length === 0 ? null : state.vendorSlug,
       };
     }
     
@@ -91,10 +112,11 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
 };
 
 interface CartContextType extends CartState {
-  addItem: (item: Omit<CartItem, 'quantity'>) => void;
-  removeItem: (id: number) => void;
-  updateQuantity: (id: number, quantity: number) => void;
+  addItem: (item: Omit<CartItem, 'quantity'>, vendorId: string, vendorName: string, vendorSlug: string) => void;
+  removeItem: (id: string) => void;
+  updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
+  canAddFromVendor: (vendorId: string) => boolean;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -102,12 +124,12 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [state, dispatch] = useReducer(cartReducer, initialState);
 
-  const addItem = (item: Omit<CartItem, 'quantity'>) => {
-    dispatch({ type: 'ADD_ITEM', payload: item });
+  const addItem = (item: Omit<CartItem, 'quantity'>, vendorId: string, vendorName: string, vendorSlug: string) => {
+    dispatch({ type: 'ADD_ITEM', payload: item, vendorId, vendorName, vendorSlug });
     toast.success(`${item.name} added to cart!`);
   };
 
-  const removeItem = (id: number) => {
+  const removeItem = (id: string) => {
     const item = state.items.find(item => item.id === id);
     dispatch({ type: 'REMOVE_ITEM', payload: id });
     if (item) {
@@ -115,12 +137,16 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const updateQuantity = (id: number, quantity: number) => {
+  const updateQuantity = (id: string, quantity: number) => {
     dispatch({ type: 'UPDATE_QUANTITY', payload: { id, quantity } });
   };
 
   const clearCart = () => {
     dispatch({ type: 'CLEAR_CART' });
+  };
+
+  const canAddFromVendor = (vendorId: string) => {
+    return !state.vendorId || state.vendorId === vendorId;
   };
 
   return (
@@ -130,6 +156,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       removeItem,
       updateQuantity,
       clearCart,
+      canAddFromVendor,
     }}>
       {children}
     </CartContext.Provider>
