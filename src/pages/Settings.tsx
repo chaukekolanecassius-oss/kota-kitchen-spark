@@ -98,12 +98,11 @@ const Settings = () => {
         return;
       }
 
-      const { error } = await supabase.auth.updateUser({ 
-        email: newEmail.trim() 
+      const { data, error } = await supabase.functions.invoke('change-user-email', {
+        body: { newEmail: newEmail.trim() },
       });
 
       if (error) throw error;
-
       toast.success("Email changed successfully");
       setIsEmailDialogOpen(false);
       setNewEmail("");
