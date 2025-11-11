@@ -217,10 +217,10 @@ const Admin = () => {
                             onValueChange={(value) => updateUserRole(user.user_id, value)}
                             disabled={updatingRoles.has(user.user_id)}
                           >
-                            <SelectTrigger className="w-24">
+                            <SelectTrigger className="w-32">
                               <SelectValue />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent position="popper" className="z-50">
                               <SelectItem value="user">User</SelectItem>
                               <SelectItem value="owner">Owner</SelectItem>
                               <SelectItem value="admin">Admin</SelectItem>
