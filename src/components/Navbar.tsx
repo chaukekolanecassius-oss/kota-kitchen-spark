@@ -12,13 +12,13 @@ import { Capacitor } from "@capacitor/core";
 const Navbar = () => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { user, profile, signOut, isAdmin, loading } = useAuth();
+  const { user, profile, signOut, isAdmin, isOwner, loading } = useAuth();
   const isInstalled = usePWAInstalled();
   const isNativeApp = Capacitor.isNativePlatform();
 
   const navigation = [
     { name: "Home", href: "/" },
-    { name: "Vendors", href: "/vendors" },
+    ...(isOwner ? [{ name: "Vendors", href: "/vendors" }] : []),
     { name: "Menu", href: "/menu" },
     { name: "Order", href: "/order" },
     { name: "Contact", href: "/contact" },

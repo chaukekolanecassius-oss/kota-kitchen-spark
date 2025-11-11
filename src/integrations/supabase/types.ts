@@ -404,6 +404,7 @@ export type Database = {
         | "vendor_owner"
         | "vendor_manager"
         | "vendor_staff"
+        | "owner"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -538,6 +539,7 @@ export const Constants = {
         "vendor_owner",
         "vendor_manager",
         "vendor_staff",
+        "owner",
       ],
     },
   },
