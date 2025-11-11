@@ -16,15 +16,13 @@ const Navbar = () => {
   const isInstalled = usePWAInstalled();
   const isNativeApp = Capacitor.isNativePlatform();
 
-  const allNavigation = [
+  const navigation = [
     { name: "Home", href: "/" },
     { name: "Menu", href: "/menu" },
     { name: "Order", href: "/order" },
     { name: "Contact", href: "/contact" },
+    { name: "Settings", href: "/settings" },
   ];
-
-  // Settings is available for all users
-  const navigation = allNavigation;
 
   return (
     <>
