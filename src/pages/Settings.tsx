@@ -103,10 +103,15 @@ const Settings = () => {
       });
 
       if (error) throw error;
-      toast.success("Email changed successfully");
+
+      toast.success("Email changed successfully. Please log in with your new email.");
       setIsEmailDialogOpen(false);
       setNewEmail("");
       setCurrentPassword("");
+      
+      // Sign out and redirect to login
+      await signOut();
+      navigate('/auth');
     } catch (error: any) {
       console.error("Error changing email:", error);
       toast.error(error.message || "Failed to change email");
@@ -147,11 +152,15 @@ const Settings = () => {
 
       if (error) throw error;
 
-      toast.success("Password changed successfully");
+      toast.success("Password changed successfully. Please log in with your new password.");
       setIsPasswordDialogOpen(false);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
+      
+      // Sign out and redirect to login
+      await signOut();
+      navigate('/auth');
     } catch (error: any) {
       console.error("Error changing password:", error);
       toast.error(error.message || "Failed to change password");
