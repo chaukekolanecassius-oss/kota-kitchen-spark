@@ -35,3 +35,6 @@ verify_jwt = false
 
 [functions.submit-order]
 verify_jwt = true
+
+[functions.change-user-email]
+verify_jwt = true

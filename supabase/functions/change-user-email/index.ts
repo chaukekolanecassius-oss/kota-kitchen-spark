@@ -46,7 +46,7 @@ serve(async (req: Request) => {
     }
 
     const body: ChangeEmailRequest = await req.json();
-    const newEmail = body?.newEmail?.trim();
+    const newEmail = body?.newEmail?.trim().toLowerCase();
 
     if (!newEmail || !isValidEmail(newEmail)) {
       return new Response(JSON.stringify({ error: "Invalid email" }), {
@@ -67,6 +67,17 @@ serve(async (req: Request) => {
         status: 400,
         headers: { "Content-Type": "application/json", ...corsHeaders },
       });
+    }
+
+    // Keep profile email in sync
+    const { error: profileError } = await supabaseAdmin
+      .from('profiles')
+      .update({ email: newEmail })
+      .eq('user_id', authData.user.id);
+
+    if (profileError) {
+      console.error("Error updating profile email:", profileError);
+      // Not fatal for auth login, but log it
     }
 
     return new Response(JSON.stringify({ success: true }), {

@@ -274,7 +274,7 @@ const Settings = () => {
                           id="newEmail"
                           type="email"
                           value={newEmail}
-                          onChange={(e) => setNewEmail(e.target.value)}
+                          onChange={(e) => setNewEmail(e.target.value.toLowerCase())}
                           placeholder="Enter new email"
                         />
                       </div>
