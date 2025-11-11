@@ -220,7 +220,7 @@ const Admin = () => {
                             <SelectTrigger className="w-32">
                               <SelectValue />
                             </SelectTrigger>
-                            <SelectContent position="popper" className="z-50">
+                            <SelectContent>
                               <SelectItem value="user">User</SelectItem>
                               <SelectItem value="owner">Owner</SelectItem>
                               <SelectItem value="admin">Admin</SelectItem>
