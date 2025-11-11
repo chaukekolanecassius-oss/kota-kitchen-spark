@@ -21,13 +21,10 @@ const Navbar = () => {
     { name: "Menu", href: "/menu" },
     { name: "Order", href: "/order" },
     { name: "Contact", href: "/contact" },
-    { name: "Settings", href: "/settings" },
   ];
 
-  // Filter out Settings for web, keep it for native app
-  const navigation = isNativeApp 
-    ? allNavigation 
-    : allNavigation.filter(item => item.name !== "Settings");
+  // Settings is available for all users
+  const navigation = allNavigation;
 
   return (
     <>
@@ -83,20 +80,16 @@ const Navbar = () => {
                                 Admin Panel
                               </Link>
                             </DropdownMenuItem>
-                            <DropdownMenuSeparator />
+                             <DropdownMenuSeparator />
                           </>
                         )}
-                          {isNativeApp && (
-                            <>
-                              <DropdownMenuItem asChild>
-                                <Link to="/settings" className="flex items-center gap-2">
-                                  <Settings className="h-4 w-4" />
-                                  Settings
-                                </Link>
-                              </DropdownMenuItem>
-                              <DropdownMenuSeparator />
-                            </>
-                          )}
+                        <DropdownMenuItem asChild>
+                          <Link to="/settings" className="flex items-center gap-2">
+                            <Settings className="h-4 w-4" />
+                            Settings
+                          </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
                         <DropdownMenuItem
                           onClick={signOut}
                           className="flex items-center gap-2 text-red-600 focus:text-red-600 focus:bg-red-50"
@@ -179,17 +172,13 @@ const Navbar = () => {
                       <DropdownMenuSeparator />
                     </>
                   )}
-                  {isNativeApp && (
-                    <>
-                      <DropdownMenuItem asChild>
-                        <Link to="/settings" className="flex items-center gap-2">
-                          <Settings className="h-4 w-4" />
-                          Settings
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                    </>
-                  )}
+                  <DropdownMenuItem asChild>
+                    <Link to="/settings" className="flex items-center gap-2">
+                      <Settings className="h-4 w-4" />
+                      Settings
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem
                     onClick={signOut}
                     className="flex items-center gap-2 text-red-600 focus:text-red-600 focus:bg-red-50"
@@ -244,16 +233,14 @@ const Navbar = () => {
                         Admin Panel
                       </Link>
                     )}
-                    {isNativeApp && (
-                      <Link
-                        to="/settings"
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
-                      >
-                        <Settings className="h-4 w-4" />
-                        Settings
-                      </Link>
-                    )}
+                    <Link
+                      to="/settings"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
+                    >
+                      <Settings className="h-4 w-4" />
+                      Settings
+                    </Link>
                     <button
                       onClick={() => {
                         signOut();
