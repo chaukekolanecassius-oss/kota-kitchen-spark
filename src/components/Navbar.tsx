@@ -231,14 +231,6 @@ const Navbar = () => {
                         Admin Panel
                       </Link>
                     )}
-                    <Link
-                      to="/settings"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
-                    >
-                      <Settings className="h-4 w-4" />
-                      Settings
-                    </Link>
                     <button
                       onClick={() => {
                         signOut();
