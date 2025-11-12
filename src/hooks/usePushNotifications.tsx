@@ -48,14 +48,20 @@ export const usePushNotifications = () => {
         const supported = 'serviceWorker' in navigator && 'PushManager' in window;
         console.log('Web push supported:', supported);
         setIsSupported(supported);
+        
         if (supported) {
           setPermission(Notification.permission);
+          // Always register service worker on web to ensure it's ready
+          await registerServiceWorker();
         }
       } catch (error) {
         console.error('Error initializing push notifications:', error);
-        // On error, still set as supported for native
-        if ((Capacitor.isNativePlatform && Capacitor.isNativePlatform()) || ((Capacitor as any).getPlatform && (Capacitor as any).getPlatform() !== 'web')) {
-          setIsSupported(true);
+        // On error, try to detect web support as fallback
+        const webSupported = 'serviceWorker' in navigator && 'PushManager' in window;
+        console.log('Fallback web push check:', webSupported);
+        setIsSupported(webSupported);
+        if (webSupported) {
+          setPermission(Notification.permission);
         }
       }
     };
@@ -229,8 +235,8 @@ export const usePushNotifications = () => {
 
   const subscribeToPush = async () => {
     try {
-      let registration = await navigator.serviceWorker.ready;
-      
+      // Always register SW first to avoid waiting on navigator.serviceWorker.ready forever
+      let registration = await navigator.serviceWorker.getRegistration();
       if (!registration) {
         registration = await registerServiceWorker();
       }
@@ -239,18 +245,21 @@ export const usePushNotifications = () => {
         throw new Error('Service Worker registration failed');
       }
 
+      // Ensure an active controller exists
+      try {
+        await navigator.serviceWorker.ready;
+      } catch {}
+
       // Get existing subscription or create new one
       let sub = await registration.pushManager.getSubscription();
 
       if (!sub) {
-        // You'll need to generate VAPID keys and add them to Supabase secrets
-        // For now, using a placeholder - this will be replaced with actual keys
         const response = await supabase.functions.invoke('get-vapid-key');
-        const { publicKey } = response.data;
+        if (!response.data?.publicKey) throw new Error('Missing VAPID public key');
 
         sub = await registration.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(publicKey)
+          applicationServerKey: urlBase64ToUint8Array(response.data.publicKey),
         });
       }
 
