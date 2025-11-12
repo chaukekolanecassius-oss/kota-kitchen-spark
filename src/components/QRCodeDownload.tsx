@@ -7,16 +7,9 @@ import { useToast } from '@/hooks/use-toast';
 const QRCodeDownload = () => {
   const { toast } = useToast();
   
-  // Get the website URL
+  // Get the website URL - always use the custom domain
   const getWebsiteUrl = () => {
-    const currentUrl = window.location.origin;
-    
-    // If it's the internal lovableproject.com URL, use the public .lovable.app domain
-    if (currentUrl.includes('lovableproject.com')) {
-      return 'https://f01bf97c-a59f-4efb-8542-869bc94f0305.lovable.app';
-    }
-    
-    return currentUrl;
+    return 'https://www.gsv-kotahub.online';
   };
   
   const websiteUrl = getWebsiteUrl();
