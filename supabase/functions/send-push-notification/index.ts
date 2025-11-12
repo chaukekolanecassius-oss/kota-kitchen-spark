@@ -140,17 +140,75 @@ serve(async (req) => {
 
     // Handle native push notifications via FCM
     if (nativeSubscriptions.length > 0) {
-      // For Firebase Cloud Messaging, you would need FCM server key
-      // For now, we'll log that native notifications are not yet implemented
-      console.log('Native push notifications found but FCM not configured');
-      console.log('Native tokens:', nativeSubscriptions.map(s => s.endpoint));
+      const fcmServerKey = Deno.env.get('FCM_SERVER_KEY');
       
-      // TODO: Implement FCM sending
-      // This requires setting up Firebase and using the FCM API
-      nativeResults = nativeSubscriptions.map(() => ({ 
-        success: false, 
-        error: 'FCM not configured' 
-      }));
+      if (!fcmServerKey) {
+        console.log('FCM_SERVER_KEY not configured');
+        nativeResults = nativeSubscriptions.map(() => ({ 
+          success: false, 
+          error: 'FCM not configured' 
+        }));
+      } else {
+        console.log(`Sending ${nativeSubscriptions.length} FCM notification(s)`);
+        
+        nativeResults = await Promise.allSettled(
+          nativeSubscriptions.map(async (sub) => {
+            try {
+              // Extract token from endpoint (format: native:TOKEN)
+              const token = sub.endpoint.replace('native:', '');
+              
+              const fcmPayload = {
+                to: token,
+                notification: {
+                  title,
+                  body,
+                  sound: 'default',
+                  badge: '1',
+                },
+                data: {
+                  url: url || '/orders',
+                },
+                priority: 'high',
+              };
+              
+              console.log('Sending FCM to token:', token.substring(0, 20) + '...');
+              
+              const response = await fetch('https://fcm.googleapis.com/fcm/send', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': `key=${fcmServerKey}`,
+                },
+                body: JSON.stringify(fcmPayload),
+              });
+              
+              const result = await response.json();
+              
+              if (!response.ok || result.failure === 1) {
+                console.error('FCM error:', result);
+                
+                // Clean up invalid tokens
+                if (result.results?.[0]?.error === 'NotRegistered' || 
+                    result.results?.[0]?.error === 'InvalidRegistration') {
+                  console.log('Invalid FCM token, deleting:', sub.id);
+                  await supabaseClient
+                    .from('push_subscriptions')
+                    .delete()
+                    .eq('id', sub.id);
+                }
+                
+                return { success: false, error: result.results?.[0]?.error || 'FCM error' };
+              }
+              
+              console.log('FCM notification sent successfully');
+              return { success: true };
+            } catch (error: any) {
+              console.error('Failed to send FCM notification:', error.message);
+              return { success: false, error: error.message };
+            }
+          })
+        );
+      }
     }
 
     const allResults = [...webResults, ...nativeResults];
