@@ -42,95 +42,32 @@ serve(async (req) => {
 
     console.log(`Found ${adminRoles.length} admin(s)`);
 
-    // Get VAPID keys
-    const vapidPublicKey = Deno.env.get('VAPID_PUBLIC_KEY');
-    const vapidPrivateKey = Deno.env.get('VAPID_PRIVATE_KEY');
-
-    if (!vapidPublicKey || !vapidPrivateKey) {
-      throw new Error('VAPID keys not configured');
-    }
-
-    // Use web-push library
-    const webPush = await import('npm:web-push@3.6.7');
-    
-    webPush.setVapidDetails(
-      'mailto:support@kotakings.com',
-      vapidPublicKey,
-      vapidPrivateKey
-    );
-
     const notificationTitle = '🔔 New Order Received!';
     const notificationBody = `${customerName} placed an order for R${orderTotal}`;
 
-    // Send notification to each admin
+    // Send notification to each admin using the unified push notification service
     const notificationResults = await Promise.allSettled(
       adminRoles.map(async (adminRole) => {
         try {
-          // Get admin's push subscriptions
-          const { data: subscriptions, error: subError } = await supabaseClient
-            .from('push_subscriptions')
-            .select('*')
-            .eq('user_id', adminRole.user_id);
-
-          if (subError) {
-            console.error('Error fetching subscriptions for admin:', adminRole.user_id, subError);
-            return { success: false, error: subError.message };
-          }
-
-          if (!subscriptions || subscriptions.length === 0) {
-            console.log('No subscriptions for admin:', adminRole.user_id);
-            return { success: false, error: 'No subscriptions' };
-          }
-
-          console.log(`Sending notification to admin ${adminRole.user_id} (${subscriptions.length} subscription(s))`);
-
-          const payload = JSON.stringify({
-            title: notificationTitle,
-            body: notificationBody,
-            url: '/orders',
-            tag: 'new-order',
+          console.log(`Sending push notification to admin: ${adminRole.user_id}`);
+          
+          // Call the send-push-notification edge function
+          const { data, error } = await supabaseClient.functions.invoke('send-push-notification', {
+            body: {
+              userId: adminRole.user_id,
+              title: notificationTitle,
+              body: notificationBody,
+              url: '/orders'
+            }
           });
 
-          // Send to all subscriptions for this admin
-          const results = await Promise.allSettled(
-            subscriptions.map(async (sub) => {
-              try {
-                console.log('Sending to subscription:', sub.endpoint.substring(0, 50) + '...');
-                
-                const subscription = {
-                  endpoint: sub.endpoint,
-                  keys: { p256dh: sub.p256dh, auth: sub.auth },
-                } as any;
+          if (error) {
+            console.error('Error sending notification to admin:', adminRole.user_id, error);
+            return { success: false, error: error.message };
+          }
 
-                if (!subscription.endpoint || !subscription.keys?.p256dh || !subscription.keys?.auth) {
-                  console.warn('Invalid subscription for admin, deleting:', sub.id);
-                  await supabaseClient.from('push_subscriptions').delete().eq('id', sub.id);
-                  return { success: false, error: 'invalid subscription' };
-                }
-                
-                await webPush.sendNotification(subscription, payload);
-                
-                console.log('Notification sent successfully');
-                return { success: true };
-              } catch (error: any) {
-                console.error(`Failed to send notification:`, error.message);
-                
-                // If subscription is invalid (410 Gone), delete it
-                if (error.statusCode === 410 || error.statusCode === 404) {
-                  console.log('Subscription expired/invalid, deleting:', sub.id);
-                  await supabaseClient
-                    .from('push_subscriptions')
-                    .delete()
-                    .eq('id', sub.id);
-                }
-                
-                return { success: false, error: error.message };
-              }
-            })
-          );
-
-          const successful = results.filter(r => r.status === 'fulfilled' && (r.value as any).success).length;
-          return { success: successful > 0, count: successful };
+          console.log('Notification sent to admin:', adminRole.user_id, data);
+          return { success: true, data };
         } catch (error: any) {
           console.error('Error notifying admin:', adminRole.user_id, error);
           return { success: false, error: error.message };

@@ -156,6 +156,25 @@ serve(async (req) => {
 
     console.log('Order created successfully:', orderData.id);
 
+    // Notify admins of new order (fire and forget)
+    try {
+      const notifyResponse = await supabase.functions.invoke('notify-admins-new-order', {
+        body: {
+          customerName: orderRequest.customer_name,
+          orderTotal: calculatedTotal
+        }
+      });
+      
+      if (notifyResponse.error) {
+        console.error('Error notifying admins:', notifyResponse.error);
+      } else {
+        console.log('Admin notification sent successfully');
+      }
+    } catch (notifyError) {
+      // Log but don't fail the order if notification fails
+      console.error('Failed to send admin notification:', notifyError);
+    }
+
     return new Response(
       JSON.stringify({ 
         success: true, 
