@@ -20,6 +20,82 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return outputArray;
 }
 
+// Generate OAuth2 access token for FCM v1 API
+async function getAccessToken(): Promise<string> {
+  const serviceAccountJson = Deno.env.get('FIREBASE_SERVICE_ACCOUNT_JSON');
+  if (!serviceAccountJson) {
+    throw new Error('FIREBASE_SERVICE_ACCOUNT_JSON not configured');
+  }
+
+  const serviceAccount = JSON.parse(serviceAccountJson);
+  const now = Math.floor(Date.now() / 1000);
+  
+  // Create JWT
+  const header = { alg: 'RS256', typ: 'JWT' };
+  const payload = {
+    iss: serviceAccount.client_email,
+    scope: 'https://www.googleapis.com/auth/firebase.messaging',
+    aud: 'https://oauth2.googleapis.com/token',
+    iat: now,
+    exp: now + 3600,
+  };
+
+  const encoder = new TextEncoder();
+  const headerB64 = btoa(JSON.stringify(header)).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+  const payloadB64 = btoa(JSON.stringify(payload)).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+  const unsignedToken = `${headerB64}.${payloadB64}`;
+
+  // Import private key
+  const pemHeader = '-----BEGIN PRIVATE KEY-----';
+  const pemFooter = '-----END PRIVATE KEY-----';
+  const pemContents = serviceAccount.private_key
+    .replace(pemHeader, '')
+    .replace(pemFooter, '')
+    .replace(/\s/g, '');
+  
+  const binaryKey = Uint8Array.from(atob(pemContents), c => c.charCodeAt(0));
+  
+  const key = await crypto.subtle.importKey(
+    'pkcs8',
+    binaryKey,
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+
+  // Sign the token
+  const signature = await crypto.subtle.sign(
+    'RSASSA-PKCS1-v1_5',
+    key,
+    encoder.encode(unsignedToken)
+  );
+
+  const signatureB64 = btoa(String.fromCharCode(...new Uint8Array(signature)))
+    .replace(/=/g, '')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_');
+
+  const jwt = `${unsignedToken}.${signatureB64}`;
+
+  // Exchange JWT for access token
+  const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion: jwt,
+    }),
+  });
+
+  if (!tokenResponse.ok) {
+    const error = await tokenResponse.text();
+    throw new Error(`Failed to get access token: ${error}`);
+  }
+
+  const tokenData = await tokenResponse.json();
+  return tokenData.access_token;
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -138,76 +214,106 @@ serve(async (req) => {
       }
     }
 
-    // Handle native push notifications via FCM
+    // Handle native push notifications via FCM v1 API
     if (nativeSubscriptions.length > 0) {
-      const fcmServerKey = Deno.env.get('FCM_SERVER_KEY');
+      const serviceAccountJson = Deno.env.get('FIREBASE_SERVICE_ACCOUNT_JSON');
       
-      if (!fcmServerKey) {
-        console.log('FCM_SERVER_KEY not configured');
+      if (!serviceAccountJson) {
+        console.log('FIREBASE_SERVICE_ACCOUNT_JSON not configured');
         nativeResults = nativeSubscriptions.map(() => ({ 
           success: false, 
           error: 'FCM not configured' 
         }));
       } else {
-        console.log(`Sending ${nativeSubscriptions.length} FCM notification(s)`);
-        
-        nativeResults = await Promise.allSettled(
-          nativeSubscriptions.map(async (sub) => {
-            try {
-              // Extract token from endpoint (format: native:TOKEN)
-              const token = sub.endpoint.replace('native:', '');
-              
-              const fcmPayload = {
-                to: token,
-                notification: {
-                  title,
-                  body,
-                  sound: 'default',
-                  badge: '1',
-                },
-                data: {
-                  url: url || '/orders',
-                },
-                priority: 'high',
-              };
-              
-              console.log('Sending FCM to token:', token.substring(0, 20) + '...');
-              
-              const response = await fetch('https://fcm.googleapis.com/fcm/send', {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Authorization': `key=${fcmServerKey}`,
-                },
-                body: JSON.stringify(fcmPayload),
-              });
-              
-              const result = await response.json();
-              
-              if (!response.ok || result.failure === 1) {
-                console.error('FCM error:', result);
+        try {
+          const serviceAccount = JSON.parse(serviceAccountJson);
+          const projectId = serviceAccount.project_id;
+          
+          // Get OAuth2 access token
+          const accessToken = await getAccessToken();
+          console.log(`Sending ${nativeSubscriptions.length} FCM v1 notification(s)`);
+          
+          nativeResults = await Promise.allSettled(
+            nativeSubscriptions.map(async (sub) => {
+              try {
+                // Extract token from endpoint (format: native:TOKEN)
+                const token = sub.endpoint.replace('native:', '');
                 
-                // Clean up invalid tokens
-                if (result.results?.[0]?.error === 'NotRegistered' || 
-                    result.results?.[0]?.error === 'InvalidRegistration') {
-                  console.log('Invalid FCM token, deleting:', sub.id);
-                  await supabaseClient
-                    .from('push_subscriptions')
-                    .delete()
-                    .eq('id', sub.id);
+                const fcmPayload = {
+                  message: {
+                    token: token,
+                    notification: {
+                      title,
+                      body,
+                    },
+                    data: {
+                      url: url || '/orders',
+                    },
+                    android: {
+                      priority: 'high',
+                      notification: {
+                        sound: 'default',
+                        click_action: url || '/orders',
+                      },
+                    },
+                    apns: {
+                      payload: {
+                        aps: {
+                          sound: 'default',
+                          badge: 1,
+                        },
+                      },
+                    },
+                  },
+                };
+                
+                console.log('Sending FCM v1 to token:', token.substring(0, 20) + '...');
+                
+                const response = await fetch(
+                  `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`,
+                  {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'Authorization': `Bearer ${accessToken}`,
+                    },
+                    body: JSON.stringify(fcmPayload),
+                  }
+                );
+                
+                if (!response.ok) {
+                  const errorText = await response.text();
+                  console.error('FCM v1 error:', errorText);
+                  
+                  // Clean up invalid tokens
+                  if (errorText.includes('NOT_FOUND') || 
+                      errorText.includes('INVALID_ARGUMENT') || 
+                      errorText.includes('UNREGISTERED')) {
+                    console.log('Invalid FCM token, deleting:', sub.id);
+                    await supabaseClient
+                      .from('push_subscriptions')
+                      .delete()
+                      .eq('id', sub.id);
+                  }
+                  
+                  return { success: false, error: errorText };
                 }
                 
-                return { success: false, error: result.results?.[0]?.error || 'FCM error' };
+                console.log('FCM v1 notification sent successfully');
+                return { success: true };
+              } catch (error: any) {
+                console.error('Failed to send FCM v1 notification:', error.message);
+                return { success: false, error: error.message };
               }
-              
-              console.log('FCM notification sent successfully');
-              return { success: true };
-            } catch (error: any) {
-              console.error('Failed to send FCM notification:', error.message);
-              return { success: false, error: error.message };
-            }
-          })
-        );
+            })
+          );
+        } catch (error: any) {
+          console.error('Error with FCM v1 setup:', error.message);
+          nativeResults = nativeSubscriptions.map(() => ({ 
+            success: false, 
+            error: `FCM v1 setup failed: ${error.message}` 
+          }));
+        }
       }
     }
 
