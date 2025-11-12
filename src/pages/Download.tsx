@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Smartphone, Chrome } from 'lucide-react';
+import { Smartphone, Chrome, Store } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
+import { Badge } from '@/components/ui/badge';
 
 const Download = () => {
   const [deviceType, setDeviceType] = useState<'ios' | 'android' | 'other'>('other');
@@ -102,7 +103,17 @@ const Download = () => {
             Add to Home Screen
           </Button>
 
-          <div className="pt-4 border-t">
+          <div className="pt-4 pb-4 border-t border-b">
+            <div className="flex items-center justify-center gap-3 py-3 px-4 bg-muted/50 rounded-lg">
+              <Store className="h-6 w-6 text-primary" />
+              <div className="flex-1">
+                <p className="font-semibold text-sm">Google Play Store</p>
+                <Badge variant="secondary" className="mt-1">Coming Soon</Badge>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-2">
             <p className="text-sm text-muted-foreground text-center">
               {deviceType === 'android' && 'Download the app or add to home screen from Chrome'}
               {deviceType === 'ios' && 'Add to home screen from Safari'}
