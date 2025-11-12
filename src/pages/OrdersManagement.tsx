@@ -9,6 +9,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { 
   Loader2, 
   Package, 
@@ -70,6 +80,8 @@ const OrdersManagement = () => {
   const [updatingStatus, setUpdatingStatus] = useState<Set<string>>(new Set());
   const [deletingOrder, setDeletingOrder] = useState<Set<string>>(new Set());
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [orderToDelete, setOrderToDelete] = useState<string | null>(null);
 
   // ALL useEffect hooks must also be at the top
   useEffect(() => {
@@ -248,10 +260,17 @@ const OrdersManagement = () => {
     }
   };
 
-  const deleteOrder = async (orderId: string) => {
-    if (!confirm('Are you sure you want to cancel this order? This action cannot be undone.')) {
-      return;
-    }
+  const initiateDeleteOrder = (orderId: string) => {
+    setOrderToDelete(orderId);
+    setDeleteConfirmOpen(true);
+  };
+
+  const deleteOrder = async () => {
+    if (!orderToDelete) return;
+
+    const orderId = orderToDelete;
+    setDeleteConfirmOpen(false);
+    setOrderToDelete(null);
 
     try {
       setDeletingOrder(prev => new Set(prev).add(orderId));
@@ -614,17 +633,17 @@ const OrdersManagement = () => {
                           )}
                         </div>
                          
-                         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-                           <p className="text-xs text-muted-foreground">
-                             Last updated: {new Date(order.updated_at).toLocaleString()}
-                           </p>
-                           <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => deleteOrder(order.id)}
-                            disabled={deletingOrder.has(order.id) || updatingStatus.has(order.id)}
-                            className="h-8"
-                          >
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                            <p className="text-xs text-muted-foreground">
+                              Last updated: {new Date(order.updated_at).toLocaleString()}
+                            </p>
+                            <Button
+                             variant="destructive"
+                             size="sm"
+                             onClick={() => initiateDeleteOrder(order.id)}
+                             disabled={deletingOrder.has(order.id) || updatingStatus.has(order.id)}
+                             className="h-8"
+                           >
                             {deletingOrder.has(order.id) ? (
                               <Loader2 className="h-3 w-3 animate-spin" />
                             ) : (
@@ -650,13 +669,13 @@ const OrdersManagement = () => {
                              <p className="text-xs text-muted-foreground">
                                We'll call you shortly to confirm your order details.
                              </p>
-                             <Button
-                               variant="destructive"
-                               size="sm"
-                               onClick={() => deleteOrder(order.id)}
-                               disabled={deletingOrder.has(order.id)}
-                               className="w-fit"
-                             >
+                              <Button
+                                variant="destructive"
+                                size="sm"
+                                onClick={() => initiateDeleteOrder(order.id)}
+                                disabled={deletingOrder.has(order.id)}
+                                className="w-fit"
+                              >
                                {deletingOrder.has(order.id) ? (
                                  <>
                                    <Loader2 className="h-3 w-3 mr-2 animate-spin" />
@@ -695,6 +714,24 @@ const OrdersManagement = () => {
           )}
         </div>
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cancel Order</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to cancel this order? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={deleteOrder} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              OK
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
