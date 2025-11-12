@@ -2,7 +2,7 @@ import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'co.median.android.bnajxop',
-  appName: 'kota-kitchen-spark',
+  appName: 'Kota Kings',
   webDir: 'dist',
   plugins: {
     SplashScreen: {
