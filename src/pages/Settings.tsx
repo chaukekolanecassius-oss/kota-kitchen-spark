@@ -15,43 +15,31 @@ import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/cloudClient";
 import { toast } from "sonner";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 const Settings = () => {
-  const { permission, isSupported, requestPermission, unsubscribe, subscription } = usePushNotifications();
-  const { user, profile, signOut } = useAuth();
+  const {
+    permission,
+    isSupported,
+    requestPermission,
+    unsubscribe,
+    subscription
+  } = usePushNotifications();
+  const {
+    user,
+    profile,
+    signOut
+  } = useAuth();
   const navigate = useNavigate();
-  
   const [displayName, setDisplayName] = useState(profile?.full_name || "");
   const [newEmail, setNewEmail] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  
   const [isNameDialogOpen, setIsNameDialogOpen] = useState(false);
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-
   const handlePushToggle = async (checked: boolean) => {
     if (checked) {
       await requestPermission();
@@ -59,21 +47,18 @@ const Settings = () => {
       await unsubscribe();
     }
   };
-
   const handleUpdateDisplayName = async () => {
     if (!displayName.trim()) {
       toast.error("Display name cannot be empty");
       return;
     }
-
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({ full_name: displayName.trim() })
-        .eq('user_id', user?.id);
-
+      const {
+        error
+      } = await supabase.from('profiles').update({
+        full_name: displayName.trim()
+      }).eq('user_id', user?.id);
       if (error) throw error;
-
       toast.success("Display name updated successfully");
       setIsNameDialogOpen(false);
     } catch (error: any) {
@@ -81,36 +66,37 @@ const Settings = () => {
       toast.error(error.message || "Failed to update display name");
     }
   };
-
   const handleChangeEmail = async () => {
     if (!newEmail.trim() || !currentPassword) {
       toast.error("Please provide both email and password");
       return;
     }
-
     try {
       // Verify current password by attempting to sign in
-      const { error: signInError } = await supabase.auth.signInWithPassword({
+      const {
+        error: signInError
+      } = await supabase.auth.signInWithPassword({
         email: user?.email || "",
-        password: currentPassword,
+        password: currentPassword
       });
-
       if (signInError) {
         toast.error("Current password is incorrect");
         return;
       }
-
-      const { data, error } = await supabase.functions.invoke('change-user-email', {
-        body: { newEmail: newEmail.trim() },
+      const {
+        data,
+        error
+      } = await supabase.functions.invoke('change-user-email', {
+        body: {
+          newEmail: newEmail.trim()
+        }
       });
-
       if (error) throw error;
-
       toast.success("Email changed successfully. Please log in with your new email.");
       setIsEmailDialogOpen(false);
       setNewEmail("");
       setCurrentPassword("");
-      
+
       // Sign out and redirect to login
       await signOut();
       navigate('/auth');
@@ -119,47 +105,43 @@ const Settings = () => {
       toast.error(error.message || "Failed to change email");
     }
   };
-
   const handleChangePassword = async () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
       toast.error("Please fill in all password fields");
       return;
     }
-
     if (newPassword !== confirmPassword) {
       toast.error("New passwords do not match");
       return;
     }
-
     if (newPassword.length < 6) {
       toast.error("Password must be at least 6 characters");
       return;
     }
-
     try {
       // Verify current password
-      const { error: signInError } = await supabase.auth.signInWithPassword({
+      const {
+        error: signInError
+      } = await supabase.auth.signInWithPassword({
         email: user?.email || "",
-        password: currentPassword,
+        password: currentPassword
       });
-
       if (signInError) {
         toast.error("Current password is incorrect");
         return;
       }
-
-      const { error } = await supabase.auth.updateUser({ 
-        password: newPassword 
+      const {
+        error
+      } = await supabase.auth.updateUser({
+        password: newPassword
       });
-
       if (error) throw error;
-
       toast.success("Password changed successfully. Please log in with your new password.");
       setIsPasswordDialogOpen(false);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      
+
       // Sign out and redirect to login
       await signOut();
       navigate('/auth');
@@ -168,20 +150,18 @@ const Settings = () => {
       toast.error(error.message || "Failed to change password");
     }
   };
-
   const handleDeleteAccount = async () => {
     if (!user) return;
-
     setIsDeleting(true);
     try {
       // Call edge function to delete user account and all related data
-      const { error } = await supabase.functions.invoke('delete-user-account');
-
+      const {
+        error
+      } = await supabase.functions.invoke('delete-user-account');
       if (error) throw error;
 
       // Sign out the user
       await signOut();
-      
       toast.success("Account deleted successfully");
       navigate('/auth');
     } catch (error: any) {
@@ -191,9 +171,7 @@ const Settings = () => {
       setIsDeleting(false);
     }
   };
-
-  return (
-    <div className="container max-w-4xl mx-auto px-4 py-8">
+  return <div className="container max-w-4xl mx-auto px-4 py-8">
       <h1 className="text-3xl font-bold mb-8">Settings</h1>
 
       <div className="space-y-6">
@@ -228,12 +206,7 @@ const Settings = () => {
                     <div className="space-y-4 py-4">
                       <div className="space-y-2">
                         <Label htmlFor="displayName">Display Name</Label>
-                        <Input
-                          id="displayName"
-                          value={displayName}
-                          onChange={(e) => setDisplayName(e.target.value)}
-                          placeholder="Enter your name"
-                        />
+                        <Input id="displayName" value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Enter your name" />
                       </div>
                     </div>
                     <DialogFooter>
@@ -272,23 +245,11 @@ const Settings = () => {
                     <div className="space-y-4 py-4">
                       <div className="space-y-2">
                         <Label htmlFor="newEmail">New Email</Label>
-                        <Input
-                          id="newEmail"
-                          type="email"
-                          value={newEmail}
-                          onChange={(e) => setNewEmail(e.target.value.toLowerCase())}
-                          placeholder="Enter new email"
-                        />
+                        <Input id="newEmail" type="email" value={newEmail} onChange={e => setNewEmail(e.target.value.toLowerCase())} placeholder="Enter new email" />
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="currentPasswordEmail">Current Password</Label>
-                        <Input
-                          id="currentPasswordEmail"
-                          type="password"
-                          value={currentPassword}
-                          onChange={(e) => setCurrentPassword(e.target.value)}
-                          placeholder="Enter current password"
-                        />
+                        <Input id="currentPasswordEmail" type="password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} placeholder="Enter current password" />
                       </div>
                     </div>
                     <DialogFooter>
@@ -327,33 +288,15 @@ const Settings = () => {
                     <div className="space-y-4 py-4">
                       <div className="space-y-2">
                         <Label htmlFor="currentPasswordChange">Current Password</Label>
-                        <Input
-                          id="currentPasswordChange"
-                          type="password"
-                          value={currentPassword}
-                          onChange={(e) => setCurrentPassword(e.target.value)}
-                          placeholder="Enter current password"
-                        />
+                        <Input id="currentPasswordChange" type="password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} placeholder="Enter current password" />
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="newPassword">New Password</Label>
-                        <Input
-                          id="newPassword"
-                          type="password"
-                          value={newPassword}
-                          onChange={(e) => setNewPassword(e.target.value)}
-                          placeholder="Enter new password"
-                        />
+                        <Input id="newPassword" type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} placeholder="Enter new password" />
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="confirmPassword">Confirm New Password</Label>
-                        <Input
-                          id="confirmPassword"
-                          type="password"
-                          value={confirmPassword}
-                          onChange={(e) => setConfirmPassword(e.target.value)}
-                          placeholder="Confirm new password"
-                        />
+                        <Input id="confirmPassword" type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Confirm new password" />
                       </div>
                     </div>
                     <DialogFooter>
@@ -394,11 +337,7 @@ const Settings = () => {
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={handleDeleteAccount}
-                        disabled={isDeleting}
-                        className="bg-destructive hover:bg-destructive/90"
-                      >
+                      <AlertDialogAction onClick={handleDeleteAccount} disabled={isDeleting} className="bg-destructive hover:bg-destructive/90">
                         {isDeleting ? "Deleting..." : "Delete Account"}
                       </AlertDialogAction>
                     </AlertDialogFooter>
@@ -443,38 +382,27 @@ const Settings = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {isSupported === false && (
-              <Alert variant="destructive">
+            {isSupported === false && <Alert variant="destructive">
                 <AlertDescription>
                   Push notifications are not supported on this device. Please ensure you're using the latest version of the app.
                 </AlertDescription>
-              </Alert>
-            )}
+              </Alert>}
             
-            {isSupported === true && (
-              <div className="flex items-center justify-between">
+            {isSupported === true && <div className="flex items-center justify-between">
                 <Label htmlFor="push-notifications" className="flex flex-col space-y-1">
                   <span>Enable Push Notifications</span>
                   <span className="font-normal text-sm text-muted-foreground">
                     Receive updates about your orders
                   </span>
                 </Label>
-                <Switch
-                  id="push-notifications"
-                  checked={permission === 'granted' && !!subscription}
-                  onCheckedChange={handlePushToggle}
-                  disabled={permission === 'denied'}
-                />
-              </div>
-            )}
+                <Switch id="push-notifications" checked={permission === 'granted' && !!subscription} onCheckedChange={handlePushToggle} disabled={permission === 'denied'} />
+              </div>}
             
-            {permission === 'denied' && isSupported === true && (
-              <Alert>
+            {permission === 'denied' && isSupported === true && <Alert>
                 <AlertDescription>
                   Notifications are blocked. Please enable them in your device settings.
                 </AlertDescription>
-              </Alert>
-            )}
+              </Alert>}
           </CardContent>
         </Card>
 
@@ -531,15 +459,7 @@ const Settings = () => {
         </Card>
 
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Store className="h-5 w-5" />
-              App Download
-            </CardTitle>
-            <CardDescription>
-              Download the Kota Kings app
-            </CardDescription>
-          </CardHeader>
+          
           <CardContent>
             <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
               <div className="flex items-center gap-3">
@@ -560,8 +480,6 @@ const Settings = () => {
           <p className="mt-1">Version 1.0.0</p>
         </div>
       </div>
-    </div>
-  );
+    </div>;
 };
-
 export default Settings;
