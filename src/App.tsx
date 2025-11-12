@@ -27,6 +27,7 @@ import { AuthProvider } from "./hooks/useAuth";
 import Loader from "./components/Loader";
 import { PWAInstallPrompt } from "./components/PWAInstallPrompt";
 import { AutoPushNotifications } from "./components/AutoPushNotifications";
+import { Footer } from "./components/Footer";
 
 const queryClient = new QueryClient();
 
@@ -41,25 +42,28 @@ const App = () => (
             <Toaster />
             <Sonner />
             <HashRouter>
-              <Navbar />
-              <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><Loader /></div>}>
-                <Routes>
-                  <Route path="/" element={<Index />} />
-                  <Route path="/menu" element={<Menu />} />
-                  <Route path="/order" element={<Order />} />
-                  <Route path="/contact" element={<Contact />} />
-                  <Route path="/download" element={<Download />} />
-                  <Route path="/auth" element={<Auth />} />
-                  <Route path="/admin" element={<Admin />} />
-                  <Route path="/orders" element={<OrdersManagement />} />
-                  <Route path="/settings" element={<Settings />} />
-                  <Route path="/terms" element={<TermsAndConditions />} />
-                  <Route path="/privacy" element={<PrivacyPolicy />} />
-                  <Route path="/about" element={<About />} />
-                  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </Suspense>
+              <div className="flex flex-col min-h-screen">
+                <Navbar />
+                <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><Loader /></div>}>
+                  <Routes>
+                    <Route path="/" element={<Index />} />
+                    <Route path="/menu" element={<Menu />} />
+                    <Route path="/order" element={<Order />} />
+                    <Route path="/contact" element={<Contact />} />
+                    <Route path="/download" element={<Download />} />
+                    <Route path="/auth" element={<Auth />} />
+                    <Route path="/admin" element={<Admin />} />
+                    <Route path="/orders" element={<OrdersManagement />} />
+                    <Route path="/settings" element={<Settings />} />
+                    <Route path="/terms" element={<TermsAndConditions />} />
+                    <Route path="/privacy" element={<PrivacyPolicy />} />
+                    <Route path="/about" element={<About />} />
+                    {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                    <Route path="*" element={<NotFound />} />
+                  </Routes>
+                </Suspense>
+                <Footer />
+              </div>
             </HashRouter>
           </CartProvider>
         </AuthProvider>
