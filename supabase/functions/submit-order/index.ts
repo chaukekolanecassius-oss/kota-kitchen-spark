@@ -6,15 +6,32 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Menu pricing catalog - server-side source of truth
+// Menu pricing catalog - server-side source of truth (must match client menu IDs)
 const MENU_PRICES: Record<number, number> = {
-  1: 38,  // Large Chips
-  2: 18,  // Achar, Chips, Lettuce, and polony
-  3: 30,  // Achar, Chips, Lettuce, Polony, Vienna, Cheese, and Full Russian
-  4: 44,  // Athar, Chips, Lettuce, Polony, Vienna, Cheese, Half Russian and Egg
-  5: 25,  // Small Chips
-  8: 38,  // Achar, Chips, Lettuce, polony, Vienna, Cheese and Full Russian
-  11: 32, // Medium Chips
+  // Kotas
+  1: 45,  // Gourmet Kota Tower
+  9: 55,  // Ultimate Bacon Kota
+  10: 40, // Deluxe Kota Special
+  11: 60, // Triple Stack Kota
+  12: 35, // Classic Loaded Kota
+
+  // Loaded Chips
+  2: 18,  // Small Loaded Slap Chips
+  5: 22,  // Medium Loaded Slap Chips
+  6: 28,  // Large Loaded Slap Chips
+  7: 35,  // Extra Large Loaded Chips
+  8: 40,  // Ultimate Loaded Chips
+
+  // Drinks
+  3: 12,  // Ice Cold Coca-Cola
+  15: 12, // Orange Fanta
+  16: 12, // Sprite
+  17: 12, // Creme Soda
+
+  // Vetkoek
+  4: 15,  // Fresh Golden Vetkoek
+  13: 25, // Crispy Vetkoek Basket
+  14: 35, // Premium Vetkoek Platter
 };
 
 interface OrderItem {
