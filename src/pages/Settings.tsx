@@ -5,6 +5,7 @@ import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info, User, Trash2, Key, AtSign, Store } from "lucide-react";
+import googlePlayLogo from "@/assets/google-play-store.avif";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
@@ -542,7 +543,7 @@ const Settings = () => {
           <CardContent>
             <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
               <div className="flex items-center gap-3">
-                <Store className="h-6 w-6 text-primary" />
+                <img src={googlePlayLogo} alt="Google Play Store" className="h-8 w-8 object-contain" />
                 <div>
                   <p className="font-semibold">Google Play Store</p>
                   <Badge variant="secondary" className="mt-1">Coming Soon</Badge>
