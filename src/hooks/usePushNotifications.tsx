@@ -8,7 +8,7 @@ import { Capacitor } from '@capacitor/core';
 export const usePushNotifications = () => {
   const [permission, setPermission] = useState<NotificationPermission>('default');
   const [subscription, setSubscription] = useState<PushSubscription | null>(null);
-  const [isSupported, setIsSupported] = useState(false);
+  const [isSupported, setIsSupported] = useState<boolean | null>(null);
   const [isNative, setIsNative] = useState(false);
   const { user } = useAuth();
 
@@ -87,7 +87,7 @@ export const usePushNotifications = () => {
   // Auto-subscribe if permission already granted
   useEffect(() => {
     const ensureSubscribed = async () => {
-      if (!isSupported) return;
+      if (isSupported !== true) return;
       if (permission !== 'granted') return;
       
       if (isNative) {
@@ -186,7 +186,7 @@ export const usePushNotifications = () => {
   };
 
   const requestPermission = async () => {
-    if (!isSupported) {
+    if (isSupported !== true) {
       toast.error('Push notifications are not supported on this device');
       return false;
     }

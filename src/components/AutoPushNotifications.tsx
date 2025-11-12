@@ -9,7 +9,7 @@ export const AutoPushNotifications = () => {
 
   useEffect(() => {
     const initPushNotifications = async () => {
-      if (!user || !isSupported) {
+      if (!user || isSupported !== true) {
         console.log('🔔 Push notifications: User not logged in or not supported');
         return;
       }
