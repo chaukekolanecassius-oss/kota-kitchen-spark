@@ -210,6 +210,19 @@ const Order = () => {
     setIsSubmitting(true);
     
     try {
+      // Ensure user session is fresh
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !session) {
+        toast({
+          title: "Session Expired",
+          description: "Your session has expired. Please sign in again.",
+          variant: "destructive",
+        });
+        navigate("/auth");
+        setIsSubmitting(false);
+        return;
+      }
+
       // Get or create delivery group if delivery is selected
       let deliveryGroupId = null;
       if (customerInfo.deliveryOption === 'delivery') {
@@ -248,7 +261,7 @@ const Order = () => {
       });
 
       // Submit order via secure edge function with server-side validation
-      const { data: responseData, error } = await supabase.functions.invoke('submit-order', {
+      const { data: responseData, error: functionError } = await supabase.functions.invoke('submit-order', {
         body: {
           customer_name: customerInfo.name,
           customer_phone: customerInfo.phone,
@@ -262,9 +275,33 @@ const Order = () => {
         },
       });
 
-      if (error || !responseData?.success) {
-        console.error('Order submission error:', error || responseData);
-        const errorMessage = responseData?.error || error?.message || 'Unknown error';
+      // Handle fetch errors
+      if (functionError) {
+        console.error('Function invocation error:', functionError);
+        
+        // Check if it's a network error
+        if (functionError.message?.includes('fetch') || functionError.message?.includes('Failed to fetch')) {
+          toast({
+            title: "Network Error",
+            description: "Unable to connect to the server. Please check your internet connection and try again.",
+            variant: "destructive",
+          });
+          setIsSubmitting(false);
+          return;
+        }
+        
+        toast({
+          title: "Order Failed",
+          description: functionError.message || "Unable to submit order. Please try again.",
+          variant: "destructive",
+        });
+        setIsSubmitting(false);
+        return;
+      }
+
+      if (!responseData?.success) {
+        console.error('Order submission error:', responseData);
+        const errorMessage = responseData?.error || 'Order submission failed';
         toast({
           title: "Order Failed",
           description: errorMessage,
