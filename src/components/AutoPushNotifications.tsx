@@ -61,9 +61,7 @@ export const AutoPushNotifications = () => {
       }
     };
 
-    // Delay to avoid interrupting initial page load
-    const timer = setTimeout(initPushNotifications, 2000);
-    return () => clearTimeout(timer);
+    initPushNotifications();
   }, [user, isSupported, permission, subscription, requestPermission, subscribeToPush]);
 
   return null; // This component doesn't render anything
