@@ -11,6 +11,7 @@ import saucyChipsTakeaway from "@/assets/saucy-chips-takeaway.jpg";
 import doubleKotaSpecial from "@/assets/double-kota-special.jpg";
 import loadedChipsSalsa from "@/assets/loaded-chips-salsa.jpg";
 import mediumChipsSaucy from "@/assets/medium-chips-saucy.jpg";
+import comingSoonImage from "@/assets/coming-soon.webp";
 
 const menuItems = [
   {
@@ -102,10 +103,11 @@ const Menu = () => {
             >
               <CardHeader className="p-0">
                 <div className="aspect-square overflow-hidden bg-muted/30 flex items-center justify-center">
-                  <div className="text-center p-8">
-                    <div className="text-4xl mb-2">🍔</div>
-                    <div className="text-lg font-semibold text-muted-foreground">Coming Soon</div>
-                  </div>
+                  <img 
+                    src={comingSoonImage} 
+                    alt="Coming Soon" 
+                    className="w-full h-full object-cover" 
+                  />
                 </div>
               </CardHeader>
               <CardContent className="p-4 md:p-6 bg-background/95">
