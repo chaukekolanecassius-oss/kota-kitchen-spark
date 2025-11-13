@@ -101,23 +101,12 @@ const Menu = () => {
               className="overflow-hidden hover:shadow-xl transition-all duration-300 group bg-card/95 backdrop-blur-sm border-2 border-border/50"
             >
               <CardHeader className="p-0">
-                {item.image ? (
-                  <div className="aspect-square overflow-hidden bg-muted/30">
-                    <img 
-                      src={item.image} 
-                      alt={item.name} 
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 filter brightness-110 contrast-110 saturate-110" 
-                      loading="lazy"
-                    />
+                <div className="aspect-square overflow-hidden bg-muted/30 flex items-center justify-center">
+                  <div className="text-center p-8">
+                    <div className="text-4xl mb-2">🍔</div>
+                    <div className="text-lg font-semibold text-muted-foreground">Coming Soon</div>
                   </div>
-                ) : (
-                  <div className="aspect-square overflow-hidden bg-muted/30 flex items-center justify-center">
-                    <div className="text-center p-8">
-                      <div className="text-4xl mb-2">🥤</div>
-                      <div className="text-lg font-semibold text-muted-foreground">Coming Soon</div>
-                    </div>
-                  </div>
-                )}
+                </div>
               </CardHeader>
               <CardContent className="p-4 md:p-6 bg-background/95">
                 <div className="flex items-start justify-between mb-3 gap-2">
