@@ -11,7 +11,7 @@ import saucyChipsTakeaway from "@/assets/saucy-chips-takeaway.jpg";
 import doubleKotaSpecial from "@/assets/double-kota-special.jpg";
 import loadedChipsSalsa from "@/assets/loaded-chips-salsa.jpg";
 import mediumChipsSaucy from "@/assets/medium-chips-saucy.jpg";
-import comingSoonImage from "@/assets/coming-soon-yellow.jpeg";
+import comingSoonImage from "@/assets/coming-soon-hq.png";
 
 const menuItems = [
   {
