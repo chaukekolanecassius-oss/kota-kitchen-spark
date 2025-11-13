@@ -225,12 +225,23 @@ const OrdersManagement = () => {
           cancelled: 'Your order has been cancelled.',
         };
 
+        // Notify customer
         await supabase.functions.invoke('send-push-notification', {
           body: {
             userId: order.user_id,
             title: 'Order Update',
             body: statusMessages[newStatus],
             url: '/orders'
+          }
+        });
+
+        // Notify admins about status change
+        await supabase.functions.invoke('notify-admins-order-status', {
+          body: {
+            orderId: orderId,
+            customerName: order.customer_name,
+            newStatus: newStatus,
+            orderTotal: order.total_amount
           }
         });
       } catch (notifError) {
