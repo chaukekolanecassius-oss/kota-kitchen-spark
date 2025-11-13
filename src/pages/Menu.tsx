@@ -17,65 +17,65 @@ const menuItems = [
   {
     id: 1,
     name: "",
-    description: "Large Chips",
-    price: 38,
+    description: "",
+    price: 0.0,
     image: loadedChipsWithPolony,
-    category: "Chips"
+    category: "",
   },
   {
     id: 2,
     name: "",
-    description: "Achar, Chips, Lettuce, and polony",
-    price: 18,
+    description: "",
+    price: 0.0,
     image: wrappedKotas,
-    category: ""
+    category: "",
   },
   {
     id: 3,
     name: "",
-    description: "Achar, Chips, Lettuce, Polony, Vienna, Cheese, and Full Russian",
-    price: 30,
+    description: "",
+    price: 0.0,
     image: classicKotaCut,
-    category: ""
+    category: "",
   },
   {
     id: 4,
     name: "",
-    description: "Athar, Chips, Lettuce, Polony, Vienna, Cheese, Half Russian and Egg",
-    price: 44,
+    description: "",
+    price: 0.0,
     image: breakfastKotaSupreme,
-    category: ""
+    category: "",
   },
   {
     id: 5,
     name: "",
-    description: "Small Chips",
-    price: 25,
+    description: "",
+    price: 0.0,
     image: saucyChipsTakeaway,
-    category: "Chips"
+    category: "",
   },
   {
     id: 8,
     name: "",
-    description: "Achar, Chips, Lettuce, polony, Vienna, Cheese and Full Russian",
-    price: 38,
+    description: "",
+    price: 0.0,
     image: doubleKotaSpecial,
-    category: ""
+    category: "",
   },
   {
     id: 11,
     name: "",
-    description: "Medium Chips",
-    price: 32,
+    description: "",
+    price: 0.0,
     image: mediumChipsSaucy,
-    category: "Chips"
-  }
+    category: "",
+  },
 ];
 
 const Menu = () => {
   const { addItem } = useCart();
 
-  const handleAddToCart = (item: typeof menuItems[0]) => {
+  const handleAddToCart = (item: (typeof menuItems)[0]) => {
     addItem(item);
   };
 
@@ -97,17 +97,13 @@ const Menu = () => {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 md:py-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
           {menuItems.map((item) => (
-            <Card 
-              key={item.id} 
+            <Card
+              key={item.id}
               className="overflow-hidden hover:shadow-xl transition-all duration-300 group bg-card/95 backdrop-blur-sm border-2 border-border/50"
             >
               <CardHeader className="p-0">
                 <div className="aspect-square overflow-hidden bg-muted/30 flex items-center justify-center">
-                  <img 
-                    src={comingSoonImage} 
-                    alt="Coming Soon" 
-                    className="w-full h-full object-cover" 
-                  />
+                  <img src={comingSoonImage} alt="Coming Soon" className="w-full h-full object-cover" />
                 </div>
               </CardHeader>
               <CardContent className="p-4 md:p-6 bg-background/95">
@@ -122,9 +118,7 @@ const Menu = () => {
                 <p className="text-muted-foreground text-sm md:text-base mb-4 line-clamp-3 leading-relaxed">
                   {item.description}
                 </p>
-                <div className="text-xl md:text-2xl font-bold text-kota-red">
-                  R{item.price}
-                </div>
+                <div className="text-xl md:text-2xl font-bold text-kota-red">R{item.price}</div>
               </CardContent>
               <CardFooter className="p-4 md:p-6 pt-0 flex justify-center bg-background/95">
                 <AnimatedCartButton onClick={() => handleAddToCart(item)} />
@@ -134,9 +128,7 @@ const Menu = () => {
         </div>
 
         {/* Call to Action */}
-        <div className="text-center mt-12 md:mt-16">
-          
-        </div>
+        <div className="text-center mt-12 md:mt-16"></div>
       </div>
     </div>
   );
