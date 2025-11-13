@@ -122,10 +122,10 @@ const Menu = () => {
               <CardContent className="p-4 md:p-6 bg-background/95">
                 <div className="flex items-start justify-between mb-3 gap-2">
                   <CardTitle className="text-base md:text-lg leading-tight flex-1 font-semibold text-foreground">
-                    {item.name}
+                    {item.name || "Coming Soon"}
                   </CardTitle>
                   <Badge variant="secondary" className="text-xs shrink-0 font-medium">
-                    {item.category}
+                    {item.category || "Coming Soon"}
                   </Badge>
                 </div>
                 <p className="text-muted-foreground text-sm md:text-base mb-4 line-clamp-3 leading-relaxed">
