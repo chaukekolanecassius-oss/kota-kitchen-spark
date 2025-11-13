@@ -8,12 +8,11 @@ import { MapPin, Phone, MessageCircle, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
 import QRCodeDownload from "@/components/QRCodeDownload";
-
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(100),
   phone: z.string().trim().min(1, "Phone number is required").max(20),
   email: z.string().trim().optional(),
-  message: z.string().trim().min(1, "Message is required").max(1000),
+  message: z.string().trim().min(1, "Message is required").max(1000)
 });
 const Contact = () => {
   const {
@@ -27,29 +26,28 @@ const Contact = () => {
   });
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Validate form data
     try {
       const validatedData = contactSchema.parse(formData);
-      
+
       // Format message for WhatsApp
       const whatsappMessage = `*New Contact Message*\n\nName: ${validatedData.name}\nPhone: ${validatedData.phone}${validatedData.email ? `\nEmail: ${validatedData.email}` : ''}\n\nMessage:\n${validatedData.message}`;
-      
+
       // WhatsApp number (060 901 6979 formatted for international)
       const whatsappNumber = "27609016979";
-      
+
       // Create WhatsApp link
       const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`;
-      
+
       // Open WhatsApp
       window.open(whatsappUrl, '_blank');
-      
       toast({
         title: "Opening WhatsApp",
         description: "Your message is ready to send via WhatsApp!",
         variant: "success"
       });
-      
+
       // Clear form
       setFormData({
         name: "",
@@ -138,7 +136,7 @@ const Contact = () => {
                   <Phone className="h-5 w-5 text-kota-red mt-1 flex-shrink-0" />
                   <div>
                     <h3 className="font-semibold text-sm md:text-base">Phone</h3>
-                    <p className="text-muted-foreground text-sm md:text-base">060 901 6979 &amp; 068 467 5821</p>
+                    <p className="text-muted-foreground text-sm md:text-base">​COMING SOON</p>
                   </div>
                 </div>
                 
