@@ -15,6 +15,9 @@ export const usePushNotifications = () => {
   useEffect(() => {
     const initPushNotifications = async () => {
       try {
+        console.log('🔔 Initializing push notifications...');
+        console.log('User Agent:', navigator.userAgent);
+        
         // Robust native detection (covers remote URL builds)
         const platform = (Capacitor as any).getPlatform?.() ?? 'web';
         const native = Capacitor.isNativePlatform ? Capacitor.isNativePlatform() : platform !== 'web';
@@ -23,7 +26,7 @@ export const usePushNotifications = () => {
         
         if (native) {
           // Native push notifications are supported
-          console.log('Native environment detected - enabling push');
+          console.log('✅ Native environment detected - enabling push');
           setIsSupported(true);
           await checkNativePermission();
           return;
@@ -33,7 +36,7 @@ export const usePushNotifications = () => {
         // Try calling the plugin directly; if it works, treat as native
         try {
           const probe = await PushNotifications.checkPermissions();
-          console.log('Push plugin available via probe:', probe);
+          console.log('✅ Push plugin available via probe:', probe);
           setIsNative(true);
           setIsSupported(true);
           if (probe.receive === 'granted') setPermission('granted');
@@ -41,23 +44,47 @@ export const usePushNotifications = () => {
           else setPermission('default');
           return;
         } catch (probeErr) {
-          console.log('Push plugin not available on this platform:', probeErr);
+          console.log('ℹ️ Push plugin not available on web platform');
         }
         
         // Check if web push notifications are supported
-        const supported = 'serviceWorker' in navigator && 'PushManager' in window;
-        console.log('Web push supported:', supported);
+        // More comprehensive check for mobile browsers
+        const hasServiceWorker = 'serviceWorker' in navigator;
+        const hasPushManager = 'PushManager' in window;
+        const hasNotification = 'Notification' in window;
+        
+        console.log('🔍 Web push feature detection:', {
+          serviceWorker: hasServiceWorker,
+          pushManager: hasPushManager,
+          notification: hasNotification,
+          secure: window.isSecureContext,
+        });
+        
+        const supported = hasServiceWorker && hasPushManager && hasNotification && window.isSecureContext;
+        console.log(supported ? '✅ Web push supported!' : '❌ Web push not supported');
         setIsSupported(supported);
         
         if (supported) {
           setPermission(Notification.permission);
+          console.log('Current permission:', Notification.permission);
           // Always register service worker on web to ensure it's ready
           await registerServiceWorker();
+        } else {
+          console.warn('⚠️ Push notifications unavailable:', {
+            reason: !window.isSecureContext ? 'Not secure context (HTTPS required)' :
+                    !hasServiceWorker ? 'Service Workers not supported' :
+                    !hasPushManager ? 'PushManager not supported' :
+                    !hasNotification ? 'Notifications not supported' :
+                    'Unknown reason'
+          });
         }
       } catch (error) {
-        console.error('Error initializing push notifications:', error);
+        console.error('❌ Error initializing push notifications:', error);
         // On error, try to detect web support as fallback
-        const webSupported = 'serviceWorker' in navigator && 'PushManager' in window;
+        const webSupported = 'serviceWorker' in navigator && 
+                           'PushManager' in window && 
+                           'Notification' in window &&
+                           window.isSecureContext;
         console.log('Fallback web push check:', webSupported);
         setIsSupported(webSupported);
         if (webSupported) {

@@ -380,9 +380,31 @@ const Settings = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            {isSupported === null && <Alert>
+                <AlertDescription>
+                  Checking push notification support...
+                </AlertDescription>
+              </Alert>}
+
             {isSupported === false && <Alert variant="destructive">
                 <AlertDescription>
-                  Push notifications are not supported on this device. Please ensure you're using the latest version of the app.
+                  <div className="space-y-2">
+                    <p className="font-medium">Push notifications are not available in your current browser.</p>
+                    <p className="text-sm">This could be because:</p>
+                    <ul className="text-sm list-disc list-inside space-y-1 ml-2">
+                      <li>You're using an in-app browser (try opening in Chrome or Safari)</li>
+                      <li>Your browser doesn't support Service Workers</li>
+                      <li>The site isn't being accessed over HTTPS</li>
+                      <li>Your browser has notifications disabled in settings</li>
+                    </ul>
+                    <p className="text-sm font-medium mt-2">
+                      For full push notification support, try:
+                    </p>
+                    <ul className="text-sm list-disc list-inside space-y-1 ml-2">
+                      <li>Opening this site in Chrome (Android) or Safari (iOS 16.4+)</li>
+                      <li>Installing the native app from the Download page</li>
+                    </ul>
+                  </div>
                 </AlertDescription>
               </Alert>}
             
