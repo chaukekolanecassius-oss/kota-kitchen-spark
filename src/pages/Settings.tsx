@@ -415,14 +415,16 @@ const Settings = () => {
                     Receive updates about your orders
                   </span>
                 </Label>
-                <Switch id="push-notifications" checked={permission === 'granted' && !!subscription} onCheckedChange={handlePushToggle} disabled={permission === 'denied'} />
+                <Switch id="push-notifications" checked={permission === 'granted' && !!subscription} onCheckedChange={handlePushToggle} />
               </div>}
             
-            {permission === 'denied' && isSupported === true && <Alert>
-                <AlertDescription>
-                  Notifications are blocked. Please enable them in your device settings.
-                </AlertDescription>
-              </Alert>}
+            {permission === 'denied' && isSupported === true && (
+                <Alert>
+                  <AlertDescription>
+                    Notifications are currently blocked. Tap the switch above to re-enable and confirm the system prompt. If no prompt appears, open your browser or app site settings and allow notifications for this site, then try again.
+                  </AlertDescription>
+                </Alert>
+              )}
           </CardContent>
         </Card>
 
