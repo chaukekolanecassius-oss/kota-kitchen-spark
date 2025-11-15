@@ -445,6 +445,37 @@ const Settings = () => {
                 </Alert>
               )}
           </CardContent>
+          <div className="px-6 pb-4">
+            {isSupported === true && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={async () => {
+                  if (!subscription || permission !== 'granted') {
+                    toast.error('Enable notifications first');
+                    return;
+                  }
+                  try {
+                    const { error } = await supabase.functions.invoke('send-push-notification', {
+                      body: {
+                        userId: user?.id,
+                        title: 'Test notification',
+                        body: 'If you see this, push is configured correctly.',
+                        url: '/orders'
+                      }
+                    });
+                    if (error) throw error;
+                    toast.success('Test notification sent');
+                  } catch (e: any) {
+                    console.error(e);
+                    toast.error(e?.message || 'Failed to send test');
+                  }
+                }}
+              >
+                Send Test Notification
+              </Button>
+            )}
+          </div>
         </Card>
 
         <Card>
