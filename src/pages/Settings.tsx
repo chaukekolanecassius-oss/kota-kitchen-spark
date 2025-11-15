@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/cloudClient";
 import { toast } from "sonner";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useInAppBrowser } from "@/hooks/useInAppBrowser";
 const Settings = () => {
   const {
     permission,
@@ -29,6 +30,7 @@ const Settings = () => {
     signOut
   } = useAuth();
   const navigate = useNavigate();
+  const { isInApp, isAndroid, isIOS, openInChrome } = useInAppBrowser();
   const [displayName, setDisplayName] = useState(profile?.full_name || "");
   const [newEmail, setNewEmail] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
@@ -386,27 +388,35 @@ const Settings = () => {
                 </AlertDescription>
               </Alert>}
 
-            {isSupported === false && <Alert variant="destructive">
-                <AlertDescription>
-                  <div className="space-y-2">
-                    <p className="font-medium">Push notifications are not available in your current browser.</p>
-                    <p className="text-sm">This could be because:</p>
-                    <ul className="text-sm list-disc list-inside space-y-1 ml-2">
-                      <li>You're using an in-app browser (try opening in Chrome or Safari)</li>
-                      <li>Your browser doesn't support Service Workers</li>
-                      <li>The site isn't being accessed over HTTPS</li>
-                      <li>Your browser has notifications disabled in settings</li>
-                    </ul>
-                    <p className="text-sm font-medium mt-2">
-                      For full push notification support, try:
-                    </p>
-                    <ul className="text-sm list-disc list-inside space-y-1 ml-2">
-                      <li>Opening this site in Chrome (Android) or Safari (iOS 16.4+)</li>
-                      <li>Installing the native app from the Download page</li>
-                    </ul>
-                  </div>
-                </AlertDescription>
-              </Alert>}
+            {isSupported === false && (
+                <Alert variant="destructive">
+                  <AlertDescription>
+                    <div className="space-y-3">
+                      <p className="font-medium">Push notifications are not available in your current browser.</p>
+                      <p className="text-sm">This could be because:</p>
+                      <ul className="text-sm list-disc list-inside space-y-1 ml-2">
+                        <li>You're using an in-app browser (try opening in Chrome or Safari)</li>
+                        <li>Your browser doesn't support Service Workers</li>
+                        <li>The site isn't being accessed over HTTPS</li>
+                        <li>Your browser has notifications disabled in settings</li>
+                      </ul>
+                      <div className="flex flex-wrap gap-2 pt-2">
+                        {isInApp && isAndroid && (
+                          <Button size="sm" variant="outline" onClick={openInChrome}>Open in Chrome</Button>
+                        )}
+                        {isInApp && !isAndroid && (
+                          <Button size="sm" variant="outline" asChild>
+                            <a href="https://support.apple.com/guide/iphone/add-websites-to-your-home-screen-iph42ab2f3a7/ios">Open in Safari / Add to Home Screen</a>
+                          </Button>
+                        )}
+                        <Button size="sm" asChild>
+                          <Link to="/download">Install Native App</Link>
+                        </Button>
+                      </div>
+                    </div>
+                  </AlertDescription>
+                </Alert>
+              )}
             
             {isSupported === true && (
                 <div className="flex items-center justify-between">
