@@ -15,7 +15,6 @@ import { supabase } from "@/integrations/supabase/cloudClient";
 import { toast } from "sonner";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { useInAppBrowser } from "@/hooks/useInAppBrowser";
 const Settings = () => {
   const {
     permission,
@@ -30,7 +29,6 @@ const Settings = () => {
     signOut
   } = useAuth();
   const navigate = useNavigate();
-  const { isInApp, isAndroid, isIOS, openInChrome } = useInAppBrowser();
   const [displayName, setDisplayName] = useState(profile?.full_name || "");
   const [newEmail, setNewEmail] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
@@ -382,100 +380,28 @@ const Settings = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {isSupported === null && <Alert>
+            {isSupported === false && <Alert variant="destructive">
                 <AlertDescription>
-                  Checking push notification support...
+                  Push notifications are not supported on this device. Please ensure you're using the latest version of the app.
                 </AlertDescription>
               </Alert>}
-
-            {isSupported === false && (
-                <Alert variant="destructive">
-                  <AlertDescription>
-                    <div className="space-y-3">
-                      <p className="font-medium">Push notifications are not available in your current browser.</p>
-                      <p className="text-sm">This could be because:</p>
-                      <ul className="text-sm list-disc list-inside space-y-1 ml-2">
-                        <li>You're using an in-app browser (try opening in Chrome or Safari)</li>
-                        <li>Your browser doesn't support Service Workers</li>
-                        <li>The site isn't being accessed over HTTPS</li>
-                        <li>Your browser has notifications disabled in settings</li>
-                      </ul>
-                      <div className="flex flex-wrap gap-2 pt-2">
-                        {isInApp && isAndroid && (
-                          <Button size="sm" variant="outline" onClick={openInChrome}>Open in Chrome</Button>
-                        )}
-                        {isInApp && !isAndroid && (
-                          <Button size="sm" variant="outline" asChild>
-                            <a href="https://support.apple.com/guide/iphone/add-websites-to-your-home-screen-iph42ab2f3a7/ios">Open in Safari / Add to Home Screen</a>
-                          </Button>
-                        )}
-                        <Button size="sm" asChild>
-                          <Link to="/download">Install Native App</Link>
-                        </Button>
-                      </div>
-                    </div>
-                  </AlertDescription>
-                </Alert>
-              )}
             
-            {isSupported === true && (
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="push-notifications" className="flex flex-col space-y-1">
-                    <span>Enable Push Notifications</span>
-                    <span className="font-normal text-sm text-muted-foreground">
-                      Receive updates about your orders
-                    </span>
-                  </Label>
-                  <div className="flex items-center gap-3">
-                    <Switch id="push-notifications" checked={permission === 'granted' && !!subscription} onCheckedChange={handlePushToggle} />
-                    {permission !== 'granted' && (
-                      <Button size="sm" variant="outline" onClick={() => handlePushToggle(true)}>
-                        Enable
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              )}
+            {isSupported === true && <div className="flex items-center justify-between">
+                <Label htmlFor="push-notifications" className="flex flex-col space-y-1">
+                  <span>Enable Push Notifications</span>
+                  <span className="font-normal text-sm text-muted-foreground">
+                    Receive updates about your orders
+                  </span>
+                </Label>
+                <Switch id="push-notifications" checked={permission === 'granted' && !!subscription} onCheckedChange={handlePushToggle} disabled={permission === 'denied'} />
+              </div>}
             
-            {permission === 'denied' && isSupported === true && (
-                <Alert>
-                  <AlertDescription>
-                    Notifications are currently blocked. Tap the switch above to re-enable and confirm the system prompt. If no prompt appears, open your browser or app site settings and allow notifications for this site, then try again.
-                  </AlertDescription>
-                </Alert>
-              )}
+            {permission === 'denied' && isSupported === true && <Alert>
+                <AlertDescription>
+                  Notifications are blocked. Please enable them in your device settings.
+                </AlertDescription>
+              </Alert>}
           </CardContent>
-          <div className="px-6 pb-4">
-            {isSupported === true && (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={async () => {
-                  if (!subscription || permission !== 'granted') {
-                    toast.error('Enable notifications first');
-                    return;
-                  }
-                  try {
-                    const { error } = await supabase.functions.invoke('send-push-notification', {
-                      body: {
-                        userId: user?.id,
-                        title: 'Test notification',
-                        body: 'If you see this, push is configured correctly.',
-                        url: '/orders'
-                      }
-                    });
-                    if (error) throw error;
-                    toast.success('Test notification sent');
-                  } catch (e: any) {
-                    console.error(e);
-                    toast.error(e?.message || 'Failed to send test');
-                  }
-                }}
-              >
-                Send Test Notification
-              </Button>
-            )}
-          </div>
         </Card>
 
         <Card>

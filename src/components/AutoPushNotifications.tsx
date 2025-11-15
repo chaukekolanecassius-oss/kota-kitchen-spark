@@ -10,11 +10,7 @@ export const AutoPushNotifications = () => {
   useEffect(() => {
     const initPushNotifications = async () => {
       if (!user || isSupported !== true) {
-        console.log('🔔 Push notifications:', { 
-          hasUser: !!user, 
-          isSupported,
-          reason: !user ? 'No user logged in' : isSupported === false ? 'Not supported' : 'Checking support...'
-        });
+        console.log('🔔 Push notifications: User not logged in or not supported');
         return;
       }
 
@@ -40,7 +36,7 @@ export const AutoPushNotifications = () => {
               toast.success('Push notifications enabled');
             } catch (error) {
               console.error('❌ Error subscribing:', error);
-              toast.error('Failed to enable notifications. Please try again from Settings.');
+              toast.error('Failed to enable notifications');
             }
           }
         } catch (error) {
@@ -58,7 +54,7 @@ export const AutoPushNotifications = () => {
           toast.success('Push notifications enabled');
         } catch (error) {
           console.error('❌ Error subscribing:', error);
-          toast.error('Failed to enable notifications. Please try again from Settings.');
+          toast.error('Failed to enable notifications');
         }
       } else if (subscription) {
         console.log('✅ Already subscribed to push notifications');
