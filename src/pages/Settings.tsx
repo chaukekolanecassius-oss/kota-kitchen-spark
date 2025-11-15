@@ -3,18 +3,20 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info, User, Trash2, Key, AtSign } from "lucide-react";
+import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info, User, Trash2, Key, AtSign, MapPin } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/cloudClient";
 import { toast } from "sonner";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { storeOptions, getStoreById } from "@/config/stores";
 const Settings = () => {
   const {
     permission,
@@ -26,10 +28,12 @@ const Settings = () => {
   const {
     user,
     profile,
-    signOut
+    signOut,
+    updateNearestShop
   } = useAuth();
   const navigate = useNavigate();
   const [displayName, setDisplayName] = useState(profile?.full_name || "");
+  const [nearestShop, setNearestShop] = useState(profile?.nearest_shop || "");
   const [newEmail, setNewEmail] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -38,11 +42,27 @@ const Settings = () => {
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    if (profile) {
+      setDisplayName(profile.full_name || "");
+      setNearestShop(profile.nearest_shop || "");
+    }
+  }, [profile]);
   const handlePushToggle = async (checked: boolean) => {
     if (checked) {
       await requestPermission();
     } else {
       await unsubscribe();
+    }
+  };
+
+  const handleStoreChange = async (storeId: string) => {
+    try {
+      await updateNearestShop(storeId);
+      setNearestShop(storeId);
+    } catch (error) {
+      console.error('Failed to update store:', error);
     }
   };
   const handleUpdateDisplayName = async () => {
@@ -342,6 +362,40 @@ const Settings = () => {
                   </AlertDialogContent>
                 </AlertDialog>
               </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <MapPin className="h-5 w-5" />
+              Preferred Store
+            </CardTitle>
+            <CardDescription>
+              Select your nearest Kota Kings location for delivery and menu
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              <Label htmlFor="store-select">Select Your Nearest Store</Label>
+              <Select value={nearestShop} onValueChange={handleStoreChange}>
+                <SelectTrigger id="store-select" className="w-full">
+                  <SelectValue placeholder="Choose a store location" />
+                </SelectTrigger>
+                <SelectContent>
+                  {storeOptions.map((store) => (
+                    <SelectItem key={store.value} value={store.value}>
+                      {store.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {nearestShop && (
+                <p className="text-sm text-muted-foreground">
+                  Current store: {getStoreById(nearestShop)?.name}
+                </p>
+              )}
             </div>
           </CardContent>
         </Card>

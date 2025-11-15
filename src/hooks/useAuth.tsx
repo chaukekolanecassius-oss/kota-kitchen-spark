@@ -8,6 +8,7 @@ interface UserProfile {
   user_id: string;
   email: string;
   full_name?: string;
+  nearest_shop?: string;
   created_at: string;
   updated_at: string;
 }
@@ -18,9 +19,10 @@ interface AuthContextType {
   profile: UserProfile | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
-  signUp: (email: string, password: string, displayName: string) => Promise<{ error: any }>;
+  signUp: (email: string, password: string, displayName: string, nearestShop?: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
   isAdmin: boolean;
+  updateNearestShop: (shopId: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -132,11 +134,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const signUp = async (email: string, password: string, displayName: string) => {
+  const signUp = async (email: string, password: string, displayName: string, nearestShop?: string) => {
     try {
       const redirectUrl = `${window.location.origin}/`;
       
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -153,6 +155,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           title: "Sign up failed",
           description: error.message,
         });
+        return { error };
+      }
+
+      // Update profile with nearest_shop if provided and user was created
+      if (data.user && nearestShop) {
+        const { error: profileError } = await supabase
+          .from('profiles')
+          .update({ nearest_shop: nearestShop })
+          .eq('user_id', data.user.id);
+        
+        if (profileError) {
+          console.error('Error updating profile with nearest shop:', profileError);
+        }
       }
       
       return { error };
@@ -164,6 +179,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         description: message,
       });
       return { error: new Error(message) };
+    }
+  };
+
+  const updateNearestShop = async (shopId: string) => {
+    if (!user) {
+      throw new Error('No user logged in');
+    }
+
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ nearest_shop: shopId })
+        .eq('user_id', user.id);
+
+      if (error) throw error;
+
+      // Update local profile state
+      if (profile) {
+        setProfile({ ...profile, nearest_shop: shopId });
+      }
+
+      toast({
+        title: "Store updated",
+        description: "Your preferred store has been updated successfully.",
+      });
+    } catch (error: any) {
+      console.error('Error updating nearest shop:', error);
+      toast({
+        variant: "destructive",
+        title: "Update failed",
+        description: error.message || "Failed to update preferred store",
+      });
+      throw error;
     }
   };
 
@@ -236,6 +284,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signUp,
     signOut,
     isAdmin,
+    updateNearestShop,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
