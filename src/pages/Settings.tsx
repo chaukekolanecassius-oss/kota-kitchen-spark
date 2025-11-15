@@ -408,15 +408,24 @@ const Settings = () => {
                 </AlertDescription>
               </Alert>}
             
-            {isSupported === true && <div className="flex items-center justify-between">
-                <Label htmlFor="push-notifications" className="flex flex-col space-y-1">
-                  <span>Enable Push Notifications</span>
-                  <span className="font-normal text-sm text-muted-foreground">
-                    Receive updates about your orders
-                  </span>
-                </Label>
-                <Switch id="push-notifications" checked={permission === 'granted' && !!subscription} onCheckedChange={handlePushToggle} />
-              </div>}
+            {isSupported === true && (
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="push-notifications" className="flex flex-col space-y-1">
+                    <span>Enable Push Notifications</span>
+                    <span className="font-normal text-sm text-muted-foreground">
+                      Receive updates about your orders
+                    </span>
+                  </Label>
+                  <div className="flex items-center gap-3">
+                    <Switch id="push-notifications" checked={permission === 'granted' && !!subscription} onCheckedChange={handlePushToggle} />
+                    {permission !== 'granted' && (
+                      <Button size="sm" variant="outline" onClick={() => handlePushToggle(true)}>
+                        Enable
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
             
             {permission === 'denied' && isSupported === true && (
                 <Alert>
