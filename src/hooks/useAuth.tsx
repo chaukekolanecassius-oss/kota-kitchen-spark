@@ -22,8 +22,6 @@ interface AuthContextType {
   signUp: (email: string, password: string, displayName: string, nearestShop?: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
   isAdmin: boolean;
-  isOwner: boolean;
-  ownerVendorId: string | null;
   updateNearestShop: (shopId: string) => Promise<void>;
 }
 
@@ -35,8 +33,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [isOwner, setIsOwner] = useState(false);
-  const [ownerVendorId, setOwnerVendorId] = useState<string | null>(null);
 
   useEffect(() => {
     // Set up auth state listener first
@@ -45,17 +41,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setSession(session);
         setUser(session?.user ?? null);
         
-        // Check admin status, owner status and fetch profile when user changes
+        // Check admin status and fetch profile when user changes
         if (session?.user) {
           setTimeout(() => {
             checkAdminStatus(session.user.id);
-            checkOwnerStatus(session.user.id);
             fetchProfile(session.user.id);
           }, 0);
         } else {
           setIsAdmin(false);
-          setIsOwner(false);
-          setOwnerVendorId(null);
           setProfile(null);
         }
         
@@ -70,7 +63,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       
       if (session?.user) {
         checkAdminStatus(session.user.id);
-        checkOwnerStatus(session.user.id);
         fetchProfile(session.user.id);
       }
       
@@ -112,29 +104,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error('Error checking admin status:', error);
       setIsAdmin(false);
-    }
-  };
-
-  const checkOwnerStatus = async (userId: string) => {
-    try {
-      const { data } = await supabase
-        .from('vendor_roles')
-        .select('vendor_id, role')
-        .eq('user_id', userId)
-        .eq('role', 'owner')
-        .maybeSingle();
-      
-      if (data) {
-        setIsOwner(true);
-        setOwnerVendorId(data.vendor_id);
-      } else {
-        setIsOwner(false);
-        setOwnerVendorId(null);
-      }
-    } catch (error) {
-      console.error('Error checking owner status:', error);
-      setIsOwner(false);
-      setOwnerVendorId(null);
     }
   };
 
@@ -281,8 +250,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(null);
       setProfile(null);
       setIsAdmin(false);
-      setIsOwner(false);
-      setOwnerVendorId(null);
       
       toast({
         title: "Signed out",
@@ -297,8 +264,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(null);
       setProfile(null);
       setIsAdmin(false);
-      setIsOwner(false);
-      setOwnerVendorId(null);
       
       // Show a more gentle error message
       toast({
@@ -319,8 +284,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signUp,
     signOut,
     isAdmin,
-    isOwner,
-    ownerVendorId,
     updateNearestShop,
   };
 

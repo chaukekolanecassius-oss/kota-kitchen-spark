@@ -1,7 +1,6 @@
-import { useState, useEffect } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { getStoreById } from '@/config/stores';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,29 +12,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { storeOptions } from '@/config/stores';
 
 const Auth = () => {
-  const { signIn, signUp, user, loading: authLoading, isAdmin, isOwner, ownerVendorId, profile } = useAuth();
-  const navigate = useNavigate();
+  const { signIn, signUp, user, loading: authLoading } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
   const [isForgotPassword, setIsForgotPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [selectedStore, setSelectedStore] = useState<string>('');
   
-  // Role-based routing after login
-  useEffect(() => {
-    if (user && !authLoading) {
-      if (isAdmin) {
-        navigate('/admin');
-      } else if (isOwner && ownerVendorId) {
-        navigate(`/owner/${ownerVendorId}`);
-      } else if (profile?.nearest_shop) {
-        const store = getStoreById(profile.nearest_shop);
-        if (store) {
-          navigate('/menu');
-        }
-      }
-    }
-  }, [user, authLoading, isAdmin, isOwner, ownerVendorId, profile, navigate]);
+  // Redirect if already authenticated
+  if (user && !authLoading) {
+    return <Navigate to="/" replace />;
+  }
 
   const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
