@@ -18,6 +18,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { storeOptions, getStoreById } from "@/config/stores";
 import { TestPushNotifications } from "@/components/TestPushNotifications";
+import { Capacitor } from "@capacitor/core";
+
 const Settings = () => {
   const {
     permission,
@@ -32,6 +34,7 @@ const Settings = () => {
     signOut,
     updateNearestShop
   } = useAuth();
+  const isNative = Capacitor.isNativePlatform();
   const navigate = useNavigate();
   const [displayName, setDisplayName] = useState(profile?.full_name || "");
   const [nearestShop, setNearestShop] = useState(profile?.nearest_shop || "");
@@ -43,18 +46,41 @@ const Settings = () => {
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [nativeNotificationEnabled, setNativeNotificationEnabled] = useState(false);
 
   useEffect(() => {
     if (profile) {
       setDisplayName(profile.full_name || "");
       setNearestShop(profile.nearest_shop || "");
     }
-  }, [profile]);
+
+    // Check OneSignal status for native apps
+    if (isNative && window.plugins?.OneSignal) {
+      window.plugins.OneSignal.getDeviceState((state: any) => {
+        setNativeNotificationEnabled(state?.isPushDisabled === false);
+      });
+    }
+  }, [profile, isNative]);
   const handlePushToggle = async (checked: boolean) => {
-    if (checked) {
-      await requestPermission();
+    if (isNative) {
+      // For native apps, prompt OneSignal permission
+      if (checked && window.plugins?.OneSignal) {
+        window.plugins.OneSignal.promptForPushNotificationsWithUserResponse((accepted: boolean) => {
+          setNativeNotificationEnabled(accepted);
+          if (accepted) {
+            toast.success("Push notifications enabled! You'll receive order updates.");
+          } else {
+            toast.error("Please enable notifications in your device settings.");
+          }
+        });
+      }
     } else {
-      await unsubscribe();
+      // For web apps, use web push
+      if (checked) {
+        await requestPermission();
+      } else {
+        await unsubscribe();
+      }
     }
   };
 
@@ -435,7 +461,7 @@ const Settings = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {isSupported === false && (
+            {!isNative && isSupported === false && (
               <Alert variant="destructive">
                 <AlertDescription>
                   Push notifications are not supported on this device. Please ensure you're using the latest version of the app.
@@ -443,7 +469,7 @@ const Settings = () => {
               </Alert>
             )}
             
-            {isSupported === true && (
+            {(isNative || isSupported === true) && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="push-notifications" className="flex flex-col space-y-1">
@@ -454,22 +480,30 @@ const Settings = () => {
                   </Label>
                   <Switch
                     id="push-notifications"
-                    checked={permission === 'granted' && !!subscription}
+                    checked={isNative ? nativeNotificationEnabled : (permission === 'granted' && !!subscription)}
                     onCheckedChange={handlePushToggle}
-                    disabled={permission === 'denied'}
+                    disabled={!isNative && permission === 'denied'}
                   />
                 </div>
 
                 {/* Test sender and status */}
-                <TestPushNotifications />
+                {!isNative && <TestPushNotifications />}
               </div>
             )}
             
-            {permission === 'denied' && isSupported === true && <Alert>
+            {!isNative && permission === 'denied' && isSupported === true && <Alert>
                 <AlertDescription>
                   Notifications are blocked. Please enable them in your device settings.
                 </AlertDescription>
               </Alert>}
+
+            {isNative && !nativeNotificationEnabled && (
+              <Alert>
+                <AlertDescription>
+                  Toggle the switch above to enable push notifications for order updates.
+                </AlertDescription>
+              </Alert>
+            )}
           </CardContent>
         </Card>
 
