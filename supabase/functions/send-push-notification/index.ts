@@ -139,22 +139,18 @@ serve(async (req) => {
 
     console.log(`Found ${subscriptions.length} subscription(s)`);
 
-    // Separate OneSignal, native FCM, and web subscriptions
-    const oneSignalSubscriptions = subscriptions.filter(sub => 
-      sub.endpoint && sub.endpoint.startsWith('onesignal:')
-    );
+    // Separate native and web subscriptions
     const nativeSubscriptions = subscriptions.filter(sub => 
       sub.endpoint && sub.endpoint.startsWith('native:')
     );
     const webSubscriptions = subscriptions.filter(sub => 
-      sub.endpoint && !sub.endpoint.startsWith('native:') && !sub.endpoint.startsWith('onesignal:')
+      sub.endpoint && !sub.endpoint.startsWith('native:')
     );
 
-    console.log(`OneSignal: ${oneSignalSubscriptions.length}, Native FCM: ${nativeSubscriptions.length}, Web: ${webSubscriptions.length}`);
+    console.log(`Native: ${nativeSubscriptions.length}, Web: ${webSubscriptions.length}`);
 
     let webResults = [];
     let nativeResults = [];
-    let oneSignalResults = [];
 
     // Handle web push notifications
     if (webSubscriptions.length > 0) {
@@ -321,79 +317,7 @@ serve(async (req) => {
       }
     }
 
-    // Handle OneSignal notifications
-    if (oneSignalSubscriptions.length > 0) {
-      const oneSignalAppId = Deno.env.get('ONESIGNAL_APP_ID');
-      const oneSignalRestApiKey = Deno.env.get('ONESIGNAL_REST_API_KEY');
-      
-      if (!oneSignalAppId || !oneSignalRestApiKey) {
-        console.log('OneSignal credentials not configured');
-        oneSignalResults = oneSignalSubscriptions.map(() => ({ 
-          success: false, 
-          error: 'OneSignal not configured' 
-        }));
-      } else {
-        console.log(`Sending ${oneSignalSubscriptions.length} OneSignal notification(s)`);
-        
-        oneSignalResults = await Promise.allSettled(
-          oneSignalSubscriptions.map(async (sub) => {
-            try {
-              // Extract player ID from endpoint (format: onesignal:PLAYER_ID)
-              const playerId = sub.endpoint.replace('onesignal:', '');
-              
-              const oneSignalPayload = {
-                app_id: oneSignalAppId,
-                include_player_ids: [playerId],
-                headings: { en: title },
-                contents: { en: body },
-                url: url || '/orders',
-                data: { type: 'order' },
-              };
-              
-              console.log('Sending OneSignal to player:', playerId.substring(0, 20) + '...');
-              
-              const response = await fetch(
-                'https://onesignal.com/api/v1/notifications',
-                {
-                  method: 'POST',
-                  headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Basic ${oneSignalRestApiKey}`,
-                  },
-                  body: JSON.stringify(oneSignalPayload),
-                }
-              );
-              
-              if (!response.ok) {
-                const errorText = await response.text();
-                console.error('OneSignal error:', errorText);
-                
-                // Clean up invalid player IDs
-                const errorData = JSON.parse(errorText);
-                if (errorData.errors && errorData.errors.includes('Invalid player_id')) {
-                  console.log('Invalid OneSignal player ID, deleting:', sub.id);
-                  await supabaseClient
-                    .from('push_subscriptions')
-                    .delete()
-                    .eq('id', sub.id);
-                }
-                
-                return { success: false, error: errorText };
-              }
-              
-              const result = await response.json();
-              console.log('OneSignal notification sent successfully:', result);
-              return { success: true };
-            } catch (error: any) {
-              console.error('Failed to send OneSignal notification:', error.message);
-              return { success: false, error: error.message };
-            }
-          })
-        );
-      }
-    }
-
-    const allResults = [...webResults, ...nativeResults, ...oneSignalResults];
+    const allResults = [...webResults, ...nativeResults];
     const successful = allResults.filter(r => r.status === 'fulfilled' && (r.value as any).success).length;
     const failed = allResults.length - successful;
 
