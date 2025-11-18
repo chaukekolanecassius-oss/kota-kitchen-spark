@@ -17,6 +17,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { storeOptions, getStoreById } from "@/config/stores";
+import { TestPushNotifications } from "@/components/TestPushNotifications";
 const Settings = () => {
   const {
     permission,
@@ -434,21 +435,35 @@ const Settings = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {isSupported === false && <Alert variant="destructive">
+            {isSupported === false && (
+              <Alert variant="destructive">
                 <AlertDescription>
                   Push notifications are not supported on this device. Please ensure you're using the latest version of the app.
                 </AlertDescription>
-              </Alert>}
+              </Alert>
+            )}
             
-            {isSupported === true && <div className="flex items-center justify-between">
-                <Label htmlFor="push-notifications" className="flex flex-col space-y-1">
-                  <span>Enable Push Notifications</span>
-                  <span className="font-normal text-sm text-muted-foreground">
-                    Receive updates about your orders
-                  </span>
-                </Label>
-                <Switch id="push-notifications" checked={permission === 'granted' && !!subscription} onCheckedChange={handlePushToggle} disabled={permission === 'denied'} />
-              </div>}
+            {isSupported === true && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="push-notifications" className="flex flex-col space-y-1">
+                    <span>Enable Push Notifications</span>
+                    <span className="font-normal text-sm text-muted-foreground">
+                      Receive updates about your orders
+                    </span>
+                  </Label>
+                  <Switch
+                    id="push-notifications"
+                    checked={permission === 'granted' && !!subscription}
+                    onCheckedChange={handlePushToggle}
+                    disabled={permission === 'denied'}
+                  />
+                </div>
+
+                {/* Test sender and status */}
+                <TestPushNotifications />
+              </div>
+            )}
             
             {permission === 'denied' && isSupported === true && <Alert>
                 <AlertDescription>
