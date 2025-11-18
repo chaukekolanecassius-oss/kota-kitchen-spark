@@ -18,44 +18,76 @@ export const useOneSignal = () => {
 
   useEffect(() => {
     const initOneSignal = async () => {
+      console.log('OneSignal: Platform check - isNative:', Capacitor.isNativePlatform(), 'platform:', Capacitor.getPlatform());
+      
       if (!Capacitor.isNativePlatform()) {
         console.log('OneSignal: Not on native platform, skipping initialization');
         return;
       }
 
       try {
-        // Wait for Cordova to be ready
+        // Wait for device ready event
+        document.addEventListener('deviceready', () => {
+          console.log('OneSignal: Device ready event fired');
+          initializeOneSignal();
+        }, false);
+
+        // Fallback: try to initialize after a delay
+        setTimeout(() => {
+          if (!isInitialized) {
+            console.log('OneSignal: Fallback initialization attempt');
+            initializeOneSignal();
+          }
+        }, 2000);
+      } catch (error) {
+        console.error('OneSignal: Setup error:', error);
+      }
+    };
+
+    const initializeOneSignal = () => {
+      try {
+        console.log('OneSignal: Checking for plugin availability');
+        console.log('OneSignal: window.plugins exists:', !!window.plugins);
+        console.log('OneSignal: window.plugins.OneSignal exists:', !!window.plugins?.OneSignal);
+
         if (!window.plugins?.OneSignal) {
-          console.log('OneSignal: Plugin not available yet, waiting...');
-          setTimeout(initOneSignal, 500);
+          console.error('OneSignal: Plugin not available - ensure onesignal-cordova-plugin is installed');
           return;
         }
 
         const OneSignal = window.plugins.OneSignal;
+        const appId = import.meta.env.VITE_ONESIGNAL_APP_ID || '496e04a7-26ee-4881-803f-b6d9be531872';
 
-        console.log('OneSignal: Initializing with app ID from environment');
+        console.log('OneSignal: Starting initialization with app ID:', appId);
         
-        // Initialize OneSignal
-        OneSignal.setAppId(import.meta.env.VITE_ONESIGNAL_APP_ID || '496e04a7-26ee-4881-803f-b6d9be531872');
+        // Set log level for debugging
+        OneSignal.setLogLevel(6, 0); // Verbose logging
+        
+        // Initialize OneSignal with app ID
+        OneSignal.setAppId(appId);
+        console.log('OneSignal: App ID set');
         
         // Prompt for push notification permission
         OneSignal.promptForPushNotificationsWithUserResponse((accepted: boolean) => {
           console.log('OneSignal: User accepted notifications:', accepted);
         });
 
-        // Get player ID and save to database
+        // Get device state and player ID
         OneSignal.getDeviceState((state: any) => {
-          console.log('OneSignal: Device state:', state);
-          if (state.userId) {
+          console.log('OneSignal: Device state received:', state);
+          if (state && state.userId) {
+            console.log('OneSignal: Player ID:', state.userId);
             setPlayerId(state.userId);
             savePlayerIdToDatabase(state.userId);
+          } else {
+            console.log('OneSignal: No player ID in device state');
           }
         });
 
         // Listen for subscription changes
         OneSignal.addSubscriptionObserver((state: any) => {
           console.log('OneSignal: Subscription state changed:', state);
-          if (state.to.userId) {
+          if (state?.to?.userId) {
             setPlayerId(state.to.userId);
             savePlayerIdToDatabase(state.to.userId);
           }
@@ -64,7 +96,6 @@ export const useOneSignal = () => {
         // Handle notification opened
         OneSignal.setNotificationOpenedHandler((jsonData: any) => {
           console.log('OneSignal: Notification opened:', jsonData);
-          // Navigate to orders page if notification contains order data
           if (jsonData.notification?.additionalData?.type === 'order') {
             window.location.href = '/orders';
           }
@@ -86,7 +117,6 @@ export const useOneSignal = () => {
       try {
         console.log('OneSignal: Saving player ID to database:', playerId);
         
-        // Save to push_subscriptions table with onesignal: prefix
         const { error } = await supabase
           .from('push_subscriptions')
           .upsert({
@@ -109,7 +139,7 @@ export const useOneSignal = () => {
     };
 
     initOneSignal();
-  }, [user]);
+  }, [user, isInitialized]);
 
   return {
     isInitialized,
