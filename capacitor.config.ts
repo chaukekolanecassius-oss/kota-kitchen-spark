@@ -14,6 +14,10 @@ const config: CapacitorConfig = {
     },
     PushNotifications: {
       presentationOptions: ["badge", "sound", "alert"]
+    },
+    OneSignal: {
+      appId: '496e04a7-26ee-4881-803f-b6d9be531872',
+      googleProjectNumber: ''  // Leave empty if not using FCM directly
     }
   }
 };
