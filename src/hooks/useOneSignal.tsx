@@ -12,13 +12,47 @@ declare global {
 
 export const useOneSignal = () => {
   const [isInitialized, setIsInitialized] = useState(false);
-  const [isSupported, setIsSupported] = useState(false);
+  const [isSupported, setIsSupported] = useState<boolean | null>(null);
   const [permission, setPermission] = useState<'granted' | 'denied' | 'default'>('default');
   const [pushToken, setPushToken] = useState<string | null>(null);
   const { user } = useAuth();
 
   useEffect(() => {
-    initializeOneSignal();
+    let hasAttemptedInit = false;
+
+    const tryInit = () => {
+      if (hasAttemptedInit) return;
+      hasAttemptedInit = true;
+      initializeOneSignal();
+    };
+
+    try {
+      // In native/Median environments, wait for the Cordova "deviceready" event
+      if ((window as any).cordova) {
+        console.log('Cordova environment detected, waiting for deviceready to init OneSignal');
+        document.addEventListener('deviceready', tryInit, false);
+      } else {
+        // In regular web/PWA or when deviceready already fired, try immediately
+        tryInit();
+      }
+
+      // Fallback: if deviceready never fires (some wrappers), attempt init after a short delay
+      const timeoutId = window.setTimeout(() => {
+        if (!hasAttemptedInit) {
+          console.log('deviceready not fired in time, attempting OneSignal init anyway');
+          tryInit();
+        }
+      }, 2000);
+
+      return () => {
+        document.removeEventListener('deviceready', tryInit, false);
+        clearTimeout(timeoutId);
+      };
+    } catch (err) {
+      console.log('Error while setting up OneSignal deviceready listener:', err);
+      // As a safe fallback, still attempt initialization
+      tryInit();
+    }
   }, []);
 
   useEffect(() => {
@@ -30,7 +64,7 @@ export const useOneSignal = () => {
   const initializeOneSignal = async () => {
     try {
       // Check if OneSignal is available (Cordova/Capacitor plugin)
-      const OneSignal = window.plugins?.OneSignal || window.OneSignal;
+      const OneSignal = window.plugins?.OneSignal || (window as any).cordova?.plugins?.OneSignal || window.OneSignal;
       
       if (!OneSignal) {
         console.log('OneSignal not available - not a wrapped app or OneSignal not loaded');
