@@ -42,7 +42,6 @@ const Settings = () => {
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-
   useEffect(() => {
     if (profile) {
       setDisplayName(profile.full_name || "");
@@ -56,7 +55,6 @@ const Settings = () => {
       await unsubscribe();
     }
   };
-
   const handleStoreChange = async (storeId: string) => {
     try {
       await updateNearestShop(storeId);
@@ -384,18 +382,14 @@ const Settings = () => {
                   <SelectValue placeholder="Choose a store location" />
                 </SelectTrigger>
                 <SelectContent>
-                  {storeOptions.map((store) => (
-                    <SelectItem key={store.value} value={store.value}>
+                  {storeOptions.map(store => <SelectItem key={store.value} value={store.value}>
                       {store.label}
-                    </SelectItem>
-                  ))}
+                    </SelectItem>)}
                 </SelectContent>
               </Select>
-              {nearestShop && (
-                <p className="text-sm text-muted-foreground">
+              {nearestShop && <p className="text-sm text-muted-foreground">
                   Current store: {getStoreById(nearestShop)?.name}
-                </p>
-              )}
+                </p>}
             </div>
           </CardContent>
         </Card>
@@ -424,15 +418,7 @@ const Settings = () => {
         </Card>
 
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Bell className="h-5 w-5" />
-              Push Notifications
-            </CardTitle>
-            <CardDescription>
-              Manage your notification preferences for order updates
-            </CardDescription>
-          </CardHeader>
+          
           <CardContent className="space-y-4">
             {isSupported === false && <Alert variant="destructive">
                 <AlertDescription>
