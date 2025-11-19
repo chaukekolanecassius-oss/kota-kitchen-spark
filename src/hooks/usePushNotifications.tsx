@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { useAuth } from './useAuth';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { Capacitor } from '@capacitor/core';
+import { useOneSignal } from './useOneSignal';
 
 export const usePushNotifications = () => {
   const [permission, setPermission] = useState<NotificationPermission>('default');
@@ -11,6 +12,14 @@ export const usePushNotifications = () => {
   const [isSupported, setIsSupported] = useState<boolean | null>(null);
   const [isNative, setIsNative] = useState(false);
   const { user } = useAuth();
+  
+  // Check if OneSignal is available (for Median-wrapped apps)
+  const oneSignal = useOneSignal();
+  
+  // If OneSignal is available, use it instead of Capacitor push
+  const effectiveIsSupported = oneSignal.isSupported ? true : isSupported;
+  const effectivePermission = oneSignal.isSupported ? oneSignal.permission : permission;
+  const effectiveSubscription = oneSignal.isSupported ? oneSignal.subscription : subscription;
 
   useEffect(() => {
     const initPushNotifications = async () => {
@@ -328,13 +337,28 @@ export const usePushNotifications = () => {
     }
   };
 
+  // Wrapper functions that use OneSignal if available, otherwise fallback to Capacitor/Web push
+  const wrappedRequestPermission = async () => {
+    if (oneSignal.isSupported) {
+      return oneSignal.requestPermission();
+    }
+    return requestPermission();
+  };
+
+  const wrappedUnsubscribe = async () => {
+    if (oneSignal.isSupported) {
+      return oneSignal.unsubscribe();
+    }
+    return unsubscribe();
+  };
+
   return {
-    permission,
-    subscription,
-    isSupported,
-    isNative,
-    requestPermission,
-    unsubscribe,
+    permission: effectivePermission,
+    subscription: effectiveSubscription,
+    isSupported: effectiveIsSupported,
+    isNative: oneSignal.isSupported ? true : isNative,
+    requestPermission: wrappedRequestPermission,
+    unsubscribe: wrappedUnsubscribe,
     subscribeToPush
   };
 };
