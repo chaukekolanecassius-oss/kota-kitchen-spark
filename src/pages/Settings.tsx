@@ -419,29 +419,7 @@ const Settings = () => {
 
         <Card>
           
-          <CardContent className="space-y-4">
-            {isSupported === false && <Alert variant="destructive">
-                <AlertDescription>
-                  Push notifications are not supported on this device. Please ensure you're using the latest version of the app.
-                </AlertDescription>
-              </Alert>}
-            
-            {isSupported === true && <div className="flex items-center justify-between">
-                <Label htmlFor="push-notifications" className="flex flex-col space-y-1">
-                  <span>Enable Push Notifications</span>
-                  <span className="font-normal text-sm text-muted-foreground">
-                    Receive updates about your orders
-                  </span>
-                </Label>
-                <Switch id="push-notifications" checked={permission === 'granted' && !!subscription} onCheckedChange={handlePushToggle} disabled={permission === 'denied'} />
-              </div>}
-            
-            {permission === 'denied' && isSupported === true && <Alert>
-                <AlertDescription>
-                  Notifications are blocked. Please enable them in your device settings.
-                </AlertDescription>
-              </Alert>}
-          </CardContent>
+          
         </Card>
 
         <Card>
