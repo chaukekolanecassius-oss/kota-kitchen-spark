@@ -52,6 +52,7 @@ interface OrderRequest {
   delivery_group_id?: string | null;
   delivery_coordinates?: any;
   live_location?: boolean;
+  player_id?: string | null;
 }
 
 serve(async (req) => {
@@ -162,6 +163,7 @@ serve(async (req) => {
         special_notes: orderRequest.special_notes?.trim() || null,
         order_items: validatedItems,
         total_amount: calculatedTotal, // Server-calculated price
+        player_id: orderRequest.player_id || null,
       })
       .select()
       .single();
@@ -190,6 +192,28 @@ serve(async (req) => {
     } catch (notifyError) {
       // Log but don't fail the order if notification fails
       console.error('Failed to send admin notification:', notifyError);
+    }
+
+    // Send OneSignal notification to customer (fire and forget)
+    if (orderRequest.player_id) {
+      try {
+        const oneSignalResponse = await supabase.functions.invoke('send-onesignal-customer-notification', {
+          body: {
+            playerId: orderRequest.player_id,
+            status: 'pending',
+            customerName: orderRequest.customer_name,
+            orderId: orderData.id,
+          }
+        });
+        
+        if (oneSignalResponse.error) {
+          console.error('Error sending OneSignal notification:', oneSignalResponse.error);
+        } else {
+          console.log('OneSignal customer notification sent successfully');
+        }
+      } catch (oneSignalError) {
+        console.error('Failed to send OneSignal notification:', oneSignalError);
+      }
     }
 
     return new Response(

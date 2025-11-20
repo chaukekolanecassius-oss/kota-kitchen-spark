@@ -61,6 +61,7 @@ interface Order {
   status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'completed' | 'cancelled';
   created_at: string;
   updated_at: string;
+  player_id?: string | null;
 }
 
 const statusConfig = {
@@ -225,7 +226,7 @@ const OrdersManagement = () => {
           cancelled: 'Your order has been cancelled.',
         };
 
-        // Notify customer
+        // Notify customer via web push
         await supabase.functions.invoke('send-push-notification', {
           body: {
             userId: order.user_id,
@@ -234,6 +235,19 @@ const OrdersManagement = () => {
             url: '/orders'
           }
         });
+
+        // Send OneSignal notification to customer if player_id exists
+        if (order.player_id) {
+          await supabase.functions.invoke('send-onesignal-customer-notification', {
+            body: {
+              playerId: order.player_id,
+              status: newStatus,
+              customerName: order.customer_name,
+              orderId: orderId,
+            }
+          });
+          console.log('OneSignal notification sent to customer');
+        }
 
         // Notify admins about status change
         await supabase.functions.invoke('notify-admins-order-status', {
