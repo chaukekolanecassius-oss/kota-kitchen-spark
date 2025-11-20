@@ -110,7 +110,6 @@ export type Database = {
           delivery_option: string
           id: string
           order_items: Json
-          player_id: string | null
           special_notes: string | null
           status: string
           total_amount: number
@@ -127,7 +126,6 @@ export type Database = {
           delivery_option: string
           id?: string
           order_items?: Json
-          player_id?: string | null
           special_notes?: string | null
           status?: string
           total_amount?: number
@@ -144,7 +142,6 @@ export type Database = {
           delivery_option?: string
           id?: string
           order_items?: Json
-          player_id?: string | null
           special_notes?: string | null
           status?: string
           total_amount?: number

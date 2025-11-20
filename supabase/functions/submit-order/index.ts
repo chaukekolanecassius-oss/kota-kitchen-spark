@@ -52,7 +52,6 @@ interface OrderRequest {
   delivery_group_id?: string | null;
   delivery_coordinates?: any;
   live_location?: boolean;
-  player_id?: string | null;
 }
 
 serve(async (req) => {
@@ -163,7 +162,6 @@ serve(async (req) => {
         special_notes: orderRequest.special_notes?.trim() || null,
         order_items: validatedItems,
         total_amount: calculatedTotal, // Server-calculated price
-        player_id: orderRequest.player_id || null,
       })
       .select()
       .single();
@@ -192,29 +190,6 @@ serve(async (req) => {
     } catch (notifyError) {
       // Log but don't fail the order if notification fails
       console.error('Failed to send admin notification:', notifyError);
-    }
-
-    // Send push notification to customer (fire and forget)
-    try {
-      const customerNotification = await supabase.functions.invoke('send-push-notification', {
-        body: {
-          userId: user.id,
-          title: '🎉 Order Placed',
-          message: `Your order #${orderData.id.slice(0, 8)} has been placed successfully! Total: R${calculatedTotal}`,
-          data: {
-            orderId: orderData.id,
-            status: 'pending'
-          }
-        }
-      });
-      
-      if (customerNotification.error) {
-        console.error('Error sending customer notification:', customerNotification.error);
-      } else {
-        console.log('Customer notification sent successfully');
-      }
-    } catch (notificationError) {
-      console.error('Failed to send customer notification:', notificationError);
     }
 
     return new Response(

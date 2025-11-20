@@ -61,7 +61,6 @@ interface Order {
   status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'completed' | 'cancelled';
   created_at: string;
   updated_at: string;
-  player_id?: string | null;
 }
 
 const statusConfig = {
@@ -226,7 +225,7 @@ const OrdersManagement = () => {
           cancelled: 'Your order has been cancelled.',
         };
 
-        // Notify customer via web push
+        // Notify customer
         await supabase.functions.invoke('send-push-notification', {
           body: {
             userId: order.user_id,
@@ -245,8 +244,6 @@ const OrdersManagement = () => {
             orderTotal: order.total_amount
           }
         });
-
-        console.log('Customer and admin notifications sent successfully');
       } catch (notifError) {
         console.error('Error sending notification:', notifError);
         // Don't fail the status update if notification fails
