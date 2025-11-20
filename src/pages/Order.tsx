@@ -16,7 +16,6 @@ import { supabase } from "@/integrations/supabase/cloudClient";
 import AnimatedOrderButton from "@/components/AnimatedOrderButton";
 import AnimatedDeleteButton from "@/components/AnimatedDeleteButton";
 import DeliveryGroupStatus from "@/components/DeliveryGroupStatus";
-import { useOneSignal } from "@/hooks/useOneSignal";
 
 import comingSoonImage from "@/assets/coming-soon-hq.png";
 
@@ -61,7 +60,6 @@ const Order = () => {
   const navigate = useNavigate();
   const { items, total, updateQuantity, removeItem, clearCart } = useCart();
   const { user, profile, loading } = useAuth();
-  const { getPlayerId } = useOneSignal();
   const [customerInfo, setCustomerInfo] = useState({
     name: "",
     phone: "",
@@ -261,7 +259,6 @@ const Order = () => {
           order_items: items,
           delivery_coordinates: customerInfo.deliveryOption === 'delivery' ? null : null,
           live_location: false,
-          player_id: getPlayerId(),
         },
       });
 

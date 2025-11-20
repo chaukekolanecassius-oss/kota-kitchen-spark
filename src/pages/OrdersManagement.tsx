@@ -236,19 +236,6 @@ const OrdersManagement = () => {
           }
         });
 
-        // Send OneSignal notification to customer if player_id exists
-        if (order.player_id) {
-          await supabase.functions.invoke('send-onesignal-customer-notification', {
-            body: {
-              playerId: order.player_id,
-              status: newStatus,
-              customerName: order.customer_name,
-              orderId: orderId,
-            }
-          });
-          console.log('OneSignal notification sent to customer');
-        }
-
         // Notify admins about status change
         await supabase.functions.invoke('notify-admins-order-status', {
           body: {
@@ -258,6 +245,8 @@ const OrdersManagement = () => {
             orderTotal: order.total_amount
           }
         });
+
+        console.log('Customer and admin notifications sent successfully');
       } catch (notifError) {
         console.error('Error sending notification:', notifError);
         // Don't fail the status update if notification fails

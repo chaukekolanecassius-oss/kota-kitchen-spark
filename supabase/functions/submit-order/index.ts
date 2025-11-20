@@ -194,26 +194,27 @@ serve(async (req) => {
       console.error('Failed to send admin notification:', notifyError);
     }
 
-    // Send OneSignal notification to customer (fire and forget)
-    if (orderRequest.player_id) {
-      try {
-        const oneSignalResponse = await supabase.functions.invoke('send-onesignal-customer-notification', {
-          body: {
-            playerId: orderRequest.player_id,
-            status: 'pending',
-            customerName: orderRequest.customer_name,
+    // Send push notification to customer (fire and forget)
+    try {
+      const customerNotification = await supabase.functions.invoke('send-push-notification', {
+        body: {
+          userId: user.id,
+          title: '🎉 Order Placed',
+          message: `Your order #${orderData.id.slice(0, 8)} has been placed successfully! Total: R${calculatedTotal}`,
+          data: {
             orderId: orderData.id,
+            status: 'pending'
           }
-        });
-        
-        if (oneSignalResponse.error) {
-          console.error('Error sending OneSignal notification:', oneSignalResponse.error);
-        } else {
-          console.log('OneSignal customer notification sent successfully');
         }
-      } catch (oneSignalError) {
-        console.error('Failed to send OneSignal notification:', oneSignalError);
+      });
+      
+      if (customerNotification.error) {
+        console.error('Error sending customer notification:', customerNotification.error);
+      } else {
+        console.log('Customer notification sent successfully');
       }
+    } catch (notificationError) {
+      console.error('Failed to send customer notification:', notificationError);
     }
 
     return new Response(
