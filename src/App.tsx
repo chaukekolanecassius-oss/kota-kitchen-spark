@@ -27,6 +27,7 @@ import { AuthProvider } from "./hooks/useAuth";
 import Loader from "./components/Loader";
 import { PWAInstallPrompt } from "./components/PWAInstallPrompt";
 import { AutoPushNotifications } from "./components/AutoPushNotifications";
+import { OneSignalInit } from "./components/OneSignalInit";
 import { Footer } from "./components/Footer";
 
 const queryClient = new QueryClient();
@@ -39,6 +40,7 @@ const App = () => (
           <CartProvider>
             <PWAInstallPrompt />
             <AutoPushNotifications />
+            <OneSignalInit />
             <Toaster />
             <Sonner />
             <HashRouter>

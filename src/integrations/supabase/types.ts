@@ -176,6 +176,7 @@ export type Database = {
           full_name: string | null
           id: string
           nearest_shop: string | null
+          onesignal_player_id: string | null
           updated_at: string
           user_id: string
         }
@@ -185,6 +186,7 @@ export type Database = {
           full_name?: string | null
           id?: string
           nearest_shop?: string | null
+          onesignal_player_id?: string | null
           updated_at?: string
           user_id: string
         }
@@ -194,6 +196,7 @@ export type Database = {
           full_name?: string | null
           id?: string
           nearest_shop?: string | null
+          onesignal_player_id?: string | null
           updated_at?: string
           user_id?: string
         }
