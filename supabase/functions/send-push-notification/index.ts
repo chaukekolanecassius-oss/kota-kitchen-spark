@@ -118,6 +118,74 @@ serve(async (req) => {
 
     console.log('Sending notification to user:', userId);
 
+    // Get user's OneSignal player ID from profiles
+    const { data: profile, error: profileError } = await supabaseClient
+      .from('profiles')
+      .select('onesignal_player_id')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (profileError) {
+      console.error('Error fetching profile:', profileError);
+    }
+
+    // Try OneSignal first if player ID exists
+    let oneSignalSuccess = false;
+    if (profile?.onesignal_player_id) {
+      try {
+        const oneSignalAppId = Deno.env.get('ONESIGNAL_APP_ID');
+        const oneSignalApiKey = Deno.env.get('ONESIGNAL_REST_API_KEY');
+
+        if (!oneSignalAppId || !oneSignalApiKey) {
+          console.log('OneSignal not configured');
+        } else {
+          console.log('Sending OneSignal notification to player:', profile.onesignal_player_id);
+
+          const oneSignalPayload = {
+            app_id: oneSignalAppId,
+            include_player_ids: [profile.onesignal_player_id],
+            headings: { en: title },
+            contents: { en: body },
+            url: url || '/orders',
+            web_url: url || '/orders',
+          };
+
+          const oneSignalResponse = await fetch('https://onesignal.com/api/v1/notifications', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Basic ${oneSignalApiKey}`,
+            },
+            body: JSON.stringify(oneSignalPayload),
+          });
+
+          if (oneSignalResponse.ok) {
+            const result = await oneSignalResponse.json();
+            console.log('OneSignal notification sent successfully:', result);
+            oneSignalSuccess = true;
+            
+            // Return early if OneSignal succeeds
+            return new Response(
+              JSON.stringify({ 
+                message: 'OneSignal notification sent successfully',
+                provider: 'onesignal',
+                successful: 1
+              }),
+              { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
+            );
+          } else {
+            const error = await oneSignalResponse.text();
+            console.error('OneSignal error:', error);
+          }
+        }
+      } catch (error: any) {
+        console.error('OneSignal error:', error.message);
+      }
+    }
+
+    // Fallback to existing push notification system if OneSignal fails or not configured
+    console.log('Falling back to legacy push notification system');
+
     // Get user's push subscriptions
     const { data: subscriptions, error: subError } = await supabaseClient
       .from('push_subscriptions')
