@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/cloudClient';
+import { useToast } from '@/hooks/use-toast';
 
 declare global {
   interface Window {
@@ -9,41 +10,86 @@ declare global {
   }
 }
 
-const ONESIGNAL_APP_ID = 'a5e7fc0f-4d5c-495d-8a74-d4e91e36976e'; // From your secrets
+const ONESIGNAL_APP_ID = 'a5e7fc0f-4d5c-495d-8a74-d4e91e36976e';
 
 export const OneSignalInit = () => {
   const { user } = useAuth();
+  const { toast } = useToast();
 
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      console.log('[OneSignal] No user logged in, skipping initialization');
+      return;
+    }
+
+    console.log('[OneSignal] Starting initialization for user:', user.id);
+
+    // Check if script already exists
+    const existingScript = document.querySelector('script[src*="OneSignalSDK"]');
+    if (existingScript) {
+      console.log('[OneSignal] SDK script already loaded');
+      return;
+    }
 
     // Load OneSignal SDK
     const script = document.createElement('script');
     script.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
     script.async = true;
+    
+    script.onload = () => {
+      console.log('[OneSignal] SDK script loaded successfully');
+    };
+    
+    script.onerror = (error) => {
+      console.error('[OneSignal] Failed to load SDK script:', error);
+    };
+    
     document.head.appendChild(script);
 
     // Initialize OneSignal
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     window.OneSignalDeferred.push(async function(OneSignal) {
       try {
+        console.log('[OneSignal] Initializing OneSignal...');
+        
         await OneSignal.init({
           appId: ONESIGNAL_APP_ID,
           allowLocalhostAsSecureOrigin: true,
           notifyButton: {
-            enable: false, // We'll handle our own UI
+            enable: false,
           },
         });
 
-        // Set external user ID for better targeting
-        await OneSignal.login(user.id);
+        console.log('[OneSignal] OneSignal initialized successfully');
 
-        // Get player ID and save to database
+        // Set external user ID
+        try {
+          await OneSignal.login(user.id);
+          console.log('[OneSignal] User logged in:', user.id);
+        } catch (loginError) {
+          console.error('[OneSignal] Login error:', loginError);
+        }
+
+        // Request notification permission first
+        console.log('[OneSignal] Checking notification permission...');
+        const hasPermission = await OneSignal.Notifications.permission;
+        
+        if (!hasPermission) {
+          console.log('[OneSignal] Requesting notification permission...');
+          const granted = await OneSignal.Notifications.requestPermission();
+          console.log('[OneSignal] Permission granted:', granted);
+        } else {
+          console.log('[OneSignal] Permission already granted');
+        }
+
+        // Wait a moment for subscription to complete
+        await new Promise(resolve => setTimeout(resolve, 1000));
+
+        // Get player ID
         const playerId = await OneSignal.User.PushSubscription.id;
+        console.log('[OneSignal] Player ID retrieved:', playerId);
         
         if (playerId) {
-          console.log('OneSignal Player ID:', playerId);
-          
           // Save to database
           const { error } = await supabase
             .from('profiles')
@@ -51,28 +97,44 @@ export const OneSignalInit = () => {
             .eq('user_id', user.id);
 
           if (error) {
-            console.error('Error saving OneSignal player ID:', error);
+            console.error('[OneSignal] Error saving player ID to database:', error);
           } else {
-            console.log('OneSignal player ID saved successfully');
+            console.log('[OneSignal] Player ID saved successfully to database');
+            toast({
+              title: "Push Notifications Enabled",
+              description: "You'll receive order updates via OneSignal",
+            });
           }
+        } else {
+          console.warn('[OneSignal] No player ID available - user may have denied permission');
         }
 
-        // Request notification permission
-        const permission = await OneSignal.Notifications.permission;
-        if (!permission) {
-          await OneSignal.Notifications.requestPermission();
-        }
+        // Listen for subscription changes
+        OneSignal.User.PushSubscription.addEventListener('change', async (event: any) => {
+          console.log('[OneSignal] Subscription changed:', event);
+          if (event.current.id) {
+            const { error } = await supabase
+              .from('profiles')
+              .update({ onesignal_player_id: event.current.id })
+              .eq('user_id', user.id);
+            
+            if (error) {
+              console.error('[OneSignal] Error updating player ID:', error);
+            } else {
+              console.log('[OneSignal] Updated player ID:', event.current.id);
+            }
+          }
+        });
+
       } catch (error) {
-        console.error('OneSignal initialization error:', error);
+        console.error('[OneSignal] Initialization error:', error);
       }
     });
 
     return () => {
-      // Cleanup script on unmount
-      const scripts = document.querySelectorAll('script[src*="OneSignalSDK"]');
-      scripts.forEach(s => s.remove());
+      console.log('[OneSignal] Component unmounting');
     };
-  }, [user]);
+  }, [user, toast]);
 
-  return null; // This component doesn't render anything
+  return null;
 };
