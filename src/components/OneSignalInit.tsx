@@ -10,7 +10,7 @@ declare global {
   }
 }
 
-const ONESIGNAL_APP_ID = 'a5e7fc0f-4d5c-495d-8a74-d4e91e36976e';
+const ONESIGNAL_APP_ID = import.meta.env.VITE_ONESIGNAL_APP_ID;
 
 export const OneSignalInit = () => {
   const { user } = useAuth();
