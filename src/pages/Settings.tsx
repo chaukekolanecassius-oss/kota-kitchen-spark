@@ -417,63 +417,7 @@ const Settings = () => {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Bell className="h-5 w-5" />
-              Notifications
-            </CardTitle>
-            <CardDescription>
-              Manage your push notification preferences
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {!isSupported ? (
-                <Alert>
-                  <Info className="h-4 w-4" />
-                  <AlertDescription>
-                    Push notifications are not supported on this device or browser.
-                  </AlertDescription>
-                </Alert>
-              ) : (
-                <>
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="push-toggle" className="flex flex-col space-y-1">
-                      <span>Push Notifications</span>
-                      <span className="font-normal text-sm text-muted-foreground">
-                        Receive notifications for order updates
-                      </span>
-                    </Label>
-                    <Switch
-                      id="push-toggle"
-                      checked={permission === 'granted' && !!subscription}
-                      onCheckedChange={handlePushToggle}
-                      disabled={permission === 'denied'}
-                    />
-                  </div>
-
-                  {permission === 'denied' && (
-                    <Alert variant="destructive">
-                      <AlertDescription>
-                        Notifications are blocked. Please enable them in your browser settings.
-                      </AlertDescription>
-                    </Alert>
-                  )}
-
-                  {permission === 'granted' && subscription && (
-                    <Alert>
-                      <Bell className="h-4 w-4" />
-                      <AlertDescription>
-                        You're subscribed to push notifications and will receive order updates.
-                      </AlertDescription>
-                    </Alert>
-                  )}
-                </>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+        
 
         <Card>
           <CardHeader>
