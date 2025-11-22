@@ -20,6 +20,7 @@ const TermsAndConditions = React.lazy(() => import("./pages/TermsAndConditions")
 const PrivacyPolicy = React.lazy(() => import("./pages/PrivacyPolicy"));
 const About = React.lazy(() => import("./pages/About"));
 const NotFound = React.lazy(() => import("./pages/NotFound"));
+
 import { CartProvider } from "./context/CartContext";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { AuthProvider } from "./hooks/useAuth";
@@ -28,8 +29,11 @@ import { PWAInstallPrompt } from "./components/PWAInstallPrompt";
 import { AutoPushNotifications } from "./components/AutoPushNotifications";
 import { OneSignalInit } from "./components/OneSignalInit";
 import { Footer } from "./components/Footer";
+
 const queryClient = new QueryClient();
-const App = () => <QueryClientProvider client={queryClient}>
+
+const App = () => (
+  <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <ThemeProvider defaultTheme="light" storageKey="kota-theme">
         <AuthProvider>
@@ -60,12 +64,14 @@ const App = () => <QueryClientProvider client={queryClient}>
                     <Route path="*" element={<NotFound />} />
                   </Routes>
                 </Suspense>
-                
+                <Footer />
               </div>
             </HashRouter>
           </CartProvider>
         </AuthProvider>
       </ThemeProvider>
     </TooltipProvider>
-  </QueryClientProvider>;
+  </QueryClientProvider>
+);
+
 export default App;

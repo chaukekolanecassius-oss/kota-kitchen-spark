@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/cloudClient';
 import { useToast } from '@/hooks/use-toast';
-import { Capacitor } from '@capacitor/core';
 
 declare global {
   interface Window {
@@ -18,13 +17,6 @@ export const OneSignalInit = () => {
   const { toast } = useToast();
 
   useEffect(() => {
-    // OneSignal Web SDK only works on web, not in native apps
-    if (Capacitor.isNativePlatform()) {
-      console.log('[OneSignal] Native platform detected, skipping web SDK initialization');
-      console.log('[OneSignal] Native push notifications are handled by AutoPushNotifications component');
-      return;
-    }
-
     if (!user) {
       console.log('[OneSignal] No user logged in, skipping initialization');
       return;
