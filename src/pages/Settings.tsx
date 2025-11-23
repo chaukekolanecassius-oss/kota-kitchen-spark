@@ -377,19 +377,14 @@ const Settings = () => {
           <CardContent>
             <div className="space-y-3">
               <Label htmlFor="store-select">Select Your Nearest Store</Label>
-              <Select value={nearestShop} onValueChange={handleStoreChange}>
-                <SelectTrigger id="store-select" className="w-full">
-                  <SelectValue placeholder="Choose a store location" />
-                </SelectTrigger>
-                <SelectContent>
-                  {storeOptions.map(store => <SelectItem key={store.value} value={store.value}>
-                      {store.label}
-                    </SelectItem>)}
-                </SelectContent>
-              </Select>
-              {nearestShop && <p className="text-sm text-muted-foreground">
-                  Current store: {getStoreById(nearestShop)?.name}
-                </p>}
+              <div className="relative">
+                <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                <Input 
+                  value="Not yet available" 
+                  disabled 
+                  className="pl-10 cursor-not-allowed" 
+                />
+              </div>
             </div>
           </CardContent>
         </Card>
