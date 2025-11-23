@@ -150,15 +150,10 @@ const AdminDeliveryGroups: React.FC = () => {
   }
   return <div className="space-y-4">
       <Card>
-        
-        
+        <CardContent className="py-6">
+          <p className="text-center text-muted-foreground">No delivery groups yet</p>
+        </CardContent>
       </Card>
-
-      {groups.length === 0 ? <Card>
-          <CardContent className="py-6">
-            <p className="text-center text-muted-foreground">No delivery groups yet</p>
-          </CardContent>
-        </Card> : groups.map(group => {})}
     </div>;
 };
 export default AdminDeliveryGroups;
