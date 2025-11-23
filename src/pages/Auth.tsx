@@ -38,16 +38,12 @@ const Auth = () => {
   };
   const handleSignUp = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!selectedStore) {
-      toast.error('Please select your nearest store');
-      return;
-    }
     setIsLoading(true);
     const formData = new FormData(e.currentTarget);
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
     const fullName = formData.get('fullName') as string;
-    await signUp(email, password, fullName, selectedStore);
+    await signUp(email, password, fullName, selectedStore || 'none');
     setIsLoading(false);
   };
   const handleForgotPassword = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -106,19 +102,16 @@ const Auth = () => {
 
             {!isForgotPassword && isSignUp && <div className="space-y-2">
                 <Label htmlFor="store" className="text-white/90 text-sm font-medium">
-                  Select Your Nearest Store *
+                  Available Nearby Shops
                 </Label>
-                <Select value={selectedStore} onValueChange={setSelectedStore} required>
-                  <SelectTrigger className="bg-white/10 border-white/20 text-white h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all">
-                    <MapPin className="w-5 h-5 mr-2 text-white/70" />
-                    <SelectValue placeholder="Available Nearby Shops" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-popover border-border">
-                    {storeOptions.map(store => <SelectItem key={store.value} value={store.value}>
-                        {store.label}
-                      </SelectItem>)}
-                  </SelectContent>
-                </Select>
+                <div className="relative">
+                  <MapPin className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5" />
+                  <Input 
+                    value="Not yet available" 
+                    disabled 
+                    className="bg-white/10 border-white/20 text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm cursor-not-allowed" 
+                  />
+                </div>
               </div>}
 
             {!isSignUp && !isForgotPassword && <div className="flex items-center justify-between">
