@@ -38,6 +38,7 @@ import WazeMapDisplay from '@/components/WazeMapDisplay';
 import { DebugAuthInfo } from '@/components/DebugAuthInfo';
 import AdminDeliveryGroups from '@/components/AdminDeliveryGroups';
 import DeliveryGroupStatus from '@/components/DeliveryGroupStatus';
+import { OrderReceipt } from '@/components/OrderReceipt';
 
 interface OrderItem {
   id: number;
@@ -649,20 +650,23 @@ const OrdersManagement = () => {
                             <p className="text-xs text-muted-foreground">
                               Last updated: {new Date(order.updated_at).toLocaleString()}
                             </p>
-                            <Button
-                             variant="destructive"
-                             size="sm"
-                             onClick={() => initiateDeleteOrder(order.id)}
-                             disabled={deletingOrder.has(order.id) || updatingStatus.has(order.id)}
-                             className="h-8"
-                           >
-                            {deletingOrder.has(order.id) ? (
-                              <Loader2 className="h-3 w-3 animate-spin" />
-                            ) : (
-                              <Trash2 className="h-3 w-3" />
-                            )}
-                            <span className="sr-only">Delete order</span>
-                          </Button>
+                            <div className="flex gap-2">
+                              <OrderReceipt order={order} />
+                              <Button
+                               variant="destructive"
+                               size="sm"
+                               onClick={() => initiateDeleteOrder(order.id)}
+                               disabled={deletingOrder.has(order.id) || updatingStatus.has(order.id)}
+                               className="h-8"
+                             >
+                              {deletingOrder.has(order.id) ? (
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                              ) : (
+                                <Trash2 className="h-3 w-3" />
+                              )}
+                              <span className="sr-only">Delete order</span>
+                            </Button>
+                            </div>
                         </div>
                       </div>
                      ) : (
@@ -676,6 +680,10 @@ const OrdersManagement = () => {
                            </p>
                          </div>
                          
+                         <div className="flex justify-center">
+                           <OrderReceipt order={order} />
+                         </div>
+
                          {order.status === 'pending' && (
                            <div className="flex flex-col items-center gap-3">
                              <p className="text-xs text-muted-foreground">
