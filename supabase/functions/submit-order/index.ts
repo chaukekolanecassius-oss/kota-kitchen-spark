@@ -149,7 +149,19 @@ serve(async (req) => {
 
     console.log('Order validated. Server-calculated total:', calculatedTotal);
 
-    // Insert order with server-calculated total
+    // Get next order number for today
+    const { data: orderNumberData, error: orderNumberError } = await supabase
+      .rpc('get_next_order_number');
+    
+    if (orderNumberError) {
+      console.error('Error getting order number:', orderNumberError);
+      throw new Error('Failed to generate order number');
+    }
+
+    const orderNumber = orderNumberData;
+    console.log('Generated order number:', orderNumber);
+
+    // Insert order with server-calculated total and order number
     const { data: orderData, error: insertError } = await supabase
       .from('orders')
       .insert({
@@ -162,6 +174,7 @@ serve(async (req) => {
         special_notes: orderRequest.special_notes?.trim() || null,
         order_items: validatedItems,
         total_amount: calculatedTotal, // Server-calculated price
+        order_number: orderNumber, // Daily-resetting sequential number
       })
       .select()
       .single();

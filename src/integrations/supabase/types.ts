@@ -110,6 +110,7 @@ export type Database = {
           delivery_option: string
           id: string
           order_items: Json
+          order_number: number | null
           player_id: string | null
           special_notes: string | null
           status: string
@@ -127,6 +128,7 @@ export type Database = {
           delivery_option: string
           id?: string
           order_items?: Json
+          order_number?: number | null
           player_id?: string | null
           special_notes?: string | null
           status?: string
@@ -144,6 +146,7 @@ export type Database = {
           delivery_option?: string
           id?: string
           order_items?: Json
+          order_number?: number | null
           player_id?: string | null
           special_notes?: string | null
           status?: string
@@ -386,6 +389,7 @@ export type Database = {
     }
     Functions: {
       close_expired_delivery_groups: { Args: never; Returns: undefined }
+      get_next_order_number: { Args: never; Returns: number }
       get_or_create_delivery_group: { Args: never; Returns: string }
       get_user_vendor_ids: { Args: { _user_id: string }; Returns: string[] }
       has_role: {

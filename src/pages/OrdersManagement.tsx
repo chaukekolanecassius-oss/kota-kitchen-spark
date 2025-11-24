@@ -61,6 +61,7 @@ interface Order {
   status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'completed' | 'cancelled';
   created_at: string;
   updated_at: string;
+  order_number?: number;
 }
 
 const statusConfig = {
@@ -518,7 +519,7 @@ const OrdersManagement = () => {
                     <div className="flex items-start justify-between">
                       <div className="space-y-1">
                         <div className="flex items-center gap-3">
-                          <h3 className="text-lg font-semibold">Order #{order.id.slice(-8)}</h3>
+                          <h3 className="text-lg font-semibold">Order #{order.order_number || order.id.slice(-8)}</h3>
                           <Badge 
                             variant="outline" 
                             className={`${statusConfig[order.status].color} border`}
