@@ -1,0 +1,273 @@
+import { useRef } from 'react';
+import { Button } from '@/components/ui/button';
+import { Printer } from 'lucide-react';
+import { format } from 'date-fns';
+
+interface OrderItem {
+  id: number;
+  name: string;
+  price: number;
+  quantity: number;
+  category: string;
+}
+
+interface Order {
+  id: string;
+  order_number?: number;
+  customer_name: string;
+  customer_phone: string;
+  delivery_option: 'pickup' | 'delivery';
+  delivery_address: string | null;
+  special_notes: string | null;
+  order_items: OrderItem[];
+  total_amount: number;
+  status: string;
+  created_at: string;
+}
+
+interface OrderReceiptProps {
+  order: Order;
+}
+
+export const OrderReceipt = ({ order }: OrderReceiptProps) => {
+  const receiptRef = useRef<HTMLDivElement>(null);
+
+  const handlePrint = () => {
+    const printContent = receiptRef.current;
+    if (!printContent) return;
+
+    const printWindow = window.open('', '', 'width=800,height=600');
+    if (!printWindow) return;
+
+    printWindow.document.write(`
+      <html>
+        <head>
+          <title>Receipt - Order #${order.order_number || order.id.slice(-8)}</title>
+          <style>
+            * {
+              margin: 0;
+              padding: 0;
+              box-sizing: border-box;
+            }
+            body {
+              font-family: 'Courier New', monospace;
+              padding: 20px;
+              max-width: 400px;
+              margin: 0 auto;
+            }
+            .receipt {
+              border: 2px solid #000;
+              padding: 20px;
+            }
+            .header {
+              text-align: center;
+              border-bottom: 2px dashed #000;
+              padding-bottom: 15px;
+              margin-bottom: 15px;
+            }
+            .header h1 {
+              font-size: 24px;
+              margin-bottom: 5px;
+            }
+            .header p {
+              font-size: 12px;
+            }
+            .section {
+              margin-bottom: 15px;
+              padding-bottom: 15px;
+              border-bottom: 1px dashed #000;
+            }
+            .section:last-child {
+              border-bottom: none;
+            }
+            .label {
+              font-weight: bold;
+              font-size: 12px;
+              text-transform: uppercase;
+            }
+            .value {
+              font-size: 14px;
+              margin-top: 3px;
+            }
+            .items-table {
+              width: 100%;
+              margin-top: 10px;
+            }
+            .items-table th {
+              text-align: left;
+              font-size: 11px;
+              padding: 5px 0;
+              border-bottom: 1px solid #000;
+            }
+            .items-table td {
+              padding: 8px 0;
+              font-size: 12px;
+            }
+            .items-table tr {
+              border-bottom: 1px dashed #ccc;
+            }
+            .total-section {
+              margin-top: 15px;
+              padding-top: 15px;
+              border-top: 2px solid #000;
+            }
+            .total-row {
+              display: flex;
+              justify-content: space-between;
+              margin-bottom: 5px;
+              font-size: 14px;
+            }
+            .total-row.grand-total {
+              font-size: 18px;
+              font-weight: bold;
+              margin-top: 10px;
+              padding-top: 10px;
+              border-top: 1px dashed #000;
+            }
+            .footer {
+              text-align: center;
+              margin-top: 20px;
+              padding-top: 15px;
+              border-top: 2px dashed #000;
+              font-size: 12px;
+            }
+            @media print {
+              body {
+                padding: 0;
+              }
+              .no-print {
+                display: none;
+              }
+            }
+          </style>
+        </head>
+        <body>
+          ${printContent.innerHTML}
+        </body>
+      </html>
+    `);
+
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+      printWindow.print();
+      printWindow.close();
+    }, 250);
+  };
+
+  return (
+    <>
+      <Button
+        onClick={handlePrint}
+        variant="outline"
+        size="sm"
+        className="gap-2"
+      >
+        <Printer className="h-4 w-4" />
+        Print Receipt
+      </Button>
+
+      <div ref={receiptRef} className="hidden">
+        <div className="receipt">
+          {/* Header */}
+          <div className="header">
+            <h1>KOTA KINGS</h1>
+            <p>Street Food Excellence</p>
+            <p>Phone: 0123 456 789</p>
+          </div>
+
+          {/* Order Info */}
+          <div className="section">
+            <div className="label">Order Number</div>
+            <div className="value" style={{ fontSize: '20px', fontWeight: 'bold' }}>
+              #{order.order_number || order.id.slice(-8)}
+            </div>
+            <div style={{ marginTop: '10px' }}>
+              <div className="label">Date & Time</div>
+              <div className="value">
+                {format(new Date(order.created_at), 'dd MMM yyyy, HH:mm')}
+              </div>
+            </div>
+            <div style={{ marginTop: '10px' }}>
+              <div className="label">Status</div>
+              <div className="value" style={{ textTransform: 'uppercase' }}>
+                {order.status}
+              </div>
+            </div>
+          </div>
+
+          {/* Customer Info */}
+          <div className="section">
+            <div className="label">Customer Details</div>
+            <div className="value">{order.customer_name}</div>
+            <div className="value">{order.customer_phone}</div>
+            <div style={{ marginTop: '10px' }}>
+              <div className="label">
+                {order.delivery_option === 'delivery' ? 'Delivery Address' : 'Order Type'}
+              </div>
+              <div className="value">
+                {order.delivery_option === 'delivery' 
+                  ? order.delivery_address || 'N/A'
+                  : 'PICKUP'}
+              </div>
+            </div>
+          </div>
+
+          {/* Order Items */}
+          <div className="section">
+            <div className="label">Order Items</div>
+            <table className="items-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th style={{ textAlign: 'center' }}>Qty</th>
+                  <th style={{ textAlign: 'right' }}>Price</th>
+                  <th style={{ textAlign: 'right' }}>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {order.order_items.map((item, index) => (
+                  <tr key={index}>
+                    <td>{item.name}</td>
+                    <td style={{ textAlign: 'center' }}>{item.quantity}</td>
+                    <td style={{ textAlign: 'right' }}>R{item.price.toFixed(2)}</td>
+                    <td style={{ textAlign: 'right' }}>R{(item.price * item.quantity).toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Special Notes */}
+          {order.special_notes && (
+            <div className="section">
+              <div className="label">Special Notes</div>
+              <div className="value">{order.special_notes}</div>
+            </div>
+          )}
+
+          {/* Total */}
+          <div className="total-section">
+            <div className="total-row">
+              <span>Subtotal:</span>
+              <span>R{order.total_amount.toFixed(2)}</span>
+            </div>
+            <div className="total-row grand-total">
+              <span>TOTAL:</span>
+              <span>R{order.total_amount.toFixed(2)}</span>
+            </div>
+          </div>
+
+          {/* Footer */}
+          <div className="footer">
+            <p>Thank you for your order!</p>
+            <p>Enjoy your meal!</p>
+            <p style={{ marginTop: '10px', fontSize: '10px' }}>
+              Order ID: {order.id}
+            </p>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
