@@ -353,6 +353,12 @@ const Order = () => {
         // Don't block order placement if notification fails
       }
       
+      // Show success message with order number
+      toast({
+        title: "Order Placed Successfully! 🎉",
+        description: `Order #${orderData?.order_number || newOrderId?.slice(-8)} has been received. Track it in your orders page.`,
+      });
+
       // Reset form and cart
       clearCart();
       setCustomerInfo({ 
