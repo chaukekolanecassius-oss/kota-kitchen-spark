@@ -15,6 +15,7 @@ const Download = React.lazy(() => import("./pages/Download"));
 const Auth = React.lazy(() => import("./pages/Auth"));
 const Admin = React.lazy(() => import("./pages/Admin"));
 const OrdersManagement = React.lazy(() => import("./pages/OrdersManagement"));
+const ReceiptHistory = React.lazy(() => import("./pages/ReceiptHistory"));
 const Settings = React.lazy(() => import("./pages/Settings"));
 const TermsAndConditions = React.lazy(() => import("./pages/TermsAndConditions"));
 const PrivacyPolicy = React.lazy(() => import("./pages/PrivacyPolicy"));
@@ -56,6 +57,7 @@ const App = () => (
                     <Route path="/auth" element={<Auth />} />
                     <Route path="/admin" element={<Admin />} />
                     <Route path="/orders" element={<OrdersManagement />} />
+                    <Route path="/receipts" element={<ReceiptHistory />} />
                     <Route path="/settings" element={<Settings />} />
                     <Route path="/terms" element={<TermsAndConditions />} />
                     <Route path="/privacy" element={<PrivacyPolicy />} />
