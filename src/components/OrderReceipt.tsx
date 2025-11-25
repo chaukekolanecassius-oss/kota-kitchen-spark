@@ -117,71 +117,99 @@ export const OrderReceipt = ({ order }: OrderReceiptProps) => {
               margin-bottom: 15px;
             }
             .header h1 {
-              font-size: 24px;
-              margin-bottom: 5px;
+              font-size: 28px;
+              font-weight: bold;
+              letter-spacing: 3px;
+              margin-bottom: 10px;
             }
             .header p {
-              font-size: 12px;
+              font-size: 13px;
               margin-top: 5px;
             }
             .section {
               margin-bottom: 15px;
               padding-bottom: 15px;
-              border-bottom: 1px dashed #000;
+              border-bottom: 2px dashed #ccc;
             }
             .section:last-child {
               border-bottom: none;
             }
             .label {
               font-weight: bold;
-              font-size: 12px;
+              font-size: 11px;
               text-transform: uppercase;
+              letter-spacing: 1px;
+              margin-bottom: 5px;
             }
             .value {
-              font-size: 14px;
+              font-size: 13px;
               margin-top: 3px;
+            }
+            .order-number {
+              font-size: 36px;
+              font-weight: bold;
+              margin: 10px 0;
             }
             .items-table {
               width: 100%;
-              margin-top: 10px;
+              margin-top: 15px;
             }
             .items-table th {
               text-align: left;
-              font-size: 11px;
-              padding: 5px 0;
-              border-bottom: 1px solid #000;
+              font-size: 12px;
+              font-weight: bold;
+              padding: 8px 0;
+              border-bottom: 2px solid #000;
+              text-transform: capitalize;
+            }
+            .items-table th:nth-child(2),
+            .items-table th:nth-child(3),
+            .items-table th:nth-child(4) {
+              text-align: right;
             }
             .items-table td {
-              padding: 8px 0;
-              font-size: 12px;
+              padding: 10px 0;
+              font-size: 13px;
             }
-            .items-table tr {
-              border-bottom: 1px dashed #ccc;
+            .items-table td:nth-child(2),
+            .items-table td:nth-child(3),
+            .items-table td:nth-child(4) {
+              text-align: right;
+            }
+            .items-table tbody tr {
+              border-bottom: none;
+            }
+            .separator-line {
+              border-bottom: 2px dashed #ccc;
+              margin: 15px 0;
+            }
+            .separator-thick {
+              border-bottom: 4px solid #000;
+              margin: 15px 0;
             }
             .total-section {
               margin-top: 15px;
-              padding-top: 15px;
-              border-top: 2px solid #000;
             }
             .total-row {
               display: flex;
               justify-content: space-between;
-              margin-bottom: 5px;
-              font-size: 14px;
+              margin-bottom: 8px;
+              font-size: 15px;
+              padding-bottom: 8px;
+              border-bottom: 2px dashed #ccc;
             }
             .total-row.grand-total {
-              font-size: 18px;
+              font-size: 20px;
               font-weight: bold;
-              margin-top: 10px;
-              padding-top: 10px;
-              border-top: 1px dashed #000;
+              margin-top: 5px;
+              padding-bottom: 15px;
+              border-bottom: 2px dashed #000;
             }
             .footer {
               text-align: center;
-              margin-top: 20px;
-              padding-top: 15px;
-              border-top: 2px dashed #000;
-              font-size: 12px;
+              margin-top: 15px;
+              font-size: 13px;
+              line-height: 1.6;
             }
             @media print {
               body {
@@ -242,10 +270,10 @@ export const OrderReceipt = ({ order }: OrderReceiptProps) => {
           {/* Order Info */}
           <div className="section">
             <div className="label">Order Number</div>
-            <div className="value" style={{ fontSize: '20px', fontWeight: 'bold' }}>
+            <div className="order-number">
               #{order.order_number || order.id.slice(-8)}
             </div>
-            <div style={{ marginTop: '10px' }}>
+            <div style={{ marginTop: '15px' }}>
               <div className="label">Date & Time</div>
               <div className="value">
                 {format(new Date(order.created_at), 'dd MMM yyyy, HH:mm')}
@@ -277,18 +305,18 @@ export const OrderReceipt = ({ order }: OrderReceiptProps) => {
               <thead>
                 <tr>
                   <th>Item</th>
-                  <th style={{ textAlign: 'center' }}>Qty</th>
-                  <th style={{ textAlign: 'right' }}>Price</th>
-                  <th style={{ textAlign: 'right' }}>Total</th>
+                  <th>Qty</th>
+                  <th>Price</th>
+                  <th>Total</th>
                 </tr>
               </thead>
               <tbody>
                 {order.order_items.map((item, index) => (
                   <tr key={index}>
                     <td>{item.name}</td>
-                    <td style={{ textAlign: 'center' }}>{item.quantity}</td>
-                    <td style={{ textAlign: 'right' }}>R{item.price.toFixed(2)}</td>
-                    <td style={{ textAlign: 'right' }}>R{(item.price * item.quantity).toFixed(2)}</td>
+                    <td>{item.quantity}</td>
+                    <td>R{item.price.toFixed(2)}</td>
+                    <td>R{(item.price * item.quantity).toFixed(2)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -302,6 +330,9 @@ export const OrderReceipt = ({ order }: OrderReceiptProps) => {
               <div className="value">{order.special_notes}</div>
             </div>
           )}
+
+          {/* Separator before totals */}
+          <div className="separator-thick"></div>
 
           {/* Total */}
           <div className="total-section">
@@ -320,6 +351,9 @@ export const OrderReceipt = ({ order }: OrderReceiptProps) => {
               <span>R{(order.total_amount + (order.delivery_option === 'delivery' ? 8 : 0)).toFixed(2)}</span>
             </div>
           </div>
+
+          {/* Separator before footer */}
+          <div className="separator-line"></div>
 
           {/* Footer */}
           <div className="footer">
