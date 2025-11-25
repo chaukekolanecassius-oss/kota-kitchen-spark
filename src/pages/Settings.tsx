@@ -3,7 +3,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info, User, Trash2, Key, AtSign, MapPin } from "lucide-react";
+import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info, User, Trash2, Key, AtSign, MapPin, Receipt } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
@@ -29,7 +29,8 @@ const Settings = () => {
     user,
     profile,
     signOut,
-    updateNearestShop
+    updateNearestShop,
+    isAdmin
   } = useAuth();
   const navigate = useNavigate();
   const [displayName, setDisplayName] = useState(profile?.full_name || "");
@@ -412,10 +413,27 @@ const Settings = () => {
           </CardContent>
         </Card>
 
-        <Card>
-          
-          
-        </Card>
+        {isAdmin && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Receipt className="h-5 w-5" />
+                Receipt Management
+              </CardTitle>
+              <CardDescription>
+                View, download, and print customer receipts
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link to="/receipts">
+                <Button variant="outline" className="w-full justify-start">
+                  <Receipt className="h-4 w-4 mr-2" />
+                  View Receipt History
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        )}
 
         <Card>
           <CardHeader>

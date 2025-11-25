@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useState } from "react";
-import { Menu, X, User, LogOut, Crown, Package, Settings, Receipt } from "lucide-react";
+import { Menu, X, User, LogOut, Crown, Package, Settings } from "lucide-react";
 import { usePWAInstalled } from "@/hooks/usePWAInstalled";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import CartDrawer from "./CartDrawer";
@@ -68,12 +68,6 @@ const Navbar = () => {
                           <Link to="/orders" className="flex items-center gap-2">
                             <Package className="h-4 w-4" />
                             {isAdmin ? 'Orders Management' : 'My Orders'}
-                          </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem asChild>
-                          <Link to="/receipts" className="flex items-center gap-2">
-                            <Receipt className="h-4 w-4" />
-                            Receipt History
                           </Link>
                         </DropdownMenuItem>
                         {isAdmin && (
@@ -165,12 +159,6 @@ const Navbar = () => {
                       {isAdmin ? 'Orders Management' : 'My Orders'}
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link to="/receipts" className="flex items-center gap-2">
-                      <Receipt className="h-4 w-4" />
-                      Receipt History
-                    </Link>
-                  </DropdownMenuItem>
                   {isAdmin && (
                     <>
                       <DropdownMenuItem asChild>
@@ -232,14 +220,6 @@ const Navbar = () => {
                     >
                       <Package className="h-4 w-4" />
                       {isAdmin ? 'Orders Management' : 'My Orders'}
-                    </Link>
-                    <Link
-                      to="/receipts"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
-                    >
-                      <Receipt className="h-4 w-4" />
-                      Receipt History
                     </Link>
                     {isAdmin && (
                       <Link

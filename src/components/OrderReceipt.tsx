@@ -71,6 +71,7 @@ export const OrderReceipt = ({ order }: OrderReceiptProps) => {
             }
             .header p {
               font-size: 12px;
+              margin-top: 5px;
             }
             .section {
               margin-bottom: 15px;
@@ -171,9 +172,8 @@ export const OrderReceipt = ({ order }: OrderReceiptProps) => {
         <div className="receipt">
           {/* Header */}
           <div className="header">
-            <h1>KOTA KINGS</h1>
+            <h1>KOTA KINGS SA</h1>
             <p>Street Food Excellence</p>
-            <p>Phone: 0123 456 789</p>
           </div>
 
           {/* Order Info */}
@@ -186,12 +186,6 @@ export const OrderReceipt = ({ order }: OrderReceiptProps) => {
               <div className="label">Date & Time</div>
               <div className="value">
                 {format(new Date(order.created_at), 'dd MMM yyyy, HH:mm')}
-              </div>
-            </div>
-            <div style={{ marginTop: '10px' }}>
-              <div className="label">Status</div>
-              <div className="value" style={{ textTransform: 'uppercase' }}>
-                {order.status}
               </div>
             </div>
           </div>
@@ -252,9 +246,15 @@ export const OrderReceipt = ({ order }: OrderReceiptProps) => {
               <span>Subtotal:</span>
               <span>R{order.total_amount.toFixed(2)}</span>
             </div>
+            {order.delivery_option === 'delivery' && (
+              <div className="total-row">
+                <span>Delivery Fee:</span>
+                <span>R8.00</span>
+              </div>
+            )}
             <div className="total-row grand-total">
               <span>TOTAL:</span>
-              <span>R{order.total_amount.toFixed(2)}</span>
+              <span>R{(order.total_amount + (order.delivery_option === 'delivery' ? 8 : 0)).toFixed(2)}</span>
             </div>
           </div>
 
@@ -262,9 +262,6 @@ export const OrderReceipt = ({ order }: OrderReceiptProps) => {
           <div className="footer">
             <p>Thank you for your order!</p>
             <p>Enjoy your meal!</p>
-            <p style={{ marginTop: '10px', fontSize: '10px' }}>
-              Order ID: {order.id}
-            </p>
           </div>
         </div>
       </div>
