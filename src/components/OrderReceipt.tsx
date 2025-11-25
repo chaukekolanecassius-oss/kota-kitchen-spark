@@ -1,7 +1,10 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Printer } from 'lucide-react';
+import { Printer, Download } from 'lucide-react';
 import { format } from 'date-fns';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
+import { toast } from '@/hooks/use-toast';
 
 interface OrderItem {
   id: number;
@@ -31,6 +34,54 @@ interface OrderReceiptProps {
 
 export const OrderReceipt = ({ order }: OrderReceiptProps) => {
   const receiptRef = useRef<HTMLDivElement>(null);
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const handleDownload = async () => {
+    const receiptElement = receiptRef.current;
+    if (!receiptElement) return;
+
+    setIsDownloading(true);
+    try {
+      // Temporarily show the receipt
+      const originalDisplay = receiptElement.style.display;
+      receiptElement.style.display = 'block';
+
+      // Generate canvas from the receipt
+      const canvas = await html2canvas(receiptElement, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        logging: false,
+      });
+
+      // Convert canvas to PDF
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'px',
+        format: [canvas.width, canvas.height],
+      });
+
+      pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+      pdf.save(`receipt-${order.order_number || order.id.slice(-8)}.pdf`);
+
+      // Hide the receipt again
+      receiptElement.style.display = originalDisplay;
+
+      toast({
+        title: "Success",
+        description: "Receipt downloaded successfully",
+      });
+    } catch (error) {
+      console.error('Error downloading receipt:', error);
+      toast({
+        title: "Error",
+        description: "Failed to download receipt",
+        variant: "destructive",
+      });
+    } finally {
+      setIsDownloading(false);
+    }
+  };
 
   const handlePrint = () => {
     const printContent = receiptRef.current;
@@ -158,15 +209,27 @@ export const OrderReceipt = ({ order }: OrderReceiptProps) => {
 
   return (
     <>
-      <Button
-        onClick={handlePrint}
-        variant="outline"
-        size="sm"
-        className="gap-2"
-      >
-        <Printer className="h-4 w-4" />
-        Print Receipt
-      </Button>
+      <div className="flex gap-2">
+        <Button
+          onClick={handlePrint}
+          variant="outline"
+          size="sm"
+          className="gap-2"
+        >
+          <Printer className="h-4 w-4" />
+          Print
+        </Button>
+        <Button
+          onClick={handleDownload}
+          variant="outline"
+          size="sm"
+          className="gap-2"
+          disabled={isDownloading}
+        >
+          <Download className="h-4 w-4" />
+          {isDownloading ? 'Downloading...' : 'Download'}
+        </Button>
+      </div>
 
       <div ref={receiptRef} className="hidden">
         <div className="receipt">
