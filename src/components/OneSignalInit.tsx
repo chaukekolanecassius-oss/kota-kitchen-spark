@@ -2,11 +2,13 @@ import { useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/cloudClient';
 import { useToast } from '@/hooks/use-toast';
+import { Capacitor } from '@capacitor/core';
 
 declare global {
   interface Window {
     OneSignalDeferred?: Array<(OneSignal: any) => void>;
     OneSignal?: any;
+    plugins?: any;
   }
 }
 
@@ -24,6 +26,71 @@ export const OneSignalInit = () => {
 
     console.log('[OneSignal] Starting initialization for user:', user.id);
 
+    const isNative = Capacitor.isNativePlatform();
+    console.log('[OneSignal] Platform:', isNative ? 'Native' : 'Web');
+
+    if (isNative) {
+      // Native Capacitor initialization
+      initNativeOneSignal();
+    } else {
+      // Web initialization
+      initWebOneSignal();
+    }
+
+    return () => {
+      console.log('[OneSignal] Component unmounting');
+    };
+  }, [user, toast]);
+
+  const initNativeOneSignal = async () => {
+    try {
+      // Wait for OneSignal Cordova plugin to be ready
+      if (!window.plugins?.OneSignal) {
+        console.error('[OneSignal] Native plugin not found');
+        return;
+      }
+
+      const OneSignal = window.plugins.OneSignal;
+      
+      console.log('[OneSignal] Initializing native OneSignal...');
+      
+      // Initialize with app ID
+      OneSignal.setAppId(ONESIGNAL_APP_ID);
+      
+      // Set external user ID
+      OneSignal.setExternalUserId(user.id);
+      
+      // Prompt for push permission
+      OneSignal.promptForPushNotificationsWithUserResponse((accepted: boolean) => {
+        console.log('[OneSignal] Push permission:', accepted);
+      });
+      
+      // Get player ID
+      OneSignal.getDeviceState((deviceState: any) => {
+        console.log('[OneSignal] Device state:', deviceState);
+        if (deviceState.userId) {
+          savePlayerIdToDatabase(deviceState.userId);
+          toast({
+            title: "Push Notifications Enabled",
+            description: "You'll receive order updates",
+          });
+        }
+      });
+
+      // Listen for player ID changes
+      OneSignal.addSubscriptionObserver((state: any) => {
+        console.log('[OneSignal] Subscription changed:', state);
+        if (state.to?.userId) {
+          savePlayerIdToDatabase(state.to.userId);
+        }
+      });
+
+    } catch (error) {
+      console.error('[OneSignal] Native initialization error:', error);
+    }
+  };
+
+  const initWebOneSignal = () => {
     // Check if script already exists
     const existingScript = document.querySelector('script[src*="OneSignalSDK"]');
     if (existingScript) {
@@ -90,21 +157,11 @@ export const OneSignalInit = () => {
         console.log('[OneSignal] Player ID retrieved:', playerId);
         
         if (playerId) {
-          // Save to database
-          const { error } = await supabase
-            .from('profiles')
-            .update({ onesignal_player_id: playerId })
-            .eq('user_id', user.id);
-
-          if (error) {
-            console.error('[OneSignal] Error saving player ID to database:', error);
-          } else {
-            console.log('[OneSignal] Player ID saved successfully to database');
-            toast({
-              title: "Push Notifications Enabled",
-              description: "You'll receive order updates via OneSignal",
-            });
-          }
+          savePlayerIdToDatabase(playerId);
+          toast({
+            title: "Push Notifications Enabled",
+            description: "You'll receive order updates via OneSignal",
+          });
         } else {
           console.warn('[OneSignal] No player ID available - user may have denied permission');
         }
@@ -113,16 +170,7 @@ export const OneSignalInit = () => {
         OneSignal.User.PushSubscription.addEventListener('change', async (event: any) => {
           console.log('[OneSignal] Subscription changed:', event);
           if (event.current.id) {
-            const { error } = await supabase
-              .from('profiles')
-              .update({ onesignal_player_id: event.current.id })
-              .eq('user_id', user.id);
-            
-            if (error) {
-              console.error('[OneSignal] Error updating player ID:', error);
-            } else {
-              console.log('[OneSignal] Updated player ID:', event.current.id);
-            }
+            savePlayerIdToDatabase(event.current.id);
           }
         });
 
@@ -130,11 +178,24 @@ export const OneSignalInit = () => {
         console.error('[OneSignal] Initialization error:', error);
       }
     });
+  };
 
-    return () => {
-      console.log('[OneSignal] Component unmounting');
-    };
-  }, [user, toast]);
+  const savePlayerIdToDatabase = async (playerId: string) => {
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ onesignal_player_id: playerId })
+        .eq('user_id', user.id);
+
+      if (error) {
+        console.error('[OneSignal] Error saving player ID to database:', error);
+      } else {
+        console.log('[OneSignal] Player ID saved successfully to database');
+      }
+    } catch (error) {
+      console.error('[OneSignal] Error saving player ID:', error);
+    }
+  };
 
   return null;
 };
