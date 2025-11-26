@@ -42,30 +42,38 @@ export const OrderReceipt = ({ order }: OrderReceiptProps) => {
 
     setIsDownloading(true);
     try {
-      // Temporarily show the receipt
+      // Temporarily show the receipt with proper positioning
       const originalDisplay = receiptElement.style.display;
+      const originalPosition = receiptElement.style.position;
       receiptElement.style.display = 'block';
+      receiptElement.style.position = 'absolute';
+      receiptElement.style.left = '-9999px';
 
       // Generate canvas from the receipt
       const canvas = await html2canvas(receiptElement, {
-        scale: 2,
+        scale: 3,
         backgroundColor: '#ffffff',
         logging: false,
+        useCORS: true,
       });
 
-      // Convert canvas to PDF
+      // Convert canvas to PDF with proper sizing
       const imgData = canvas.toDataURL('image/png');
+      const pdfWidth = 80; // 80mm thermal printer width
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      
       const pdf = new jsPDF({
         orientation: 'portrait',
-        unit: 'px',
-        format: [canvas.width, canvas.height],
+        unit: 'mm',
+        format: [pdfWidth, pdfHeight],
       });
 
-      pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
       pdf.save(`receipt-${order.order_number || order.id.slice(-8)}.pdf`);
 
-      // Hide the receipt again
+      // Restore original styles
       receiptElement.style.display = originalDisplay;
+      receiptElement.style.position = originalPosition;
 
       toast({
         title: "Success",
@@ -259,38 +267,91 @@ export const OrderReceipt = ({ order }: OrderReceiptProps) => {
         </Button>
       </div>
 
-      <div ref={receiptRef} className="hidden">
-        <div className="receipt">
+      <div ref={receiptRef} style={{ display: 'none' }}>
+        <div style={{
+          fontFamily: "'Courier New', monospace",
+          padding: '20px',
+          maxWidth: '400px',
+          margin: '0 auto',
+          border: '2px solid #000',
+          backgroundColor: '#ffffff',
+        }}>
           {/* Header */}
-          <div className="header">
-            <h1>KOTA KINGS SA</h1>
-            <p>Street Food Excellence</p>
+          <div style={{
+            textAlign: 'center',
+            borderBottom: '2px dashed #000',
+            paddingBottom: '15px',
+            marginBottom: '15px',
+          }}>
+            <h1 style={{
+              fontSize: '28px',
+              fontWeight: 'bold',
+              letterSpacing: '3px',
+              marginBottom: '10px',
+            }}>KOTA KINGS SA</h1>
+            <p style={{ fontSize: '13px', marginTop: '5px' }}>Street Food Excellence</p>
           </div>
 
           {/* Order Info */}
-          <div className="section">
-            <div className="label">Order Number</div>
-            <div className="order-number">
+          <div style={{
+            marginBottom: '15px',
+            paddingBottom: '15px',
+            borderBottom: '2px dashed #ccc',
+          }}>
+            <div style={{
+              fontWeight: 'bold',
+              fontSize: '11px',
+              textTransform: 'uppercase',
+              letterSpacing: '1px',
+              marginBottom: '5px',
+            }}>Order Number</div>
+            <div style={{
+              fontSize: '36px',
+              fontWeight: 'bold',
+              margin: '10px 0',
+            }}>
               #{order.order_number || order.id.slice(-8)}
             </div>
             <div style={{ marginTop: '15px' }}>
-              <div className="label">Date & Time</div>
-              <div className="value">
+              <div style={{
+                fontWeight: 'bold',
+                fontSize: '11px',
+                textTransform: 'uppercase',
+                letterSpacing: '1px',
+                marginBottom: '5px',
+              }}>Date & Time</div>
+              <div style={{ fontSize: '13px', marginTop: '3px' }}>
                 {format(new Date(order.created_at), 'dd MMM yyyy, HH:mm')}
               </div>
             </div>
           </div>
 
           {/* Customer Info */}
-          <div className="section">
-            <div className="label">Customer Details</div>
-            <div className="value">{order.customer_name}</div>
-            <div className="value">{order.customer_phone}</div>
+          <div style={{
+            marginBottom: '15px',
+            paddingBottom: '15px',
+            borderBottom: '2px dashed #ccc',
+          }}>
+            <div style={{
+              fontWeight: 'bold',
+              fontSize: '11px',
+              textTransform: 'uppercase',
+              letterSpacing: '1px',
+              marginBottom: '5px',
+            }}>Customer Details</div>
+            <div style={{ fontSize: '13px', marginTop: '3px' }}>{order.customer_name}</div>
+            <div style={{ fontSize: '13px', marginTop: '3px' }}>{order.customer_phone}</div>
             <div style={{ marginTop: '10px' }}>
-              <div className="label">
+              <div style={{
+                fontWeight: 'bold',
+                fontSize: '11px',
+                textTransform: 'uppercase',
+                letterSpacing: '1px',
+                marginBottom: '5px',
+              }}>
                 {order.delivery_option === 'delivery' ? 'Delivery Address' : 'Order Type'}
               </div>
-              <div className="value">
+              <div style={{ fontSize: '13px', marginTop: '3px' }}>
                 {order.delivery_option === 'delivery' 
                   ? order.delivery_address || 'N/A'
                   : 'PICKUP'}
@@ -299,24 +360,62 @@ export const OrderReceipt = ({ order }: OrderReceiptProps) => {
           </div>
 
           {/* Order Items */}
-          <div className="section">
-            <div className="label">Order Items</div>
-            <table className="items-table">
+          <div style={{
+            marginBottom: '15px',
+            paddingBottom: '15px',
+            borderBottom: '2px dashed #ccc',
+          }}>
+            <div style={{
+              fontWeight: 'bold',
+              fontSize: '11px',
+              textTransform: 'uppercase',
+              letterSpacing: '1px',
+              marginBottom: '5px',
+            }}>Order Items</div>
+            <table style={{ width: '100%', marginTop: '15px' }}>
               <thead>
                 <tr>
-                  <th>Item</th>
-                  <th>Qty</th>
-                  <th>Price</th>
-                  <th>Total</th>
+                  <th style={{
+                    textAlign: 'left',
+                    fontSize: '12px',
+                    fontWeight: 'bold',
+                    padding: '8px 0',
+                    borderBottom: '2px solid #000',
+                    textTransform: 'capitalize',
+                  }}>Item</th>
+                  <th style={{
+                    textAlign: 'right',
+                    fontSize: '12px',
+                    fontWeight: 'bold',
+                    padding: '8px 0',
+                    borderBottom: '2px solid #000',
+                    textTransform: 'capitalize',
+                  }}>Qty</th>
+                  <th style={{
+                    textAlign: 'right',
+                    fontSize: '12px',
+                    fontWeight: 'bold',
+                    padding: '8px 0',
+                    borderBottom: '2px solid #000',
+                    textTransform: 'capitalize',
+                  }}>Price</th>
+                  <th style={{
+                    textAlign: 'right',
+                    fontSize: '12px',
+                    fontWeight: 'bold',
+                    padding: '8px 0',
+                    borderBottom: '2px solid #000',
+                    textTransform: 'capitalize',
+                  }}>Total</th>
                 </tr>
               </thead>
               <tbody>
                 {order.order_items.map((item, index) => (
                   <tr key={index}>
-                    <td>{item.name}</td>
-                    <td>{item.quantity}</td>
-                    <td>R{item.price.toFixed(2)}</td>
-                    <td>R{(item.price * item.quantity).toFixed(2)}</td>
+                    <td style={{ padding: '10px 0', fontSize: '13px' }}>{item.name}</td>
+                    <td style={{ padding: '10px 0', fontSize: '13px', textAlign: 'right' }}>{item.quantity}</td>
+                    <td style={{ padding: '10px 0', fontSize: '13px', textAlign: 'right' }}>R{item.price.toFixed(2)}</td>
+                    <td style={{ padding: '10px 0', fontSize: '13px', textAlign: 'right' }}>R{(item.price * item.quantity).toFixed(2)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -325,38 +424,76 @@ export const OrderReceipt = ({ order }: OrderReceiptProps) => {
 
           {/* Special Notes */}
           {order.special_notes && (
-            <div className="section">
-              <div className="label">Special Notes</div>
-              <div className="value">{order.special_notes}</div>
+            <div style={{
+              marginBottom: '15px',
+              paddingBottom: '15px',
+              borderBottom: '2px dashed #ccc',
+            }}>
+              <div style={{
+                fontWeight: 'bold',
+                fontSize: '11px',
+                textTransform: 'uppercase',
+                letterSpacing: '1px',
+                marginBottom: '5px',
+              }}>Special Notes</div>
+              <div style={{ fontSize: '13px', marginTop: '3px' }}>{order.special_notes}</div>
             </div>
           )}
 
           {/* Separator before totals */}
-          <div className="separator-thick"></div>
+          <div style={{ borderBottom: '4px solid #000', margin: '15px 0' }}></div>
 
           {/* Total */}
-          <div className="total-section">
-            <div className="total-row">
+          <div style={{ marginTop: '15px' }}>
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              marginBottom: '8px',
+              fontSize: '15px',
+              paddingBottom: '8px',
+              borderBottom: '2px dashed #ccc',
+            }}>
               <span>Subtotal:</span>
               <span>R{order.total_amount.toFixed(2)}</span>
             </div>
             {order.delivery_option === 'delivery' && (
-              <div className="total-row">
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                marginBottom: '8px',
+                fontSize: '15px',
+                paddingBottom: '8px',
+                borderBottom: '2px dashed #ccc',
+              }}>
                 <span>Delivery Fee:</span>
                 <span>R8.00</span>
               </div>
             )}
-            <div className="total-row grand-total">
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              marginBottom: '8px',
+              fontSize: '20px',
+              fontWeight: 'bold',
+              marginTop: '5px',
+              paddingBottom: '15px',
+              borderBottom: '2px dashed #000',
+            }}>
               <span>TOTAL:</span>
               <span>R{(order.total_amount + (order.delivery_option === 'delivery' ? 8 : 0)).toFixed(2)}</span>
             </div>
           </div>
 
           {/* Separator before footer */}
-          <div className="separator-line"></div>
+          <div style={{ borderBottom: '2px dashed #ccc', margin: '15px 0' }}></div>
 
           {/* Footer */}
-          <div className="footer">
+          <div style={{
+            textAlign: 'center',
+            marginTop: '15px',
+            fontSize: '13px',
+            lineHeight: '1.6',
+          }}>
             <p>Thank you for your order!</p>
             <p>Enjoy your meal!</p>
           </div>
