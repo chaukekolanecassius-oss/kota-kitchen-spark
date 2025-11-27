@@ -30,9 +30,10 @@ interface Order {
 
 interface OrderReceiptProps {
   order: Order;
+  isAdmin?: boolean;
 }
 
-export const OrderReceipt = ({ order }: OrderReceiptProps) => {
+export const OrderReceipt = ({ order, isAdmin = false }: OrderReceiptProps) => {
   const receiptRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);
 
@@ -245,27 +246,29 @@ export const OrderReceipt = ({ order }: OrderReceiptProps) => {
 
   return (
     <>
-      <div className="flex gap-2">
-        <Button
-          onClick={handlePrint}
-          variant="outline"
-          size="sm"
-          className="gap-2"
-        >
-          <Printer className="h-4 w-4" />
-          Print
-        </Button>
-        <Button
-          onClick={handleDownload}
-          variant="outline"
-          size="sm"
-          className="gap-2"
-          disabled={isDownloading}
-        >
-          <Download className="h-4 w-4" />
-          {isDownloading ? 'Downloading...' : 'Download'}
-        </Button>
-      </div>
+      {isAdmin && (
+        <div className="flex gap-2">
+          <Button
+            onClick={handlePrint}
+            variant="outline"
+            size="sm"
+            className="gap-2"
+          >
+            <Printer className="h-4 w-4" />
+            Print
+          </Button>
+          <Button
+            onClick={handleDownload}
+            variant="outline"
+            size="sm"
+            className="gap-2"
+            disabled={isDownloading}
+          >
+            <Download className="h-4 w-4" />
+            {isDownloading ? 'Downloading...' : 'Download'}
+          </Button>
+        </div>
+      )}
 
       <div ref={receiptRef} style={{ display: 'none' }}>
         <div style={{

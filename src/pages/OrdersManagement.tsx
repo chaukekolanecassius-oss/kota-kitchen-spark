@@ -651,7 +651,7 @@ const OrdersManagement = () => {
                               Last updated: {new Date(order.updated_at).toLocaleString()}
                             </p>
                             <div className="flex gap-2">
-                              <OrderReceipt order={order} />
+                              <OrderReceipt order={order} isAdmin={isAdmin} />
                               <Button
                                variant="destructive"
                                size="sm"
@@ -680,9 +680,9 @@ const OrdersManagement = () => {
                            </p>
                          </div>
                          
-                         <div className="flex justify-center">
-                           <OrderReceipt order={order} />
-                         </div>
+                          <div className="flex justify-center">
+                            <OrderReceipt order={order} isAdmin={isAdmin} />
+                          </div>
 
                          {order.status === 'pending' && (
                            <div className="flex flex-col items-center gap-3">
