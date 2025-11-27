@@ -45,7 +45,7 @@ const statusConfig = {
 };
 
 const ReceiptHistory = () => {
-  const { user, loading: authLoading } = useAuth();
+  const { user, isAdmin, loading: authLoading } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -194,7 +194,7 @@ const ReceiptHistory = () => {
                       <div className="text-lg font-bold text-primary">
                         R{order.total_amount.toFixed(2)}
                       </div>
-                      <OrderReceipt order={order} />
+                      <OrderReceipt order={order} isAdmin={isAdmin} />
                     </div>
                   </div>
                 </CardHeader>
