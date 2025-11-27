@@ -186,24 +186,40 @@ serve(async (req) => {
 
     console.log('Order created successfully:', orderData.id);
 
-    // Notify admins of new order (fire and forget)
-    try {
-      const notifyResponse = await supabase.functions.invoke('notify-admins-new-order', {
+    // Send notifications (fire and forget - don't block order completion)
+    Promise.allSettled([
+      // Notify customer
+      supabase.functions.invoke('send-push-notification', {
+        body: {
+          userId: user.id,
+          title: 'Order Placed Successfully! 🎉',
+          body: `Your order of R${calculatedTotal.toFixed(2)} has been received. We'll notify you when it's ready!`,
+          url: '/orders'
+        }
+      }).then(response => {
+        if (response.error) {
+          console.error('Error notifying customer:', response.error);
+        } else {
+          console.log('Customer notification sent successfully');
+        }
+      }),
+      
+      // Notify admins
+      supabase.functions.invoke('notify-admins-new-order', {
         body: {
           customerName: orderRequest.customer_name,
           orderTotal: calculatedTotal
         }
-      });
-      
-      if (notifyResponse.error) {
-        console.error('Error notifying admins:', notifyResponse.error);
-      } else {
-        console.log('Admin notification sent successfully');
-      }
-    } catch (notifyError) {
-      // Log but don't fail the order if notification fails
-      console.error('Failed to send admin notification:', notifyError);
-    }
+      }).then(response => {
+        if (response.error) {
+          console.error('Error notifying admins:', response.error);
+        } else {
+          console.log('Admin notification sent successfully');
+        }
+      })
+    ]).catch(error => {
+      console.error('Failed to send notifications:', error);
+    });
 
     return new Response(
       JSON.stringify({ 
