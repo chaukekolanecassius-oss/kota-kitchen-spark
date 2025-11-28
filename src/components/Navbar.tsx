@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useState } from "react";
-import { Menu, X, User, LogOut, Crown, Package, Settings } from "lucide-react";
+import { Menu, X, User, LogOut, Crown, Package, Settings, Store } from "lucide-react";
 import { usePWAInstalled } from "@/hooks/usePWAInstalled";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import CartDrawer from "./CartDrawer";
@@ -9,12 +9,18 @@ import { useAuth } from "@/hooks/useAuth";
 import AnimatedHamburger from "./AnimatedHamburger";
 import { Capacitor } from "@capacitor/core";
 
+// ONLY this email can access vendor management
+const SUPER_ADMIN_EMAIL = 'chaukekolanecassius@gmail.com';
+
 const Navbar = () => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, profile, signOut, isAdmin, loading } = useAuth();
   const isInstalled = usePWAInstalled();
   const isNativeApp = Capacitor.isNativePlatform();
+  
+  // Check if user is the super admin for vendor management
+  const isSuperAdmin = user?.email === SUPER_ADMIN_EMAIL;
 
   const navigation = [
     { name: "Home", href: "/" },
@@ -72,7 +78,7 @@ const Navbar = () => {
                         </DropdownMenuItem>
                         {isAdmin && (
                           <>
-                            <DropdownMenuItem asChild>
+                      <DropdownMenuItem asChild>
                               <Link to="/admin" className="flex items-center gap-2">
                                 <Crown className="h-4 w-4" />
                                 Admin Panel
@@ -88,6 +94,14 @@ const Navbar = () => {
                             </DropdownMenuItem>
                              <DropdownMenuSeparator />
                           </>
+                        )}
+                        {isSuperAdmin && (
+                          <DropdownMenuItem asChild>
+                            <Link to="/vendors" className="flex items-center gap-2">
+                              <Store className="h-4 w-4" />
+                              Vendor Management
+                            </Link>
+                          </DropdownMenuItem>
                         )}
                         <DropdownMenuItem asChild>
                           <Link to="/settings" className="flex items-center gap-2">
@@ -178,6 +192,14 @@ const Navbar = () => {
                       <DropdownMenuSeparator />
                     </>
                   )}
+                  {isSuperAdmin && (
+                    <DropdownMenuItem asChild>
+                      <Link to="/vendors" className="flex items-center gap-2">
+                        <Store className="h-4 w-4" />
+                        Vendor Management
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem asChild>
                     <Link to="/settings" className="flex items-center gap-2">
                       <Settings className="h-4 w-4" />
@@ -231,7 +253,7 @@ const Navbar = () => {
                     </Link>
                     {isAdmin && (
                       <>
-                        <Link
+                      <Link
                           to="/admin"
                           onClick={() => setMobileMenuOpen(false)}
                           className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
@@ -250,6 +272,16 @@ const Navbar = () => {
                           Send Notifications
                         </Link>
                       </>
+                    )}
+                    {isSuperAdmin && (
+                      <Link
+                        to="/vendors"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
+                      >
+                        <Store className="h-4 w-4" />
+                        Vendor Management
+                      </Link>
                     )}
                     <button
                       onClick={() => {
