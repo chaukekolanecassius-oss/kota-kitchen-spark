@@ -331,52 +331,67 @@ export type Database = {
       }
       vendors: {
         Row: {
+          address: string | null
           banner_url: string | null
           business_name: string
           commission_rate: number | null
           created_at: string
+          delivery_available: boolean | null
           description: string | null
           email: string | null
           id: string
           location: string | null
           logo_url: string | null
+          opening_hours_text: string | null
           operating_hours: Json | null
           owner_id: string | null
+          owner_name: string | null
           phone: string | null
+          place: string | null
           slug: string
           status: string
           updated_at: string
         }
         Insert: {
+          address?: string | null
           banner_url?: string | null
           business_name: string
           commission_rate?: number | null
           created_at?: string
+          delivery_available?: boolean | null
           description?: string | null
           email?: string | null
           id?: string
           location?: string | null
           logo_url?: string | null
+          opening_hours_text?: string | null
           operating_hours?: Json | null
           owner_id?: string | null
+          owner_name?: string | null
           phone?: string | null
+          place?: string | null
           slug: string
           status?: string
           updated_at?: string
         }
         Update: {
+          address?: string | null
           banner_url?: string | null
           business_name?: string
           commission_rate?: number | null
           created_at?: string
+          delivery_available?: boolean | null
           description?: string | null
           email?: string | null
           id?: string
           location?: string | null
           logo_url?: string | null
+          opening_hours_text?: string | null
           operating_hours?: Json | null
           owner_id?: string | null
+          owner_name?: string | null
           phone?: string | null
+          place?: string | null
           slug?: string
           status?: string
           updated_at?: string
