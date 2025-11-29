@@ -1,0 +1,264 @@
+import { useState, useEffect } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/cloudClient';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Loader2, Phone, MapPin, Clock, ChevronLeft, UtensilsCrossed } from 'lucide-react';
+
+interface Vendor {
+  id: string;
+  business_name: string;
+  place: string | null;
+  address: string | null;
+  phone: string | null;
+  description: string | null;
+  opening_hours_text: string | null;
+  logo_url: string | null;
+  banner_url: string | null;
+}
+
+interface MenuItem {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  image_url: string | null;
+  category: string;
+  is_available: boolean;
+}
+
+const VendorMenu = () => {
+  const { slug } = useParams<{ slug: string }>();
+  const [vendor, setVendor] = useState<Vendor | null>(null);
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [menuImages, setMenuImages] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeCategory, setActiveCategory] = useState<string>('all');
+
+  useEffect(() => {
+    if (slug) {
+      fetchVendorData();
+    }
+  }, [slug]);
+
+  const fetchVendorData = async () => {
+    try {
+      // Fetch vendor info
+      const { data: vendorData, error: vendorError } = await supabase
+        .from('vendors')
+        .select('id, business_name, place, address, phone, description, opening_hours_text, logo_url, banner_url')
+        .eq('slug', slug)
+        .eq('status', 'approved')
+        .single();
+
+      if (vendorError || !vendorData) {
+        console.error('Vendor not found');
+        setLoading(false);
+        return;
+      }
+
+      setVendor(vendorData);
+
+      // Fetch menu items
+      const { data: items, error: itemsError } = await supabase
+        .from('menu_items')
+        .select('*')
+        .eq('vendor_id', vendorData.id)
+        .eq('is_available', true)
+        .order('category', { ascending: true });
+
+      if (!itemsError && items) {
+        setMenuItems(items);
+      }
+
+      // Fetch menu images from storage
+      const { data: files } = await supabase.storage
+        .from('vendor-images')
+        .list(`${vendorData.id}/menu`, { limit: 20 });
+
+      if (files && files.length > 0) {
+        const imageUrls = files
+          .filter(file => file.name !== '.emptyFolderPlaceholder')
+          .map(file => {
+            const { data } = supabase.storage
+              .from('vendor-images')
+              .getPublicUrl(`${vendorData.id}/menu/${file.name}`);
+            return data.publicUrl;
+          });
+        setMenuImages(imageUrls);
+      }
+    } catch (error) {
+      console.error('Error fetching vendor data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const categories = ['all', ...new Set(menuItems.map(item => item.category))];
+  const filteredItems = activeCategory === 'all' 
+    ? menuItems 
+    : menuItems.filter(item => item.category === activeCategory);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!vendor) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center p-4">
+        <UtensilsCrossed className="h-16 w-16 text-muted-foreground mb-4" />
+        <h1 className="text-2xl font-bold mb-2">Store Not Found</h1>
+        <p className="text-muted-foreground mb-4">This store doesn't exist or isn't available.</p>
+        <Link to="/">
+          <Button>Go Home</Button>
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Banner */}
+      <div 
+        className="h-48 md:h-64 bg-gradient-to-r from-primary/20 to-primary/40 relative"
+        style={vendor.banner_url ? { backgroundImage: `url(${vendor.banner_url})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}}
+      >
+        <div className="absolute inset-0 bg-black/30" />
+        <div className="container mx-auto px-4 h-full flex items-end pb-6 relative z-10">
+          <div className="flex items-end gap-4">
+            {vendor.logo_url && (
+              <img 
+                src={vendor.logo_url} 
+                alt={vendor.business_name} 
+                className="w-20 h-20 rounded-lg border-4 border-background object-cover"
+              />
+            )}
+            <div className="text-white">
+              <h1 className="text-2xl md:text-3xl font-bold">{vendor.business_name}</h1>
+              <p className="text-white/80">{vendor.place}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 py-6">
+        <Link to="/" className="inline-flex items-center text-muted-foreground hover:text-foreground mb-6">
+          <ChevronLeft className="h-4 w-4 mr-1" />
+          Back to Home
+        </Link>
+
+        {/* Store Info */}
+        <div className="grid md:grid-cols-3 gap-4 mb-8">
+          {vendor.address && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <MapPin className="h-4 w-4 flex-shrink-0" />
+              <span>{vendor.address}</span>
+            </div>
+          )}
+          {vendor.phone && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Phone className="h-4 w-4 flex-shrink-0" />
+              <a href={`tel:${vendor.phone}`} className="hover:text-primary">{vendor.phone}</a>
+            </div>
+          )}
+          {vendor.opening_hours_text && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Clock className="h-4 w-4 flex-shrink-0" />
+              <span>{vendor.opening_hours_text}</span>
+            </div>
+          )}
+        </div>
+
+        {vendor.description && (
+          <p className="text-muted-foreground mb-8">{vendor.description}</p>
+        )}
+
+        {/* Menu Images Gallery */}
+        {menuImages.length > 0 && (
+          <div className="mb-10">
+            <h2 className="text-xl font-semibold mb-4">Menu Photos</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {menuImages.map((url, index) => (
+                <img 
+                  key={index}
+                  src={url} 
+                  alt={`Menu ${index + 1}`}
+                  className="w-full h-48 object-cover rounded-lg border cursor-pointer hover:opacity-90 transition-opacity"
+                  onClick={() => window.open(url, '_blank')}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Menu Items */}
+        {menuItems.length > 0 && (
+          <div>
+            <h2 className="text-xl font-semibold mb-4">Menu Items</h2>
+            
+            {/* Category Filter */}
+            <div className="flex flex-wrap gap-2 mb-6">
+              {categories.map(category => (
+                <Badge
+                  key={category}
+                  variant={activeCategory === category ? 'default' : 'outline'}
+                  className="cursor-pointer capitalize"
+                  onClick={() => setActiveCategory(category)}
+                >
+                  {category}
+                </Badge>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredItems.map(item => (
+                <Card key={item.id} className="overflow-hidden">
+                  {item.image_url && (
+                    <img 
+                      src={item.image_url} 
+                      alt={item.name}
+                      className="w-full h-40 object-cover"
+                    />
+                  )}
+                  <CardContent className="p-4">
+                    <div className="flex justify-between items-start mb-2">
+                      <h3 className="font-semibold">{item.name}</h3>
+                      <span className="font-bold text-primary">R{item.price.toFixed(2)}</span>
+                    </div>
+                    {item.description && (
+                      <p className="text-sm text-muted-foreground">{item.description}</p>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {menuImages.length === 0 && menuItems.length === 0 && (
+          <div className="text-center py-12">
+            <UtensilsCrossed className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+            <h3 className="text-lg font-medium mb-2">Menu Coming Soon</h3>
+            <p className="text-muted-foreground">This store's menu is being prepared.</p>
+          </div>
+        )}
+
+        {/* Contact Link */}
+        <div className="mt-10 text-center">
+          <Link to={`/vendor/${slug}/contact`}>
+            <Button variant="outline" size="lg">
+              Contact This Store
+            </Button>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default VendorMenu;

@@ -22,6 +22,8 @@ const TermsAndConditions = React.lazy(() => import("./pages/TermsAndConditions")
 const PrivacyPolicy = React.lazy(() => import("./pages/PrivacyPolicy"));
 const About = React.lazy(() => import("./pages/About"));
 const VendorManagement = React.lazy(() => import("./pages/VendorManagement"));
+const VendorMenu = React.lazy(() => import("./pages/VendorMenu"));
+const VendorContact = React.lazy(() => import("./pages/VendorContact"));
 const NotFound = React.lazy(() => import("./pages/NotFound"));
 
 import { CartProvider } from "./context/CartContext";
@@ -66,6 +68,8 @@ const App = () => (
                     <Route path="/privacy" element={<PrivacyPolicy />} />
                     <Route path="/about" element={<About />} />
                     <Route path="/vendors" element={<VendorManagement />} />
+                    <Route path="/vendor/:slug/menu" element={<VendorMenu />} />
+                    <Route path="/vendor/:slug/contact" element={<VendorContact />} />
                     {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                     <Route path="*" element={<NotFound />} />
                   </Routes>

@@ -14,6 +14,47 @@ export type Database = {
   }
   public: {
     Tables: {
+      contact_messages: {
+        Row: {
+          created_at: string
+          customer_email: string
+          customer_name: string
+          customer_phone: string | null
+          id: string
+          is_read: boolean | null
+          message: string
+          vendor_id: string
+        }
+        Insert: {
+          created_at?: string
+          customer_email: string
+          customer_name: string
+          customer_phone?: string | null
+          id?: string
+          is_read?: boolean | null
+          message: string
+          vendor_id: string
+        }
+        Update: {
+          created_at?: string
+          customer_email?: string
+          customer_name?: string
+          customer_phone?: string | null
+          id?: string
+          is_read?: boolean | null
+          message?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_messages_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       delivery_groups: {
         Row: {
           closed_at: string | null
