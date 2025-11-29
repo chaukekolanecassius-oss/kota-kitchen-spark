@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/cloudClient';
 import { Button } from '@/components/ui/button';
@@ -10,8 +10,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { toast } from '@/hooks/use-toast';
-import { Store, Plus, Check, X, Loader2, MapPin, Phone, Clock, Building } from 'lucide-react';
+import { Store, Plus, Check, X, Loader2, MapPin, Phone, Clock, Image, Upload, Trash2, UtensilsCrossed, Eye, ExternalLink } from 'lucide-react';
 
 // ONLY this email can access vendor management
 const SUPER_ADMIN_EMAIL = 'chaukekolanecassius@gmail.com';
@@ -19,6 +20,7 @@ const SUPER_ADMIN_EMAIL = 'chaukekolanecassius@gmail.com';
 interface Vendor {
   id: string;
   business_name: string;
+  slug: string;
   place: string | null;
   address: string | null;
   owner_name: string | null;
@@ -28,6 +30,19 @@ interface Vendor {
   delivery_available: boolean | null;
   status: string;
   created_at: string;
+  logo_url: string | null;
+  banner_url: string | null;
+}
+
+interface MenuItem {
+  id: string;
+  vendor_id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  image_url: string | null;
+  category: string;
+  is_available: boolean;
 }
 
 const VendorManagement = () => {
@@ -37,6 +52,15 @@ const VendorManagement = () => {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [selectedVendor, setSelectedVendor] = useState<Vendor | null>(null);
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [menuImages, setMenuImages] = useState<string[]>([]);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [menuDialogOpen, setMenuDialogOpen] = useState(false);
+  const [addItemDialogOpen, setAddItemDialogOpen] = useState(false);
+  const menuImageInputRef = useRef<HTMLInputElement>(null);
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const bannerInputRef = useRef<HTMLInputElement>(null);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -48,6 +72,15 @@ const VendorManagement = () => {
     description: '',
     opening_hours: '',
     delivery_available: false,
+  });
+
+  // Menu item form
+  const [menuItemForm, setMenuItemForm] = useState({
+    name: '',
+    description: '',
+    price: '',
+    category: '',
+    is_available: true,
   });
 
   const isSuperAdmin = user?.email === SUPER_ADMIN_EMAIL;
@@ -77,7 +110,7 @@ const VendorManagement = () => {
     try {
       const { data, error } = await supabase
         .from('vendors')
-        .select('id, business_name, place, address, owner_name, phone, description, opening_hours_text, delivery_available, status, created_at')
+        .select('id, business_name, slug, place, address, owner_name, phone, description, opening_hours_text, delivery_available, status, created_at, logo_url, banner_url')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -91,6 +124,43 @@ const VendorManagement = () => {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchVendorMenuData = async (vendor: Vendor) => {
+    setSelectedVendor(vendor);
+    setMenuDialogOpen(true);
+
+    try {
+      // Fetch menu items
+      const { data: items } = await supabase
+        .from('menu_items')
+        .select('*')
+        .eq('vendor_id', vendor.id)
+        .order('category', { ascending: true });
+
+      setMenuItems(items || []);
+
+      // Fetch menu images
+      const { data: files } = await supabase.storage
+        .from('vendor-images')
+        .list(`${vendor.id}/menu`, { limit: 50 });
+
+      if (files && files.length > 0) {
+        const imageUrls = files
+          .filter(file => file.name !== '.emptyFolderPlaceholder')
+          .map(file => {
+            const { data } = supabase.storage
+              .from('vendor-images')
+              .getPublicUrl(`${vendor.id}/menu/${file.name}`);
+            return data.publicUrl;
+          });
+        setMenuImages(imageUrls);
+      } else {
+        setMenuImages([]);
+      }
+    } catch (error) {
+      console.error('Error fetching menu data:', error);
     }
   };
 
@@ -195,6 +265,214 @@ const VendorManagement = () => {
     }
   };
 
+  const uploadMenuImage = async (file: File) => {
+    if (!selectedVendor) return;
+
+    setUploadingImage(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Date.now()}.${fileExt}`;
+      const filePath = `${selectedVendor.id}/menu/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('vendor-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('vendor-images')
+        .getPublicUrl(filePath);
+
+      setMenuImages(prev => [...prev, data.publicUrl]);
+
+      toast({
+        title: 'Success',
+        description: 'Menu image uploaded successfully.',
+      });
+    } catch (error: any) {
+      console.error('Error uploading image:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to upload image.',
+      });
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const uploadVendorImage = async (file: File, type: 'logo' | 'banner') => {
+    if (!selectedVendor) return;
+
+    setUploadingImage(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${type}-${Date.now()}.${fileExt}`;
+      const filePath = `${selectedVendor.id}/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('vendor-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('vendor-images')
+        .getPublicUrl(filePath);
+
+      // Update vendor record
+      const updateField = type === 'logo' ? 'logo_url' : 'banner_url';
+      await supabase
+        .from('vendors')
+        .update({ [updateField]: data.publicUrl })
+        .eq('id', selectedVendor.id);
+
+      setSelectedVendor(prev => prev ? { ...prev, [updateField]: data.publicUrl } : null);
+      fetchVendors();
+
+      toast({
+        title: 'Success',
+        description: `${type === 'logo' ? 'Logo' : 'Banner'} uploaded successfully.`,
+      });
+    } catch (error: any) {
+      console.error('Error uploading image:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to upload image.',
+      });
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const deleteMenuImage = async (imageUrl: string) => {
+    if (!selectedVendor) return;
+
+    try {
+      // Extract file path from URL
+      const urlParts = imageUrl.split('/vendor-images/');
+      if (urlParts.length < 2) return;
+      const filePath = urlParts[1];
+
+      const { error } = await supabase.storage
+        .from('vendor-images')
+        .remove([filePath]);
+
+      if (error) throw error;
+
+      setMenuImages(prev => prev.filter(url => url !== imageUrl));
+
+      toast({
+        title: 'Success',
+        description: 'Image deleted successfully.',
+      });
+    } catch (error: any) {
+      console.error('Error deleting image:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to delete image.',
+      });
+    }
+  };
+
+  const addMenuItem = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedVendor) return;
+
+    if (!menuItemForm.name.trim() || !menuItemForm.price || !menuItemForm.category.trim()) {
+      toast({
+        variant: 'destructive',
+        title: 'Validation Error',
+        description: 'Name, price, and category are required.',
+      });
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from('menu_items')
+        .insert({
+          vendor_id: selectedVendor.id,
+          name: menuItemForm.name.trim(),
+          description: menuItemForm.description.trim() || null,
+          price: parseFloat(menuItemForm.price),
+          category: menuItemForm.category.trim(),
+          is_available: menuItemForm.is_available,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      setMenuItems(prev => [...prev, data]);
+      setMenuItemForm({
+        name: '',
+        description: '',
+        price: '',
+        category: '',
+        is_available: true,
+      });
+      setAddItemDialogOpen(false);
+
+      toast({
+        title: 'Success',
+        description: 'Menu item added successfully.',
+      });
+    } catch (error: any) {
+      console.error('Error adding menu item:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to add menu item.',
+      });
+    }
+  };
+
+  const deleteMenuItem = async (itemId: string) => {
+    try {
+      const { error } = await supabase
+        .from('menu_items')
+        .delete()
+        .eq('id', itemId);
+
+      if (error) throw error;
+
+      setMenuItems(prev => prev.filter(item => item.id !== itemId));
+
+      toast({
+        title: 'Success',
+        description: 'Menu item deleted successfully.',
+      });
+    } catch (error: any) {
+      console.error('Error deleting menu item:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to delete menu item.',
+      });
+    }
+  };
+
+  const toggleMenuItemAvailability = async (item: MenuItem) => {
+    try {
+      const { error } = await supabase
+        .from('menu_items')
+        .update({ is_available: !item.is_available })
+        .eq('id', item.id);
+
+      if (error) throw error;
+
+      setMenuItems(prev => prev.map(i => 
+        i.id === item.id ? { ...i, is_available: !i.is_available } : i
+      ));
+    } catch (error: any) {
+      console.error('Error updating menu item:', error);
+    }
+  };
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'approved':
@@ -288,7 +566,24 @@ const VendorManagement = () => {
                                 </p>
                               </div>
                             </div>
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => fetchVendorMenuData(vendor)}
+                                className="gap-1"
+                              >
+                                <Image className="h-4 w-4" />
+                                Manage Menu
+                              </Button>
+                              {vendor.status === 'approved' && (
+                                <Link to={`/vendor/${vendor.slug}/menu`} target="_blank">
+                                  <Button size="sm" variant="outline" className="gap-1">
+                                    <Eye className="h-4 w-4" />
+                                    View Page
+                                  </Button>
+                                </Link>
+                              )}
                               {vendor.status !== 'approved' && (
                                 <Button
                                   size="sm"
@@ -462,6 +757,259 @@ const VendorManagement = () => {
             </Card>
           </TabsContent>
         </Tabs>
+
+        {/* Menu Management Dialog */}
+        <Dialog open={menuDialogOpen} onOpenChange={setMenuDialogOpen}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <UtensilsCrossed className="h-5 w-5" />
+                Manage Menu - {selectedVendor?.business_name}
+              </DialogTitle>
+              <DialogDescription>
+                Upload menu images and manage menu items
+              </DialogDescription>
+            </DialogHeader>
+
+            {selectedVendor && (
+              <div className="space-y-6">
+                {/* Logo & Banner Upload */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Store Logo</Label>
+                    <div className="flex items-center gap-4">
+                      {selectedVendor.logo_url ? (
+                        <img src={selectedVendor.logo_url} alt="Logo" className="w-16 h-16 rounded-lg object-cover" />
+                      ) : (
+                        <div className="w-16 h-16 rounded-lg bg-muted flex items-center justify-center">
+                          <Store className="h-8 w-8 text-muted-foreground" />
+                        </div>
+                      )}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => logoInputRef.current?.click()}
+                        disabled={uploadingImage}
+                      >
+                        <Upload className="h-4 w-4 mr-2" />
+                        Upload Logo
+                      </Button>
+                      <input
+                        ref={logoInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) uploadVendorImage(file, 'logo');
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Banner Image</Label>
+                    <div className="flex items-center gap-4">
+                      {selectedVendor.banner_url ? (
+                        <img src={selectedVendor.banner_url} alt="Banner" className="w-24 h-16 rounded-lg object-cover" />
+                      ) : (
+                        <div className="w-24 h-16 rounded-lg bg-muted flex items-center justify-center">
+                          <Image className="h-8 w-8 text-muted-foreground" />
+                        </div>
+                      )}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => bannerInputRef.current?.click()}
+                        disabled={uploadingImage}
+                      >
+                        <Upload className="h-4 w-4 mr-2" />
+                        Upload Banner
+                      </Button>
+                      <input
+                        ref={bannerInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) uploadVendorImage(file, 'banner');
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Menu Images */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Label>Menu Photos</Label>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => menuImageInputRef.current?.click()}
+                      disabled={uploadingImage}
+                    >
+                      {uploadingImage ? (
+                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                      ) : (
+                        <Upload className="h-4 w-4 mr-2" />
+                      )}
+                      Upload Photo
+                    </Button>
+                    <input
+                      ref={menuImageInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) uploadMenuImage(file);
+                      }}
+                    />
+                  </div>
+
+                  {menuImages.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">No menu photos uploaded yet.</p>
+                  ) : (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                      {menuImages.map((url, index) => (
+                        <div key={index} className="relative group">
+                          <img
+                            src={url}
+                            alt={`Menu ${index + 1}`}
+                            className="w-full h-32 object-cover rounded-lg"
+                          />
+                          <Button
+                            variant="destructive"
+                            size="icon"
+                            className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={() => deleteMenuImage(url)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Menu Items */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Label>Menu Items</Label>
+                    <Dialog open={addItemDialogOpen} onOpenChange={setAddItemDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button variant="outline" size="sm">
+                          <Plus className="h-4 w-4 mr-2" />
+                          Add Item
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Add Menu Item</DialogTitle>
+                        </DialogHeader>
+                        <form onSubmit={addMenuItem} className="space-y-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="itemName">Item Name *</Label>
+                            <Input
+                              id="itemName"
+                              value={menuItemForm.name}
+                              onChange={(e) => setMenuItemForm(prev => ({ ...prev, name: e.target.value }))}
+                              placeholder="e.g., Classic Kota"
+                              required
+                            />
+                          </div>
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                              <Label htmlFor="itemPrice">Price (R) *</Label>
+                              <Input
+                                id="itemPrice"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                value={menuItemForm.price}
+                                onChange={(e) => setMenuItemForm(prev => ({ ...prev, price: e.target.value }))}
+                                placeholder="25.00"
+                                required
+                              />
+                            </div>
+                            <div className="space-y-2">
+                              <Label htmlFor="itemCategory">Category *</Label>
+                              <Input
+                                id="itemCategory"
+                                value={menuItemForm.category}
+                                onChange={(e) => setMenuItemForm(prev => ({ ...prev, category: e.target.value }))}
+                                placeholder="e.g., Kotas, Drinks"
+                                required
+                              />
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="itemDescription">Description</Label>
+                            <Textarea
+                              id="itemDescription"
+                              value={menuItemForm.description}
+                              onChange={(e) => setMenuItemForm(prev => ({ ...prev, description: e.target.value }))}
+                              placeholder="Brief description..."
+                              rows={2}
+                            />
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Switch
+                              id="itemAvailable"
+                              checked={menuItemForm.is_available}
+                              onCheckedChange={(checked) => setMenuItemForm(prev => ({ ...prev, is_available: checked }))}
+                            />
+                            <Label htmlFor="itemAvailable">Available</Label>
+                          </div>
+                          <DialogFooter>
+                            <Button type="submit">Add Item</Button>
+                          </DialogFooter>
+                        </form>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+
+                  {menuItems.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">No menu items added yet.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {menuItems.map(item => (
+                        <div key={item.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium">{item.name}</span>
+                              <Badge variant="outline" className="text-xs">{item.category}</Badge>
+                              {!item.is_available && (
+                                <Badge variant="secondary" className="text-xs">Unavailable</Badge>
+                              )}
+                            </div>
+                            <p className="text-sm text-muted-foreground">R{item.price.toFixed(2)}</p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Switch
+                              checked={item.is_available}
+                              onCheckedChange={() => toggleMenuItemAvailability(item)}
+                            />
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => deleteMenuItem(item.id)}
+                              className="h-8 w-8 text-destructive hover:text-destructive"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

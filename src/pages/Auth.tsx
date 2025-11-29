@@ -9,7 +9,7 @@ import { Loader2, Mail, Lock, User, MapPin } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/cloudClient';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { storeOptions } from '@/config/stores';
+import { useApprovedVendors } from '@/hooks/useApprovedVendors';
 const Auth = () => {
   const {
     signIn,
@@ -17,6 +17,7 @@ const Auth = () => {
     user,
     loading: authLoading
   } = useAuth();
+  const { vendorOptions, loading: vendorsLoading } = useApprovedVendors();
   const [isLoading, setIsLoading] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
   const [isForgotPassword, setIsForgotPassword] = useState(false);
@@ -105,12 +106,33 @@ const Auth = () => {
                   Available Nearby Shops
                 </Label>
                 <div className="relative">
-                  <MapPin className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5" />
-                  <Input 
-                    value="Not yet available" 
-                    disabled 
-                    className="bg-white/10 border-white/20 text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm cursor-not-allowed" 
-                  />
+                  <MapPin className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5 z-10" />
+                  {vendorsLoading ? (
+                    <Input 
+                      value="Loading stores..." 
+                      disabled 
+                      className="bg-white/10 border-white/20 text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm cursor-not-allowed" 
+                    />
+                  ) : vendorOptions.length === 0 ? (
+                    <Input 
+                      value="No stores available yet" 
+                      disabled 
+                      className="bg-white/10 border-white/20 text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm cursor-not-allowed" 
+                    />
+                  ) : (
+                    <Select value={selectedStore} onValueChange={setSelectedStore}>
+                      <SelectTrigger className="bg-white/10 border-white/20 text-white pl-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all">
+                        <SelectValue placeholder="Select your nearest store" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {vendorOptions.map(option => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
                 </div>
               </div>}
 
