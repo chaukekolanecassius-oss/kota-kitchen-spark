@@ -1,134 +1,214 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Loader2, Store } from "lucide-react";
+import { Link } from "react-router-dom";
 import AnimatedCartButton from "@/components/AnimatedCartButton";
 import { useCart } from "@/context/CartContext";
-import loadedChipsWithPolony from "@/assets/loaded-chips-with-polony.jpg";
-import wrappedKotas from "@/assets/wrapped-kotas.jpg";
-import classicKotaCut from "@/assets/classic-kota-cut.jpg";
-import breakfastKotaSupreme from "@/assets/breakfast-kota-supreme.jpg";
-import saucyChipsTakeaway from "@/assets/saucy-chips-takeaway.jpg";
-import doubleKotaSpecial from "@/assets/double-kota-special.jpg";
-import loadedChipsSalsa from "@/assets/loaded-chips-salsa.jpg";
-import mediumChipsSaucy from "@/assets/medium-chips-saucy.jpg";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/cloudClient";
 import comingSoonImage from "@/assets/coming-soon-hq.png";
 
-const menuItems = [
-  {
-    id: 1,
-    name: "Coming Soon",
-    description: "Exciting new items coming soon!",
-    price: 0,
-    image: comingSoonImage,
-    category: "Coming Soon",
-  },
-  {
-    id: 2,
-    name: "Coming Soon",
-    description: "Exciting new items coming soon!",
-    price: 0,
-    image: comingSoonImage,
-    category: "Coming Soon",
-  },
-  {
-    id: 3,
-    name: "Coming Soon",
-    description: "Exciting new items coming soon!",
-    price: 0,
-    image: comingSoonImage,
-    category: "Coming Soon",
-  },
-  {
-    id: 4,
-    name: "Coming Soon",
-    description: "Exciting new items coming soon!",
-    price: 0,
-    image: comingSoonImage,
-    category: "Coming Soon",
-  },
-  {
-    id: 5,
-    name: "Coming Soon",
-    description: "Exciting new items coming soon!",
-    price: 0,
-    image: comingSoonImage,
-    category: "Coming Soon",
-  },
-  {
-    id: 8,
-    name: "Coming Soon",
-    description: "Exciting new items coming soon!",
-    price: 0,
-    image: comingSoonImage,
-    category: "Coming Soon",
-  },
-  {
-    id: 11,
-    name: "Coming Soon",
-    description: "Exciting new items coming soon!",
-    price: 0,
-    image: comingSoonImage,
-    category: "Coming Soon",
-  },
-];
+interface MenuItem {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  image_url: string | null;
+  category: string;
+  is_available: boolean;
+}
+
+interface Vendor {
+  id: string;
+  business_name: string;
+  slug: string;
+  description: string | null;
+  banner_url: string | null;
+  logo_url: string | null;
+  place: string | null;
+}
 
 const Menu = () => {
   const { addItem } = useCart();
+  const { profile, user } = useAuth();
+  const [vendor, setVendor] = useState<Vendor | null>(null);
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const handleAddToCart = (item: (typeof menuItems)[0]) => {
-    addItem(item);
+  useEffect(() => {
+    if (profile?.nearest_shop) {
+      fetchVendorAndMenu(profile.nearest_shop);
+    } else {
+      setLoading(false);
+    }
+  }, [profile?.nearest_shop]);
+
+  const fetchVendorAndMenu = async (vendorId: string) => {
+    try {
+      // Fetch vendor details
+      const { data: vendorData, error: vendorError } = await supabase
+        .from('vendors')
+        .select('id, business_name, slug, description, banner_url, logo_url, place')
+        .eq('id', vendorId)
+        .eq('status', 'approved')
+        .maybeSingle();
+
+      if (vendorError) throw vendorError;
+      
+      if (vendorData) {
+        setVendor(vendorData);
+        
+        // Fetch menu items for this vendor
+        const { data: menuData, error: menuError } = await supabase
+          .from('menu_items')
+          .select('*')
+          .eq('vendor_id', vendorId)
+          .eq('is_available', true)
+          .order('category', { ascending: true });
+
+        if (menuError) throw menuError;
+        setMenuItems(menuData || []);
+      }
+    } catch (error) {
+      console.error('Error fetching vendor menu:', error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  const handleAddToCart = (item: MenuItem) => {
+    addItem({
+      id: item.id,
+      name: item.name,
+      description: item.description || '',
+      price: item.price,
+      image: item.image_url || comingSoonImage,
+      category: item.category,
+    });
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-kota-red" />
+      </div>
+    );
+  }
+
+  // No store selected
+  if (!profile?.nearest_shop || !vendor) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+            <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-primary-foreground mb-4">
+              Select Your Store
+            </h1>
+            <p className="text-lg md:text-xl text-primary-foreground/90 max-w-2xl mx-auto">
+              Please select a preferred store to view their menu
+            </p>
+          </div>
+        </div>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+          <Card className="max-w-md mx-auto text-center p-8">
+            <Store className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
+            <h2 className="text-xl font-semibold mb-2">No Store Selected</h2>
+            <p className="text-muted-foreground mb-6">
+              {user ? "Go to settings to select your preferred store and view their delicious menu!" : "Sign in and select a store to see their menu."}
+            </p>
+            <Link to={user ? "/settings" : "/auth"}>
+              <Button className="bg-gradient-to-r from-kota-red to-kota-yellow hover:from-kota-red/90 hover:to-kota-yellow/90">
+                {user ? "Go to Settings" : "Sign In"}
+              </Button>
+            </Link>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16">
+      {/* Header with vendor info */}
+      <div 
+        className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16 relative"
+        style={vendor.banner_url ? {
+          backgroundImage: `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url(${vendor.banner_url})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center'
+        } : {}}
+      >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-primary-foreground mb-4">
-            Our Delicious Menu
+          {vendor.logo_url && (
+            <img 
+              src={vendor.logo_url} 
+              alt={vendor.business_name} 
+              className="w-20 h-20 rounded-full mx-auto mb-4 object-cover border-4 border-white shadow-lg"
+            />
+          )}
+          <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-primary-foreground mb-2">
+            {vendor.business_name}
           </h1>
-          <p className="text-lg md:text-xl text-primary-foreground/90 max-w-2xl mx-auto">
-            Fresh ingredients, authentic flavors, and the best kotas!
-          </p>
+          {vendor.place && (
+            <p className="text-lg text-primary-foreground/80 mb-2">{vendor.place}</p>
+          )}
+          {vendor.description && (
+            <p className="text-lg md:text-xl text-primary-foreground/90 max-w-2xl mx-auto">
+              {vendor.description}
+            </p>
+          )}
         </div>
       </div>
 
       {/* Menu Grid */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
-          {menuItems.map((item) => (
-            <Card
-              key={item.id}
-              className="overflow-hidden hover:shadow-xl transition-all duration-300 group bg-card/95 backdrop-blur-sm border-2 border-border/50"
-            >
-              <CardHeader className="p-0">
-                <div className="aspect-square overflow-hidden bg-muted/30 flex items-center justify-center">
-                  <img src={comingSoonImage} alt="Coming Soon" className="w-full h-full object-cover" />
-                </div>
-              </CardHeader>
-              <CardContent className="p-4 md:p-6 bg-background/95">
-                <div className="flex items-start justify-between mb-3 gap-2">
-                  <CardTitle className="text-base md:text-lg leading-tight flex-1 font-semibold text-foreground">
-                    {item.name || "Coming Soon"}
-                  </CardTitle>
-                  <Badge variant="secondary" className="text-xs shrink-0 font-medium">
-                    {item.category || "Coming Soon"}
-                  </Badge>
-                </div>
-                <p className="text-muted-foreground text-sm md:text-base mb-4 line-clamp-3 leading-relaxed">
-                  {item.description}
-                </p>
-                <div className="text-xl md:text-2xl font-bold text-kota-red">R{item.price}</div>
-              </CardContent>
-              <CardFooter className="p-4 md:p-6 pt-0 flex justify-center bg-background/95">
-                <AnimatedCartButton onClick={() => handleAddToCart(item)} />
-              </CardFooter>
-            </Card>
-          ))}
-        </div>
-
-        {/* Call to Action */}
-        <div className="text-center mt-12 md:mt-16"></div>
+        {menuItems.length === 0 ? (
+          <div className="text-center py-12">
+            <Store className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
+            <h2 className="text-xl font-semibold mb-2">No Menu Items Yet</h2>
+            <p className="text-muted-foreground">
+              This store hasn't added any menu items yet. Check back soon!
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
+            {menuItems.map((item) => (
+              <Card
+                key={item.id}
+                className="overflow-hidden hover:shadow-xl transition-all duration-300 group bg-card/95 backdrop-blur-sm border-2 border-border/50"
+              >
+                <CardHeader className="p-0">
+                  <div className="aspect-square overflow-hidden bg-muted/30 flex items-center justify-center">
+                    <img 
+                      src={item.image_url || comingSoonImage} 
+                      alt={item.name} 
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
+                    />
+                  </div>
+                </CardHeader>
+                <CardContent className="p-4 md:p-6 bg-background/95">
+                  <div className="flex items-start justify-between mb-3 gap-2">
+                    <CardTitle className="text-base md:text-lg leading-tight flex-1 font-semibold text-foreground">
+                      {item.name}
+                    </CardTitle>
+                    <Badge variant="secondary" className="text-xs shrink-0 font-medium">
+                      {item.category}
+                    </Badge>
+                  </div>
+                  <p className="text-muted-foreground text-sm md:text-base mb-4 line-clamp-3 leading-relaxed">
+                    {item.description || "Delicious menu item"}
+                  </p>
+                  <div className="text-xl md:text-2xl font-bold text-kota-red">R{item.price}</div>
+                </CardContent>
+                <CardFooter className="p-4 md:p-6 pt-0 flex justify-center bg-background/95">
+                  <AnimatedCartButton onClick={() => handleAddToCart(item)} />
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
