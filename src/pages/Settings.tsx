@@ -33,7 +33,10 @@ const Settings = () => {
     isAdmin
   } = useAuth();
   const navigate = useNavigate();
-  const { vendorOptions, loading: vendorsLoading } = useApprovedVendors();
+  const {
+    vendorOptions,
+    loading: vendorsLoading
+  } = useApprovedVendors();
   const [displayName, setDisplayName] = useState(profile?.full_name || "");
   const [nearestShop, setNearestShop] = useState(profile?.nearest_shop || "");
   const [newEmail, setNewEmail] = useState("");
@@ -248,7 +251,7 @@ const Settings = () => {
                 </div>
                 <Dialog open={isEmailDialogOpen} onOpenChange={setIsEmailDialogOpen}>
                   <DialogTrigger asChild>
-                    <Button variant="outline" size="sm">
+                    <Button variant="outline" size="sm" className="mx-[20px]">
                       <AtSign className="h-4 w-4 mr-2" />
                       Change Email
                     </Button>
@@ -381,32 +384,16 @@ const Settings = () => {
               <Label htmlFor="store-select">Select Your Nearest Store</Label>
               <div className="relative">
                 <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4 z-10" />
-                {vendorsLoading ? (
-                  <Input 
-                    value="Loading stores..." 
-                    disabled 
-                    className="pl-10 cursor-not-allowed" 
-                  />
-                ) : vendorOptions.length === 0 ? (
-                  <Input 
-                    value="No stores available yet" 
-                    disabled 
-                    className="pl-10 cursor-not-allowed" 
-                  />
-                ) : (
-                  <Select value={nearestShop} onValueChange={handleStoreChange}>
+                {vendorsLoading ? <Input value="Loading stores..." disabled className="pl-10 cursor-not-allowed" /> : vendorOptions.length === 0 ? <Input value="No stores available yet" disabled className="pl-10 cursor-not-allowed" /> : <Select value={nearestShop} onValueChange={handleStoreChange}>
                     <SelectTrigger className="pl-10">
                       <SelectValue placeholder="Select your nearest store" />
                     </SelectTrigger>
                     <SelectContent>
-                      {vendorOptions.map(option => (
-                        <SelectItem key={option.value} value={option.value}>
+                      {vendorOptions.map(option => <SelectItem key={option.value} value={option.value}>
                           {option.label}
-                        </SelectItem>
-                      ))}
+                        </SelectItem>)}
                     </SelectContent>
-                  </Select>
-                )}
+                  </Select>}
               </div>
             </div>
           </CardContent>
@@ -435,8 +422,7 @@ const Settings = () => {
           </CardContent>
         </Card>
 
-        {isAdmin && (
-          <Card>
+        {isAdmin && <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Receipt className="h-5 w-5" />
@@ -454,8 +440,7 @@ const Settings = () => {
                 </Button>
               </Link>
             </CardContent>
-          </Card>
-        )}
+          </Card>}
 
         <Card>
           <CardHeader>
