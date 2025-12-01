@@ -12,7 +12,8 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { toast } from '@/hooks/use-toast';
-import { Store, Plus, Check, X, Loader2, MapPin, Phone, Clock, Image, Upload, Trash2, UtensilsCrossed, Eye, ExternalLink } from 'lucide-react';
+import { Store, Plus, Check, X, Loader2, MapPin, Phone, Clock, Image, Upload, Trash2, UtensilsCrossed, Eye, ExternalLink, Pencil } from 'lucide-react';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 // ONLY this email can access vendor management
 const SUPER_ADMIN_EMAIL = 'chaukekolanecassius@gmail.com';
@@ -85,6 +86,9 @@ const VendorManagement = () => {
   });
   const [uploadingItemImage, setUploadingItemImage] = useState(false);
   const menuItemImageInputRef = useRef<HTMLInputElement>(null);
+  const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
+  const [editItemDialogOpen, setEditItemDialogOpen] = useState(false);
+  const [deletingVendorId, setDeletingVendorId] = useState<string | null>(null);
 
   const isSuperAdmin = user?.email === SUPER_ADMIN_EMAIL;
 
@@ -265,6 +269,33 @@ const VendorManagement = () => {
       });
     } finally {
       setUpdatingId(null);
+    }
+  };
+
+  const deleteVendor = async (vendorId: string) => {
+    setDeletingVendorId(vendorId);
+    try {
+      // Delete related menu items first
+      await supabase.from('menu_items').delete().eq('vendor_id', vendorId);
+      
+      // Delete vendor
+      const { error } = await supabase.from('vendors').delete().eq('id', vendorId);
+      if (error) throw error;
+
+      toast({
+        title: 'Success',
+        description: 'Vendor deleted successfully.',
+      });
+      fetchVendors();
+    } catch (error: any) {
+      console.error('Error deleting vendor:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to delete vendor.',
+      });
+    } finally {
+      setDeletingVendorId(null);
     }
   };
 
@@ -558,6 +589,77 @@ const VendorManagement = () => {
     }
   };
 
+  const openEditItemDialog = (item: MenuItem) => {
+    setEditingItem(item);
+    setMenuItemForm({
+      name: item.name,
+      description: item.description || '',
+      price: item.price.toString(),
+      category: item.category,
+      is_available: item.is_available,
+      image_url: item.image_url || '',
+    });
+    setEditItemDialogOpen(true);
+  };
+
+  const updateMenuItem = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingItem) return;
+
+    if (!menuItemForm.name.trim() || !menuItemForm.price || !menuItemForm.category.trim()) {
+      toast({
+        variant: 'destructive',
+        title: 'Validation Error',
+        description: 'Name, price, and category are required.',
+      });
+      return;
+    }
+
+    try {
+      const { error } = await supabase
+        .from('menu_items')
+        .update({
+          name: menuItemForm.name.trim(),
+          description: menuItemForm.description.trim() || null,
+          price: parseFloat(menuItemForm.price),
+          category: menuItemForm.category.trim(),
+          is_available: menuItemForm.is_available,
+          image_url: menuItemForm.image_url || null,
+        })
+        .eq('id', editingItem.id);
+
+      if (error) throw error;
+
+      setMenuItems(prev => prev.map(item => 
+        item.id === editingItem.id ? {
+          ...item,
+          name: menuItemForm.name.trim(),
+          description: menuItemForm.description.trim() || null,
+          price: parseFloat(menuItemForm.price),
+          category: menuItemForm.category.trim(),
+          is_available: menuItemForm.is_available,
+          image_url: menuItemForm.image_url || null,
+        } : item
+      ));
+
+      setEditItemDialogOpen(false);
+      setEditingItem(null);
+      setMenuItemForm({ name: '', description: '', price: '', category: '', is_available: true, image_url: '' });
+
+      toast({
+        title: 'Success',
+        description: 'Menu item updated successfully.',
+      });
+    } catch (error: any) {
+      console.error('Error updating menu item:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to update menu item.',
+      });
+    }
+  };
+
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'approved':
@@ -700,6 +802,37 @@ const VendorManagement = () => {
                                   Disable
                                 </Button>
                               )}
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="gap-1 text-destructive hover:text-destructive"
+                                    disabled={deletingVendorId === vendor.id}
+                                  >
+                                    {deletingVendorId === vendor.id ? (
+                                      <Loader2 className="h-4 w-4 animate-spin" />
+                                    ) : (
+                                      <Trash2 className="h-4 w-4" />
+                                    )}
+                                    Delete
+                                  </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>Delete Vendor</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                      Are you sure you want to delete "{vendor.business_name}"? This will also delete all their menu items. This action cannot be undone.
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => deleteVendor(vendor.id)} className="bg-destructive hover:bg-destructive/90">
+                                      Delete
+                                    </AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
                             </div>
                           </div>
                         </CardContent>
@@ -1153,6 +1286,14 @@ const VendorManagement = () => {
                             <Button
                               variant="ghost"
                               size="icon"
+                              onClick={() => openEditItemDialog(item)}
+                              className="h-8 w-8"
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
                               onClick={() => deleteMenuItem(item.id)}
                               className="h-8 w-8 text-destructive hover:text-destructive"
                             >
@@ -1166,6 +1307,119 @@ const VendorManagement = () => {
                 </div>
               </div>
             )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Menu Item Dialog */}
+        <Dialog open={editItemDialogOpen} onOpenChange={(open) => {
+          setEditItemDialogOpen(open);
+          if (!open) {
+            setEditingItem(null);
+            setMenuItemForm({ name: '', description: '', price: '', category: '', is_available: true, image_url: '' });
+          }
+        }}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Edit Menu Item</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={updateMenuItem} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="editName">Name *</Label>
+                <Input
+                  id="editName"
+                  value={menuItemForm.name}
+                  onChange={(e) => setMenuItemForm(prev => ({ ...prev, name: e.target.value }))}
+                  placeholder="Item name"
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="editDesc">Description</Label>
+                <Textarea
+                  id="editDesc"
+                  value={menuItemForm.description}
+                  onChange={(e) => setMenuItemForm(prev => ({ ...prev, description: e.target.value }))}
+                  placeholder="Item description"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="editPrice">Price (R) *</Label>
+                  <Input
+                    id="editPrice"
+                    type="number"
+                    step="0.01"
+                    value={menuItemForm.price}
+                    onChange={(e) => setMenuItemForm(prev => ({ ...prev, price: e.target.value }))}
+                    placeholder="0.00"
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="editCategory">Category *</Label>
+                  <Input
+                    id="editCategory"
+                    value={menuItemForm.category}
+                    onChange={(e) => setMenuItemForm(prev => ({ ...prev, category: e.target.value }))}
+                    placeholder="e.g., Kotas, Drinks"
+                    required
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Item Image</Label>
+                <div className="flex items-center gap-4">
+                  {menuItemForm.image_url ? (
+                    <div className="relative">
+                      <img 
+                        src={menuItemForm.image_url} 
+                        alt="Item preview" 
+                        className="w-20 h-20 object-cover rounded-lg"
+                      />
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="icon"
+                        className="absolute -top-2 -right-2 h-6 w-6"
+                        onClick={() => setMenuItemForm(prev => ({ ...prev, image_url: '' }))}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <label className="cursor-pointer">
+                      <Button type="button" variant="outline" asChild>
+                        <span>
+                          <Upload className="h-4 w-4 mr-2" />
+                          Upload Image
+                        </span>
+                      </Button>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) uploadMenuItemImage(file);
+                        }}
+                      />
+                    </label>
+                  )}
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="editAvailable"
+                  checked={menuItemForm.is_available}
+                  onCheckedChange={(checked) => setMenuItemForm(prev => ({ ...prev, is_available: checked }))}
+                />
+                <Label htmlFor="editAvailable">Available</Label>
+              </div>
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setEditItemDialogOpen(false)}>Cancel</Button>
+                <Button type="submit">Save Changes</Button>
+              </DialogFooter>
+            </form>
           </DialogContent>
         </Dialog>
       </div>
