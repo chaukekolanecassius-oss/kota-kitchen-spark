@@ -473,6 +473,49 @@ const VendorManagement = () => {
     }
   };
 
+  const updateMenuItemImage = async (itemId: string, file: File) => {
+    if (!selectedVendor) return;
+
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `item-${Date.now()}.${fileExt}`;
+      const filePath = `${selectedVendor.id}/menu-items/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('vendor-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('vendor-images')
+        .getPublicUrl(filePath);
+
+      const { error: updateError } = await supabase
+        .from('menu_items')
+        .update({ image_url: data.publicUrl })
+        .eq('id', itemId);
+
+      if (updateError) throw updateError;
+
+      setMenuItems(prev => prev.map(item => 
+        item.id === itemId ? { ...item, image_url: data.publicUrl } : item
+      ));
+
+      toast({
+        title: 'Success',
+        description: 'Item image updated successfully.',
+      });
+    } catch (error: any) {
+      console.error('Error updating menu item image:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to update image.',
+      });
+    }
+  };
+
   const deleteMenuItem = async (itemId: string) => {
     try {
       const { error } = await supabase
@@ -1065,18 +1108,44 @@ const VendorManagement = () => {
                   ) : (
                     <div className="space-y-2">
                       {menuItems.map(item => (
-                        <div key={item.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2">
-                              <span className="font-medium">{item.name}</span>
+                        <div key={item.id} className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
+                          {/* Image thumbnail or upload button */}
+                          <div className="relative shrink-0">
+                            {item.image_url ? (
+                              <img 
+                                src={item.image_url} 
+                                alt={item.name}
+                                className="w-12 h-12 object-cover rounded-lg"
+                              />
+                            ) : (
+                              <label className="w-12 h-12 flex items-center justify-center bg-muted rounded-lg cursor-pointer hover:bg-muted/80 transition-colors">
+                                <Upload className="h-4 w-4 text-muted-foreground" />
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) updateMenuItemImage(item.id, file);
+                                  }}
+                                />
+                              </label>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-medium truncate">{item.name}</span>
                               <Badge variant="outline" className="text-xs">{item.category}</Badge>
                               {!item.is_available && (
                                 <Badge variant="secondary" className="text-xs">Unavailable</Badge>
                               )}
+                              {!item.image_url && (
+                                <Badge variant="destructive" className="text-xs">No Image</Badge>
+                              )}
                             </div>
                             <p className="text-sm text-muted-foreground">R{item.price.toFixed(2)}</p>
                           </div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 shrink-0">
                             <Switch
                               checked={item.is_available}
                               onCheckedChange={() => toggleMenuItemAvailability(item)}
