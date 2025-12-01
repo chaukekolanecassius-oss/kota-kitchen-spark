@@ -251,7 +251,7 @@ const Settings = () => {
                 </div>
                 <Dialog open={isEmailDialogOpen} onOpenChange={setIsEmailDialogOpen}>
                   <DialogTrigger asChild>
-                    <Button variant="outline" size="sm" className="mx-[20px]">
+                    <Button variant="outline" size="sm" className="mx-[36px]">
                       <AtSign className="h-4 w-4 mr-2" />
                       Change Email
                     </Button>
