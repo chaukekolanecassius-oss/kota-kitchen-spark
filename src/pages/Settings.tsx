@@ -189,7 +189,7 @@ const Settings = () => {
       setIsDeleting(false);
     }
   };
-  return <div className="container max-w-4xl mx-auto px-4 py-8">
+  return <div className="container max-w-4xl mx-auto px-4 pt-20 pb-8">
       <h1 className="text-3xl font-bold mb-8">Settings</h1>
 
       <div className="space-y-6">
