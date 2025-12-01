@@ -81,7 +81,10 @@ const VendorManagement = () => {
     price: '',
     category: '',
     is_available: true,
+    image_url: '',
   });
+  const [uploadingItemImage, setUploadingItemImage] = useState(false);
+  const menuItemImageInputRef = useRef<HTMLInputElement>(null);
 
   const isSuperAdmin = user?.email === SUPER_ADMIN_EMAIL;
 
@@ -347,6 +350,43 @@ const VendorManagement = () => {
     }
   };
 
+  const uploadMenuItemImage = async (file: File) => {
+    if (!selectedVendor) return;
+
+    setUploadingItemImage(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `item-${Date.now()}.${fileExt}`;
+      const filePath = `${selectedVendor.id}/menu-items/${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('vendor-images')
+        .upload(filePath, file);
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from('vendor-images')
+        .getPublicUrl(filePath);
+
+      setMenuItemForm(prev => ({ ...prev, image_url: data.publicUrl }));
+
+      toast({
+        title: 'Success',
+        description: 'Item image uploaded successfully.',
+      });
+    } catch (error: any) {
+      console.error('Error uploading image:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to upload image.',
+      });
+    } finally {
+      setUploadingItemImage(false);
+    }
+  };
+
   const deleteMenuImage = async (imageUrl: string) => {
     if (!selectedVendor) return;
 
@@ -401,6 +441,7 @@ const VendorManagement = () => {
           price: parseFloat(menuItemForm.price),
           category: menuItemForm.category.trim(),
           is_available: menuItemForm.is_available,
+          image_url: menuItemForm.image_url || null,
         })
         .select()
         .single();
@@ -414,6 +455,7 @@ const VendorManagement = () => {
         price: '',
         category: '',
         is_available: true,
+        image_url: '',
       });
       setAddItemDialogOpen(false);
 
@@ -954,6 +996,53 @@ const VendorManagement = () => {
                               placeholder="Brief description..."
                               rows={2}
                             />
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Item Image</Label>
+                            <div className="flex items-center gap-3">
+                              {menuItemForm.image_url ? (
+                                <div className="relative">
+                                  <img 
+                                    src={menuItemForm.image_url} 
+                                    alt="Item preview" 
+                                    className="w-20 h-20 object-cover rounded-lg"
+                                  />
+                                  <Button
+                                    type="button"
+                                    variant="destructive"
+                                    size="icon"
+                                    className="absolute -top-2 -right-2 h-6 w-6"
+                                    onClick={() => setMenuItemForm(prev => ({ ...prev, image_url: '' }))}
+                                  >
+                                    <Trash2 className="h-3 w-3" />
+                                  </Button>
+                                </div>
+                              ) : (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  onClick={() => menuItemImageInputRef.current?.click()}
+                                  disabled={uploadingItemImage}
+                                >
+                                  {uploadingItemImage ? (
+                                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                                  ) : (
+                                    <Upload className="h-4 w-4 mr-2" />
+                                  )}
+                                  Upload Image
+                                </Button>
+                              )}
+                              <input
+                                ref={menuItemImageInputRef}
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) uploadMenuItemImage(file);
+                                }}
+                              />
+                            </div>
                           </div>
                           <div className="flex items-center gap-2">
                             <Switch
