@@ -244,14 +244,14 @@ const Settings = () => {
 
               <Separator />
 
-              <div className="flex items-center justify-between">
-                <div>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div className="min-w-0">
                   <Label>Email</Label>
-                  <p className="text-sm text-muted-foreground">{user?.email}</p>
+                  <p className="text-sm text-muted-foreground truncate">{user?.email}</p>
                 </div>
                 <Dialog open={isEmailDialogOpen} onOpenChange={setIsEmailDialogOpen}>
                   <DialogTrigger asChild>
-                    <Button variant="outline" size="sm" className="border-4 mx-0">
+                    <Button variant="outline" size="sm" className="self-start sm:self-center shrink-0">
                       <AtSign className="h-4 w-4 mr-2" />
                       Change Email
                     </Button>

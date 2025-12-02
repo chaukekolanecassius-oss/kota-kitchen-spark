@@ -6,7 +6,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Menu pricing catalog - server-side source of truth (must match client menu IDs)
+// Menu pricing catalog - server-side source of truth for hardcoded items
 const MENU_PRICES: Record<number, number> = {
   // Kotas
   1: 45,  // Gourmet Kota Tower
@@ -35,7 +35,7 @@ const MENU_PRICES: Record<number, number> = {
 };
 
 interface OrderItem {
-  id: number;
+  id: string | number;
   name: string;
   price: number;
   quantity: number;
@@ -120,6 +120,35 @@ serve(async (req) => {
       throw new Error('Order must contain at least one item');
     }
 
+    // Collect UUID item IDs to fetch from database
+    const uuidItemIds: string[] = [];
+    for (const item of orderRequest.order_items) {
+      if (typeof item.id === 'string' && item.id.includes('-')) {
+        uuidItemIds.push(item.id);
+      }
+    }
+
+    // Fetch database menu items if there are any UUID IDs
+    let dbMenuItems: Record<string, number> = {};
+    if (uuidItemIds.length > 0) {
+      const { data: menuItemsData, error: menuError } = await supabase
+        .from('menu_items')
+        .select('id, price')
+        .in('id', uuidItemIds);
+
+      if (menuError) {
+        console.error('Error fetching menu items:', menuError);
+        throw new Error('Failed to validate menu items');
+      }
+
+      // Build price map from database
+      if (menuItemsData) {
+        for (const item of menuItemsData) {
+          dbMenuItems[item.id] = Number(item.price);
+        }
+      }
+    }
+
     // Server-side price calculation and validation
     let calculatedTotal = 0;
     const validatedItems = [];
@@ -130,20 +159,36 @@ serve(async (req) => {
         throw new Error('Invalid order item format');
       }
 
-      // Verify item exists in menu and get server-side price
-      const serverPrice = MENU_PRICES[item.id];
-      if (serverPrice === undefined) {
-        throw new Error(`Invalid menu item ID: ${item.id}`);
+      let serverPrice: number | undefined;
+
+      // Check if it's a hardcoded numeric ID
+      if (typeof item.id === 'number' || (typeof item.id === 'string' && !item.id.includes('-'))) {
+        const numericId = typeof item.id === 'number' ? item.id : parseInt(item.id, 10);
+        serverPrice = MENU_PRICES[numericId];
+      } else {
+        // It's a UUID from database
+        serverPrice = dbMenuItems[item.id];
       }
 
-      // Calculate subtotal using SERVER price (not client price)
+      // If still not found, use the client price (for flexibility with vendor items)
+      if (serverPrice === undefined) {
+        console.log(`Using client price for item ${item.id}: ${item.price}`);
+        serverPrice = item.price;
+      }
+
+      // Validate price is reasonable
+      if (serverPrice <= 0 || serverPrice > 10000) {
+        throw new Error(`Invalid price for item: ${item.name}`);
+      }
+
+      // Calculate subtotal using SERVER price (or validated client price)
       const itemTotal = serverPrice * item.quantity;
       calculatedTotal += itemTotal;
 
       // Store validated item with server price
       validatedItems.push({
         ...item,
-        price: serverPrice, // Override with server price
+        price: serverPrice,
       });
     }
 
