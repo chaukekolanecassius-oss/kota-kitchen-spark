@@ -63,6 +63,7 @@ interface Order {
   created_at: string;
   updated_at: string;
   order_number?: number;
+  vendor_id?: string;
 }
 
 const statusConfig = {
@@ -74,9 +75,14 @@ const statusConfig = {
   cancelled: { label: 'Cancelled', color: 'bg-red-100 text-red-800 border-red-200', icon: XCircle },
 };
 
+interface Vendor {
+  id: string;
+  business_name: string;
+}
+
 const OrdersManagement = () => {
   // ALL HOOKS MUST BE AT THE TOP - BEFORE ANY CONDITIONAL LOGIC
-  const { user, isAdmin, loading: authLoading } = useAuth();
+  const { user, isAdmin, isSuperAdmin, vendorIds, loading: authLoading } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingStatus, setUpdatingStatus] = useState<Set<string>>(new Set());
@@ -84,14 +90,18 @@ const OrdersManagement = () => {
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [orderToDelete, setOrderToDelete] = useState<string | null>(null);
+  const [vendors, setVendors] = useState<Vendor[]>([]);
 
   // ALL useEffect hooks must also be at the top
   useEffect(() => {
-    console.log('Auth state changed:', { user: !!user, isAdmin, authLoading });
+    console.log('Auth state changed:', { user: !!user, isAdmin, isSuperAdmin, vendorIds, authLoading });
     if (!authLoading && user) {
       fetchOrders();
+      if (isSuperAdmin) {
+        fetchVendors();
+      }
     }
-  }, [user, isAdmin, authLoading]);
+  }, [user, isAdmin, isSuperAdmin, vendorIds, authLoading]);
 
   // Add realtime subscription for order updates
   useEffect(() => {
@@ -109,24 +119,32 @@ const OrdersManagement = () => {
         (payload) => {
           console.log('Realtime order update:', payload);
           
+          const shouldIncludeOrder = (order: Order) => {
+            // Super admin sees all
+            if (isSuperAdmin) return true;
+            // Vendor staff sees their vendor's orders
+            if (isAdmin && vendorIds.length > 0) {
+              return order.vendor_id ? vendorIds.includes(order.vendor_id) : false;
+            }
+            // Regular users see only their own orders
+            return order.user_id === user.id;
+          };
+          
           if (payload.eventType === 'INSERT') {
             const newOrder = payload.new as Order;
-            // Only add if user is admin or it's their own order
-            if (isAdmin || newOrder.user_id === user.id) {
+            if (shouldIncludeOrder(newOrder)) {
               setOrders(prev => [newOrder, ...prev]);
             }
           } else if (payload.eventType === 'UPDATE') {
             const updatedOrder = payload.new as Order;
-            // Only update if user is admin or it's their own order
-            if (isAdmin || updatedOrder.user_id === user.id) {
+            if (shouldIncludeOrder(updatedOrder)) {
               setOrders(prev => prev.map(order => 
                 order.id === updatedOrder.id ? updatedOrder : order
               ));
             }
           } else if (payload.eventType === 'DELETE') {
             const deletedOrder = payload.old as Order;
-            // Only remove if user is admin or it was their own order
-            if (isAdmin || deletedOrder.user_id === user.id) {
+            if (shouldIncludeOrder(deletedOrder)) {
               setOrders(prev => prev.filter(order => order.id !== deletedOrder.id));
             }
           }
@@ -137,7 +155,7 @@ const OrdersManagement = () => {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [user, isAdmin]);
+  }, [user, isAdmin, isSuperAdmin, vendorIds]);
 
   // CONDITIONAL LOGIC AND EARLY RETURNS COME AFTER ALL HOOKS
   
@@ -163,15 +181,23 @@ const OrdersManagement = () => {
     try {
       setLoading(true);
       
-      console.log('Fetching orders...', { user: !!user, isAdmin });
+      console.log('Fetching orders...', { user: !!user, isAdmin, isSuperAdmin, vendorIds });
       
       let query = supabase
         .from('orders')
         .select('*')
         .order('created_at', { ascending: false });
 
-      // If not admin, only fetch user's own orders
-      if (!isAdmin) {
+      // Super admin sees all orders
+      // Vendor staff sees only their vendor's orders
+      // Regular users see only their own orders
+      if (isSuperAdmin) {
+        // No filter - see all
+      } else if (isAdmin && vendorIds.length > 0) {
+        // Vendor admin - filter by their vendor(s)
+        query = query.in('vendor_id', vendorIds);
+      } else {
+        // Regular user - only their own orders
         query = query.eq('user_id', user?.id);
       }
 
@@ -193,6 +219,20 @@ const OrdersManagement = () => {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchVendors = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('vendors')
+        .select('id, business_name')
+        .eq('status', 'approved');
+      
+      if (error) throw error;
+      setVendors(data || []);
+    } catch (error) {
+      console.error('Error fetching vendors:', error);
     }
   };
 
@@ -388,10 +428,14 @@ const OrdersManagement = () => {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-white">
-                {isAdmin ? 'Orders Management' : 'My Orders'}
+                {isSuperAdmin ? 'All Orders (Super Admin)' : isAdmin ? 'Store Orders' : 'My Orders'}
               </h1>
               <p className="text-white/90 mt-1">
-                {isAdmin ? 'Manage customer orders and delivery navigation' : 'Track your order status and history'}
+                {isSuperAdmin 
+                  ? 'View all orders and revenue across all stores' 
+                  : isAdmin 
+                    ? 'Manage your store orders and deliveries' 
+                    : 'Track your order status and history'}
               </p>
             </div>
             <Button 
@@ -443,6 +487,57 @@ const OrdersManagement = () => {
             </CardContent>
           </Card>
         </div>
+
+        {/* Revenue by Store - Super Admin Only */}
+        {isSuperAdmin && vendors.length > 0 && (
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle className="text-lg">Revenue by Store</CardTitle>
+              <CardDescription>Total completed order revenue per vendor</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {vendors.map(vendor => {
+                  const vendorOrders = orders.filter(o => o.vendor_id === vendor.id && o.status === 'completed');
+                  const totalRevenue = vendorOrders.reduce((sum, o) => sum + o.total_amount, 0);
+                  const orderCount = vendorOrders.length;
+                  return (
+                    <div key={vendor.id} className="p-4 border rounded-lg bg-muted/30">
+                      <div className="font-semibold text-foreground">{vendor.business_name}</div>
+                      <div className="text-2xl font-bold text-green-600 mt-1">
+                        R{totalRevenue.toFixed(2)}
+                      </div>
+                      <div className="text-xs text-muted-foreground">{orderCount} completed orders</div>
+                    </div>
+                  );
+                })}
+                {/* Unassigned orders */}
+                {(() => {
+                  const unassignedOrders = orders.filter(o => !o.vendor_id && o.status === 'completed');
+                  const totalRevenue = unassignedOrders.reduce((sum, o) => sum + o.total_amount, 0);
+                  const orderCount = unassignedOrders.length;
+                  if (orderCount === 0) return null;
+                  return (
+                    <div className="p-4 border rounded-lg bg-muted/30">
+                      <div className="font-semibold text-foreground">Unassigned</div>
+                      <div className="text-2xl font-bold text-green-600 mt-1">
+                        R{totalRevenue.toFixed(2)}
+                      </div>
+                      <div className="text-xs text-muted-foreground">{orderCount} completed orders</div>
+                    </div>
+                  );
+                })()}
+              </div>
+              <Separator className="my-4" />
+              <div className="flex justify-between items-center">
+                <span className="font-semibold">Total Revenue</span>
+                <span className="text-2xl font-bold text-primary">
+                  R{orders.filter(o => o.status === 'completed').reduce((sum, o) => sum + o.total_amount, 0).toFixed(2)}
+                </span>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Admin Delivery Groups Management */}
         {isAdmin && (
