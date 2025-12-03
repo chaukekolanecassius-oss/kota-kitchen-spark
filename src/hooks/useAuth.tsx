@@ -22,6 +22,8 @@ interface AuthContextType {
   signUp: (email: string, password: string, displayName: string, nearestShop?: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
   isAdmin: boolean;
+  isSuperAdmin: boolean;
+  vendorIds: string[];
   updateNearestShop: (shopId: string) => Promise<void>;
 }
 
@@ -33,6 +35,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+  const [vendorIds, setVendorIds] = useState<string[]>([]);
 
   useEffect(() => {
     // Set up auth state listener first
@@ -46,9 +50,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setTimeout(() => {
             checkAdminStatus(session.user.id);
             fetchProfile(session.user.id);
+            fetchVendorRoles(session.user.id);
           }, 0);
         } else {
           setIsAdmin(false);
+          setIsSuperAdmin(false);
+          setVendorIds([]);
           setProfile(null);
         }
         
@@ -64,6 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (session?.user) {
         checkAdminStatus(session.user.id);
         fetchProfile(session.user.id);
+        fetchVendorRoles(session.user.id);
       }
       
       setLoading(false);
@@ -100,10 +108,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .eq('role', 'admin')
         .maybeSingle();
       
-      setIsAdmin(!!data);
+      const hasAdminRole = !!data;
+      setIsAdmin(hasAdminRole);
+      setIsSuperAdmin(hasAdminRole); // Global admin = super admin who sees all
     } catch (error) {
       console.error('Error checking admin status:', error);
       setIsAdmin(false);
+      setIsSuperAdmin(false);
+    }
+  };
+
+  const fetchVendorRoles = async (userId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('vendor_roles')
+        .select('vendor_id')
+        .eq('user_id', userId);
+      
+      if (error) {
+        console.error('Error fetching vendor roles:', error);
+        return;
+      }
+      
+      const ids = data?.map(vr => vr.vendor_id) || [];
+      setVendorIds(ids);
+      
+      // If user has vendor roles but no admin role, they're a vendor admin
+      if (ids.length > 0) {
+        setIsAdmin(true); // Grant admin UI access for vendor staff
+      }
+    } catch (error) {
+      console.error('Error fetching vendor roles:', error);
+      setVendorIds([]);
     }
   };
 
@@ -284,6 +320,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signUp,
     signOut,
     isAdmin,
+    isSuperAdmin,
+    vendorIds,
     updateNearestShop,
   };
 
