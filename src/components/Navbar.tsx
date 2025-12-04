@@ -15,6 +15,7 @@ const SUPER_ADMIN_EMAIL = 'chaukekolanecassius@gmail.com';
 const Navbar = () => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
   const { user, profile, signOut, isAdmin, loading } = useAuth();
   const isInstalled = usePWAInstalled();
   const isNativeApp = Capacitor.isNativePlatform();
@@ -304,13 +305,20 @@ const Navbar = () => {
         )}
       </nav>
       
-      {/* Welcome Banner - Now in document flow, not fixed */}
-      {!loading && user && (
+      {/* Welcome Banner - Dismissible */}
+      {!loading && user && !bannerDismissed && (
         <div className="bg-gradient-to-r from-kota-red/10 to-kota-yellow/10 border-b border-border">
-          <div className="container mx-auto px-3 py-2">
+          <div className="container mx-auto px-3 py-2 flex items-center justify-between">
             <div className="text-foreground text-sm font-medium">
               Welcome, {profile?.full_name || user.email?.split('@')[0]}
             </div>
+            <button
+              onClick={() => setBannerDismissed(true)}
+              className="p-1 hover:bg-foreground/10 rounded-full transition-colors"
+              aria-label="Dismiss welcome banner"
+            >
+              <X className="h-4 w-4 text-muted-foreground" />
+            </button>
           </div>
         </div>
       )}
