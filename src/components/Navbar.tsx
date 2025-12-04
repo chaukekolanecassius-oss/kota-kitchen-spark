@@ -32,7 +32,7 @@ const Navbar = () => {
 
   return (
     <>
-      <nav className="sticky top-0 z-50 bg-gradient-to-r from-kota-red to-kota-yellow backdrop-blur-sm min-h-[60px]">
+      <nav className="sticky top-0 z-[1000] bg-gradient-to-r from-kota-red to-kota-yellow backdrop-blur-sm min-h-[60px] pt-[env(safe-area-inset-top)]" style={{ background: 'linear-gradient(to right, hsl(var(--kota-red)), hsl(var(--kota-yellow)))' }}>
         {/* Desktop Navigation */}
         <div className="hidden md:flex justify-center py-3">
           <div className="relative w-full max-w-md h-[60px]">
@@ -69,7 +69,7 @@ const Navbar = () => {
                           <User className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
-                       <DropdownMenuContent align="end" className="min-w-[200px]">
+                       <DropdownMenuContent align="end" className="min-w-[200px] z-[1001] bg-background">
                         <DropdownMenuItem asChild>
                           <Link to="/orders" className="flex items-center gap-2">
                             <Package className="h-4 w-4" />
@@ -150,9 +150,9 @@ const Navbar = () => {
         </div>
 
         {/* Mobile Navigation */}
-        <div className="md:hidden flex items-center justify-between px-3 py-2 min-h-[60px] w-full relative z-50">
+        <div className="md:hidden flex items-center justify-between px-3 py-2 min-h-[60px] w-full relative z-[1000]">
           {/* Hamburger Menu - ALWAYS on the left, regardless of auth status */}
-          <div className="relative z-50 min-w-[44px] min-h-[44px] flex items-center justify-center flex-shrink-0">
+          <div className="relative z-[1000] min-w-[44px] min-h-[44px] flex items-center justify-center flex-shrink-0">
             <AnimatedHamburger 
               isOpen={mobileMenuOpen}
               onToggle={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -162,19 +162,22 @@ const Navbar = () => {
           {/* Right side controls - only show when logged in */}
           {!loading && user && (
             <div className="flex items-center gap-1 flex-shrink-0 relative">
+              {/* Cart in navbar for mobile */}
+              <CartDrawer />
+              
               {/* Mobile Auth Dropdown */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button 
                     variant="ghost" 
                     size="sm" 
-                    className="!text-white hover:bg-white/20 !bg-transparent p-2 min-h-[40px] min-w-[40px] border-0 relative z-50"
+                    className="!text-white hover:bg-white/20 !bg-transparent p-2 min-h-[40px] min-w-[40px] border-0 relative z-[1000]"
                     style={{ color: 'white !important' }}
                   >
                     <User className="h-4 w-4" style={{ color: 'white !important' }} />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="bg-background border border-border z-[60]">
+                <DropdownMenuContent align="end" className="bg-background border border-border z-[1001]">
                   <DropdownMenuItem asChild>
                     <Link to="/orders" className="flex items-center gap-2">
                       <Package className="h-4 w-4" />
@@ -301,20 +304,20 @@ const Navbar = () => {
         )}
       </nav>
       
-      {/* Display Name - Positioned below navbar on mobile, left side on desktop */}
+      {/* Welcome Banner - Now in document flow, not fixed */}
       {!loading && user && (
-        <div className="fixed top-16 left-3 md:top-4 md:left-4 z-40">
-          <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-2 border border-white/20">
-            <div className="text-white text-sm font-medium">
+        <div className="bg-gradient-to-r from-kota-red/10 to-kota-yellow/10 border-b border-border">
+          <div className="container mx-auto px-3 py-2">
+            <div className="text-foreground text-sm font-medium">
               Welcome, {profile?.full_name || user.email?.split('@')[0]}
             </div>
           </div>
         </div>
       )}
       
-      {/* Cart positioned outside navbar on the right - Only show when logged in */}
+      {/* Cart positioned outside navbar on the right - Only on desktop */}
       {!loading && user && (
-        <div className="fixed top-3 right-3 md:top-4 md:right-4 z-50">
+        <div className="hidden md:block fixed top-[calc(env(safe-area-inset-top)+12px)] right-4 z-[1000]">
           <CartDrawer />
         </div>
       )}
