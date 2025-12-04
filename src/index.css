@@ -118,8 +118,28 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  html {
+    scroll-behavior: smooth;
+    /* Prevent content jump when scrollbar appears */
+    overflow-y: scroll;
+  }
+
   body {
     @apply bg-background text-foreground;
+    /* Safe area insets for mobile devices */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Ensure anchor targets scroll to visible area below sticky header */
+  [id] {
+    scroll-margin-top: calc(80px + env(safe-area-inset-top, 0px));
+  }
+
+  /* Main content area - ensure it's never hidden behind header */
+  main, .main-content {
+    min-height: calc(100vh - 80px - env(safe-area-inset-top, 0px));
   }
 }
 

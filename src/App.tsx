@@ -51,29 +51,31 @@ const App = () => (
             <HashRouter>
               <div className="flex flex-col min-h-screen">
                 <Navbar />
-                <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><Loader /></div>}>
-                  <Routes>
-                    <Route path="/" element={<Index />} />
-                    <Route path="/menu" element={<Menu />} />
-                    <Route path="/order" element={<Order />} />
-                    <Route path="/contact" element={<Contact />} />
-                    <Route path="/download" element={<Download />} />
-                    <Route path="/auth" element={<Auth />} />
-                    <Route path="/admin" element={<Admin />} />
-                    <Route path="/orders" element={<OrdersManagement />} />
-                    <Route path="/receipts" element={<ReceiptHistory />} />
-                    <Route path="/settings" element={<Settings />} />
-                    <Route path="/push-notifications" element={<PushNotifications />} />
-                    <Route path="/terms" element={<TermsAndConditions />} />
-                    <Route path="/privacy" element={<PrivacyPolicy />} />
-                    <Route path="/about" element={<About />} />
-                    <Route path="/vendors" element={<VendorManagement />} />
-                    <Route path="/vendor/:slug/menu" element={<VendorMenu />} />
-                    <Route path="/vendor/:slug/contact" element={<VendorContact />} />
-                    {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                    <Route path="*" element={<NotFound />} />
-                  </Routes>
-                </Suspense>
+                <main className="flex-1">
+                  <Suspense fallback={<div className="flex items-center justify-center min-h-[50vh]"><Loader /></div>}>
+                    <Routes>
+                      <Route path="/" element={<Index />} />
+                      <Route path="/menu" element={<Menu />} />
+                      <Route path="/order" element={<Order />} />
+                      <Route path="/contact" element={<Contact />} />
+                      <Route path="/download" element={<Download />} />
+                      <Route path="/auth" element={<Auth />} />
+                      <Route path="/admin" element={<Admin />} />
+                      <Route path="/orders" element={<OrdersManagement />} />
+                      <Route path="/receipts" element={<ReceiptHistory />} />
+                      <Route path="/settings" element={<Settings />} />
+                      <Route path="/push-notifications" element={<PushNotifications />} />
+                      <Route path="/terms" element={<TermsAndConditions />} />
+                      <Route path="/privacy" element={<PrivacyPolicy />} />
+                      <Route path="/about" element={<About />} />
+                      <Route path="/vendors" element={<VendorManagement />} />
+                      <Route path="/vendor/:slug/menu" element={<VendorMenu />} />
+                      <Route path="/vendor/:slug/contact" element={<VendorContact />} />
+                      {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                      <Route path="*" element={<NotFound />} />
+                    </Routes>
+                  </Suspense>
+                </main>
                 <Footer />
               </div>
             </HashRouter>
