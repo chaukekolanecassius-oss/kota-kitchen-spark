@@ -34,17 +34,7 @@ const Index = () => {
         <div className="relative h-full w-full min-h-screen">
           {/* Background Image */}
           <div className="absolute inset-0">
-            <img 
-              src={heroImage} 
-              alt="Delicious Kota Sandwich" 
-              className="w-full h-full object-cover hero-image" 
-              fetchPriority="high"
-              loading="eager"
-              width="1920"
-              height="1080"
-              decoding="sync"
-              sizes="100vw"
-            />
+            <img src={heroImage} alt="Delicious Kota Sandwich" className="w-full h-full object-cover hero-image" fetchPriority="high" loading="eager" width="1920" height="1080" decoding="sync" sizes="100vw" />
             <div className="absolute inset-0 bg-black/40"></div>
           </div>
           
@@ -83,12 +73,7 @@ const Index = () => {
       {/* Features Section */}
       <section className="py-12 md:py-20 bg-muted/30">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12 md:mb-16">
-            <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-4">Why Choosing Us?</h2>
-            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-              We're not just serving food - we're serving community, tradition, and love
-            </p>
-          </div>
+          
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
             {features.map((feature, index) => <Card key={index} className="text-center hover:shadow-lg transition-all duration-300 border-0 bg-card/50 backdrop-blur-sm">
                 <CardContent className="p-6 md:p-8">
