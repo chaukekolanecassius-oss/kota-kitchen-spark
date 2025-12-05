@@ -70,6 +70,7 @@ const VendorManagement = () => {
     address: '',
     owner_name: '',
     phone: '',
+    email: '',
     description: '',
     opening_hours: '',
     delivery_available: false,
@@ -197,24 +198,45 @@ const VendorManagement = () => {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/(^-|-$)/g, '') + '-' + Date.now();
 
-      const { error } = await supabase.from('vendors').insert({
+      const { data: vendorData, error } = await supabase.from('vendors').insert({
         business_name: formData.business_name.trim(),
         slug,
         place: formData.place.trim(),
         address: formData.address.trim() || null,
         owner_name: formData.owner_name.trim() || null,
         phone: formData.phone.trim() || null,
+        email: formData.email.trim() || null,
         description: formData.description.trim() || null,
         opening_hours_text: formData.opening_hours.trim() || null,
         delivery_available: formData.delivery_available,
         status: 'pending',
-      });
+      }).select('id').single();
 
       if (error) throw error;
 
+      // If email provided, check if user exists and assign owner role
+      if (formData.email.trim() && vendorData) {
+        const { data: profileData } = await supabase
+          .from('profiles')
+          .select('user_id')
+          .eq('email', formData.email.trim().toLowerCase())
+          .single();
+
+        if (profileData?.user_id) {
+          // Create vendor_role for this user as owner
+          await supabase.from('vendor_roles').insert({
+            user_id: profileData.user_id,
+            vendor_id: vendorData.id,
+            role: 'owner',
+          });
+        }
+      }
+
       toast({
         title: 'Success',
-        description: 'Vendor registered successfully.',
+        description: formData.email.trim() 
+          ? 'Vendor registered. The owner will be linked when they sign up with this email.'
+          : 'Vendor registered successfully.',
       });
 
       // Reset form
@@ -224,6 +246,7 @@ const VendorManagement = () => {
         address: '',
         owner_name: '',
         phone: '',
+        email: '',
         description: '',
         opening_hours: '',
         delivery_available: false,
@@ -918,6 +941,23 @@ const VendorManagement = () => {
                         onChange={handleInputChange}
                         placeholder="Contact number (optional)"
                       />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="email">
+                        Owner Email <span className="text-muted-foreground text-xs">(for store ownership)</span>
+                      </Label>
+                      <Input
+                        id="email"
+                        name="email"
+                        type="email"
+                        value={formData.email}
+                        onChange={handleInputChange}
+                        placeholder="owner@example.com"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        This email will become the store owner and only receive their store's orders
+                      </p>
                     </div>
 
                     <div className="space-y-2">
