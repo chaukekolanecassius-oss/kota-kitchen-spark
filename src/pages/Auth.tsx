@@ -1,15 +1,16 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Loader2, Mail, Lock, User, MapPin } from 'lucide-react';
+import { Loader2, Mail, Lock, User, MapPin, Store } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/cloudClient';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useApprovedVendors } from '@/hooks/useApprovedVendors';
+
 const Auth = () => {
   const {
     signIn,
@@ -23,6 +24,51 @@ const Auth = () => {
   const [isForgotPassword, setIsForgotPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [selectedStore, setSelectedStore] = useState<string>('');
+  const [emailInput, setEmailInput] = useState('');
+  const [isVendorOwner, setIsVendorOwner] = useState(false);
+  const [vendorStoreName, setVendorStoreName] = useState<string>('');
+  const [checkingVendor, setCheckingVendor] = useState(false);
+
+  // Check if email is a vendor owner when email changes during signup
+  useEffect(() => {
+    const checkVendorOwnership = async () => {
+      if (!isSignUp || !emailInput || emailInput.length < 5) {
+        setIsVendorOwner(false);
+        setVendorStoreName('');
+        return;
+      }
+
+      // Debounce the check
+      const timeoutId = setTimeout(async () => {
+        setCheckingVendor(true);
+        try {
+          const { data, error } = await supabase
+            .from('vendors')
+            .select('business_name')
+            .ilike('email', emailInput)
+            .eq('status', 'approved')
+            .maybeSingle();
+
+          if (data && !error) {
+            setIsVendorOwner(true);
+            setVendorStoreName(data.business_name);
+            setSelectedStore(data.business_name);
+          } else {
+            setIsVendorOwner(false);
+            setVendorStoreName('');
+          }
+        } catch (err) {
+          console.error('Error checking vendor ownership:', err);
+        } finally {
+          setCheckingVendor(false);
+        }
+      }, 500);
+
+      return () => clearTimeout(timeoutId);
+    };
+
+    checkVendorOwnership();
+  }, [emailInput, isSignUp]);
 
   // Redirect if already authenticated
   if (user && !authLoading) {
@@ -93,7 +139,16 @@ const Auth = () => {
             
             <div className="relative">
               <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5" />
-              <Input name="email" type="email" placeholder={isForgotPassword ? "Enter your email" : "Email ID"} required disabled={isLoading} className="bg-white/10 border-white/20 text-white placeholder:text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all" />
+              <Input 
+                name="email" 
+                type="email" 
+                placeholder={isForgotPassword ? "Enter your email" : "Email ID"} 
+                required 
+                disabled={isLoading} 
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                className="bg-white/10 border-white/20 text-white placeholder:text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all" 
+              />
             </div>
             
             {!isForgotPassword && <div className="relative">
@@ -103,35 +158,58 @@ const Auth = () => {
 
             {!isForgotPassword && isSignUp && <div className="space-y-2">
                 <Label htmlFor="store" className="text-white/90 text-sm font-medium">
-                  Available Nearby Shops
+                  {isVendorOwner ? 'Your Store' : 'Available Nearby Shops'}
                 </Label>
                 <div className="relative">
-                  <MapPin className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5 z-10" />
-                  {vendorsLoading ? (
-                    <Input 
-                      value="Loading stores..." 
-                      disabled 
-                      className="bg-white/10 border-white/20 text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm cursor-not-allowed" 
-                    />
-                  ) : vendorOptions.length === 0 ? (
-                    <Input 
-                      value="No stores available yet" 
-                      disabled 
-                      className="bg-white/10 border-white/20 text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm cursor-not-allowed" 
-                    />
+                  {isVendorOwner ? (
+                    <>
+                      <Store className="absolute left-4 top-1/2 transform -translate-y-1/2 text-green-400 w-5 h-5 z-10" />
+                      <Input 
+                        value={vendorStoreName}
+                        disabled 
+                        className="bg-green-500/20 border-green-400/40 text-green-300 pl-12 h-12 rounded-xl backdrop-blur-sm cursor-not-allowed font-medium" 
+                      />
+                      <p className="text-green-400 text-xs mt-1">✓ You're registered as the owner of this store</p>
+                    </>
+                  ) : checkingVendor ? (
+                    <>
+                      <MapPin className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5 z-10" />
+                      <Input 
+                        value="Checking store ownership..." 
+                        disabled 
+                        className="bg-white/10 border-white/20 text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm cursor-not-allowed" 
+                      />
+                    </>
                   ) : (
-                    <Select value={selectedStore} onValueChange={setSelectedStore}>
-                      <SelectTrigger className="bg-white/10 border-white/20 text-white pl-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all">
-                        <SelectValue placeholder="Select your nearest store" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {vendorOptions.map(option => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <>
+                      <MapPin className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5 z-10" />
+                      {vendorsLoading ? (
+                        <Input 
+                          value="Loading stores..." 
+                          disabled 
+                          className="bg-white/10 border-white/20 text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm cursor-not-allowed" 
+                        />
+                      ) : vendorOptions.length === 0 ? (
+                        <Input 
+                          value="No stores available yet" 
+                          disabled 
+                          className="bg-white/10 border-white/20 text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm cursor-not-allowed" 
+                        />
+                      ) : (
+                        <Select value={selectedStore} onValueChange={setSelectedStore}>
+                          <SelectTrigger className="bg-white/10 border-white/20 text-white pl-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all">
+                            <SelectValue placeholder="Select your nearest store" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {vendorOptions.map(option => (
+                              <SelectItem key={option.value} value={option.value}>
+                                {option.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </>
                   )}
                 </div>
               </div>}
