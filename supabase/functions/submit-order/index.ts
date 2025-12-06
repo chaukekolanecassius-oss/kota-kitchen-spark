@@ -194,6 +194,21 @@ serve(async (req) => {
 
     console.log('Order validated. Server-calculated total:', calculatedTotal);
 
+    // Fetch user's profile to get their preferred store (vendor_id)
+    const { data: profileData, error: profileError } = await supabase
+      .from('profiles')
+      .select('nearest_shop')
+      .eq('user_id', user.id)
+      .single();
+
+    if (profileError) {
+      console.error('Error fetching profile:', profileError);
+      // Don't fail the order, just log it
+    }
+
+    const vendorId = profileData?.nearest_shop || null;
+    console.log('User preferred store (vendor_id):', vendorId);
+
     // Get next order number for today
     const { data: orderNumberData, error: orderNumberError } = await supabase
       .rpc('get_next_order_number');
@@ -206,7 +221,7 @@ serve(async (req) => {
     const orderNumber = orderNumberData;
     console.log('Generated order number:', orderNumber);
 
-    // Insert order with server-calculated total and order number
+    // Insert order with server-calculated total, order number, and vendor_id
     const { data: orderData, error: insertError } = await supabase
       .from('orders')
       .insert({
@@ -220,6 +235,7 @@ serve(async (req) => {
         order_items: validatedItems,
         total_amount: calculatedTotal, // Server-calculated price
         order_number: orderNumber, // Daily-resetting sequential number
+        vendor_id: vendorId, // Link order to user's preferred store
       })
       .select()
       .single();
