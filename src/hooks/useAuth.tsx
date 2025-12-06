@@ -23,6 +23,7 @@ interface AuthContextType {
   signOut: () => Promise<void>;
   isAdmin: boolean;
   isSuperAdmin: boolean;
+  isVendorOwner: boolean;
   vendorIds: string[];
   updateNearestShop: (shopId: string) => Promise<void>;
 }
@@ -36,6 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
+  const [isVendorOwner, setIsVendorOwner] = useState(false);
   const [vendorIds, setVendorIds] = useState<string[]>([]);
 
   useEffect(() => {
@@ -55,6 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } else {
           setIsAdmin(false);
           setIsSuperAdmin(false);
+          setIsVendorOwner(false);
           setVendorIds([]);
           setProfile(null);
         }
@@ -122,7 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const { data, error } = await supabase
         .from('vendor_roles')
-        .select('vendor_id')
+        .select('vendor_id, role')
         .eq('user_id', userId);
       
       if (error) {
@@ -133,6 +136,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const ids = data?.map(vr => vr.vendor_id) || [];
       setVendorIds(ids);
       
+      // Check if user is a vendor owner (has 'owner' role for any vendor)
+      const hasOwnerRole = data?.some(vr => vr.role === 'owner') || false;
+      setIsVendorOwner(hasOwnerRole);
+      
       // If user has vendor roles but no admin role, they're a vendor admin
       if (ids.length > 0) {
         setIsAdmin(true); // Grant admin UI access for vendor staff
@@ -140,6 +147,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error('Error fetching vendor roles:', error);
       setVendorIds([]);
+      setIsVendorOwner(false);
     }
   };
 
@@ -321,6 +329,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signOut,
     isAdmin,
     isSuperAdmin,
+    isVendorOwner,
     vendorIds,
     updateNearestShop,
   };
