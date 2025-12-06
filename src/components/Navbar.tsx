@@ -16,12 +16,12 @@ const Navbar = () => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
-  const { user, profile, signOut, isAdmin, loading } = useAuth();
+  const { user, profile, signOut, isAdmin, isSuperAdmin, isVendorOwner, loading } = useAuth();
   const isInstalled = usePWAInstalled();
   const isNativeApp = Capacitor.isNativePlatform();
   
-  // Check if user is the super admin for vendor management
-  const isSuperAdmin = user?.email === SUPER_ADMIN_EMAIL;
+  // Check if user is the super admin for vendor management (only this email)
+  const canAccessVendorManagement = user?.email === SUPER_ADMIN_EMAIL;
 
   const navigation = [
     { name: "Home", href: "/" },
@@ -77,7 +77,7 @@ const Navbar = () => {
                             {isAdmin ? 'Orders Management' : 'My Orders'}
                           </Link>
                         </DropdownMenuItem>
-                        {isAdmin && (
+                        {isAdmin && isSuperAdmin && !isVendorOwner && (
                           <>
                       <DropdownMenuItem asChild>
                               <Link to="/admin" className="flex items-center gap-2">
@@ -85,18 +85,10 @@ const Navbar = () => {
                                 Admin Panel
                               </Link>
                             </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
-                              <Link to="/push-notifications" className="flex items-center gap-2">
-                                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                                </svg>
-                                Send Notifications
-                              </Link>
-                            </DropdownMenuItem>
                              <DropdownMenuSeparator />
                           </>
                         )}
-                        {isSuperAdmin && (
+                        {canAccessVendorManagement && (
                           <DropdownMenuItem asChild>
                             <Link to="/vendors" className="flex items-center gap-2">
                               <Store className="h-4 w-4" />
@@ -185,7 +177,7 @@ const Navbar = () => {
                       {isAdmin ? 'Orders Management' : 'My Orders'}
                     </Link>
                   </DropdownMenuItem>
-                  {isAdmin && (
+                  {isAdmin && isSuperAdmin && !isVendorOwner && (
                     <>
                       <DropdownMenuItem asChild>
                         <Link to="/admin" className="flex items-center gap-2">
@@ -196,7 +188,7 @@ const Navbar = () => {
                       <DropdownMenuSeparator />
                     </>
                   )}
-                  {isSuperAdmin && (
+                  {canAccessVendorManagement && (
                     <DropdownMenuItem asChild>
                       <Link to="/vendors" className="flex items-center gap-2">
                         <Store className="h-4 w-4" />
@@ -255,8 +247,7 @@ const Navbar = () => {
                       <Package className="h-4 w-4" />
                       {isAdmin ? 'Orders Management' : 'My Orders'}
                     </Link>
-                    {isAdmin && (
-                      <>
+                    {isAdmin && isSuperAdmin && !isVendorOwner && (
                       <Link
                           to="/admin"
                           onClick={() => setMobileMenuOpen(false)}
@@ -265,19 +256,8 @@ const Navbar = () => {
                           <Crown className="h-4 w-4" />
                           Admin Panel
                         </Link>
-                        <Link
-                          to="/push-notifications"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
-                        >
-                          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                          </svg>
-                          Send Notifications
-                        </Link>
-                      </>
                     )}
-                    {isSuperAdmin && (
+                    {canAccessVendorManagement && (
                       <Link
                         to="/vendors"
                         onClick={() => setMobileMenuOpen(false)}
