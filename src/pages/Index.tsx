@@ -71,13 +71,13 @@ const Index = () => {
       </section>
 
       {/* Features Section */}
-      <section className="py-12 md:py-20 bg-gradient-to-r from-kota-red to-kota-yellow">
+      <section className="py-12 md:py-20 bg-[image:var(--gradient-warm)]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-            {features.map((feature, index) => <Card key={index} className="text-center hover:shadow-lg transition-all duration-300 border-0 bg-kota-red/90 shadow-sm">
+            {features.map((feature, index) => <Card key={index} className="text-center hover:shadow-lg transition-all duration-300 border-0 bg-primary/90 shadow-[var(--shadow-food)]">
                 <CardContent className="p-6 md:p-8">
-                  <div className="w-14 h-14 md:w-16 md:h-16 bg-primary-foreground rounded-full flex items-center justify-center mx-auto mb-4">
+                  <div className="w-14 h-14 md:w-16 md:h-16 bg-primary-foreground rounded-full flex items-center justify-center mx-auto mb-4 shadow-[var(--shadow-card)]">
                     {feature.icon}
                   </div>
                   <h3 className="text-lg md:text-xl font-semibold text-primary-foreground mb-2">{feature.title}</h3>
