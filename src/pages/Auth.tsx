@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Loader2, Mail, Lock, User, MapPin, Store } from 'lucide-react';
@@ -152,8 +153,16 @@ const Auth = () => {
             </div>
             
             {!isForgotPassword && <div className="relative">
-                <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5" />
-                <Input name="password" type="password" placeholder="Password" required disabled={isLoading} minLength={6} className="bg-white/10 border-white/20 text-white placeholder:text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all" />
+                <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5 z-10" />
+                <PasswordInput 
+                  name="password" 
+                  placeholder="Password" 
+                  required 
+                  disabled={isLoading} 
+                  minLength={6} 
+                  className="bg-white/10 border-white/20 text-white placeholder:text-white/50 pl-12 pr-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all" 
+                  iconClassName="text-white/70 hover:text-white"
+                />
               </div>}
 
             {!isForgotPassword && isSignUp && <div className="space-y-2">
