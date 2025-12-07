@@ -42,9 +42,6 @@ const Index = () => {
           <div className="relative z-10 flex items-center justify-center min-h-screen px-4 py-20">
             <div className="text-center max-w-4xl mx-auto">
               <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">SPHATLHO / KOTA</h1>
-              <p className="text-lg md:text-xl text-white/90 mb-8 max-w-2xl mx-auto">
-                Fresh ingredients, authentic flavors, and made with love in our kitchen
-              </p>
               <div className="flex flex-col sm:flex-row gap-4 md:gap-6 justify-center items-center">
                 <Link to="/order">
                   <AnimatedGlowButton variant="primary">
