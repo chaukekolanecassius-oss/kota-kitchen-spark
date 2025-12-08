@@ -177,7 +177,7 @@ const Auth = () => {
                     disabled={isLoading} 
                     minLength={6} 
                     value={passwordInput}
-                    onChange={(e) => setPasswordInput(e.target.value)}
+                    onChange={(e) => { setPasswordInput(e.target.value); setConfirmPasswordInput(''); }}
                     className="bg-white/10 border-white/20 text-white placeholder:text-white/50 pl-12 pr-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all" 
                     iconClassName="text-white/70 hover:text-white"
                   />
