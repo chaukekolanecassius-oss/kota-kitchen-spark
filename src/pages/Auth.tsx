@@ -28,6 +28,7 @@ const Auth = () => {
   const [selectedStore, setSelectedStore] = useState<string>('');
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
+  const [confirmPasswordInput, setConfirmPasswordInput] = useState('');
   const [isVendorOwner, setIsVendorOwner] = useState(false);
   const [vendorStoreName, setVendorStoreName] = useState<string>('');
   const [checkingVendor, setCheckingVendor] = useState(false);
@@ -88,6 +89,11 @@ const Auth = () => {
   };
   const handleSignUp = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    
+    if (passwordInput !== confirmPasswordInput) {
+      toast.error('Passwords do not match. Please try again.');
+      return;
+    }
     
     const strength = getPasswordStrength(passwordInput);
     if (strength === 'weak') {
@@ -177,6 +183,21 @@ const Auth = () => {
                   />
                 </div>
                 {isSignUp && <PasswordStrengthIndicator password={passwordInput} />}
+              </div>}
+
+            {!isForgotPassword && isSignUp && <div className="relative">
+                <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5 z-10" />
+                <PasswordInput 
+                  name="confirmPassword" 
+                  placeholder="Confirm Password" 
+                  required 
+                  disabled={isLoading} 
+                  minLength={6} 
+                  value={confirmPasswordInput}
+                  onChange={(e) => setConfirmPasswordInput(e.target.value)}
+                  className="bg-white/10 border-white/20 text-white placeholder:text-white/50 pl-12 pr-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all" 
+                  iconClassName="text-white/70 hover:text-white"
+                />
               </div>}
 
             {!isForgotPassword && isSignUp && <div className="space-y-2">
