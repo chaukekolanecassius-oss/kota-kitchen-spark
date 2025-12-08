@@ -4,7 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
-import { PasswordStrengthIndicator } from '@/components/ui/password-strength-indicator';
+import { PasswordStrengthIndicator, getPasswordStrength } from '@/components/ui/password-strength-indicator';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Loader2, Mail, Lock, User, MapPin, Store } from 'lucide-react';
@@ -88,6 +88,13 @@ const Auth = () => {
   };
   const handleSignUp = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    
+    const strength = getPasswordStrength(passwordInput);
+    if (strength === 'weak') {
+      toast.error('Please choose a stronger password. Include uppercase, numbers, or special characters.');
+      return;
+    }
+    
     setIsLoading(true);
     const formData = new FormData(e.currentTarget);
     const email = formData.get('email') as string;
