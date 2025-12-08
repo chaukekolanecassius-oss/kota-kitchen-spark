@@ -185,19 +185,26 @@ const Auth = () => {
                 {isSignUp && <PasswordStrengthIndicator password={passwordInput} />}
               </div>}
 
-            {!isForgotPassword && isSignUp && <div className="relative">
-                <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5 z-10" />
-                <PasswordInput 
-                  name="confirmPassword" 
-                  placeholder="Confirm Password" 
-                  required 
-                  disabled={isLoading} 
-                  minLength={6} 
-                  value={confirmPasswordInput}
-                  onChange={(e) => setConfirmPasswordInput(e.target.value)}
-                  className="bg-white/10 border-white/20 text-white placeholder:text-white/50 pl-12 pr-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all" 
-                  iconClassName="text-white/70 hover:text-white"
-                />
+            {!isForgotPassword && isSignUp && <div className="space-y-1.5">
+                <div className="relative">
+                  <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5 z-10" />
+                  <PasswordInput 
+                    name="confirmPassword" 
+                    placeholder="Confirm Password" 
+                    required 
+                    disabled={isLoading} 
+                    minLength={6} 
+                    value={confirmPasswordInput}
+                    onChange={(e) => setConfirmPasswordInput(e.target.value)}
+                    className="bg-white/10 border-white/20 text-white placeholder:text-white/50 pl-12 pr-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all" 
+                    iconClassName="text-white/70 hover:text-white"
+                  />
+                </div>
+                {confirmPasswordInput && (
+                  <p className={`text-xs font-medium ${passwordInput === confirmPasswordInput ? 'text-green-500' : 'text-destructive'}`}>
+                    {passwordInput === confirmPasswordInput ? '✓ Passwords match' : '✗ Passwords do not match'}
+                  </p>
+                )}
               </div>}
 
             {!isForgotPassword && isSignUp && <div className="space-y-2">
