@@ -32,6 +32,12 @@ const Auth = () => {
   const [isVendorOwner, setIsVendorOwner] = useState(false);
   const [vendorStoreName, setVendorStoreName] = useState<string>('');
   const [checkingVendor, setCheckingVendor] = useState(false);
+  const [shakeForm, setShakeForm] = useState(false);
+
+  const triggerShake = () => {
+    setShakeForm(true);
+    setTimeout(() => setShakeForm(false), 500);
+  };
 
   // Check if email is a vendor owner when email changes during signup
   useEffect(() => {
@@ -92,12 +98,14 @@ const Auth = () => {
     
     if (passwordInput !== confirmPasswordInput) {
       toast.error('Passwords do not match. Please try again.');
+      triggerShake();
       return;
     }
     
     const strength = getPasswordStrength(passwordInput);
     if (strength === 'weak') {
       toast.error('Please choose a stronger password. Include uppercase, numbers, or special characters.');
+      triggerShake();
       return;
     }
     
@@ -138,7 +146,7 @@ const Auth = () => {
       
       {/* Glassmorphism card */}
       <div className="relative z-10 w-full max-w-md mx-4">
-        <div className="backdrop-blur-glass bg-glass-gradient border border-white/20 rounded-3xl p-8 shadow-glass">
+        <div className={`backdrop-blur-glass bg-glass-gradient border border-white/20 rounded-3xl p-8 shadow-glass ${shakeForm ? 'animate-shake' : ''}`}>
           {/* Avatar */}
           <div className="flex justify-center mb-8">
             <div className="w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center">
