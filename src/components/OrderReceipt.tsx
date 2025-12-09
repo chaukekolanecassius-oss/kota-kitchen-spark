@@ -1,10 +1,10 @@
-import { useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Printer, Download } from 'lucide-react';
-import { format } from 'date-fns';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
-import { toast } from '@/hooks/use-toast';
+import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Printer, Download } from "lucide-react";
+import { format } from "date-fns";
+import html2canvas from "html2canvas";
+import jsPDF from "jspdf";
+import { toast } from "@/hooks/use-toast";
 
 interface OrderItem {
   id: number;
@@ -19,7 +19,7 @@ interface Order {
   order_number?: number;
   customer_name: string;
   customer_phone: string;
-  delivery_option: 'pickup' | 'delivery';
+  delivery_option: "pickup" | "delivery";
   delivery_address: string | null;
   special_notes: string | null;
   order_items: OrderItem[];
@@ -47,30 +47,30 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
       // Temporarily show the receipt with proper positioning
       const originalDisplay = receiptElement.style.display;
       const originalPosition = receiptElement.style.position;
-      receiptElement.style.display = 'block';
-      receiptElement.style.position = 'absolute';
-      receiptElement.style.left = '-9999px';
+      receiptElement.style.display = "block";
+      receiptElement.style.position = "absolute";
+      receiptElement.style.left = "-9999px";
 
       // Generate canvas from the receipt
       const canvas = await html2canvas(receiptElement, {
         scale: 3,
-        backgroundColor: '#ffffff',
+        backgroundColor: "#ffffff",
         logging: false,
         useCORS: true,
       });
 
       // Convert canvas to PDF with proper sizing
-      const imgData = canvas.toDataURL('image/png');
+      const imgData = canvas.toDataURL("image/png");
       const pdfWidth = 80; // 80mm thermal printer width
       const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-      
+
       const pdf = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
+        orientation: "portrait",
+        unit: "mm",
         format: [pdfWidth, pdfHeight],
       });
 
-      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+      pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
       pdf.save(`receipt-${order.order_number || order.id.slice(-8)}.pdf`);
 
       // Restore original styles
@@ -82,7 +82,7 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
         description: "Receipt downloaded successfully",
       });
     } catch (error) {
-      console.error('Error downloading receipt:', error);
+      console.error("Error downloading receipt:", error);
       toast({
         title: "Error",
         description: "Failed to download receipt",
@@ -97,7 +97,7 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
     const printContent = receiptRef.current;
     if (!printContent) return;
 
-    const printWindow = window.open('', '', 'width=800,height=600');
+    const printWindow = window.open("", "", "width=800,height=600");
     if (!printWindow) return;
 
     printWindow.document.write(`
@@ -249,143 +249,169 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
     <>
       {isAdmin && (
         <div className="flex gap-2">
-          <Button
-            onClick={handlePrint}
-            variant="outline"
-            size="sm"
-            className="gap-2"
-          >
+          <Button onClick={handlePrint} variant="outline" size="sm" className="gap-2">
             <Printer className="h-4 w-4" />
             Print
           </Button>
-          <Button
-            onClick={handleDownload}
-            variant="outline"
-            size="sm"
-            className="gap-2"
-            disabled={isDownloading}
-          >
+          <Button onClick={handleDownload} variant="outline" size="sm" className="gap-2" disabled={isDownloading}>
             <Download className="h-4 w-4" />
-            {isDownloading ? 'Downloading...' : 'Download'}
+            {isDownloading ? "Downloading..." : "Download"}
           </Button>
         </div>
       )}
 
       {/* Visible receipt for dialog display */}
       {showVisible && (
-        <div style={{
-          fontFamily: "'Courier New', monospace",
-          padding: '20px',
-          maxWidth: '400px',
-          margin: '0 auto',
-          border: '2px solid #000',
-          backgroundColor: '#ffffff',
-          color: '#000',
-        }}>
+        <div
+          style={{
+            fontFamily: "'Courier New', monospace",
+            padding: "20px",
+            maxWidth: "400px",
+            margin: "0 auto",
+            border: "2px solid #000",
+            backgroundColor: "#ffffff",
+            color: "#000",
+          }}
+        >
           {/* Header */}
-          <div style={{
-            textAlign: 'center',
-            borderBottom: '2px dashed #000',
-            paddingBottom: '15px',
-            marginBottom: '15px',
-          }}>
-            <h1 style={{
-              fontSize: '24px',
-              fontWeight: 'bold',
-              letterSpacing: '3px',
-              marginBottom: '10px',
-            }}>KOTA KINGS SA</h1>
-            <p style={{ fontSize: '12px', marginTop: '5px' }}>Street Food Excellence</p>
+          <div
+            style={{
+              textAlign: "center",
+              borderBottom: "2px dashed #000",
+              paddingBottom: "15px",
+              marginBottom: "15px",
+            }}
+          >
+            <h1
+              style={{
+                fontSize: "24px",
+                fontWeight: "bold",
+                letterSpacing: "3px",
+                marginBottom: "10px",
+              }}
+            >
+              KOTA KINGS SA
+            </h1>
+            <p style={{ fontSize: "12px", marginTop: "5px" }}>Street Food Excellence</p>
           </div>
 
           {/* Order Info */}
-          <div style={{
-            marginBottom: '15px',
-            paddingBottom: '15px',
-            borderBottom: '2px dashed #ccc',
-          }}>
-            <div style={{
-              fontWeight: 'bold',
-              fontSize: '10px',
-              textTransform: 'uppercase',
-              letterSpacing: '1px',
-              marginBottom: '5px',
-            }}>Order Number</div>
-            <div style={{
-              fontSize: '28px',
-              fontWeight: 'bold',
-              margin: '10px 0',
-            }}>
+          <div
+            style={{
+              marginBottom: "15px",
+              paddingBottom: "15px",
+              borderBottom: "2px dashed #ccc",
+            }}
+          >
+            <div
+              style={{
+                fontWeight: "bold",
+                fontSize: "10px",
+                textTransform: "uppercase",
+                letterSpacing: "1px",
+                marginBottom: "5px",
+              }}
+            >
+              Order Number
+            </div>
+            <div
+              style={{
+                fontSize: "28px",
+                fontWeight: "bold",
+                margin: "10px 0",
+              }}
+            >
               #{order.order_number || order.id.slice(-8)}
             </div>
-            <div style={{ marginTop: '15px' }}>
-              <div style={{
-                fontWeight: 'bold',
-                fontSize: '10px',
-                textTransform: 'uppercase',
-                letterSpacing: '1px',
-                marginBottom: '5px',
-              }}>Date & Time</div>
-              <div style={{ fontSize: '12px', marginTop: '3px' }}>
-                {format(new Date(order.created_at), 'dd MMM yyyy, HH:mm')}
+            <div style={{ marginTop: "15px" }}>
+              <div
+                style={{
+                  fontWeight: "bold",
+                  fontSize: "10px",
+                  textTransform: "uppercase",
+                  letterSpacing: "1px",
+                  marginBottom: "5px",
+                }}
+              >
+                Date & Time
+              </div>
+              <div style={{ fontSize: "12px", marginTop: "3px" }}>
+                {format(new Date(order.created_at), "dd MMM yyyy, HH:mm")}
               </div>
             </div>
           </div>
 
           {/* Customer Info */}
-          <div style={{
-            marginBottom: '15px',
-            paddingBottom: '15px',
-            borderBottom: '2px dashed #ccc',
-          }}>
-            <div style={{
-              fontWeight: 'bold',
-              fontSize: '10px',
-              textTransform: 'uppercase',
-              letterSpacing: '1px',
-              marginBottom: '5px',
-            }}>Customer Details</div>
-            <div style={{ fontSize: '12px', marginTop: '3px' }}>{order.customer_name}</div>
-            <div style={{ fontSize: '12px', marginTop: '3px' }}>{order.customer_phone}</div>
-            <div style={{ marginTop: '10px' }}>
-              <div style={{
-                fontWeight: 'bold',
-                fontSize: '10px',
-                textTransform: 'uppercase',
-                letterSpacing: '1px',
-                marginBottom: '5px',
-              }}>
-                {order.delivery_option === 'delivery' ? 'Delivery Address' : 'Order Type'}
+          <div
+            style={{
+              marginBottom: "15px",
+              paddingBottom: "15px",
+              borderBottom: "2px dashed #ccc",
+            }}
+          >
+            <div
+              style={{
+                fontWeight: "bold",
+                fontSize: "10px",
+                textTransform: "uppercase",
+                letterSpacing: "1px",
+                marginBottom: "5px",
+              }}
+            >
+              Customer Details
+            </div>
+            <div style={{ fontSize: "12px", marginTop: "3px" }}>{order.customer_name}</div>
+            <div style={{ fontSize: "12px", marginTop: "3px" }}>{order.customer_phone}</div>
+            <div style={{ marginTop: "10px" }}>
+              <div
+                style={{
+                  fontWeight: "bold",
+                  fontSize: "10px",
+                  textTransform: "uppercase",
+                  letterSpacing: "1px",
+                  marginBottom: "5px",
+                }}
+              >
+                {order.delivery_option === "delivery" ? "Delivery Address" : "Order Type"}
               </div>
-              <div style={{ fontSize: '12px', marginTop: '3px' }}>
-                {order.delivery_option === 'delivery' 
-                  ? order.delivery_address || 'N/A'
-                  : 'PICKUP'}
+              <div style={{ fontSize: "12px", marginTop: "3px" }}>
+                {order.delivery_option === "delivery" ? order.delivery_address || "N/A" : "PICKUP"}
               </div>
             </div>
           </div>
 
           {/* Order Items */}
-          <div style={{
-            marginBottom: '15px',
-            paddingBottom: '15px',
-            borderBottom: '2px dashed #ccc',
-          }}>
-            <div style={{
-              fontWeight: 'bold',
-              fontSize: '10px',
-              textTransform: 'uppercase',
-              letterSpacing: '1px',
-              marginBottom: '10px',
-            }}>Order Items</div>
+          <div
+            style={{
+              marginBottom: "15px",
+              paddingBottom: "15px",
+              borderBottom: "2px dashed #ccc",
+            }}
+          >
+            <div
+              style={{
+                fontWeight: "bold",
+                fontSize: "10px",
+                textTransform: "uppercase",
+                letterSpacing: "1px",
+                marginBottom: "10px",
+              }}
+            >
+              Order Items
+            </div>
             {order.order_items.map((item, index) => (
-              <div key={index} style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                fontSize: '12px',
-                padding: '5px 0',
-              }}>
-                <span>{item.quantity}x {item.name}</span>
+              <div
+                key={index}
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  fontSize: "12px",
+                  padding: "5px 0",
+                }}
+              >
+                <span>
+                  {item.quantity}x {item.name}
+                </span>
                 <span>R{(item.price * item.quantity).toFixed(2)}</span>
               </div>
             ))}
@@ -393,225 +419,290 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
 
           {/* Special Notes */}
           {order.special_notes && (
-            <div style={{
-              marginBottom: '15px',
-              paddingBottom: '15px',
-              borderBottom: '2px dashed #ccc',
-            }}>
-              <div style={{
-                fontWeight: 'bold',
-                fontSize: '10px',
-                textTransform: 'uppercase',
-                letterSpacing: '1px',
-                marginBottom: '5px',
-              }}>Special Notes</div>
-              <div style={{ fontSize: '12px', marginTop: '3px' }}>{order.special_notes}</div>
+            <div
+              style={{
+                marginBottom: "15px",
+                paddingBottom: "15px",
+                borderBottom: "2px dashed #ccc",
+              }}
+            >
+              <div
+                style={{
+                  fontWeight: "bold",
+                  fontSize: "10px",
+                  textTransform: "uppercase",
+                  letterSpacing: "1px",
+                  marginBottom: "5px",
+                }}
+              >
+                Special Notes
+              </div>
+              <div style={{ fontSize: "12px", marginTop: "3px" }}>{order.special_notes}</div>
             </div>
           )}
 
           {/* Separator before totals */}
-          <div style={{ borderBottom: '3px solid #000', margin: '15px 0' }}></div>
+          <div style={{ borderBottom: "3px solid #000", margin: "15px 0" }}></div>
 
           {/* Total */}
-          <div style={{ marginTop: '15px' }}>
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              fontSize: '14px',
-              marginBottom: '8px',
-            }}>
+          <div style={{ marginTop: "15px" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                fontSize: "14px",
+                marginBottom: "8px",
+              }}
+            >
               <span>Subtotal:</span>
               <span>R{order.total_amount.toFixed(2)}</span>
             </div>
-            {order.delivery_option === 'delivery' && (
-              <div style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                fontSize: '14px',
-                marginBottom: '8px',
-              }}>
+            {order.delivery_option === "delivery" && (
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  fontSize: "14px",
+                  marginBottom: "8px",
+                }}
+              >
                 <span>Delivery Fee:</span>
                 <span>R8.00</span>
               </div>
             )}
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              fontSize: '18px',
-              fontWeight: 'bold',
-              marginTop: '10px',
-              paddingTop: '10px',
-              borderTop: '2px dashed #000',
-            }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                fontSize: "18px",
+                fontWeight: "bold",
+                marginTop: "10px",
+                paddingTop: "10px",
+                borderTop: "2px dashed #000",
+              }}
+            >
               <span>TOTAL:</span>
-              <span>R{(order.total_amount + (order.delivery_option === 'delivery' ? 8 : 0)).toFixed(2)}</span>
+              <span>R{(order.total_amount + (order.delivery_option === "delivery" ? 8 : 0)).toFixed(2)}</span>
             </div>
           </div>
 
           {/* Footer */}
-          <div style={{
-            textAlign: 'center',
-            marginTop: '20px',
-            fontSize: '12px',
-            lineHeight: '1.6',
-            borderTop: '2px dashed #ccc',
-            paddingTop: '15px',
-          }}>
+          <div
+            style={{
+              textAlign: "center",
+              marginTop: "20px",
+              fontSize: "12px",
+              lineHeight: "1.6",
+              borderTop: "2px dashed #ccc",
+              paddingTop: "15px",
+            }}
+          >
             <p>Thank you for your order!</p>
-            <p style={{ marginTop: '5px' }}>We appreciate your business 💛</p>
           </div>
         </div>
       )}
 
-      <div ref={receiptRef} style={{ display: 'none' }}>
-        <div style={{
-          fontFamily: "'Courier New', monospace",
-          padding: '20px',
-          maxWidth: '400px',
-          margin: '0 auto',
-          border: '2px solid #000',
-          backgroundColor: '#ffffff',
-        }}>
+      <div ref={receiptRef} style={{ display: "none" }}>
+        <div
+          style={{
+            fontFamily: "'Courier New', monospace",
+            padding: "20px",
+            maxWidth: "400px",
+            margin: "0 auto",
+            border: "2px solid #000",
+            backgroundColor: "#ffffff",
+          }}
+        >
           {/* Header */}
-          <div style={{
-            textAlign: 'center',
-            borderBottom: '2px dashed #000',
-            paddingBottom: '15px',
-            marginBottom: '15px',
-          }}>
-            <h1 style={{
-              fontSize: '28px',
-              fontWeight: 'bold',
-              letterSpacing: '3px',
-              marginBottom: '10px',
-            }}>KOTA KINGS SA</h1>
-            <p style={{ fontSize: '13px', marginTop: '5px' }}>Street Food Excellence</p>
+          <div
+            style={{
+              textAlign: "center",
+              borderBottom: "2px dashed #000",
+              paddingBottom: "15px",
+              marginBottom: "15px",
+            }}
+          >
+            <h1
+              style={{
+                fontSize: "28px",
+                fontWeight: "bold",
+                letterSpacing: "3px",
+                marginBottom: "10px",
+              }}
+            >
+              KOTA KINGS SA
+            </h1>
+            <p style={{ fontSize: "13px", marginTop: "5px" }}>Street Food Excellence</p>
           </div>
 
           {/* Order Info */}
-          <div style={{
-            marginBottom: '15px',
-            paddingBottom: '15px',
-            borderBottom: '2px dashed #ccc',
-          }}>
-            <div style={{
-              fontWeight: 'bold',
-              fontSize: '11px',
-              textTransform: 'uppercase',
-              letterSpacing: '1px',
-              marginBottom: '5px',
-            }}>Order Number</div>
-            <div style={{
-              fontSize: '36px',
-              fontWeight: 'bold',
-              margin: '10px 0',
-            }}>
+          <div
+            style={{
+              marginBottom: "15px",
+              paddingBottom: "15px",
+              borderBottom: "2px dashed #ccc",
+            }}
+          >
+            <div
+              style={{
+                fontWeight: "bold",
+                fontSize: "11px",
+                textTransform: "uppercase",
+                letterSpacing: "1px",
+                marginBottom: "5px",
+              }}
+            >
+              Order Number
+            </div>
+            <div
+              style={{
+                fontSize: "36px",
+                fontWeight: "bold",
+                margin: "10px 0",
+              }}
+            >
               #{order.order_number || order.id.slice(-8)}
             </div>
-            <div style={{ marginTop: '15px' }}>
-              <div style={{
-                fontWeight: 'bold',
-                fontSize: '11px',
-                textTransform: 'uppercase',
-                letterSpacing: '1px',
-                marginBottom: '5px',
-              }}>Date & Time</div>
-              <div style={{ fontSize: '13px', marginTop: '3px' }}>
-                {format(new Date(order.created_at), 'dd MMM yyyy, HH:mm')}
+            <div style={{ marginTop: "15px" }}>
+              <div
+                style={{
+                  fontWeight: "bold",
+                  fontSize: "11px",
+                  textTransform: "uppercase",
+                  letterSpacing: "1px",
+                  marginBottom: "5px",
+                }}
+              >
+                Date & Time
+              </div>
+              <div style={{ fontSize: "13px", marginTop: "3px" }}>
+                {format(new Date(order.created_at), "dd MMM yyyy, HH:mm")}
               </div>
             </div>
           </div>
 
           {/* Customer Info */}
-          <div style={{
-            marginBottom: '15px',
-            paddingBottom: '15px',
-            borderBottom: '2px dashed #ccc',
-          }}>
-            <div style={{
-              fontWeight: 'bold',
-              fontSize: '11px',
-              textTransform: 'uppercase',
-              letterSpacing: '1px',
-              marginBottom: '5px',
-            }}>Customer Details</div>
-            <div style={{ fontSize: '13px', marginTop: '3px' }}>{order.customer_name}</div>
-            <div style={{ fontSize: '13px', marginTop: '3px' }}>{order.customer_phone}</div>
-            <div style={{ marginTop: '10px' }}>
-              <div style={{
-                fontWeight: 'bold',
-                fontSize: '11px',
-                textTransform: 'uppercase',
-                letterSpacing: '1px',
-                marginBottom: '5px',
-              }}>
-                {order.delivery_option === 'delivery' ? 'Delivery Address' : 'Order Type'}
+          <div
+            style={{
+              marginBottom: "15px",
+              paddingBottom: "15px",
+              borderBottom: "2px dashed #ccc",
+            }}
+          >
+            <div
+              style={{
+                fontWeight: "bold",
+                fontSize: "11px",
+                textTransform: "uppercase",
+                letterSpacing: "1px",
+                marginBottom: "5px",
+              }}
+            >
+              Customer Details
+            </div>
+            <div style={{ fontSize: "13px", marginTop: "3px" }}>{order.customer_name}</div>
+            <div style={{ fontSize: "13px", marginTop: "3px" }}>{order.customer_phone}</div>
+            <div style={{ marginTop: "10px" }}>
+              <div
+                style={{
+                  fontWeight: "bold",
+                  fontSize: "11px",
+                  textTransform: "uppercase",
+                  letterSpacing: "1px",
+                  marginBottom: "5px",
+                }}
+              >
+                {order.delivery_option === "delivery" ? "Delivery Address" : "Order Type"}
               </div>
-              <div style={{ fontSize: '13px', marginTop: '3px' }}>
-                {order.delivery_option === 'delivery' 
-                  ? order.delivery_address || 'N/A'
-                  : 'PICKUP'}
+              <div style={{ fontSize: "13px", marginTop: "3px" }}>
+                {order.delivery_option === "delivery" ? order.delivery_address || "N/A" : "PICKUP"}
               </div>
             </div>
           </div>
 
           {/* Order Items */}
-          <div style={{
-            marginBottom: '15px',
-            paddingBottom: '15px',
-            borderBottom: '2px dashed #ccc',
-          }}>
-            <div style={{
-              fontWeight: 'bold',
-              fontSize: '11px',
-              textTransform: 'uppercase',
-              letterSpacing: '1px',
-              marginBottom: '5px',
-            }}>Order Items</div>
-            <table style={{ width: '100%', marginTop: '15px' }}>
+          <div
+            style={{
+              marginBottom: "15px",
+              paddingBottom: "15px",
+              borderBottom: "2px dashed #ccc",
+            }}
+          >
+            <div
+              style={{
+                fontWeight: "bold",
+                fontSize: "11px",
+                textTransform: "uppercase",
+                letterSpacing: "1px",
+                marginBottom: "5px",
+              }}
+            >
+              Order Items
+            </div>
+            <table style={{ width: "100%", marginTop: "15px" }}>
               <thead>
                 <tr>
-                  <th style={{
-                    textAlign: 'left',
-                    fontSize: '12px',
-                    fontWeight: 'bold',
-                    padding: '8px 0',
-                    borderBottom: '2px solid #000',
-                    textTransform: 'capitalize',
-                  }}>Item</th>
-                  <th style={{
-                    textAlign: 'right',
-                    fontSize: '12px',
-                    fontWeight: 'bold',
-                    padding: '8px 0',
-                    borderBottom: '2px solid #000',
-                    textTransform: 'capitalize',
-                  }}>Qty</th>
-                  <th style={{
-                    textAlign: 'right',
-                    fontSize: '12px',
-                    fontWeight: 'bold',
-                    padding: '8px 0',
-                    borderBottom: '2px solid #000',
-                    textTransform: 'capitalize',
-                  }}>Price</th>
-                  <th style={{
-                    textAlign: 'right',
-                    fontSize: '12px',
-                    fontWeight: 'bold',
-                    padding: '8px 0',
-                    borderBottom: '2px solid #000',
-                    textTransform: 'capitalize',
-                  }}>Total</th>
+                  <th
+                    style={{
+                      textAlign: "left",
+                      fontSize: "12px",
+                      fontWeight: "bold",
+                      padding: "8px 0",
+                      borderBottom: "2px solid #000",
+                      textTransform: "capitalize",
+                    }}
+                  >
+                    Item
+                  </th>
+                  <th
+                    style={{
+                      textAlign: "right",
+                      fontSize: "12px",
+                      fontWeight: "bold",
+                      padding: "8px 0",
+                      borderBottom: "2px solid #000",
+                      textTransform: "capitalize",
+                    }}
+                  >
+                    Qty
+                  </th>
+                  <th
+                    style={{
+                      textAlign: "right",
+                      fontSize: "12px",
+                      fontWeight: "bold",
+                      padding: "8px 0",
+                      borderBottom: "2px solid #000",
+                      textTransform: "capitalize",
+                    }}
+                  >
+                    Price
+                  </th>
+                  <th
+                    style={{
+                      textAlign: "right",
+                      fontSize: "12px",
+                      fontWeight: "bold",
+                      padding: "8px 0",
+                      borderBottom: "2px solid #000",
+                      textTransform: "capitalize",
+                    }}
+                  >
+                    Total
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {order.order_items.map((item, index) => (
                   <tr key={index}>
-                    <td style={{ padding: '10px 0', fontSize: '13px' }}>{item.name}</td>
-                    <td style={{ padding: '10px 0', fontSize: '13px', textAlign: 'right' }}>{item.quantity}</td>
-                    <td style={{ padding: '10px 0', fontSize: '13px', textAlign: 'right' }}>R{item.price.toFixed(2)}</td>
-                    <td style={{ padding: '10px 0', fontSize: '13px', textAlign: 'right' }}>R{(item.price * item.quantity).toFixed(2)}</td>
+                    <td style={{ padding: "10px 0", fontSize: "13px" }}>{item.name}</td>
+                    <td style={{ padding: "10px 0", fontSize: "13px", textAlign: "right" }}>{item.quantity}</td>
+                    <td style={{ padding: "10px 0", fontSize: "13px", textAlign: "right" }}>
+                      R{item.price.toFixed(2)}
+                    </td>
+                    <td style={{ padding: "10px 0", fontSize: "13px", textAlign: "right" }}>
+                      R{(item.price * item.quantity).toFixed(2)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -620,76 +711,90 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
 
           {/* Special Notes */}
           {order.special_notes && (
-            <div style={{
-              marginBottom: '15px',
-              paddingBottom: '15px',
-              borderBottom: '2px dashed #ccc',
-            }}>
-              <div style={{
-                fontWeight: 'bold',
-                fontSize: '11px',
-                textTransform: 'uppercase',
-                letterSpacing: '1px',
-                marginBottom: '5px',
-              }}>Special Notes</div>
-              <div style={{ fontSize: '13px', marginTop: '3px' }}>{order.special_notes}</div>
+            <div
+              style={{
+                marginBottom: "15px",
+                paddingBottom: "15px",
+                borderBottom: "2px dashed #ccc",
+              }}
+            >
+              <div
+                style={{
+                  fontWeight: "bold",
+                  fontSize: "11px",
+                  textTransform: "uppercase",
+                  letterSpacing: "1px",
+                  marginBottom: "5px",
+                }}
+              >
+                Special Notes
+              </div>
+              <div style={{ fontSize: "13px", marginTop: "3px" }}>{order.special_notes}</div>
             </div>
           )}
 
           {/* Separator before totals */}
-          <div style={{ borderBottom: '4px solid #000', margin: '15px 0' }}></div>
+          <div style={{ borderBottom: "4px solid #000", margin: "15px 0" }}></div>
 
           {/* Total */}
-          <div style={{ marginTop: '15px' }}>
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              marginBottom: '8px',
-              fontSize: '15px',
-              paddingBottom: '8px',
-              borderBottom: '2px dashed #ccc',
-            }}>
+          <div style={{ marginTop: "15px" }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "8px",
+                fontSize: "15px",
+                paddingBottom: "8px",
+                borderBottom: "2px dashed #ccc",
+              }}
+            >
               <span>Subtotal:</span>
               <span>R{order.total_amount.toFixed(2)}</span>
             </div>
-            {order.delivery_option === 'delivery' && (
-              <div style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                marginBottom: '8px',
-                fontSize: '15px',
-                paddingBottom: '8px',
-                borderBottom: '2px dashed #ccc',
-              }}>
+            {order.delivery_option === "delivery" && (
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  marginBottom: "8px",
+                  fontSize: "15px",
+                  paddingBottom: "8px",
+                  borderBottom: "2px dashed #ccc",
+                }}
+              >
                 <span>Delivery Fee:</span>
                 <span>R8.00</span>
               </div>
             )}
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              marginBottom: '8px',
-              fontSize: '20px',
-              fontWeight: 'bold',
-              marginTop: '5px',
-              paddingBottom: '15px',
-              borderBottom: '2px dashed #000',
-            }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                marginBottom: "8px",
+                fontSize: "20px",
+                fontWeight: "bold",
+                marginTop: "5px",
+                paddingBottom: "15px",
+                borderBottom: "2px dashed #000",
+              }}
+            >
               <span>TOTAL:</span>
-              <span>R{(order.total_amount + (order.delivery_option === 'delivery' ? 8 : 0)).toFixed(2)}</span>
+              <span>R{(order.total_amount + (order.delivery_option === "delivery" ? 8 : 0)).toFixed(2)}</span>
             </div>
           </div>
 
           {/* Separator before footer */}
-          <div style={{ borderBottom: '2px dashed #ccc', margin: '15px 0' }}></div>
+          <div style={{ borderBottom: "2px dashed #ccc", margin: "15px 0" }}></div>
 
           {/* Footer */}
-          <div style={{
-            textAlign: 'center',
-            marginTop: '15px',
-            fontSize: '13px',
-            lineHeight: '1.6',
-          }}>
+          <div
+            style={{
+              textAlign: "center",
+              marginTop: "15px",
+              fontSize: "13px",
+              lineHeight: "1.6",
+            }}
+          >
             <p>Thank you for your order!</p>
             <p>Enjoy your meal!</p>
           </div>
