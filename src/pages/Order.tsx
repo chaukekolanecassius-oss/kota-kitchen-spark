@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Minus, Plus, ShoppingCart } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useCart } from "@/context/CartContext";
@@ -16,6 +17,7 @@ import { supabase } from "@/integrations/supabase/cloudClient";
 import AnimatedOrderButton from "@/components/AnimatedOrderButton";
 import AnimatedDeleteButton from "@/components/AnimatedDeleteButton";
 import DeliveryGroupStatus from "@/components/DeliveryGroupStatus";
+import { OrderReceipt } from "@/components/OrderReceipt";
 
 import comingSoonImage from "@/assets/coming-soon-hq.png";
 
@@ -70,6 +72,8 @@ const Order = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [deliveryGroupFee, setDeliveryGroupFee] = useState<number | null>(null);
   const [vendorDeliveryAvailable, setVendorDeliveryAvailable] = useState<boolean | null>(null);
+  const [showReceiptDialog, setShowReceiptDialog] = useState(false);
+  const [completedOrder, setCompletedOrder] = useState<any>(null);
 
   // Check if the user's preferred vendor offers delivery
   useEffect(() => {
@@ -383,8 +387,24 @@ const Order = () => {
       // Show success message with order number
       toast({
         title: "Order Placed Successfully! 🎉",
-        description: `Order #${orderData?.order_number || newOrderId?.slice(-8)} has been received. Track it in your orders page.`,
+        description: `Order #${orderData?.order_number || newOrderId?.slice(-8)} has been received.`,
       });
+
+      // Show receipt dialog immediately
+      setCompletedOrder({
+        id: orderData?.id || newOrderId,
+        order_number: orderData?.order_number,
+        customer_name: customerInfo.name,
+        customer_phone: customerInfo.phone,
+        delivery_option: customerInfo.deliveryOption,
+        delivery_address: customerInfo.address || null,
+        special_notes: customerInfo.notes || null,
+        order_items: items,
+        total_amount: responseData.calculated_total,
+        status: 'pending',
+        created_at: new Date().toISOString(),
+      });
+      setShowReceiptDialog(true);
 
       // Reset form and cart
       clearCart();
@@ -426,6 +446,22 @@ const Order = () => {
   }
 
   return (
+    <>
+    {/* Receipt Dialog */}
+    <Dialog open={showReceiptDialog} onOpenChange={setShowReceiptDialog}>
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="text-center">Order Receipt</DialogTitle>
+        </DialogHeader>
+        {completedOrder && (
+          <OrderReceipt order={completedOrder} isAdmin={false} showVisible={true} />
+        )}
+        <div className="flex justify-center mt-4">
+          <Button onClick={() => setShowReceiptDialog(false)}>Close</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+
     <div className="min-h-screen bg-background">
       {/* Header */}
       <div className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16">
@@ -622,6 +658,7 @@ const Order = () => {
         </div>
       </div>
     </div>
+    </>
   );
 };
 
