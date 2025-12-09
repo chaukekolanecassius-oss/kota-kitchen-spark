@@ -69,6 +69,33 @@ const Order = () => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [deliveryGroupFee, setDeliveryGroupFee] = useState<number | null>(null);
+  const [vendorDeliveryAvailable, setVendorDeliveryAvailable] = useState<boolean | null>(null);
+
+  // Check if the user's preferred vendor offers delivery
+  useEffect(() => {
+    const checkVendorDelivery = async () => {
+      if (!profile?.nearest_shop) {
+        setVendorDeliveryAvailable(null);
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from('vendors')
+          .select('delivery_available')
+          .eq('id', profile.nearest_shop)
+          .maybeSingle();
+
+        if (error) throw error;
+        setVendorDeliveryAvailable(data?.delivery_available ?? false);
+      } catch (error) {
+        console.error('Error checking vendor delivery:', error);
+        setVendorDeliveryAvailable(null);
+      }
+    };
+
+    checkVendorDelivery();
+  }, [profile?.nearest_shop]);
 
   // Fetch current delivery group fee for delivery orders
   useEffect(() => {
@@ -544,9 +571,16 @@ const Order = () => {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="pickup">Pickup</SelectItem>
-                        <SelectItem value="delivery">Delivery</SelectItem>
+                        <SelectItem value="delivery" disabled={vendorDeliveryAvailable === false}>
+                          Delivery {vendorDeliveryAvailable === false && "(Not available)"}
+                        </SelectItem>
                       </SelectContent>
                     </Select>
+                    {vendorDeliveryAvailable === false && (
+                      <p className="text-sm text-amber-600 dark:text-amber-400">
+                        This store doesn't offer delivery. Pickup only.
+                      </p>
+                    )}
                   </div>
                   {customerInfo.deliveryOption === "delivery" && (
                     <div className="space-y-2">
