@@ -91,6 +91,22 @@ const VendorManagement = () => {
   const [editItemDialogOpen, setEditItemDialogOpen] = useState(false);
   const [deletingVendorId, setDeletingVendorId] = useState<string | null>(null);
 
+  // Edit vendor state
+  const [editVendorDialogOpen, setEditVendorDialogOpen] = useState(false);
+  const [editingVendor, setEditingVendor] = useState<Vendor | null>(null);
+  const [editVendorForm, setEditVendorForm] = useState({
+    business_name: '',
+    place: '',
+    address: '',
+    owner_name: '',
+    phone: '',
+    email: '',
+    description: '',
+    opening_hours_text: '',
+    delivery_available: false,
+  });
+  const [updatingVendor, setUpdatingVendor] = useState(false);
+
   const isSuperAdmin = user?.email === SUPER_ADMIN_EMAIL;
 
   useEffect(() => {
@@ -292,6 +308,74 @@ const VendorManagement = () => {
       });
     } finally {
       setUpdatingId(null);
+    }
+  };
+
+  const openEditVendorDialog = (vendor: Vendor) => {
+    setEditingVendor(vendor);
+    setEditVendorForm({
+      business_name: vendor.business_name,
+      place: vendor.place || '',
+      address: vendor.address || '',
+      owner_name: vendor.owner_name || '',
+      phone: vendor.phone || '',
+      email: '',
+      description: vendor.description || '',
+      opening_hours_text: vendor.opening_hours_text || '',
+      delivery_available: vendor.delivery_available || false,
+    });
+    setEditVendorDialogOpen(true);
+  };
+
+  const updateVendor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingVendor) return;
+
+    if (!editVendorForm.business_name.trim() || !editVendorForm.place.trim()) {
+      toast({
+        variant: 'destructive',
+        title: 'Validation Error',
+        description: 'Business name and place are required.',
+      });
+      return;
+    }
+
+    setUpdatingVendor(true);
+
+    try {
+      const { error } = await supabase
+        .from('vendors')
+        .update({
+          business_name: editVendorForm.business_name.trim(),
+          place: editVendorForm.place.trim(),
+          address: editVendorForm.address.trim() || null,
+          owner_name: editVendorForm.owner_name.trim() || null,
+          phone: editVendorForm.phone.trim() || null,
+          description: editVendorForm.description.trim() || null,
+          opening_hours_text: editVendorForm.opening_hours_text.trim() || null,
+          delivery_available: editVendorForm.delivery_available,
+        })
+        .eq('id', editingVendor.id);
+
+      if (error) throw error;
+
+      toast({
+        title: 'Success',
+        description: 'Vendor updated successfully.',
+      });
+
+      setEditVendorDialogOpen(false);
+      setEditingVendor(null);
+      fetchVendors();
+    } catch (error: any) {
+      console.error('Error updating vendor:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: error.message || 'Failed to update vendor.',
+      });
+    } finally {
+      setUpdatingVendor(false);
     }
   };
 
@@ -777,6 +861,15 @@ const VendorManagement = () => {
                               </div>
                             </div>
                             <div className="flex flex-wrap gap-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => openEditVendorDialog(vendor)}
+                                className="gap-1"
+                              >
+                                <Pencil className="h-4 w-4" />
+                                Edit
+                              </Button>
                               <Button
                                 size="sm"
                                 variant="outline"
@@ -1458,6 +1551,131 @@ const VendorManagement = () => {
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setEditItemDialogOpen(false)}>Cancel</Button>
                 <Button type="submit">Save Changes</Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Vendor Dialog */}
+        <Dialog open={editVendorDialogOpen} onOpenChange={(open) => {
+          setEditVendorDialogOpen(open);
+          if (!open) {
+            setEditingVendor(null);
+          }
+        }}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Pencil className="h-5 w-5" />
+                Edit Vendor - {editingVendor?.business_name}
+              </DialogTitle>
+              <DialogDescription>
+                Update vendor information
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={updateVendor} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="edit_business_name">
+                    Business Name <span className="text-destructive">*</span>
+                  </Label>
+                  <Input
+                    id="edit_business_name"
+                    value={editVendorForm.business_name}
+                    onChange={(e) => setEditVendorForm(prev => ({ ...prev, business_name: e.target.value }))}
+                    placeholder="Enter business name"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="edit_place">
+                    Place <span className="text-destructive">*</span>
+                  </Label>
+                  <Input
+                    id="edit_place"
+                    value={editVendorForm.place}
+                    onChange={(e) => setEditVendorForm(prev => ({ ...prev, place: e.target.value }))}
+                    placeholder="e.g., Johannesburg, Pretoria"
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="edit_address">Address</Label>
+                  <Input
+                    id="edit_address"
+                    value={editVendorForm.address}
+                    onChange={(e) => setEditVendorForm(prev => ({ ...prev, address: e.target.value }))}
+                    placeholder="Full address (optional)"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="edit_owner_name">Owner Name</Label>
+                  <Input
+                    id="edit_owner_name"
+                    value={editVendorForm.owner_name}
+                    onChange={(e) => setEditVendorForm(prev => ({ ...prev, owner_name: e.target.value }))}
+                    placeholder="Owner's name (optional)"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="edit_phone">Phone Number</Label>
+                  <Input
+                    id="edit_phone"
+                    value={editVendorForm.phone}
+                    onChange={(e) => setEditVendorForm(prev => ({ ...prev, phone: e.target.value }))}
+                    placeholder="Contact number (optional)"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="edit_opening_hours">Opening Hours</Label>
+                  <Input
+                    id="edit_opening_hours"
+                    value={editVendorForm.opening_hours_text}
+                    onChange={(e) => setEditVendorForm(prev => ({ ...prev, opening_hours_text: e.target.value }))}
+                    placeholder="e.g., Mon-Fri 8am-6pm"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="edit_description">Description</Label>
+                <Textarea
+                  id="edit_description"
+                  value={editVendorForm.description}
+                  onChange={(e) => setEditVendorForm(prev => ({ ...prev, description: e.target.value }))}
+                  placeholder="Brief description of the business..."
+                  rows={3}
+                />
+              </div>
+
+              <div className="flex items-center gap-3">
+                <Switch
+                  id="edit_delivery_available"
+                  checked={editVendorForm.delivery_available}
+                  onCheckedChange={(checked) => setEditVendorForm(prev => ({ ...prev, delivery_available: checked }))}
+                />
+                <Label htmlFor="edit_delivery_available">Delivery Available</Label>
+              </div>
+
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setEditVendorDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={updatingVendor}>
+                  {updatingVendor ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                      Saving...
+                    </>
+                  ) : (
+                    'Save Changes'
+                  )}
+                </Button>
               </DialogFooter>
             </form>
           </DialogContent>
