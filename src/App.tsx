@@ -25,7 +25,6 @@ const VendorManagement = React.lazy(() => import("./pages/VendorManagement"));
 const VendorMenu = React.lazy(() => import("./pages/VendorMenu"));
 const VendorContact = React.lazy(() => import("./pages/VendorContact"));
 const NotFound = React.lazy(() => import("./pages/NotFound"));
-
 import { CartProvider } from "./context/CartContext";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { AuthProvider } from "./hooks/useAuth";
@@ -34,11 +33,8 @@ import { PWAInstallPrompt } from "./components/PWAInstallPrompt";
 import { AutoPushNotifications } from "./components/AutoPushNotifications";
 import { OneSignalInit } from "./components/OneSignalInit";
 import { Footer } from "./components/Footer";
-
 const queryClient = new QueryClient();
-
-const App = () => (
-  <QueryClientProvider client={queryClient}>
+const App = () => <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <ThemeProvider defaultTheme="light" storageKey="kota-theme">
         <AuthProvider>
@@ -76,14 +72,12 @@ const App = () => (
                     </Routes>
                   </Suspense>
                 </main>
-                <Footer />
+                
               </div>
             </HashRouter>
           </CartProvider>
         </AuthProvider>
       </ThemeProvider>
     </TooltipProvider>
-  </QueryClientProvider>
-);
-
+  </QueryClientProvider>;
 export default App;
