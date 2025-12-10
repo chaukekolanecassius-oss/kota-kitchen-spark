@@ -499,7 +499,7 @@ const Settings = () => {
         
         <div className="text-center text-sm text-muted-foreground">
           <p>Kota Kings © 2025. All rights reserved.</p>
-          <p className="mt-1">Version 1.5.0</p>
+          <p className="mt-1">Version 1.6.0</p>
         </div>
       </div>
     </div>;
