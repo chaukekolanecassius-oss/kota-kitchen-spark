@@ -390,8 +390,8 @@ const Order = () => {
         description: `Order #${orderData?.order_number || newOrderId?.slice(-8)} has been received.`,
       });
 
-      // Show receipt dialog immediately
-      setCompletedOrder({
+      // Prepare order data for receipt
+      const orderForReceipt = {
         id: orderData?.id || newOrderId,
         order_number: orderData?.order_number,
         customer_name: customerInfo.name,
@@ -403,8 +403,13 @@ const Order = () => {
         total_amount: responseData.calculated_total,
         status: 'pending',
         created_at: new Date().toISOString(),
-      });
-      setShowReceiptDialog(true);
+      };
+
+      // Show receipt dialog after animation completes (~8 seconds)
+      setTimeout(() => {
+        setCompletedOrder(orderForReceipt);
+        setShowReceiptDialog(true);
+      }, 8000);
 
       // Reset form and cart
       clearCart();
