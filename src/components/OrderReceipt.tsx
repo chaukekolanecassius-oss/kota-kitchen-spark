@@ -249,10 +249,6 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
     <>
       {isAdmin && (
         <div className="flex gap-2">
-          <Button onClick={handlePrint} variant="outline" size="sm" className="gap-2">
-            <Printer className="h-4 w-4" />
-            Print
-          </Button>
           <Button onClick={handleDownload} variant="outline" size="sm" className="gap-2" disabled={isDownloading}>
             <Download className="h-4 w-4" />
             {isDownloading ? "Downloading..." : "Download"}
