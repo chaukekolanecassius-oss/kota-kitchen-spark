@@ -776,7 +776,7 @@ const OrdersManagement = () => {
                          </div>
                          
                           <div className="flex justify-center">
-                            <OrderReceipt order={order} isAdmin={isAdmin} />
+                            <OrderReceipt order={order} isAdmin={true} />
                           </div>
 
                          {order.status === 'pending' && (

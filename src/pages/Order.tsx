@@ -18,7 +18,6 @@ import AnimatedOrderButton from "@/components/AnimatedOrderButton";
 import AnimatedDeleteButton from "@/components/AnimatedDeleteButton";
 import DeliveryGroupStatus from "@/components/DeliveryGroupStatus";
 import { OrderReceipt } from "@/components/OrderReceipt";
-import { OrderHistory } from "@/components/OrderHistory";
 
 import comingSoonImage from "@/assets/coming-soon-hq.png";
 
@@ -660,11 +659,6 @@ const Order = () => {
                 </form>
               </CardContent>
             </Card>
-          </div>
-
-          {/* Order History */}
-          <div className="lg:col-span-1">
-            <OrderHistory />
           </div>
         </div>
       </div>
