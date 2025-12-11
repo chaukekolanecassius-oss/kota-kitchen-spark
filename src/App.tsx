@@ -34,6 +34,7 @@ import { PWAInstallPrompt } from "./components/PWAInstallPrompt";
 import { AutoPushNotifications } from "./components/AutoPushNotifications";
 import { OneSignalInit } from "./components/OneSignalInit";
 import { Footer } from "./components/Footer";
+import { VoiceAssistant } from "./components/VoiceAssistant";
 const queryClient = new QueryClient();
 const App = () => <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -74,7 +75,7 @@ const App = () => <QueryClientProvider client={queryClient}>
                     </Routes>
                   </Suspense>
                 </main>
-                
+                <VoiceAssistant />
               </div>
             </HashRouter>
           </CartProvider>
