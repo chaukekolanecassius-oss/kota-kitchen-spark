@@ -611,15 +611,20 @@ const Order = () => {
                         <SelectValue placeholder="Choose pickup or delivery" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="pickup">Pickup</SelectItem>
+                        <SelectItem value="pickup">Pickup - Collect from store</SelectItem>
                         <SelectItem value="delivery" disabled={vendorDeliveryAvailable === false}>
-                          Delivery {vendorDeliveryAvailable === false && "(Not available)"}
+                          Delivery {vendorDeliveryAvailable === false && "(Not available at this store)"}
                         </SelectItem>
                       </SelectContent>
                     </Select>
                     {vendorDeliveryAvailable === false && (
                       <p className="text-sm text-amber-600 dark:text-amber-400">
-                        This store doesn't offer delivery. Pickup only.
+                        This store doesn't offer delivery. Please select Pickup to continue.
+                      </p>
+                    )}
+                    {customerInfo.deliveryOption === 'pickup' && (
+                      <p className="text-sm text-green-600 dark:text-green-400">
+                        ✓ You've selected pickup. Your order will be ready for collection at the store.
                       </p>
                     )}
                   </div>

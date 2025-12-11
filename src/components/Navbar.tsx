@@ -272,7 +272,7 @@ const Navbar = () => {
                         signOut();
                         setMobileMenuOpen(false);
                       }}
-                      className="flex items-center gap-2 px-4 py-3 text-red-300 rounded-lg hover:bg-white/10 min-h-[44px] w-full text-left"
+                      className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px] w-full text-left"
                     >
                       <LogOut className="h-4 w-4" />
                       Sign Out

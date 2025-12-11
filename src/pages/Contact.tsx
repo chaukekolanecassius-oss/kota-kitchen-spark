@@ -311,7 +311,12 @@ const Contact = () => {
                     <Phone className="h-5 w-5 text-kota-red mt-1 flex-shrink-0" />
                     <div>
                       <h3 className="font-semibold text-sm md:text-base">Phone</h3>
-                      <p className="text-muted-foreground text-sm md:text-base">{vendor.phone}</p>
+                      <a 
+                        href={`tel:${vendor.phone.replace(/\s/g, '')}`}
+                        className="text-kota-red hover:text-kota-red/80 text-sm md:text-base underline underline-offset-2 transition-colors"
+                      >
+                        {vendor.phone}
+                      </a>
                     </div>
                   </div>
                 )}
