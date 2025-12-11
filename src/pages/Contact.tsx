@@ -12,6 +12,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/cloudClient";
 import QRCodeDownload from "@/components/QRCodeDownload";
 import AnimatedSignInButton from "@/components/AnimatedSignInButton";
+import storeIcon from "@/assets/store-icon.jpg";
 
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(100),
@@ -154,7 +155,7 @@ const Contact = () => {
         </div>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 md:py-16">
           <Card className="max-w-md mx-auto text-center p-8">
-            <Store className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
+            <img src={storeIcon} alt="Store" className="h-20 w-20 mx-auto mb-4" />
             <h2 className="text-xl font-semibold mb-2">No Store Selected</h2>
             <p className="text-muted-foreground mb-6">
               {user ? "Go to settings to select your preferred store to contact them." : "Sign in and select a store to contact them."}
