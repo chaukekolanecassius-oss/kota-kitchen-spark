@@ -78,15 +78,15 @@ const TypewriterText = () => {
 
   // Split text to color last two words
   const getColoredText = () => {
-    const words = displayText.split(" ");
-    if (words.length <= 2) {
+    const wordsArr = displayText.split(" ");
+    if (wordsArr.length <= 2) {
       return <span className="text-kota-yellow">{displayText}</span>;
     }
-    const lastTwo = words.slice(-2).join(" ");
-    const rest = words.slice(0, -2).join(" ");
+    const lastTwo = wordsArr.slice(-2).join(" ");
+    const rest = wordsArr.slice(0, -2).join(" ");
     return (
       <>
-        {rest} <span className="text-kota-yellow">{lastTwo}</span>
+        <span className="text-white">{rest}</span> <span className="text-kota-yellow">{lastTwo}</span>
       </>
     );
   };
