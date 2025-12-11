@@ -76,10 +76,25 @@ const TypewriterText = () => {
     return () => clearTimeout(timeout);
   }, [charIndex, isDeleting, wordIndex]);
 
+  // Split text to color last two words
+  const getColoredText = () => {
+    const words = displayText.split(" ");
+    if (words.length <= 2) {
+      return <span className="text-kota-yellow">{displayText}</span>;
+    }
+    const lastTwo = words.slice(-2).join(" ");
+    const rest = words.slice(0, -2).join(" ");
+    return (
+      <>
+        {rest} <span className="text-kota-yellow">{lastTwo}</span>
+      </>
+    );
+  };
+
   return (
     <span className="inline-block min-w-[10ch]">
-      {displayText}
-      <span className="animate-pulse border-r-[3px] border-primary ml-1">&nbsp;</span>
+      {getColoredText()}
+      <span className="animate-pulse border-r-[3px] border-kota-yellow ml-1">&nbsp;</span>
     </span>
   );
 };
