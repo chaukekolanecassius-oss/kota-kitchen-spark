@@ -31,7 +31,7 @@
   display: inline-block;
   overflow: hidden;
   white-space: nowrap;
-  animation: order-typewriter 2s steps(16) infinite;
+  animation: order-typewriter 4s steps(16) infinite;
   border-right: 2px solid rgba(255, 255, 255, 0.7);
 }
 
