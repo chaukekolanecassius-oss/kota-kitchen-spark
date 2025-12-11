@@ -1,21 +1,41 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Star } from "lucide-react";
+import { MapPin, Utensils, Flame } from "lucide-react";
 import AnimatedGlowButton from "@/components/AnimatedGlowButton";
 import AnimatedHeart from "@/components/AnimatedHeart";
 import AnimatedClock from "@/components/AnimatedClock";
 import AnimatedLocationPin from "@/components/AnimatedLocationPin";
-import { useAuth } from "@/hooks/useAuth";
 import heroImage from "@/assets/hero-kota-final.jpg";
 import TypewriterText from "@/components/TypewriterText";
+import { supabase } from "@/integrations/supabase/client";
+import { useQuery } from "@tanstack/react-query";
+
+// Import food images for featured menu
+import classicKota from "@/assets/classic-kota-chips.jpg";
+import loadedChips from "@/assets/loaded-chips-deluxe.jpg";
+import monsterKota from "@/assets/monster-kota.jpg";
 const Index = () => {
-  const {
-    user,
-    loading,
-    signOut
-  } = useAuth();
+  // Fetch approved vendors for store locations
+  const { data: vendors = [] } = useQuery({
+    queryKey: ['approved-vendors-home'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('vendors')
+        .select('id, business_name, place, logo_url, delivery_available')
+        .eq('status', 'approved')
+        .limit(4);
+      if (error) throw error;
+      return data || [];
+    }
+  });
+
+  const featuredItems = [
+    { name: "Classic Kota", description: "Traditional township favorite", image: classicKota, price: "R35" },
+    { name: "Loaded Chips", description: "Crispy chips with all the toppings", image: loadedChips, price: "R25" },
+    { name: "Monster Kota", description: "For the big appetite", image: monsterKota, price: "R55" },
+  ];
+
   const features = [{
     icon: <AnimatedHeart className="h-6 w-6" />,
     title: "Made with Love",
@@ -56,14 +76,6 @@ const Index = () => {
                     View Menu
                   </AnimatedGlowButton>
                 </Link>
-                {!loading && user && <AnimatedGlowButton variant="primary" onClick={signOut}>
-                    Sign Out
-                  </AnimatedGlowButton>}
-                {!loading && !user && <Link to="/auth">
-                    <AnimatedGlowButton variant="secondary">
-                      Sign In
-                    </AnimatedGlowButton>
-                  </Link>}
               </div>
             </div>
           </div>
@@ -110,8 +122,90 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Testimonials/Social Proof */}
-      
+      {/* Featured Menu Section */}
+      <section className="py-12 md:py-20 bg-background">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-10">
+            <div className="flex items-center justify-center gap-2 mb-2">
+              <Flame className="h-6 w-6 text-kota-red" />
+              <span className="text-kota-red font-semibold text-sm uppercase tracking-wider">Popular Items</span>
+            </div>
+            <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-foreground">
+              Our Bestsellers
+            </h2>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+            {featuredItems.map((item, index) => (
+              <Card key={index} className="overflow-hidden hover:shadow-xl transition-all duration-300 group">
+                <div className="aspect-[4/3] overflow-hidden">
+                  <img 
+                    src={item.image} 
+                    alt={item.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    loading="lazy"
+                  />
+                </div>
+                <CardContent className="p-4 md:p-6">
+                  <div className="flex justify-between items-start mb-2">
+                    <h3 className="text-lg md:text-xl font-semibold text-foreground">{item.name}</h3>
+                    <span className="text-kota-red font-bold text-lg">{item.price}</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground mb-4">{item.description}</p>
+                  <Link to="/menu">
+                    <Button variant="outline" className="w-full">View Menu</Button>
+                  </Link>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Store Locations Section */}
+      {vendors.length > 0 && (
+        <section className="py-12 md:py-20 bg-muted/30">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-10">
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <MapPin className="h-6 w-6 text-kota-red" />
+                <span className="text-kota-red font-semibold text-sm uppercase tracking-wider">Find Us</span>
+              </div>
+              <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-foreground">
+                Our Locations
+              </h2>
+            </div>
+            
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+              {vendors.map((vendor) => (
+                <Card key={vendor.id} className="hover:shadow-lg transition-all duration-300">
+                  <CardContent className="p-4 md:p-6 text-center">
+                    {vendor.logo_url ? (
+                      <img 
+                        src={vendor.logo_url} 
+                        alt={vendor.business_name}
+                        className="w-16 h-16 rounded-full mx-auto mb-3 object-cover"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="w-16 h-16 rounded-full mx-auto mb-3 bg-kota-red/10 flex items-center justify-center">
+                        <Utensils className="h-8 w-8 text-kota-red" />
+                      </div>
+                    )}
+                    <h3 className="font-semibold text-foreground mb-1">{vendor.business_name}</h3>
+                    <p className="text-sm text-muted-foreground mb-2">{vendor.place}</p>
+                    {vendor.delivery_available && (
+                      <span className="inline-block text-xs bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 px-2 py-1 rounded-full">
+                        Delivery Available
+                      </span>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </div>;
 };
 export default Index;
