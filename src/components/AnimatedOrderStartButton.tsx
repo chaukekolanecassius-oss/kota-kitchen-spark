@@ -4,7 +4,7 @@ import './AnimatedOrderStartButton.css';
 
 const AnimatedOrderStartButton = () => {
   return (
-    <Link to="/menu" className="w-full sm:w-auto">
+    <Link to="/menu" className="w-full sm:w-auto flex justify-center">
       <button className="order-start-button">
         Start Your Order
         <div className="order-icon">
