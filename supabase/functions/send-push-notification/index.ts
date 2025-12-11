@@ -141,14 +141,18 @@ serve(async (req) => {
         } else {
           console.log('Sending OneSignal notification to player:', profile.onesignal_player_id);
 
-          const oneSignalPayload = {
+          // Build the payload - for mobile apps, don't include url/web_url with relative paths
+          const oneSignalPayload: Record<string, any> = {
             app_id: oneSignalAppId,
             include_player_ids: [profile.onesignal_player_id],
             headings: { en: title },
             contents: { en: body },
-            url: url || '/orders',
-            web_url: url || '/orders',
           };
+          
+          // Only add data for deep linking in native apps
+          if (url) {
+            oneSignalPayload.data = { path: url };
+          }
 
           const oneSignalResponse = await fetch('https://onesignal.com/api/v1/notifications', {
             method: 'POST',
