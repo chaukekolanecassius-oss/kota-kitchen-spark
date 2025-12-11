@@ -253,6 +253,10 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
             <Download className="h-4 w-4" />
             {isDownloading ? "Downloading..." : "Download"}
           </Button>
+          <Button onClick={handlePrint} variant="outline" size="sm" className="gap-2">
+            <Printer className="h-4 w-4" />
+            Print
+          </Button>
         </div>
       )}
 
