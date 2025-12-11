@@ -10,6 +10,7 @@ import AnimatedLocationPin from "@/components/AnimatedLocationPin";
 import { useAuth } from "@/hooks/useAuth";
 import heroImage from "@/assets/hero-kota-final.jpg";
 import TypewriterText from "@/components/TypewriterText";
+import AnimatedOrderStartButton from "@/components/AnimatedOrderStartButton";
 const Index = () => {
   const {
     user,
@@ -98,11 +99,7 @@ const Index = () => {
             Don't wait - your taste buds are calling! Order now and taste why we're the best.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center items-center max-w-md sm:max-w-none mx-auto">
-            <Link to="/menu" className="w-full sm:w-auto">
-              <Button size="lg" variant="secondary" className="bg-card text-kota-red hover:bg-card/90 font-semibold px-6 md:px-8 py-4 md:py-6 text-base md:text-lg w-full sm:w-auto min-h-[48px]">
-                Start Your Order
-              </Button>
-            </Link>
+            <AnimatedOrderStartButton />
             <Link to="/contact" className="w-full sm:w-auto">
               
             </Link>
