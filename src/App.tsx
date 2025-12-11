@@ -25,6 +25,7 @@ const VendorManagement = React.lazy(() => import("./pages/VendorManagement"));
 const VendorMenu = React.lazy(() => import("./pages/VendorMenu"));
 const VendorContact = React.lazy(() => import("./pages/VendorContact"));
 const NotFound = React.lazy(() => import("./pages/NotFound"));
+const VerifyEmail = React.lazy(() => import("./pages/VerifyEmail"));
 import { CartProvider } from "./context/CartContext";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { AuthProvider } from "./hooks/useAuth";
@@ -56,6 +57,7 @@ const App = () => <QueryClientProvider client={queryClient}>
                       <Route path="/contact" element={<Contact />} />
                       <Route path="/download" element={<Download />} />
                       <Route path="/auth" element={<Auth />} />
+                      <Route path="/verify-email" element={<VerifyEmail />} />
                       <Route path="/admin" element={<Admin />} />
                       <Route path="/orders" element={<OrdersManagement />} />
                       <Route path="/receipts" element={<ReceiptHistory />} />
