@@ -26,7 +26,7 @@ const AnimatedSignInButton = () => {
             <span style={{ '--i': 1 } as React.CSSProperties}>i</span>
             <span style={{ '--i': 2 } as React.CSSProperties}>g</span>
             <span style={{ '--i': 3 } as React.CSSProperties}>n</span>
-            <span style={{ '--i': 4 } as React.CSSProperties}>&nbsp;</span>
+            <span style={{ '--i': 4, marginRight: '4px' } as React.CSSProperties}> </span>
             <span style={{ '--i': 5 } as React.CSSProperties}>I</span>
             <span style={{ '--i': 6 } as React.CSSProperties}>n</span>
           </p>
