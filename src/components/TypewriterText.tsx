@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback, memo } from "react";
 
 const words = [
   "Sphatlho / Kota",
@@ -40,81 +40,83 @@ const words = [
   "Locally Made, Loved by All"
 ];
 
-const TypewriterText = () => {
+const TypewriterText = memo(() => {
   const [displayText, setDisplayText] = useState("");
   const [wordIndex, setWordIndex] = useState(() => Math.floor(Math.random() * words.length));
   const [charIndex, setCharIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const currentWord = words[wordIndex];
+
   useEffect(() => {
-    const currentWord = words[wordIndex];
+    let rafId: number;
+    let timeoutId: ReturnType<typeof setTimeout>;
     
-    const timeout = setTimeout(() => {
-      if (!isDeleting) {
-        setDisplayText(currentWord.slice(0, charIndex + 1));
-        setCharIndex(prev => prev + 1);
-        
-        if (charIndex + 1 === currentWord.length) {
-          setTimeout(() => setIsDeleting(true), 1300);
+    const animate = () => {
+      timeoutId = setTimeout(() => {
+        if (!isDeleting) {
+          if (charIndex < currentWord.length) {
+            setDisplayText(currentWord.slice(0, charIndex + 1));
+            setCharIndex(c => c + 1);
+          } else {
+            timeoutId = setTimeout(() => setIsDeleting(true), 1300);
+            return;
+          }
+        } else {
+          if (charIndex > 0) {
+            setDisplayText(currentWord.slice(0, charIndex - 1));
+            setCharIndex(c => c - 1);
+          } else {
+            setIsDeleting(false);
+            let newIndex;
+            do {
+              newIndex = Math.floor(Math.random() * words.length);
+            } while (newIndex === wordIndex);
+            setWordIndex(newIndex);
+          }
         }
-      } else {
-        setDisplayText(currentWord.slice(0, charIndex - 1));
-        setCharIndex(prev => prev - 1);
-        
-        if (charIndex <= 1) {
-          setIsDeleting(false);
-          let newIndex;
-          do {
-            newIndex = Math.floor(Math.random() * words.length);
-          } while (newIndex === wordIndex);
-          setWordIndex(newIndex);
-          setCharIndex(0);
-        }
-      }
-    }, isDeleting ? 70 : 100);
+      }, isDeleting ? 50 : 80);
+    };
 
-    return () => clearTimeout(timeout);
-  }, [charIndex, isDeleting, wordIndex]);
+    rafId = requestAnimationFrame(animate);
 
-  // Color based on full phrase positions, not displayed text
-  const getColoredText = () => {
-    const fullPhrase = words[wordIndex];
-    const fullWordsArr = fullPhrase.split(" ");
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(timeoutId);
+    };
+  }, [charIndex, isDeleting, wordIndex, currentWord]);
+
+  const coloredText = useMemo(() => {
+    const fullWordsArr = currentWord.split(" ");
     
-    // If phrase has only 1 word, color it yellow
     if (fullWordsArr.length === 1) {
       return <span className="text-kota-yellow animate-glow-pulse">{displayText}</span>;
     }
     
-    // Find where the last word starts in the full phrase
-    const lastWordStart = fullPhrase.lastIndexOf(fullWordsArr[fullWordsArr.length - 1]);
-    const restPart = fullPhrase.slice(0, lastWordStart);
-    
-    // Determine how much of each part to show based on current displayText length
+    const lastWordStart = currentWord.lastIndexOf(fullWordsArr[fullWordsArr.length - 1]);
+    const restPart = currentWord.slice(0, lastWordStart);
     const displayLength = displayText.length;
     
     if (displayLength <= restPart.length) {
-      // Still typing/deleting the white part
       return <span className="text-white">{displayText}</span>;
-    } else {
-      // Showing both parts
-      const whiteText = displayText.slice(0, restPart.length);
-      const yellowText = displayText.slice(restPart.length);
-      return (
-        <>
-          <span className="text-white">{whiteText}</span>
-          <span className="text-kota-yellow animate-glow-pulse">{yellowText}</span>
-        </>
-      );
     }
-  };
+    
+    return (
+      <>
+        <span className="text-white">{displayText.slice(0, restPart.length)}</span>
+        <span className="text-kota-yellow animate-glow-pulse">{displayText.slice(restPart.length)}</span>
+      </>
+    );
+  }, [displayText, currentWord]);
 
   return (
     <span className="inline-block min-w-[10ch]">
-      {getColoredText()}
+      {coloredText}
       <span className="animate-pulse border-r-[3px] border-kota-yellow ml-1">&nbsp;</span>
     </span>
   );
-};
+});
+
+TypewriterText.displayName = "TypewriterText";
 
 export default TypewriterText;
