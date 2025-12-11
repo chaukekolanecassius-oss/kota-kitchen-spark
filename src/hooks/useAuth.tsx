@@ -9,6 +9,7 @@ interface UserProfile {
   email: string;
   full_name?: string;
   nearest_shop?: string;
+  onesignal_player_id?: string;
   created_at: string;
   updated_at: string;
 }

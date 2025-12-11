@@ -121,13 +121,15 @@ serve(async (req) => {
     // Get user's OneSignal player ID from profiles
     const { data: profile, error: profileError } = await supabaseClient
       .from('profiles')
-      .select('onesignal_player_id')
+      .select('onesignal_player_id, email')
       .eq('user_id', userId)
       .maybeSingle();
 
     if (profileError) {
       console.error('Error fetching profile:', profileError);
     }
+
+    console.log('User profile:', { email: profile?.email, hasPlayerId: !!profile?.onesignal_player_id });
 
     // Try OneSignal first if player ID exists
     let oneSignalSuccess = false;
@@ -203,8 +205,13 @@ serve(async (req) => {
 
     if (!subscriptions || subscriptions.length === 0) {
       console.log('No subscriptions found for user:', userId);
+      console.log('User needs to enable notifications in settings');
       return new Response(
-        JSON.stringify({ message: 'No subscriptions found for user' }),
+        JSON.stringify({ 
+          message: 'No push subscriptions found for user. User may need to enable notifications in settings.',
+          userId: userId,
+          hasOneSignalId: !!profile?.onesignal_player_id
+        }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
       );
     }

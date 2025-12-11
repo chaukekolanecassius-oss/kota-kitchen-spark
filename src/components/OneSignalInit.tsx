@@ -159,83 +159,115 @@ export const OneSignalInit = () => {
     }
   };
 
-  const initWebOneSignal = () => {
-    // Check if script already exists
-    const existingScript = document.querySelector('script[src*="OneSignalSDK"]');
-    if (existingScript) {
-      console.log('[OneSignal] SDK script already loaded');
-      return;
+  const initWebOneSignal = async () => {
+    // Check if OneSignal is already initialized
+    if (window.OneSignal?.User) {
+      console.log('[OneSignal] Already initialized, checking subscription...');
+      try {
+        // Try to get player ID from existing instance
+        const playerId = await window.OneSignal.User.PushSubscription.id;
+        console.log('[OneSignal] Existing player ID:', playerId);
+        if (playerId && user?.id) {
+          await savePlayerIdToDatabase(playerId);
+        }
+        
+        // Login user if not already
+        try {
+          await window.OneSignal.login(user?.id);
+          console.log('[OneSignal] User re-logged in:', user?.id);
+        } catch (e) {
+          console.log('[OneSignal] Login attempt:', e);
+        }
+        return;
+      } catch (e) {
+        console.log('[OneSignal] Error checking existing instance:', e);
+      }
     }
 
-    // Load OneSignal SDK
-    const script = document.createElement('script');
-    script.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
-    script.async = true;
-    
-    script.onload = () => {
-      console.log('[OneSignal] SDK script loaded successfully');
-    };
-    
-    script.onerror = (error) => {
-      console.error('[OneSignal] Failed to load SDK script:', error);
-    };
-    
-    document.head.appendChild(script);
+    // Check if script already exists
+    const existingScript = document.querySelector('script[src*="OneSignalSDK"]');
+    if (!existingScript) {
+      // Load OneSignal SDK
+      const script = document.createElement('script');
+      script.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
+      script.async = true;
+      
+      script.onload = () => {
+        console.log('[OneSignal] SDK script loaded successfully');
+      };
+      
+      script.onerror = (error) => {
+        console.error('[OneSignal] Failed to load SDK script:', error);
+      };
+      
+      document.head.appendChild(script);
+    }
 
     // Initialize OneSignal
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     window.OneSignalDeferred.push(async function(OneSignal) {
       try {
-        console.log('[OneSignal] Initializing OneSignal...');
+        console.log('[OneSignal] Initializing OneSignal for user:', user?.id);
         
-        await OneSignal.init({
-          appId: ONESIGNAL_APP_ID,
-          allowLocalhostAsSecureOrigin: true,
-          notifyButton: {
-            enable: false,
-          },
-        });
-
-        console.log('[OneSignal] OneSignal initialized successfully');
+        // Check if already initialized
+        if (OneSignal.User) {
+          console.log('[OneSignal] OneSignal already initialized');
+        } else {
+          await OneSignal.init({
+            appId: ONESIGNAL_APP_ID,
+            allowLocalhostAsSecureOrigin: true,
+            notifyButton: {
+              enable: false,
+            },
+          });
+          console.log('[OneSignal] OneSignal initialized successfully');
+        }
 
         // Set external user ID
         try {
           await OneSignal.login(user?.id);
           console.log('[OneSignal] User logged in:', user?.id);
         } catch (loginError) {
-          console.error('[OneSignal] Login error:', loginError);
+          console.log('[OneSignal] Login error (may be already logged in):', loginError);
         }
 
-        // Request notification permission first
-        console.log('[OneSignal] Checking notification permission...');
-        const hasPermission = await OneSignal.Notifications.permission;
+        // Check current permission state
+        const permission = await OneSignal.Notifications.permission;
+        console.log('[OneSignal] Current permission state:', permission);
         
-        if (!hasPermission) {
-          console.log('[OneSignal] Requesting notification permission...');
-          const granted = await OneSignal.Notifications.requestPermission();
-          console.log('[OneSignal] Permission granted:', granted);
-        } else {
-          console.log('[OneSignal] Permission already granted');
+        // Get player ID regardless of permission state
+        let playerId = await OneSignal.User.PushSubscription.id;
+        console.log('[OneSignal] Initial player ID:', playerId);
+
+        // If no player ID and permission not denied, request permission
+        if (!playerId && permission !== false) {
+          console.log('[OneSignal] No player ID, requesting permission...');
+          try {
+            const granted = await OneSignal.Notifications.requestPermission();
+            console.log('[OneSignal] Permission request result:', granted);
+            
+            // Wait for subscription to be created
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            
+            // Try getting player ID again
+            playerId = await OneSignal.User.PushSubscription.id;
+            console.log('[OneSignal] Player ID after permission:', playerId);
+          } catch (permError) {
+            console.error('[OneSignal] Permission request error:', permError);
+          }
         }
 
-        // Wait a moment for subscription to complete
-        await new Promise(resolve => setTimeout(resolve, 1000));
-
-        // Get player ID
-        const playerId = await OneSignal.User.PushSubscription.id;
-        console.log('[OneSignal] Player ID retrieved:', playerId);
-        
-        if (playerId) {
-          savePlayerIdToDatabase(playerId);
+        if (playerId && user?.id) {
+          await savePlayerIdToDatabase(playerId);
         } else {
-          console.warn('[OneSignal] No player ID available - user may have denied permission');
+          console.warn('[OneSignal] No player ID available. Permission:', permission);
         }
 
         // Listen for subscription changes
         OneSignal.User.PushSubscription.addEventListener('change', async (event: any) => {
           console.log('[OneSignal] Subscription changed:', event);
-          if (event.current.id) {
-            savePlayerIdToDatabase(event.current.id);
+          if (event.current?.id && user?.id) {
+            await savePlayerIdToDatabase(event.current.id);
           }
         });
 
