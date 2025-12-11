@@ -439,11 +439,45 @@ export type Database = {
         }
         Relationships: []
       }
+      verification_codes: {
+        Row: {
+          code: string
+          created_at: string
+          email: string
+          expires_at: string
+          full_name: string | null
+          id: string
+          password_hash: string
+          selected_store: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          email: string
+          expires_at: string
+          full_name?: string | null
+          id?: string
+          password_hash: string
+          selected_store?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          email?: string
+          expires_at?: string
+          full_name?: string | null
+          id?: string
+          password_hash?: string
+          selected_store?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      cleanup_expired_verification_codes: { Args: never; Returns: undefined }
       close_expired_delivery_groups: { Args: never; Returns: undefined }
       get_next_order_number: { Args: never; Returns: number }
       get_or_create_delivery_group: { Args: never; Returns: string }

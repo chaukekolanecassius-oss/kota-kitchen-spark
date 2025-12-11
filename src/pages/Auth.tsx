@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useApprovedVendors } from '@/hooks/useApprovedVendors';
 
 const Auth = () => {
+  const navigate = useNavigate();
   const {
     signIn,
     signUp,
@@ -29,6 +30,7 @@ const Auth = () => {
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [confirmPasswordInput, setConfirmPasswordInput] = useState('');
+  const [fullNameInput, setFullNameInput] = useState('');
   const [isVendorOwner, setIsVendorOwner] = useState(false);
   const [vendorStoreName, setVendorStoreName] = useState<string>('');
   const [checkingVendor, setCheckingVendor] = useState(false);
@@ -108,14 +110,52 @@ const Auth = () => {
       triggerShake();
       return;
     }
+
+    if (!fullNameInput.trim()) {
+      toast.error('Please enter your display name.');
+      triggerShake();
+      return;
+    }
     
     setIsLoading(true);
-    const formData = new FormData(e.currentTarget);
-    const email = formData.get('email') as string;
-    const password = formData.get('password') as string;
-    const fullName = formData.get('fullName') as string;
-    await signUp(email, password, fullName, selectedStore || 'none');
-    setIsLoading(false);
+    
+    try {
+      // Send verification code instead of creating account directly
+      const { data, error } = await supabase.functions.invoke('send-verification-code', {
+        body: {
+          email: emailInput,
+          fullName: fullNameInput,
+          password: passwordInput,
+          selectedStore: selectedStore || 'none'
+        }
+      });
+
+      if (error || data?.error) {
+        const errorMessage = data?.error || error?.message || 'Failed to send verification code';
+        toast.error(errorMessage);
+        triggerShake();
+        setIsLoading(false);
+        return;
+      }
+
+      toast.success('Verification code sent! Check your email.');
+      
+      // Navigate to verification page with user data
+      navigate('/verify-email', {
+        state: {
+          email: emailInput,
+          fullName: fullNameInput,
+          password: passwordInput,
+          selectedStore: selectedStore || 'none'
+        }
+      });
+    } catch (err: any) {
+      console.error('Signup error:', err);
+      toast.error(err.message || 'Failed to send verification code');
+      triggerShake();
+    } finally {
+      setIsLoading(false);
+    }
   };
   const handleForgotPassword = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -158,7 +198,16 @@ const Auth = () => {
           <form onSubmit={isForgotPassword ? handleForgotPassword : isSignUp ? handleSignUp : handleSignIn} className="space-y-6">
             {!isForgotPassword && isSignUp && <div className="relative">
                 <User className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5" />
-                <Input name="fullName" type="text" placeholder="Display Name" required disabled={isLoading} className="bg-white/10 border-white/20 text-white placeholder:text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all" />
+                <Input 
+                  name="fullName" 
+                  type="text" 
+                  placeholder="Display Name" 
+                  required 
+                  disabled={isLoading} 
+                  value={fullNameInput}
+                  onChange={(e) => setFullNameInput(e.target.value)}
+                  className="bg-white/10 border-white/20 text-white placeholder:text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all" 
+                />
               </div>}
             
             <div className="relative">
