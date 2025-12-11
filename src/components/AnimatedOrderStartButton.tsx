@@ -6,7 +6,7 @@ const AnimatedOrderStartButton = () => {
   return (
     <Link to="/menu" className="w-full sm:w-auto flex justify-center">
       <button className="order-start-button">
-        Start Your Order
+        <span className="order-text">Start Your Order</span>
         <div className="order-icon">
           <svg height={24} width={24} viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path d="M0 0h24v24H0z" fill="none" />
