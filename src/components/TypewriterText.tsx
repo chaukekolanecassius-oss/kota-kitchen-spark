@@ -80,13 +80,13 @@ const TypewriterText = () => {
   const getColoredText = () => {
     const wordsArr = displayText.split(" ");
     if (wordsArr.length === 1) {
-      return <span className="text-kota-yellow drop-shadow-[0_0_10px_rgba(255,193,7,0.7)]">{displayText}</span>;
+      return <span className="text-kota-yellow animate-glow-pulse">{displayText}</span>;
     }
     const lastWord = wordsArr[wordsArr.length - 1];
     const rest = wordsArr.slice(0, -1).join(" ");
     return (
       <>
-        <span className="text-white">{rest}</span> <span className="text-kota-yellow drop-shadow-[0_0_10px_rgba(255,193,7,0.7)]">{lastWord}</span>
+        <span className="text-white">{rest}</span> <span className="text-kota-yellow animate-glow-pulse">{lastWord}</span>
       </>
     );
   };
