@@ -400,7 +400,84 @@ const Settings = () => {
           </CardContent>
         </Card>
 
-        
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Bell className="h-5 w-5" />
+              Notifications
+            </CardTitle>
+            <CardDescription>
+              Receive order updates and delivery notifications
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {!isSupported ? (
+              <Alert>
+                <Info className="h-4 w-4" />
+                <AlertDescription>
+                  Push notifications are not supported in your browser.
+                </AlertDescription>
+              </Alert>
+            ) : (
+              <>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="push-toggle" className="flex flex-col space-y-1">
+                    <span>Push Notifications</span>
+                    <span className="font-normal text-sm text-muted-foreground">
+                      {permission === 'granted' && subscription
+                        ? 'Enabled - You will receive order updates'
+                        : permission === 'denied'
+                        ? 'Blocked - Enable in browser settings'
+                        : 'Enable to receive order updates'}
+                    </span>
+                  </Label>
+                  <Switch
+                    id="push-toggle"
+                    checked={permission === 'granted' && !!subscription}
+                    onCheckedChange={handlePushToggle}
+                    disabled={permission === 'denied'}
+                  />
+                </div>
+                
+                {permission === 'denied' && (
+                  <Alert variant="destructive">
+                    <Info className="h-4 w-4" />
+                    <AlertDescription>
+                      Notifications are blocked. Please enable them in your browser settings to receive order updates.
+                    </AlertDescription>
+                  </Alert>
+                )}
+                
+                {permission === 'default' && (
+                  <Button 
+                    onClick={() => handlePushToggle(true)}
+                    className="w-full"
+                    variant="outline"
+                  >
+                    <Bell className="h-4 w-4 mr-2" />
+                    Enable Notifications
+                  </Button>
+                )}
+                
+                {permission === 'granted' && !subscription && (
+                  <Alert>
+                    <Info className="h-4 w-4" />
+                    <AlertDescription>
+                      Notifications are allowed but not fully set up. Click the toggle to complete setup.
+                    </AlertDescription>
+                  </Alert>
+                )}
+
+                {profile?.onesignal_player_id && (
+                  <p className="text-xs text-muted-foreground">
+                    ✓ Device registered for notifications
+                  </p>
+                )}
+              </>
+            )}
+          </CardContent>
+        </Card>
+
 
         <Card>
           <CardHeader>
