@@ -9,6 +9,13 @@ declare global {
     OneSignalDeferred?: Array<(OneSignal: any) => void>;
     OneSignal?: any;
     plugins?: any;
+    median?: {
+      onesignal?: {
+        info?: () => Promise<{ oneSignalUserId?: string; pushToken?: string }>;
+        onesignalInfo?: () => Promise<{ oneSignalUserId?: string; pushToken?: string }>;
+      };
+    };
+    gonative_onesignal_info?: (data: { oneSignalUserId?: string; pushToken?: string }) => void;
   }
 }
 
@@ -26,10 +33,17 @@ export const OneSignalInit = () => {
 
     console.log('[OneSignal] Starting initialization for user:', user.id);
 
+    // Check if running in Median.co app
+    const isMedianApp = typeof window.median !== 'undefined' || 
+                        typeof window.gonative_onesignal_info !== 'undefined';
     const isNative = Capacitor.isNativePlatform();
-    console.log('[OneSignal] Platform:', isNative ? 'Native' : 'Web');
+    
+    console.log('[OneSignal] Platform detection:', { isMedianApp, isNative });
 
-    if (isNative) {
+    if (isMedianApp) {
+      // Median.co app initialization
+      initMedianOneSignal();
+    } else if (isNative) {
       // Native Capacitor initialization
       initNativeOneSignal();
     } else {
@@ -41,6 +55,79 @@ export const OneSignalInit = () => {
       console.log('[OneSignal] Component unmounting');
     };
   }, [user, toast]);
+
+  const initMedianOneSignal = async () => {
+    try {
+      console.log('[OneSignal] Initializing for Median.co app...');
+
+      // Method 1: Use median.onesignal.info() if available
+      if (window.median?.onesignal?.info) {
+        try {
+          const info = await window.median.onesignal.info();
+          console.log('[OneSignal] Median info response:', info);
+          if (info?.oneSignalUserId) {
+            await savePlayerIdToDatabase(info.oneSignalUserId);
+            toast({
+              title: "Push Notifications Enabled",
+              description: "You'll receive order updates",
+            });
+            return;
+          }
+        } catch (e) {
+          console.log('[OneSignal] median.onesignal.info() failed:', e);
+        }
+      }
+
+      // Method 2: Use gonative_onesignal_info callback (legacy)
+      window.gonative_onesignal_info = async (data) => {
+        console.log('[OneSignal] Received OneSignal info via callback:', data);
+        if (data?.oneSignalUserId) {
+          await savePlayerIdToDatabase(data.oneSignalUserId);
+          toast({
+            title: "Push Notifications Enabled",
+            description: "You'll receive order updates",
+          });
+        }
+      };
+
+      // Method 3: Try polling for the player ID (Median injects it after load)
+      let attempts = 0;
+      const maxAttempts = 10;
+      const pollInterval = setInterval(async () => {
+        attempts++;
+        console.log(`[OneSignal] Polling for Median player ID (attempt ${attempts}/${maxAttempts})`);
+        
+        try {
+          if (window.median?.onesignal?.info) {
+            const info = await window.median.onesignal.info();
+            if (info?.oneSignalUserId) {
+              clearInterval(pollInterval);
+              console.log('[OneSignal] Found player ID via polling:', info.oneSignalUserId);
+              await savePlayerIdToDatabase(info.oneSignalUserId);
+              toast({
+                title: "Push Notifications Enabled",
+                description: "You'll receive order updates",
+              });
+              return;
+            }
+          }
+        } catch (e) {
+          console.log('[OneSignal] Poll attempt failed:', e);
+        }
+
+        if (attempts >= maxAttempts) {
+          clearInterval(pollInterval);
+          console.warn('[OneSignal] Could not retrieve player ID from Median after max attempts');
+        }
+      }, 1000);
+
+      // Clean up interval on unmount
+      return () => clearInterval(pollInterval);
+
+    } catch (error) {
+      console.error('[OneSignal] Median initialization error:', error);
+    }
+  };
 
   const initNativeOneSignal = async () => {
     try {
@@ -58,7 +145,7 @@ export const OneSignalInit = () => {
       OneSignal.setAppId(ONESIGNAL_APP_ID);
       
       // Set external user ID
-      OneSignal.setExternalUserId(user.id);
+      OneSignal.setExternalUserId(user?.id);
       
       // Prompt for push permission
       OneSignal.promptForPushNotificationsWithUserResponse((accepted: boolean) => {
@@ -131,8 +218,8 @@ export const OneSignalInit = () => {
 
         // Set external user ID
         try {
-          await OneSignal.login(user.id);
-          console.log('[OneSignal] User logged in:', user.id);
+          await OneSignal.login(user?.id);
+          console.log('[OneSignal] User logged in:', user?.id);
         } catch (loginError) {
           console.error('[OneSignal] Login error:', loginError);
         }
@@ -181,7 +268,13 @@ export const OneSignalInit = () => {
   };
 
   const savePlayerIdToDatabase = async (playerId: string) => {
+    if (!user?.id) {
+      console.error('[OneSignal] No user ID available');
+      return;
+    }
+    
     try {
+      console.log('[OneSignal] Saving player ID to database:', playerId);
       const { error } = await supabase
         .from('profiles')
         .update({ onesignal_player_id: playerId })
