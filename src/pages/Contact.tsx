@@ -11,6 +11,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/cloudClient";
 import QRCodeDownload from "@/components/QRCodeDownload";
+import AnimatedSignInButton from "@/components/AnimatedSignInButton";
 
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(100),
@@ -158,11 +159,15 @@ const Contact = () => {
             <p className="text-muted-foreground mb-6">
               {user ? "Go to settings to select your preferred store to contact them." : "Sign in and select a store to contact them."}
             </p>
-            <Link to={user ? "/settings" : "/auth"}>
-              <Button className="bg-gradient-to-r from-kota-red to-kota-yellow hover:from-kota-red/90 hover:to-kota-yellow/90">
-                {user ? "Go to Settings" : "Sign In"}
-              </Button>
-            </Link>
+            {user ? (
+              <Link to="/settings">
+                <Button className="bg-gradient-to-r from-kota-red to-kota-yellow hover:from-kota-red/90 hover:to-kota-yellow/90">
+                  Go to Settings
+                </Button>
+              </Link>
+            ) : (
+              <AnimatedSignInButton />
+            )}
           </Card>
         </div>
       </div>

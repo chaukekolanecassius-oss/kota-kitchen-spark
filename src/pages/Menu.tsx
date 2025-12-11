@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Store } from "lucide-react";
 import { Link } from "react-router-dom";
 import AnimatedCartButton from "@/components/AnimatedCartButton";
+import AnimatedSignInButton from "@/components/AnimatedSignInButton";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/cloudClient";
@@ -118,11 +119,15 @@ const Menu = () => {
             <p className="text-muted-foreground mb-6">
               {user ? "Go to settings to select your preferred store and view their delicious menu!" : "Sign in and select a store to see their menu."}
             </p>
-            <Link to={user ? "/settings" : "/auth"}>
-              <Button className="bg-gradient-to-r from-kota-red to-kota-yellow hover:from-kota-red/90 hover:to-kota-yellow/90">
-                {user ? "Go to Settings" : "Sign In"}
-              </Button>
-            </Link>
+            {user ? (
+              <Link to="/settings">
+                <Button className="bg-gradient-to-r from-kota-red to-kota-yellow hover:from-kota-red/90 hover:to-kota-yellow/90">
+                  Go to Settings
+                </Button>
+              </Link>
+            ) : (
+              <AnimatedSignInButton />
+            )}
           </Card>
         </div>
       </div>
