@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/cloudClient';
-import { useToast } from '@/hooks/use-toast';
 import { Capacitor } from '@capacitor/core';
 
 declare global {
@@ -23,7 +22,6 @@ const ONESIGNAL_APP_ID = import.meta.env.VITE_ONESIGNAL_APP_ID;
 
 export const OneSignalInit = () => {
   const { user } = useAuth();
-  const { toast } = useToast();
 
   useEffect(() => {
     if (!user) {
@@ -54,7 +52,7 @@ export const OneSignalInit = () => {
     return () => {
       console.log('[OneSignal] Component unmounting');
     };
-  }, [user, toast]);
+  }, [user]);
 
   const initMedianOneSignal = async () => {
     try {
@@ -67,10 +65,6 @@ export const OneSignalInit = () => {
           console.log('[OneSignal] Median info response:', info);
           if (info?.oneSignalUserId) {
             await savePlayerIdToDatabase(info.oneSignalUserId);
-            toast({
-              title: "Push Notifications Enabled",
-              description: "You'll receive order updates",
-            });
             return;
           }
         } catch (e) {
@@ -83,10 +77,6 @@ export const OneSignalInit = () => {
         console.log('[OneSignal] Received OneSignal info via callback:', data);
         if (data?.oneSignalUserId) {
           await savePlayerIdToDatabase(data.oneSignalUserId);
-          toast({
-            title: "Push Notifications Enabled",
-            description: "You'll receive order updates",
-          });
         }
       };
 
@@ -104,10 +94,6 @@ export const OneSignalInit = () => {
               clearInterval(pollInterval);
               console.log('[OneSignal] Found player ID via polling:', info.oneSignalUserId);
               await savePlayerIdToDatabase(info.oneSignalUserId);
-              toast({
-                title: "Push Notifications Enabled",
-                description: "You'll receive order updates",
-              });
               return;
             }
           }
@@ -157,10 +143,6 @@ export const OneSignalInit = () => {
         console.log('[OneSignal] Device state:', deviceState);
         if (deviceState.userId) {
           savePlayerIdToDatabase(deviceState.userId);
-          toast({
-            title: "Push Notifications Enabled",
-            description: "You'll receive order updates",
-          });
         }
       });
 
@@ -245,10 +227,6 @@ export const OneSignalInit = () => {
         
         if (playerId) {
           savePlayerIdToDatabase(playerId);
-          toast({
-            title: "Push Notifications Enabled",
-            description: "You'll receive order updates via OneSignal",
-          });
         } else {
           console.warn('[OneSignal] No player ID available - user may have denied permission');
         }
