@@ -76,19 +76,37 @@ const TypewriterText = () => {
     return () => clearTimeout(timeout);
   }, [charIndex, isDeleting, wordIndex]);
 
-  // Split text to color last two words
+  // Color based on full phrase positions, not displayed text
   const getColoredText = () => {
-    const wordsArr = displayText.split(" ");
-    if (wordsArr.length === 1) {
+    const fullPhrase = words[wordIndex];
+    const fullWordsArr = fullPhrase.split(" ");
+    
+    // If phrase has only 1 word, color it yellow
+    if (fullWordsArr.length === 1) {
       return <span className="text-kota-yellow animate-glow-pulse">{displayText}</span>;
     }
-    const lastWord = wordsArr[wordsArr.length - 1];
-    const rest = wordsArr.slice(0, -1).join(" ");
-    return (
-      <>
-        <span className="text-white">{rest}</span> <span className="text-kota-yellow animate-glow-pulse">{lastWord}</span>
-      </>
-    );
+    
+    // Find where the last word starts in the full phrase
+    const lastWordStart = fullPhrase.lastIndexOf(fullWordsArr[fullWordsArr.length - 1]);
+    const restPart = fullPhrase.slice(0, lastWordStart);
+    
+    // Determine how much of each part to show based on current displayText length
+    const displayLength = displayText.length;
+    
+    if (displayLength <= restPart.length) {
+      // Still typing/deleting the white part
+      return <span className="text-white">{displayText}</span>;
+    } else {
+      // Showing both parts
+      const whiteText = displayText.slice(0, restPart.length);
+      const yellowText = displayText.slice(restPart.length);
+      return (
+        <>
+          <span className="text-white">{whiteText}</span>
+          <span className="text-kota-yellow animate-glow-pulse">{yellowText}</span>
+        </>
+      );
+    }
   };
 
   return (
