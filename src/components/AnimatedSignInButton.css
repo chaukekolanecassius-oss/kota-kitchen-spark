@@ -16,12 +16,12 @@
   justify-content: center;
   position: relative;
   transition: all 0.3s ease;
-  min-width: 180px;
-  padding: 16px 24px;
-  height: 56px;
+  min-width: 160px;
+  padding: 14px 20px;
+  height: 50px;
   font-family: inherit;
   font-style: normal;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   background: transparent;
   color: white;
@@ -75,11 +75,11 @@
 
 .signin-button-wrapper .signin-state .signin-icon {
   position: absolute;
-  left: 0;
+  left: -2px;
   top: 0;
   bottom: 0;
   margin: auto;
-  transform: scale(1.25);
+  transform: scale(1.1);
   transition: all 0.3s ease;
   display: flex;
   align-items: center;
@@ -206,10 +206,11 @@
 
 /* States */
 .signin-button-wrapper .signin-state {
-  padding-left: 29px;
+  padding-left: 24px;
   z-index: 2;
   display: flex;
   position: relative;
+  letter-spacing: 0.5px;
 }
 
 .signin-button-wrapper .signin-state--default span:nth-child(4) {
