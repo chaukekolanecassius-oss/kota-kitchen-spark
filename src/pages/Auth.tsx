@@ -120,38 +120,32 @@ const Auth = () => {
     setIsLoading(true);
     
     try {
-      // Send verification code instead of creating account directly
-      const { data, error } = await supabase.functions.invoke('send-verification-code', {
-        body: {
-          email: emailInput,
-          fullName: fullNameInput,
-          password: passwordInput,
-          selectedStore: selectedStore || 'none'
-        }
-      });
-
-      if (error || data?.error) {
-        const errorMessage = data?.error || error?.message || 'Failed to send verification code';
-        toast.error(errorMessage);
+      // Create account directly without email verification
+      const { error } = await signUp(emailInput, passwordInput, fullNameInput);
+      
+      if (error) {
+        toast.error(error.message || 'Failed to create account');
         triggerShake();
         setIsLoading(false);
         return;
       }
 
-      toast.success('Verification code sent! Check your email.');
-      
-      // Navigate to verification page with user data
-      navigate('/verify-email', {
-        state: {
-          email: emailInput,
-          fullName: fullNameInput,
-          password: passwordInput,
-          selectedStore: selectedStore || 'none'
+      // Update profile with selected store if provided
+      if (selectedStore && selectedStore !== 'none') {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (user) {
+          await supabase
+            .from('profiles')
+            .update({ nearest_shop: selectedStore })
+            .eq('user_id', user.id);
         }
-      });
+      }
+
+      toast.success('Account created successfully!');
+      navigate('/');
     } catch (err: any) {
       console.error('Signup error:', err);
-      toast.error(err.message || 'Failed to send verification code');
+      toast.error(err.message || 'Failed to create account');
       triggerShake();
     } finally {
       setIsLoading(false);
