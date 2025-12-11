@@ -88,9 +88,9 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    // Send email with Resend
+    // Send email with Resend (using default domain until custom domain is verified)
     const emailResponse = await resend.emails.send({
-      from: "Kota Kings SA <no-reply@kotakingssa.com>",
+      from: "Kota Kings SA <onboarding@resend.dev>",
       to: [email],
       subject: "Your Kota Kings SA verification code",
       html: `
