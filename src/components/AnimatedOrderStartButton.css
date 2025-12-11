@@ -27,6 +27,26 @@
   background: linear-gradient(135deg, hsl(15 88% 50%), hsl(45 95% 60%));
 }
 
+.order-start-button .order-text {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  animation: order-typewriter 2s steps(16) infinite;
+  border-right: 2px solid rgba(255, 255, 255, 0.7);
+}
+
+@keyframes order-typewriter {
+  0%, 10% {
+    width: 0;
+  }
+  50%, 60% {
+    width: 100%;
+  }
+  90%, 100% {
+    width: 0;
+  }
+}
+
 .order-start-button .order-icon {
   background: white;
   margin-left: 1em;
