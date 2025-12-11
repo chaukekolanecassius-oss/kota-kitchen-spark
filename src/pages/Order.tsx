@@ -228,18 +228,30 @@ const Order = () => {
     setIsSubmitting(true);
     
     try {
-      // Ensure user session is fresh
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError || !session) {
-        toast({
-          title: "Session Expired",
-          description: "Your session has expired. Please sign in again.",
-          variant: "destructive",
-        });
-        navigate("/auth");
-        setIsSubmitting(false);
-        return;
+      // Force session refresh to ensure we have a valid token
+      const { data: refreshData, error: refreshError } = await supabase.auth.refreshSession();
+      
+      let session = refreshData?.session;
+      
+      // If refresh fails, try getting current session
+      if (refreshError || !session) {
+        const { data: { session: currentSession }, error: sessionError } = await supabase.auth.getSession();
+        session = currentSession;
+        
+        if (sessionError || !session) {
+          console.error('Session error:', sessionError || 'No session');
+          toast({
+            title: "Session Expired",
+            description: "Your session has expired. Please sign in again.",
+            variant: "destructive",
+          });
+          navigate("/auth");
+          setIsSubmitting(false);
+          return;
+        }
       }
+      
+      console.log('Session refreshed, access token length:', session?.access_token?.length);
 
       // Get or create delivery group if delivery is selected
       let deliveryGroupId = null;
