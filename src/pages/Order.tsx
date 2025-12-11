@@ -343,58 +343,8 @@ const Order = () => {
       const orderData = responseData.order;
       const newOrderId = orderData?.id;
 
-      // Notify admins of new order via push notification
-      try {
-        await supabase.functions.invoke('notify-admins-new-order', {
-          body: {
-            customerName: customerInfo.name,
-            orderTotal: responseData.calculated_total.toFixed(2)
-          }
-        });
-      } catch (notifError) {
-        console.error('Error notifying admins:', notifError);
-        // Don't block order placement if notification fails
-      }
-
-      // Send push notification to customer
-      try {
-        await supabase.functions.invoke('send-push-notification', {
-          body: {
-            userId: user.id,
-            title: "Order Confirmed! 🎉",
-            body: `Your order has been received! We'll notify you when it's ready.`,
-          },
-        });
-      } catch (pushError) {
-        console.error('Error sending push notification:', pushError);
-      }
-
-      // Send appreciation notification to customer
-      try {
-        const appreciationMessages = [
-          `Thank you ${customerInfo.name}! 🎉 Your order of R${finalTotal.toFixed(2)} is confirmed. We're on it!`,
-          `Order received, ${customerInfo.name}! ✨ Your R${finalTotal.toFixed(2)} order is being prepared.`,
-          `Awesome choice, ${customerInfo.name}! 🔥 Your R${finalTotal.toFixed(2)} order is locked in!`,
-          `Thanks ${customerInfo.name}! 🙌 We've got your R${finalTotal.toFixed(2)} order. We'll have it ready soon!`,
-          `Order confirmed, ${customerInfo.name}! 🎊 R${finalTotal.toFixed(2)} - we're preparing it now!`,
-          `You're all set, ${customerInfo.name}! 💯 Your R${finalTotal.toFixed(2)} order is being made!`,
-          `Great taste, ${customerInfo.name}! 🌟 Your R${finalTotal.toFixed(2)} order is confirmed!`
-        ];
-        
-        const randomMessage = appreciationMessages[Math.floor(Math.random() * appreciationMessages.length)];
-        
-        await supabase.functions.invoke('send-push-notification', {
-          body: {
-            userId: user.id,
-            title: "Order Confirmed!",
-            body: randomMessage,
-            url: "/orders"
-          }
-        });
-      } catch (notifError) {
-        console.error('Error sending customer notification:', notifError);
-        // Don't block order placement if notification fails
-      }
+      // Note: Push notifications are already sent by the submit-order edge function
+      // No need to send them again from the client
       
       // Show success message with order number
       toast({
