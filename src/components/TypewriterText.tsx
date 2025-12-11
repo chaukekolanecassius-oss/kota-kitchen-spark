@@ -82,18 +82,11 @@ const TypewriterText = () => {
     if (wordsArr.length === 1) {
       return <span className="text-kota-yellow">{displayText}</span>;
     }
-    if (wordsArr.length === 2) {
-      return (
-        <>
-          <span className="text-white">{wordsArr[0]}</span> <span className="text-kota-yellow">{wordsArr[1]}</span>
-        </>
-      );
-    }
-    const lastTwo = wordsArr.slice(-2).join(" ");
-    const rest = wordsArr.slice(0, -2).join(" ");
+    const lastWord = wordsArr[wordsArr.length - 1];
+    const rest = wordsArr.slice(0, -1).join(" ");
     return (
       <>
-        <span className="text-white">{rest}</span> <span className="text-kota-yellow">{lastTwo}</span>
+        <span className="text-white">{rest}</span> <span className="text-kota-yellow">{lastWord}</span>
       </>
     );
   };
