@@ -113,11 +113,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .maybeSingle();
       
       const hasAdminRole = !!data;
-      setIsAdmin(hasAdminRole);
-      setIsSuperAdmin(hasAdminRole); // Global admin = super admin who sees all
+      // Only set isSuperAdmin here - isAdmin is managed by fetchVendorRoles too
+      setIsSuperAdmin(hasAdminRole);
+      // If user has global admin role, they're also admin
+      if (hasAdminRole) {
+        setIsAdmin(true);
+      }
     } catch (error) {
       console.error('Error checking admin status:', error);
-      setIsAdmin(false);
       setIsSuperAdmin(false);
     }
   };
