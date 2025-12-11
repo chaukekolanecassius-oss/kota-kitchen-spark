@@ -400,44 +400,7 @@ const Settings = () => {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Bell className="h-5 w-5" />
-              Notifications
-            </CardTitle>
-            <CardDescription>
-              Manage your notification preferences
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="push-toggle" className="flex flex-col space-y-1">
-                <span>Push Notifications</span>
-                <span className="font-normal text-sm text-muted-foreground">
-                  Receive order updates and promotions
-                </span>
-              </Label>
-              {isSupported ? (
-                <Switch
-                  id="push-toggle"
-                  checked={permission === 'granted' && !!subscription}
-                  onCheckedChange={handlePushToggle}
-                />
-              ) : (
-                <span className="text-sm text-muted-foreground">Not supported</span>
-              )}
-            </div>
-            {permission === 'denied' && (
-              <Alert className="mt-4">
-                <Info className="h-4 w-4" />
-                <AlertDescription>
-                  Notifications are blocked. Please enable them in your browser/device settings.
-                </AlertDescription>
-              </Alert>
-            )}
-          </CardContent>
-        </Card>
+        
 
         <Card>
           <CardHeader>
