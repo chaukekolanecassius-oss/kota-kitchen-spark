@@ -1,8 +1,6 @@
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
+import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Star } from "lucide-react";
 import AnimatedGlowButton from "@/components/AnimatedGlowButton";
 import AnimatedHeart from "@/components/AnimatedHeart";
 import AnimatedClock from "@/components/AnimatedClock";
@@ -11,12 +9,45 @@ import { useAuth } from "@/hooks/useAuth";
 import heroImage from "@/assets/hero-kota-final.jpg";
 import TypewriterText from "@/components/TypewriterText";
 import AnimatedOrderStartButton from "@/components/AnimatedOrderStartButton";
+import { supabase } from "@/integrations/supabase/client";
+
 const Index = () => {
   const {
     user,
     loading,
     signOut
   } = useAuth();
+  
+  const [vendorHeroUrl, setVendorHeroUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchVendorHero = async () => {
+      if (!user) return;
+      
+      // Get user's selected store from profile
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('nearest_shop')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      
+      if (!profile?.nearest_shop) return;
+      
+      // Fetch vendor's hero_url
+      const { data: vendor } = await supabase
+        .from('vendors')
+        .select('hero_url')
+        .eq('id', profile.nearest_shop)
+        .eq('status', 'approved')
+        .maybeSingle();
+      
+      if (vendor?.hero_url) {
+        setVendorHeroUrl(vendor.hero_url);
+      }
+    };
+    
+    fetchVendorHero();
+  }, [user]);
   const features = [{
     icon: <AnimatedHeart className="h-6 w-6" />,
     title: "Made with Love",
@@ -36,7 +67,7 @@ const Index = () => {
         <div className="relative h-full w-full min-h-screen">
           {/* Background Image */}
           <div className="absolute inset-0">
-            <img src={heroImage} alt="Delicious Kota Sandwich" className="w-full h-full object-cover hero-image" fetchPriority="high" loading="eager" width="1920" height="1080" decoding="sync" sizes="100vw" />
+            <img src={vendorHeroUrl || heroImage} alt="Delicious Kota Sandwich" className="w-full h-full object-cover hero-image" fetchPriority="high" loading="eager" width="1920" height="1080" decoding="sync" sizes="100vw" />
             <div className="absolute inset-0 bg-black/40"></div>
           </div>
           
