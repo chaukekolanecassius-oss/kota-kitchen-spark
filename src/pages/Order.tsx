@@ -366,7 +366,7 @@ const Order = () => {
         delivery_address: customerInfo.address || null,
         special_notes: customerInfo.notes || null,
         order_items: items,
-        total_amount: responseData.calculated_total - (customerInfo.deliveryOption === 'delivery' ? deliveryFee : 0),
+        total_amount: responseData.calculated_total, // Items subtotal from server
         delivery_fee: customerInfo.deliveryOption === 'delivery' ? deliveryFee : 0,
         status: 'pending',
         created_at: new Date().toISOString(),
