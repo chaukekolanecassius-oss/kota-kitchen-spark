@@ -24,6 +24,7 @@ interface Order {
   special_notes: string | null;
   order_items: OrderItem[];
   total_amount: number;
+  delivery_fee?: number;
   status: string;
   created_at: string;
 }
@@ -457,7 +458,7 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
               <span>Subtotal:</span>
               <span>R{order.total_amount.toFixed(2)}</span>
             </div>
-            {order.delivery_option === "delivery" && (
+            {order.delivery_option === "delivery" && (order.delivery_fee ?? 0) > 0 && (
               <div
                 style={{
                   display: "flex",
@@ -467,7 +468,7 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
                 }}
               >
                 <span>Delivery Fee:</span>
-                <span>R8.00</span>
+                <span>R{(order.delivery_fee ?? 0).toFixed(2)}</span>
               </div>
             )}
             <div
@@ -482,7 +483,7 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
               }}
             >
               <span>TOTAL:</span>
-              <span>R{(order.total_amount + (order.delivery_option === "delivery" ? 8 : 0)).toFixed(2)}</span>
+              <span>R{(order.total_amount + (order.delivery_option === "delivery" ? (order.delivery_fee ?? 0) : 0)).toFixed(2)}</span>
             </div>
           </div>
 
@@ -751,7 +752,7 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
               <span>Subtotal:</span>
               <span>R{order.total_amount.toFixed(2)}</span>
             </div>
-            {order.delivery_option === "delivery" && (
+            {order.delivery_option === "delivery" && (order.delivery_fee ?? 0) > 0 && (
               <div
                 style={{
                   display: "flex",
@@ -763,7 +764,7 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
                 }}
               >
                 <span>Delivery Fee:</span>
-                <span>R8.00</span>
+                <span>R{(order.delivery_fee ?? 0).toFixed(2)}</span>
               </div>
             )}
             <div
@@ -779,7 +780,7 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
               }}
             >
               <span>TOTAL:</span>
-              <span>R{(order.total_amount + (order.delivery_option === "delivery" ? 8 : 0)).toFixed(2)}</span>
+              <span>R{(order.total_amount + (order.delivery_option === "delivery" ? (order.delivery_fee ?? 0) : 0)).toFixed(2)}</span>
             </div>
           </div>
 

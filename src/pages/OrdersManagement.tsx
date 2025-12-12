@@ -59,6 +59,7 @@ interface Order {
   special_notes: string | null;
   order_items: OrderItem[];
   total_amount: number;
+  delivery_fee?: number;
   status: 'pending' | 'confirmed' | 'preparing' | 'ready' | 'completed' | 'cancelled';
   created_at: string;
   updated_at: string;
@@ -629,9 +630,11 @@ const OrdersManagement = () => {
                         </p>
                       </div>
                       <div className="text-right">
-                        <div className="text-lg font-bold text-primary">R{order.total_amount.toFixed(2)}</div>
+                        <div className="text-lg font-bold text-primary">
+                          R{(order.total_amount + (order.delivery_option === 'delivery' ? (order.delivery_fee ?? 0) : 0)).toFixed(2)}
+                        </div>
                         <Badge variant={order.delivery_option === 'delivery' ? 'default' : 'secondary'}>
-                          {order.delivery_option === 'delivery' ? 'Delivery' : 'Pickup'}
+                          {order.delivery_option === 'delivery' ? `Delivery${order.delivery_fee ? ` (+R${order.delivery_fee.toFixed(2)})` : ''}` : 'Pickup'}
                         </Badge>
                       </div>
                     </div>

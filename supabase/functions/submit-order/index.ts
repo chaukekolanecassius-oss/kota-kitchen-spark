@@ -209,6 +209,21 @@ serve(async (req) => {
     const vendorId = profileData?.nearest_shop || null;
     console.log('User preferred store (vendor_id):', vendorId);
 
+    // Fetch vendor's delivery fee if delivery is selected
+    let deliveryFee = 0;
+    if (orderRequest.delivery_option === 'delivery' && vendorId) {
+      const { data: vendorData, error: vendorError } = await supabase
+        .from('vendors')
+        .select('delivery_fee')
+        .eq('id', vendorId)
+        .single();
+
+      if (!vendorError && vendorData?.delivery_fee) {
+        deliveryFee = Number(vendorData.delivery_fee);
+        console.log('Vendor delivery fee:', deliveryFee);
+      }
+    }
+
     // Get next order number for today
     const { data: orderNumberData, error: orderNumberError } = await supabase
       .rpc('get_next_order_number');
@@ -221,7 +236,7 @@ serve(async (req) => {
     const orderNumber = orderNumberData;
     console.log('Generated order number:', orderNumber);
 
-    // Insert order with server-calculated total, order number, and vendor_id
+    // Insert order with server-calculated total, order number, vendor_id, and delivery_fee
     const { data: orderData, error: insertError } = await supabase
       .from('orders')
       .insert({
@@ -233,7 +248,8 @@ serve(async (req) => {
         delivery_group_id: orderRequest.delivery_group_id || null,
         special_notes: orderRequest.special_notes?.trim() || null,
         order_items: validatedItems,
-        total_amount: calculatedTotal, // Server-calculated price
+        total_amount: calculatedTotal, // Server-calculated price (items only)
+        delivery_fee: deliveryFee, // Store the vendor's delivery fee
         order_number: orderNumber, // Daily-resetting sequential number
         vendor_id: vendorId, // Link order to user's preferred store
       })
