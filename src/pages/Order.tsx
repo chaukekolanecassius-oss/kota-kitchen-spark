@@ -578,13 +578,13 @@ const Order = () => {
                         <SelectValue placeholder="Choose pickup or delivery" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="pickup">Pickup - Collect from store</SelectItem>
-                        <SelectItem value="delivery" disabled={vendorDeliveryAvailable === false}>
-                          Delivery {vendorDeliveryAvailable === false 
-                            ? "(Not available at this store)" 
+                        <SelectItem value="pickup" className="whitespace-nowrap">Pickup - Collect from store</SelectItem>
+                        <SelectItem value="delivery" disabled={vendorDeliveryAvailable === false} className="whitespace-nowrap">
+                          {vendorDeliveryAvailable === false 
+                            ? "Delivery (Not available)" 
                             : vendorDeliveryFee && vendorDeliveryFee > 0 
-                              ? `- R${vendorDeliveryFee.toFixed(2)}` 
-                              : ""}
+                              ? `Delivery (+R${vendorDeliveryFee.toFixed(2)})` 
+                              : "Delivery"}
                         </SelectItem>
                       </SelectContent>
                     </Select>
