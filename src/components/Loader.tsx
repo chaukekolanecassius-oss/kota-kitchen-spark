@@ -1,7 +1,7 @@
-import React from 'react';
+import { memo } from 'react';
 import './Loader.css';
 
-const Loader = () => {
+const Loader = memo(() => {
   return (
     <div className="loader-wrapper">
       <svg height="108px" width="108px" viewBox="0 0 128 128" className="loader">
@@ -37,6 +37,8 @@ const Loader = () => {
       </svg>
     </div>
   );
-}
+});
+
+Loader.displayName = 'Loader';
 
 export default Loader;

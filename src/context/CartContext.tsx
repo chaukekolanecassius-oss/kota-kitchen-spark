@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useReducer, ReactNode } from 'react';
+import React, { createContext, useContext, useReducer, ReactNode, useMemo, useCallback } from 'react';
 import { toast } from "sonner";
 
 export interface CartItem {
@@ -102,35 +102,34 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [state, dispatch] = useReducer(cartReducer, initialState);
 
-  const addItem = (item: Omit<CartItem, 'quantity'>) => {
+  const addItem = useCallback((item: Omit<CartItem, 'quantity'>) => {
     dispatch({ type: 'ADD_ITEM', payload: item });
     toast.success(`${item.name} added to cart!`);
-  };
+  }, []);
 
-  const removeItem = (id: string | number) => {
-    const item = state.items.find(item => item.id === id);
+  const removeItem = useCallback((id: string | number) => {
     dispatch({ type: 'REMOVE_ITEM', payload: id });
-    if (item) {
-      toast.success(`${item.name} removed from cart!`);
-    }
-  };
+  }, []);
 
-  const updateQuantity = (id: string | number, quantity: number) => {
+  const updateQuantity = useCallback((id: string | number, quantity: number) => {
     dispatch({ type: 'UPDATE_QUANTITY', payload: { id, quantity } });
-  };
+  }, []);
 
-  const clearCart = () => {
+  const clearCart = useCallback(() => {
     dispatch({ type: 'CLEAR_CART' });
-  };
+  }, []);
+
+  // Memoize context value to prevent unnecessary re-renders
+  const value = useMemo(() => ({
+    ...state,
+    addItem,
+    removeItem,
+    updateQuantity,
+    clearCart,
+  }), [state, addItem, removeItem, updateQuantity, clearCart]);
 
   return (
-    <CartContext.Provider value={{
-      ...state,
-      addItem,
-      removeItem,
-      updateQuantity,
-      clearCart,
-    }}>
+    <CartContext.Provider value={value}>
       {children}
     </CartContext.Provider>
   );

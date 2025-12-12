@@ -42,19 +42,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [vendorIds, setVendorIds] = useState<string[]>([]);
 
   useEffect(() => {
+    let isMounted = true;
+    
+    // Batch all user data fetches into a single async operation
+    const fetchUserData = async (userId: string) => {
+      if (!isMounted) return;
+      
+      // Run all fetches in parallel for faster loading
+      await Promise.all([
+        checkAdminStatus(userId),
+        fetchProfile(userId),
+        fetchVendorRoles(userId),
+      ]);
+    };
+    
     // Set up auth state listener first
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
+        if (!isMounted) return;
+        
         setSession(session);
         setUser(session?.user ?? null);
         
-        // Check admin status and fetch profile when user changes
         if (session?.user) {
-          setTimeout(() => {
-            checkAdminStatus(session.user.id);
-            fetchProfile(session.user.id);
-            fetchVendorRoles(session.user.id);
-          }, 0);
+          // Use queueMicrotask for better performance than setTimeout
+          queueMicrotask(() => fetchUserData(session.user.id));
         } else {
           setIsAdmin(false);
           setIsSuperAdmin(false);
@@ -69,19 +81,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Then check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!isMounted) return;
+      
       setSession(session);
       setUser(session?.user ?? null);
       
       if (session?.user) {
-        checkAdminStatus(session.user.id);
-        fetchProfile(session.user.id);
-        fetchVendorRoles(session.user.id);
+        fetchUserData(session.user.id);
       }
       
       setLoading(false);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const fetchProfile = async (userId: string) => {
