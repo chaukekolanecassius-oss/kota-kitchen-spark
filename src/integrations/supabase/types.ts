@@ -384,6 +384,7 @@ export type Database = {
           delivery_fee: number | null
           description: string | null
           email: string | null
+          hero_url: string | null
           id: string
           location: string | null
           logo_url: string | null
@@ -407,6 +408,7 @@ export type Database = {
           delivery_fee?: number | null
           description?: string | null
           email?: string | null
+          hero_url?: string | null
           id?: string
           location?: string | null
           logo_url?: string | null
@@ -430,6 +432,7 @@ export type Database = {
           delivery_fee?: number | null
           description?: string | null
           email?: string | null
+          hero_url?: string | null
           id?: string
           location?: string | null
           logo_url?: string | null

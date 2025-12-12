@@ -34,6 +34,7 @@ interface Vendor {
   created_at: string;
   logo_url: string | null;
   banner_url: string | null;
+  hero_url: string | null;
 }
 
 interface MenuItem {
@@ -63,6 +64,7 @@ const VendorManagement = () => {
   const menuImageInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const bannerInputRef = useRef<HTMLInputElement>(null);
+  const heroInputRef = useRef<HTMLInputElement>(null);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -137,7 +139,7 @@ const VendorManagement = () => {
     try {
       const { data, error } = await supabase
         .from('vendors')
-        .select('id, business_name, slug, place, address, owner_name, phone, description, opening_hours_text, delivery_available, delivery_fee, status, created_at, logo_url, banner_url')
+        .select('id, business_name, slug, place, address, owner_name, phone, description, opening_hours_text, delivery_available, delivery_fee, status, created_at, logo_url, banner_url, hero_url')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -450,7 +452,7 @@ const VendorManagement = () => {
     }
   };
 
-  const uploadVendorImage = async (file: File, type: 'logo' | 'banner') => {
+  const uploadVendorImage = async (file: File, type: 'logo' | 'banner' | 'hero') => {
     if (!selectedVendor) return;
 
     setUploadingImage(true);
@@ -470,7 +472,7 @@ const VendorManagement = () => {
         .getPublicUrl(filePath);
 
       // Update vendor record
-      const updateField = type === 'logo' ? 'logo_url' : 'banner_url';
+      const updateField = type === 'logo' ? 'logo_url' : type === 'banner' ? 'banner_url' : 'hero_url';
       await supabase
         .from('vendors')
         .update({ [updateField]: data.publicUrl })
@@ -481,7 +483,7 @@ const VendorManagement = () => {
 
       toast({
         title: 'Success',
-        description: `${type === 'logo' ? 'Logo' : 'Banner'} uploaded successfully.`,
+        description: `${type === 'logo' ? 'Logo' : type === 'banner' ? 'Banner' : 'Hero'} image uploaded successfully.`,
       });
     } catch (error: any) {
       console.error('Error uploading image:', error);
@@ -489,6 +491,48 @@ const VendorManagement = () => {
         variant: 'destructive',
         title: 'Error',
         description: 'Failed to upload image.',
+      });
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const removeVendorImage = async (type: 'logo' | 'banner' | 'hero') => {
+    if (!selectedVendor) return;
+
+    const urlField = type === 'logo' ? 'logo_url' : type === 'banner' ? 'banner_url' : 'hero_url';
+    const imageUrl = selectedVendor[urlField];
+
+    if (!imageUrl) return;
+
+    setUploadingImage(true);
+    try {
+      // Extract file path from URL and delete from storage
+      const urlParts = imageUrl.split('/vendor-images/');
+      if (urlParts.length >= 2) {
+        const filePath = urlParts[1];
+        await supabase.storage.from('vendor-images').remove([filePath]);
+      }
+
+      // Update vendor record to remove URL
+      await supabase
+        .from('vendors')
+        .update({ [urlField]: null })
+        .eq('id', selectedVendor.id);
+
+      setSelectedVendor(prev => prev ? { ...prev, [urlField]: null } : null);
+      fetchVendors();
+
+      toast({
+        title: 'Success',
+        description: `${type === 'logo' ? 'Logo' : type === 'banner' ? 'Banner' : 'Hero'} image removed.`,
+      });
+    } catch (error: any) {
+      console.error('Error removing image:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to remove image.',
       });
     } finally {
       setUploadingImage(false);
@@ -1150,11 +1194,11 @@ const VendorManagement = () => {
 
             {selectedVendor && (
               <div className="space-y-6">
-                {/* Logo & Banner Upload */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Logo, Banner & Hero Upload */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="space-y-2">
                     <Label>Store Logo</Label>
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-col gap-2">
                       {selectedVendor.logo_url ? (
                         <img src={selectedVendor.logo_url} alt="Logo" className="w-16 h-16 rounded-lg object-cover" />
                       ) : (
@@ -1162,15 +1206,27 @@ const VendorManagement = () => {
                           <Store className="h-8 w-8 text-muted-foreground" />
                         </div>
                       )}
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => logoInputRef.current?.click()}
-                        disabled={uploadingImage}
-                      >
-                        <Upload className="h-4 w-4 mr-2" />
-                        Upload Logo
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => logoInputRef.current?.click()}
+                          disabled={uploadingImage}
+                        >
+                          <Upload className="h-4 w-4 mr-1" />
+                          Upload
+                        </Button>
+                        {selectedVendor.logo_url && (
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => removeVendorImage('logo')}
+                            disabled={uploadingImage}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
                       <input
                         ref={logoInputRef}
                         type="file"
@@ -1186,7 +1242,7 @@ const VendorManagement = () => {
 
                   <div className="space-y-2">
                     <Label>Banner Image</Label>
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-col gap-2">
                       {selectedVendor.banner_url ? (
                         <img src={selectedVendor.banner_url} alt="Banner" className="w-24 h-16 rounded-lg object-cover" />
                       ) : (
@@ -1194,15 +1250,27 @@ const VendorManagement = () => {
                           <Image className="h-8 w-8 text-muted-foreground" />
                         </div>
                       )}
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => bannerInputRef.current?.click()}
-                        disabled={uploadingImage}
-                      >
-                        <Upload className="h-4 w-4 mr-2" />
-                        Upload Banner
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => bannerInputRef.current?.click()}
+                          disabled={uploadingImage}
+                        >
+                          <Upload className="h-4 w-4 mr-1" />
+                          Upload
+                        </Button>
+                        {selectedVendor.banner_url && (
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => removeVendorImage('banner')}
+                            disabled={uploadingImage}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
                       <input
                         ref={bannerInputRef}
                         type="file"
@@ -1211,6 +1279,50 @@ const VendorManagement = () => {
                         onChange={(e) => {
                           const file = e.target.files?.[0];
                           if (file) uploadVendorImage(file, 'banner');
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Hero Image</Label>
+                    <div className="flex flex-col gap-2">
+                      {selectedVendor.hero_url ? (
+                        <img src={selectedVendor.hero_url} alt="Hero" className="w-24 h-16 rounded-lg object-cover" />
+                      ) : (
+                        <div className="w-24 h-16 rounded-lg bg-muted flex items-center justify-center">
+                          <Image className="h-8 w-8 text-muted-foreground" />
+                        </div>
+                      )}
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => heroInputRef.current?.click()}
+                          disabled={uploadingImage}
+                        >
+                          <Upload className="h-4 w-4 mr-1" />
+                          Upload
+                        </Button>
+                        {selectedVendor.hero_url && (
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => removeVendorImage('hero')}
+                            disabled={uploadingImage}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
+                      <input
+                        ref={heroInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) uploadVendorImage(file, 'hero');
                         }}
                       />
                     </div>
