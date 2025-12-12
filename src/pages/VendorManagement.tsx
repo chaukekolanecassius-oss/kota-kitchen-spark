@@ -29,6 +29,7 @@ interface Vendor {
   description: string | null;
   opening_hours_text: string | null;
   delivery_available: boolean | null;
+  delivery_fee: number | null;
   status: string;
   created_at: string;
   logo_url: string | null;
@@ -74,6 +75,7 @@ const VendorManagement = () => {
     description: '',
     opening_hours: '',
     delivery_available: false,
+    delivery_fee: '',
   });
 
   // Menu item form
@@ -104,6 +106,7 @@ const VendorManagement = () => {
     description: '',
     opening_hours_text: '',
     delivery_available: false,
+    delivery_fee: '',
   });
   const [updatingVendor, setUpdatingVendor] = useState(false);
 
@@ -134,7 +137,7 @@ const VendorManagement = () => {
     try {
       const { data, error } = await supabase
         .from('vendors')
-        .select('id, business_name, slug, place, address, owner_name, phone, description, opening_hours_text, delivery_available, status, created_at, logo_url, banner_url')
+        .select('id, business_name, slug, place, address, owner_name, phone, description, opening_hours_text, delivery_available, delivery_fee, status, created_at, logo_url, banner_url')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -225,6 +228,7 @@ const VendorManagement = () => {
         description: formData.description.trim() || null,
         opening_hours_text: formData.opening_hours.trim() || null,
         delivery_available: formData.delivery_available,
+        delivery_fee: formData.delivery_fee ? parseFloat(formData.delivery_fee) : 0,
         status: 'pending',
       }).select('id').single();
 
@@ -266,6 +270,7 @@ const VendorManagement = () => {
         description: '',
         opening_hours: '',
         delivery_available: false,
+        delivery_fee: '',
       });
 
       // Refresh vendor list
@@ -323,6 +328,7 @@ const VendorManagement = () => {
       description: vendor.description || '',
       opening_hours_text: vendor.opening_hours_text || '',
       delivery_available: vendor.delivery_available || false,
+      delivery_fee: vendor.delivery_fee?.toString() || '',
     });
     setEditVendorDialogOpen(true);
   };
@@ -354,6 +360,7 @@ const VendorManagement = () => {
           description: editVendorForm.description.trim() || null,
           opening_hours_text: editVendorForm.opening_hours_text.trim() || null,
           delivery_available: editVendorForm.delivery_available,
+          delivery_fee: editVendorForm.delivery_fee ? parseFloat(editVendorForm.delivery_fee) : 0,
         })
         .eq('id', editingVendor.id);
 
@@ -1090,6 +1097,25 @@ const VendorManagement = () => {
                     </Label>
                   </div>
 
+                  {formData.delivery_available && (
+                    <div className="space-y-2">
+                      <Label htmlFor="delivery_fee">Delivery Fee (R)</Label>
+                      <Input
+                        id="delivery_fee"
+                        name="delivery_fee"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={formData.delivery_fee}
+                        onChange={handleInputChange}
+                        placeholder="e.g., 15.00"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        This fee will be shown to customers when they select delivery
+                      </p>
+                    </div>
+                  )}
+
                   <Button type="submit" className="w-full md:w-auto" disabled={submitting}>
                     {submitting ? (
                       <>
@@ -1661,6 +1687,24 @@ const VendorManagement = () => {
                 />
                 <Label htmlFor="edit_delivery_available">Delivery Available</Label>
               </div>
+
+              {editVendorForm.delivery_available && (
+                <div className="space-y-2">
+                  <Label htmlFor="edit_delivery_fee">Delivery Fee (R)</Label>
+                  <Input
+                    id="edit_delivery_fee"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={editVendorForm.delivery_fee}
+                    onChange={(e) => setEditVendorForm(prev => ({ ...prev, delivery_fee: e.target.value }))}
+                    placeholder="e.g., 15.00"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    This fee will be shown to customers when they select delivery
+                  </p>
+                </div>
+              )}
 
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setEditVendorDialogOpen(false)}>
