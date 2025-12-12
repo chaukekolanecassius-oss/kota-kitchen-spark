@@ -579,7 +579,11 @@ const Order = () => {
                       <SelectContent>
                         <SelectItem value="pickup">Pickup - Collect from store</SelectItem>
                         <SelectItem value="delivery" disabled={vendorDeliveryAvailable === false}>
-                          Delivery {vendorDeliveryAvailable === false && "(Not available at this store)"}
+                          Delivery {vendorDeliveryAvailable === false 
+                            ? "(Not available at this store)" 
+                            : vendorDeliveryFee && vendorDeliveryFee > 0 
+                              ? `- R${vendorDeliveryFee.toFixed(2)}` 
+                              : ""}
                         </SelectItem>
                       </SelectContent>
                     </Select>
