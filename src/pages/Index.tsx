@@ -9,7 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import heroImage from "@/assets/hero-kota-final.jpg";
 import TypewriterText from "@/components/TypewriterText";
 import AnimatedOrderStartButton from "@/components/AnimatedOrderStartButton";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/cloudClient";
 
 const Index = () => {
   const {
