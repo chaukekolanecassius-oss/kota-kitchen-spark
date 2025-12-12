@@ -72,29 +72,33 @@ const Order = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [deliveryGroupFee, setDeliveryGroupFee] = useState<number | null>(null);
   const [vendorDeliveryAvailable, setVendorDeliveryAvailable] = useState<boolean | null>(null);
+  const [vendorDeliveryFee, setVendorDeliveryFee] = useState<number | null>(null);
   const [showReceiptDialog, setShowReceiptDialog] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<any>(null);
 
-  // Check if the user's preferred vendor offers delivery
+  // Check if the user's preferred vendor offers delivery and get delivery fee
   useEffect(() => {
     const checkVendorDelivery = async () => {
       if (!profile?.nearest_shop) {
         setVendorDeliveryAvailable(null);
+        setVendorDeliveryFee(null);
         return;
       }
 
       try {
         const { data, error } = await supabase
           .from('vendors')
-          .select('delivery_available')
+          .select('delivery_available, delivery_fee')
           .eq('id', profile.nearest_shop)
           .maybeSingle();
 
         if (error) throw error;
         setVendorDeliveryAvailable(data?.delivery_available ?? false);
+        setVendorDeliveryFee(data?.delivery_fee ?? null);
       } catch (error) {
         console.error('Error checking vendor delivery:', error);
         setVendorDeliveryAvailable(null);
+        setVendorDeliveryFee(null);
       }
     };
 
@@ -148,9 +152,9 @@ const Order = () => {
     }
   }, [customerInfo.deliveryOption]);
 
-  // Calculate delivery fee and final total
+  // Calculate delivery fee and final total - use vendor delivery fee if available
   const deliveryFee = customerInfo.deliveryOption === 'delivery' 
-    ? (deliveryGroupFee || 50) // Default R50 for first customer, then splits as more join
+    ? (vendorDeliveryFee ?? deliveryGroupFee ?? 0)
     : 0;
   const finalTotal = total + deliveryFee;
 

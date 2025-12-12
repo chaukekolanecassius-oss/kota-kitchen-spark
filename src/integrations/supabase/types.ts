@@ -378,6 +378,7 @@ export type Database = {
           commission_rate: number | null
           created_at: string
           delivery_available: boolean | null
+          delivery_fee: number | null
           description: string | null
           email: string | null
           id: string
@@ -400,6 +401,7 @@ export type Database = {
           commission_rate?: number | null
           created_at?: string
           delivery_available?: boolean | null
+          delivery_fee?: number | null
           description?: string | null
           email?: string | null
           id?: string
@@ -422,6 +424,7 @@ export type Database = {
           commission_rate?: number | null
           created_at?: string
           delivery_available?: boolean | null
+          delivery_fee?: number | null
           description?: string | null
           email?: string | null
           id?: string
