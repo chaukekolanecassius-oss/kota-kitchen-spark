@@ -16,6 +16,7 @@ interface Vendor {
   opening_hours_text: string | null;
   logo_url: string | null;
   banner_url: string | null;
+  hero_url: string | null;
 }
 
 interface MenuItem {
@@ -47,7 +48,7 @@ const VendorMenu = () => {
       // Fetch vendor info
       const { data: vendorData, error: vendorError } = await supabase
         .from('vendors')
-        .select('id, business_name, place, address, phone, description, opening_hours_text, logo_url, banner_url')
+        .select('id, business_name, place, address, phone, description, opening_hours_text, logo_url, banner_url, hero_url')
         .eq('slug', slug)
         .eq('status', 'approved')
         .single();
@@ -123,28 +124,57 @@ const VendorMenu = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Banner */}
-      <div 
-        className="h-48 md:h-64 bg-gradient-to-r from-primary/20 to-primary/40 relative"
-        style={vendor.banner_url ? { backgroundImage: `url(${vendor.banner_url})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}}
-      >
-        <div className="absolute inset-0 bg-black/30" />
-        <div className="container mx-auto px-4 h-full flex items-end pb-6 relative z-10">
-          <div className="flex items-end gap-4">
-            {vendor.logo_url && (
-              <img 
-                src={vendor.logo_url} 
-                alt={vendor.business_name} 
-                className="w-20 h-20 rounded-lg border-4 border-background object-cover"
-              />
-            )}
-            <div className="text-white">
-              <h1 className="text-2xl md:text-3xl font-bold">{vendor.business_name}</h1>
-              <p className="text-white/80">{vendor.place}</p>
+      {/* Hero Image (if available) */}
+      {vendor.hero_url && (
+        <div className="relative h-64 md:h-80 lg:h-96">
+          <img 
+            src={vendor.hero_url} 
+            alt={`${vendor.business_name} Hero`}
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+          <div className="absolute bottom-0 left-0 right-0 p-6">
+            <div className="container mx-auto flex items-end gap-4">
+              {vendor.logo_url && (
+                <img 
+                  src={vendor.logo_url} 
+                  alt={vendor.business_name} 
+                  className="w-20 h-20 rounded-lg border-4 border-background object-cover"
+                />
+              )}
+              <div className="text-white">
+                <h1 className="text-2xl md:text-3xl font-bold">{vendor.business_name}</h1>
+                <p className="text-white/80">{vendor.place}</p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
+
+      {/* Banner (fallback when no hero) */}
+      {!vendor.hero_url && (
+        <div 
+          className="h-48 md:h-64 bg-gradient-to-r from-primary/20 to-primary/40 relative"
+          style={vendor.banner_url ? { backgroundImage: `url(${vendor.banner_url})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}}
+        >
+          <div className="absolute inset-0 bg-black/30" />
+          <div className="container mx-auto px-4 h-full flex items-end pb-6 relative z-10">
+            <div className="flex items-end gap-4">
+              {vendor.logo_url && (
+                <img 
+                  src={vendor.logo_url} 
+                  alt={vendor.business_name} 
+                  className="w-20 h-20 rounded-lg border-4 border-background object-cover"
+                />
+              )}
+              <div className="text-white">
+                <h1 className="text-2xl md:text-3xl font-bold">{vendor.business_name}</h1>
+                <p className="text-white/80">{vendor.place}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="container mx-auto px-4 py-6">
         <Link to="/" className="inline-flex items-center text-muted-foreground hover:text-foreground mb-6">
