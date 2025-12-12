@@ -366,16 +366,17 @@ const Order = () => {
         delivery_address: customerInfo.address || null,
         special_notes: customerInfo.notes || null,
         order_items: items,
-        total_amount: responseData.calculated_total,
+        total_amount: responseData.calculated_total - (customerInfo.deliveryOption === 'delivery' ? deliveryFee : 0),
+        delivery_fee: customerInfo.deliveryOption === 'delivery' ? deliveryFee : 0,
         status: 'pending',
         created_at: new Date().toISOString(),
       };
 
-      // Show receipt dialog after animation completes (~8 seconds)
+      // Show receipt dialog when "Order Placed" success message appears (7 seconds)
       setTimeout(() => {
         setCompletedOrder(orderForReceipt);
         setShowReceiptDialog(true);
-      }, 8000);
+      }, 7000);
 
       // Reset form and cart
       clearCart();
