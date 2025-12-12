@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { useState } from "react";
+import { useState, memo } from "react";
 import { Menu, X, User, LogOut, Crown, Package, Settings, Store } from "lucide-react";
 import { usePWAInstalled } from "@/hooks/usePWAInstalled";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -313,4 +313,4 @@ const Navbar = () => {
   );
 };
 
-export default Navbar;
+export default memo(Navbar);

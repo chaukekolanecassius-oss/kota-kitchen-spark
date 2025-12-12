@@ -15,11 +15,14 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Kota Kings">
 
+    <!-- Preconnect to external domains for faster loading -->
+    <link rel="preconnect" href="https://estbnatlhmhfgxhzmatw.supabase.co" crossorigin>
+    <link rel="dns-prefetch" href="https://estbnatlhmhfgxhzmatw.supabase.co">
+    <link rel="preconnect" href="https://cdn.onesignal.com" crossorigin>
+    <link rel="dns-prefetch" href="https://cdn.onesignal.com">
+    
     <!-- Preload critical resources to optimize loading performance -->
     <link rel="modulepreload" href="/src/main.tsx">
-    
-    <!-- Preload critical JS bundle to break dependency chain -->
-    <link rel="preload" as="script" href="/assets/index-BYy1O_PQ.js" crossorigin>
     
     <!-- Preload hero image for LCP optimization with exact path -->
     <link rel="preload" as="image" href="/src/assets/hero-kota-final.jpg" fetchpriority="high" type="image/jpeg">
