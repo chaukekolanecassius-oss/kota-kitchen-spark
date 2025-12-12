@@ -601,7 +601,7 @@ const Order = () => {
                   {customerInfo.deliveryOption === "delivery" && (
                     <div className="space-y-2">
                       <Label htmlFor="address">
-                        Delivery Address * {deliveryGroupFee && `(R${deliveryGroupFee.toFixed(2)} group delivery fee)`}
+                        Delivery Address *
                       </Label>
                       <Textarea
                         id="address"
