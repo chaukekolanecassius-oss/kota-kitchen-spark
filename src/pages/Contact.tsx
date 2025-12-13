@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { MapPin, Phone, Clock, Store, Loader2, CheckCircle } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+
 import { z } from "zod";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -35,7 +35,6 @@ interface Vendor {
 }
 
 const Contact = () => {
-  const { toast } = useToast();
   const { profile, user } = useAuth();
   const [vendor, setVendor] = useState<Vendor | null>(null);
   const [loading, setLoading] = useState(true);
@@ -96,27 +95,12 @@ const Contact = () => {
       if (error) throw error;
 
       setSubmitted(true);
-      toast({
-        title: "Message Sent!",
-        description: "Your message has been sent to the store. They will get back to you soon.",
-        variant: "success"
-      });
-
       setFormData({ name: "", phone: "", email: "", message: "" });
     } catch (error) {
       if (error instanceof z.ZodError) {
-        toast({
-          title: "Validation Error",
-          description: error.errors[0].message,
-          variant: "destructive"
-        });
+        // Validation error - silent
       } else {
         console.error('Error sending message:', error);
-        toast({
-          title: "Error",
-          description: "Failed to send message. Please try again.",
-          variant: "destructive"
-        });
       }
     } finally {
       setSubmitting(false);

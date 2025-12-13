@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Loader2, Phone, MapPin, Clock, ChevronLeft, Send, Store } from 'lucide-react';
-import { toast } from 'sonner';
+
 import { z } from 'zod';
 
 const contactSchema = z.object({
@@ -79,7 +79,6 @@ const VendorContact = () => {
     // Validate
     const result = contactSchema.safeParse(formData);
     if (!result.success) {
-      toast.error(result.error.errors[0].message);
       return;
     }
 
@@ -96,11 +95,9 @@ const VendorContact = () => {
 
       if (error) throw error;
 
-      toast.success('Message sent successfully! The store will get back to you soon.');
       setFormData({ name: '', email: '', phone: '', message: '' });
     } catch (error: any) {
       console.error('Error sending message:', error);
-      toast.error('Failed to send message. Please try again.');
     } finally {
       setSubmitting(false);
     }

@@ -11,9 +11,12 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from '@/components/ui/dialog';
-import { toast } from '@/hooks/use-toast';
+
 import { Store, Plus, Check, X, Loader2, MapPin, Phone, Clock, Image, Upload, Trash2, UtensilsCrossed, Eye, ExternalLink, Pencil } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+
+// No-op toast for silent operation
+const toast = (_: any) => {};
 
 // ONLY this email can access vendor management
 const SUPER_ADMIN_EMAIL = 'chaukekolanecassius@gmail.com';

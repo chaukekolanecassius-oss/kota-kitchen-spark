@@ -13,7 +13,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/cloudClient";
-import { toast } from "sonner";
+
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -71,7 +71,6 @@ const Settings = () => {
   };
   const handleUpdateDisplayName = async () => {
     if (!displayName.trim()) {
-      toast.error("Display name cannot be empty");
       return;
     }
     try {
@@ -81,20 +80,16 @@ const Settings = () => {
         full_name: displayName.trim()
       }).eq('user_id', user?.id);
       if (error) throw error;
-      toast.success("Display name updated successfully");
       setIsNameDialogOpen(false);
     } catch (error: any) {
       console.error("Error updating display name:", error);
-      toast.error(error.message || "Failed to update display name");
     }
   };
   const handleChangeEmail = async () => {
     if (!newEmail.trim() || !currentPassword) {
-      toast.error("Please provide both email and password");
       return;
     }
     try {
-      // Verify current password by attempting to sign in
       const {
         error: signInError
       } = await supabase.auth.signInWithPassword({
@@ -102,7 +97,6 @@ const Settings = () => {
         password: currentPassword
       });
       if (signInError) {
-        toast.error("Current password is incorrect");
         return;
       }
       const {
@@ -114,34 +108,26 @@ const Settings = () => {
         }
       });
       if (error) throw error;
-      toast.success("Email changed successfully. Please log in with your new email.");
       setIsEmailDialogOpen(false);
       setNewEmail("");
       setCurrentPassword("");
-
-      // Sign out and redirect to login
       await signOut();
       navigate('/auth');
     } catch (error: any) {
       console.error("Error changing email:", error);
-      toast.error(error.message || "Failed to change email");
     }
   };
   const handleChangePassword = async () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
-      toast.error("Please fill in all password fields");
       return;
     }
     if (newPassword !== confirmPassword) {
-      toast.error("New passwords do not match");
       return;
     }
     if (newPassword.length < 6) {
-      toast.error("Password must be at least 6 characters");
       return;
     }
     try {
-      // Verify current password
       const {
         error: signInError
       } = await supabase.auth.signInWithPassword({
@@ -149,7 +135,6 @@ const Settings = () => {
         password: currentPassword
       });
       if (signInError) {
-        toast.error("Current password is incorrect");
         return;
       }
       const {
@@ -158,37 +143,28 @@ const Settings = () => {
         password: newPassword
       });
       if (error) throw error;
-      toast.success("Password changed successfully. Please log in with your new password.");
       setIsPasswordDialogOpen(false);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-
-      // Sign out and redirect to login
       await signOut();
       navigate('/auth');
     } catch (error: any) {
       console.error("Error changing password:", error);
-      toast.error(error.message || "Failed to change password");
     }
   };
   const handleDeleteAccount = async () => {
     if (!user) return;
     setIsDeleting(true);
     try {
-      // Call edge function to delete user account and all related data
       const {
         error
       } = await supabase.functions.invoke('delete-user-account');
       if (error) throw error;
-
-      // Sign out the user
       await signOut();
-      toast.success("Account deleted successfully");
       navigate('/auth');
     } catch (error: any) {
       console.error("Error deleting account:", error);
-      toast.error(error.message || "Failed to delete account");
     } finally {
       setIsDeleting(false);
     }

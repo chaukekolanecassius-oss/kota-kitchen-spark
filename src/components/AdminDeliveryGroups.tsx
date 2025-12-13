@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Clock, Users, DollarSign, Package, Trash2, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/cloudClient";
-import { toast } from "sonner";
+
 interface DeliveryGroup {
   id: string;
   status: 'waiting' | 'active' | 'closed' | 'delivered';
@@ -54,7 +54,6 @@ const AdminDeliveryGroups: React.FC = () => {
       setGroups((data || []) as DeliveryGroup[]);
     } catch (error) {
       console.error('Error fetching delivery groups:', error);
-      toast.error('Failed to load delivery groups');
     } finally {
       setLoading(false);
     }
@@ -67,11 +66,9 @@ const AdminDeliveryGroups: React.FC = () => {
         status: 'delivered'
       }).eq('id', groupId);
       if (error) throw error;
-      toast.success('Group marked as delivered');
       fetchGroups();
     } catch (error) {
       console.error('Error updating group:', error);
-      toast.error('Failed to update group status');
     }
   };
   const resetGroups = async () => {
@@ -84,11 +81,9 @@ const AdminDeliveryGroups: React.FC = () => {
         error
       } = await supabase.rpc('reset_delivery_groups');
       if (error) throw error;
-      toast.success('All delivery groups have been reset');
       fetchGroups();
     } catch (error) {
       console.error('Error resetting groups:', error);
-      toast.error('Failed to reset delivery groups');
     } finally {
       setResetting(false);
     }
@@ -113,11 +108,9 @@ const AdminDeliveryGroups: React.FC = () => {
         error: groupError
       } = await supabase.from('delivery_groups').delete().eq('id', groupId);
       if (groupError) throw groupError;
-      toast.success('Delivery group deleted successfully');
       fetchGroups();
     } catch (error) {
       console.error('Error deleting group:', error);
-      toast.error('Failed to delete delivery group');
     } finally {
       setDeletingGroups(prev => {
         const newSet = new Set(prev);

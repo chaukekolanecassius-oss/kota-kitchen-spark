@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Minus, Plus, ShoppingCart } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/cloudClient";
@@ -58,7 +58,6 @@ interface CartItem {
 }
 
 const Order = () => {
-  const { toast } = useToast();
   const navigate = useNavigate();
   const { items, total, updateQuantity, removeItem, clearCart } = useCart();
   const { user, profile, loading } = useAuth();
@@ -168,14 +167,9 @@ const Order = () => {
   // Redirect to auth if not logged in
   useEffect(() => {
     if (!loading && !user) {
-      toast({
-        title: "Authentication Required",
-        description: "Please sign in to place an order.",
-        variant: "destructive",
-      });
       navigate("/auth");
     }
-  }, [user, loading, navigate, toast]);
+  }, [user, loading, navigate]);
 
   // Pre-fill customer info from profile
   useEffect(() => {
@@ -191,41 +185,21 @@ const Order = () => {
     e.preventDefault();
     
     if (!user) {
-      toast({
-        title: "Authentication Required",
-        description: "Please sign in to place an order.",
-        variant: "destructive",
-      });
       navigate("/auth");
       return;
     }
 
     if (items.length === 0) {
-      toast({
-        title: "Empty Cart",
-        description: "Please add items to your cart before placing an order.",
-        variant: "destructive",
-      });
       return;
     }
 
     // Validate required fields
     if (!customerInfo.name || !customerInfo.phone || !customerInfo.deliveryOption) {
-      toast({
-        title: "Missing Information",
-        description: "Please fill in all required fields (Name, Phone, Delivery Option).",
-        variant: "destructive",
-      });
       return;
     }
 
     // Validate delivery address if delivery is selected
     if (customerInfo.deliveryOption === 'delivery' && !customerInfo.address) {
-      toast({
-        title: "Missing Delivery Information",
-        description: "Please provide a delivery address.",
-        variant: "destructive",
-      });
       return;
     }
     
@@ -244,11 +218,6 @@ const Order = () => {
         
         if (sessionError || !session) {
           console.error('Session error:', sessionError || 'No session');
-          toast({
-            title: "Session Expired",
-            description: "Your session has expired. Please sign in again.",
-            variant: "destructive",
-          });
           navigate("/auth");
           setIsSubmitting(false);
           return;
@@ -265,11 +234,6 @@ const Order = () => {
 
         if (groupError) {
           console.error('Error getting delivery group:', groupError);
-          toast({
-            title: "Delivery Group Error",
-            description: "Unable to assign delivery group. Please try again.",
-            variant: "destructive",
-          });
           setIsSubmitting(false);
           return;
         }
@@ -312,35 +276,12 @@ const Order = () => {
       // Handle fetch errors
       if (functionError) {
         console.error('Function invocation error:', functionError);
-        
-        // Check if it's a network error
-        if (functionError.message?.includes('fetch') || functionError.message?.includes('Failed to fetch')) {
-          toast({
-            title: "Network Error",
-            description: "Unable to connect to the server. Please check your internet connection and try again.",
-            variant: "destructive",
-          });
-          setIsSubmitting(false);
-          return;
-        }
-        
-        toast({
-          title: "Order Failed",
-          description: functionError.message || "Unable to submit order. Please try again.",
-          variant: "destructive",
-        });
         setIsSubmitting(false);
         return;
       }
 
       if (!responseData?.success) {
         console.error('Order submission error:', responseData);
-        const errorMessage = responseData?.error || 'Order submission failed';
-        toast({
-          title: "Order Failed",
-          description: errorMessage,
-          variant: "destructive",
-        });
         return;
       }
 
@@ -349,12 +290,6 @@ const Order = () => {
 
       // Note: Push notifications are already sent by the submit-order edge function
       // No need to send them again from the client
-      
-      // Show success message with order number
-      toast({
-        title: "Order Placed Successfully! 🎉",
-        description: `Order #${orderData?.order_number || newOrderId?.slice(-8)} has been received.`,
-      });
 
       // Prepare order data for receipt
       const orderForReceipt = {
@@ -390,11 +325,6 @@ const Order = () => {
       
     } catch (error) {
       console.error('Unexpected error:', error);
-      toast({
-        title: "Order Failed",
-        description: "There was an unexpected error. Please try again.",
-        variant: "destructive",
-      });
     } finally {
       setIsSubmitting(false);
     }

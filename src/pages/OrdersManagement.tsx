@@ -32,7 +32,7 @@ import {
   Navigation,
   Trash2
 } from 'lucide-react';
-import { toast } from '@/hooks/use-toast';
+
 import WazeNavigation from '@/components/WazeNavigation';
 import WazeMapDisplay from '@/components/WazeMapDisplay';
 import { DebugAuthInfo } from '@/components/DebugAuthInfo';
@@ -213,11 +213,6 @@ const OrdersManagement = () => {
       setOrders((ordersData || []) as unknown as Order[]);
     } catch (error) {
       console.error('Error fetching orders:', error);
-      toast({
-        title: "Error",
-        description: "Failed to fetch orders. Please try again.",
-        variant: "destructive",
-      });
     } finally {
       setLoading(false);
     }
@@ -293,18 +288,9 @@ const OrdersManagement = () => {
       }
 
       // Don't update local state - let real-time listener handle it
-      toast({
-        title: "Status Updated",
-        description: `Order status updated to ${statusConfig[newStatus].label}.`,
-      });
 
     } catch (error) {
       console.error('Error updating order status:', error);
-      toast({
-        title: "Update Failed",
-        description: "Failed to update order status. Please try again.",
-        variant: "destructive",
-      });
     } finally {
       setUpdatingStatus(prev => {
         const newSet = new Set(prev);
@@ -371,18 +357,8 @@ const OrdersManagement = () => {
 
       setOrders(prev => prev.filter(order => order.id !== orderId));
 
-      toast({
-        title: "Order Cancelled",
-        description: "The order has been successfully cancelled.",
-      });
-
     } catch (error) {
       console.error('Error cancelling order:', error);
-      toast({
-        title: "Cancellation Failed",
-        description: "Failed to cancel order. Please try again.",
-        variant: "destructive",
-      });
     } finally {
       setDeletingOrder(prev => {
         const newSet = new Set(prev);
