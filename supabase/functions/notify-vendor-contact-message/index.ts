@@ -26,9 +26,29 @@ serve(async (req) => {
       );
     }
 
-    console.log('Notifying vendor owner of contact message:', { vendorId, customerName });
+    console.log('Notifying about contact message:', { vendorId, customerName });
 
-    // Get vendor owner's user_id from vendor_roles
+    // Collect all users to notify (admins + vendor owner)
+    const usersToNotify: string[] = [];
+
+    // Get all admin users (same as order notifications)
+    const { data: adminRoles, error: adminError } = await supabaseClient
+      .from('user_roles')
+      .select('user_id')
+      .eq('role', 'admin');
+
+    if (adminError) {
+      console.error('Error fetching admin users:', adminError);
+    } else if (adminRoles && adminRoles.length > 0) {
+      console.log(`Found ${adminRoles.length} admin(s)`);
+      adminRoles.forEach(role => {
+        if (!usersToNotify.includes(role.user_id)) {
+          usersToNotify.push(role.user_id);
+        }
+      });
+    }
+
+    // Also get vendor owner
     const { data: vendorRole, error: roleError } = await supabaseClient
       .from('vendor_roles')
       .select('user_id')
@@ -38,112 +58,66 @@ serve(async (req) => {
 
     if (roleError) {
       console.error('Error fetching vendor role:', roleError);
-      throw roleError;
+    } else if (vendorRole && !usersToNotify.includes(vendorRole.user_id)) {
+      console.log('Found vendor owner:', vendorRole.user_id);
+      usersToNotify.push(vendorRole.user_id);
     }
 
-    if (!vendorRole) {
-      console.log('No owner found for vendor:', vendorId);
+    if (usersToNotify.length === 0) {
+      console.log('No users to notify');
       return new Response(
-        JSON.stringify({ message: 'No owner found for this vendor' }),
+        JSON.stringify({ message: 'No users to notify' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
       );
     }
 
-    const ownerId = vendorRole.user_id;
-    console.log('Found vendor owner:', ownerId);
-
-    // Get owner's profile for OneSignal player ID
-    const { data: profile, error: profileError } = await supabaseClient
-      .from('profiles')
-      .select('onesignal_player_id, email')
-      .eq('user_id', ownerId)
-      .maybeSingle();
-
-    if (profileError) {
-      console.error('Error fetching owner profile:', profileError);
-    }
-
-    console.log('Owner profile:', { email: profile?.email, hasPlayerId: !!profile?.onesignal_player_id });
+    console.log(`Notifying ${usersToNotify.length} user(s)`);
 
     // Truncate message for notification preview
-    const truncatedMessage = message.length > 100 ? message.substring(0, 100) + '...' : message;
-    const notificationTitle = `New Message from ${customerName}`;
-    const notificationBody = `${truncatedMessage}\n\nPhone: ${customerPhone}`;
+    const truncatedMessage = message.length > 80 ? message.substring(0, 80) + '...' : message;
+    const notificationTitle = `📩 New Message from ${customerName}`;
+    const notificationBody = `${truncatedMessage}\n📞 ${customerPhone}`;
 
-    // Send via OneSignal if player ID exists
-    if (profile?.onesignal_player_id) {
-      try {
-        const oneSignalAppId = Deno.env.get('ONESIGNAL_APP_ID');
-        const oneSignalApiKey = Deno.env.get('ONESIGNAL_REST_API_KEY');
-
-        if (oneSignalAppId && oneSignalApiKey) {
-          console.log('Sending OneSignal notification to vendor owner:', profile.onesignal_player_id);
-
-          const oneSignalPayload = {
-            app_id: oneSignalAppId,
-            include_player_ids: [profile.onesignal_player_id],
-            headings: { en: notificationTitle },
-            contents: { en: notificationBody },
-            data: { path: '/orders' },
-          };
-
-          const oneSignalResponse = await fetch('https://onesignal.com/api/v1/notifications', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Basic ${oneSignalApiKey}`,
-            },
-            body: JSON.stringify(oneSignalPayload),
+    // Send notification to each user using the unified push notification service
+    const notificationResults = await Promise.allSettled(
+      usersToNotify.map(async (userId) => {
+        try {
+          console.log(`Sending push notification to user: ${userId}`);
+          
+          const { data, error } = await supabaseClient.functions.invoke('send-push-notification', {
+            body: {
+              userId: userId,
+              title: notificationTitle,
+              body: notificationBody,
+              url: '/orders'
+            }
           });
 
-          if (oneSignalResponse.ok) {
-            const result = await oneSignalResponse.json();
-            console.log('OneSignal notification sent to vendor owner:', result);
-            
-            return new Response(
-              JSON.stringify({ 
-                message: 'Notification sent to vendor owner',
-                provider: 'onesignal',
-                successful: 1
-              }),
-              { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
-            );
-          } else {
-            const error = await oneSignalResponse.text();
-            console.error('OneSignal error:', error);
+          if (error) {
+            console.error('Error sending notification to user:', userId, error);
+            return { success: false, error: error.message };
           }
+
+          console.log('Notification sent to user:', userId, data);
+          return { success: true, data };
+        } catch (error: any) {
+          console.error('Error notifying user:', userId, error);
+          return { success: false, error: error.message };
         }
-      } catch (error: any) {
-        console.error('OneSignal error:', error.message);
-      }
-    }
+      })
+    );
 
-    // Fallback: Call send-push-notification function
-    console.log('Falling back to send-push-notification function');
-    
-    const { data: pushResult, error: pushError } = await supabaseClient.functions.invoke('send-push-notification', {
-      body: {
-        userId: ownerId,
-        title: notificationTitle,
-        body: notificationBody,
-        url: '/orders'
-      }
-    });
+    const successfulUsers = notificationResults.filter(
+      r => r.status === 'fulfilled' && (r.value as any).success
+    ).length;
 
-    if (pushError) {
-      console.error('Error calling send-push-notification:', pushError);
-      return new Response(
-        JSON.stringify({ message: 'Failed to send notification', error: pushError.message }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
-      );
-    }
-
-    console.log('Notification result:', pushResult);
+    console.log(`Notified ${successfulUsers} out of ${usersToNotify.length} user(s)`);
 
     return new Response(
       JSON.stringify({ 
-        message: 'Notification sent to vendor owner',
-        result: pushResult
+        message: `Notified ${successfulUsers} user(s)`,
+        total: usersToNotify.length,
+        successful: successfulUsers
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
     );
