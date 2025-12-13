@@ -21,8 +21,9 @@ export const useBiometricAuth = () => {
   const [isChecking, setIsChecking] = useState(true);
   const [biometryType, setBiometryType] = useState<'fingerprint' | 'face' | 'none'>('none');
 
-  // Check if we're on a native platform
-  const isNativePlatform = Capacitor.isNativePlatform();
+  // Determine if we're running inside a native Capacitor shell (Android/iOS)
+  const platform = Capacitor.getPlatform();
+  const isNativePlatform = platform === 'android' || platform === 'ios';
 
   useEffect(() => {
     const checkBiometricAvailability = async () => {
