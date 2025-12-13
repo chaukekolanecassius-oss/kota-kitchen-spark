@@ -94,6 +94,21 @@ const Contact = () => {
 
       if (error) throw error;
 
+      // Notify vendor owner via push notification
+      try {
+        await supabase.functions.invoke('notify-vendor-contact-message', {
+          body: {
+            vendorId: vendor.id,
+            customerName: validatedData.name,
+            customerPhone: validatedData.phone,
+            message: validatedData.message,
+          }
+        });
+      } catch (notifyError) {
+        console.error('Failed to notify vendor owner:', notifyError);
+        // Don't block the success flow if notification fails
+      }
+
       setSubmitted(true);
       setFormData({ name: "", phone: "", email: "", message: "" });
     } catch (error) {
