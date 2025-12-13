@@ -346,37 +346,35 @@ const Settings = () => {
           </CardContent>
         </Card>
 
-        {!profile?.nearest_shop && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <MapPin className="h-5 w-5" />
-                Preferred Store
-              </CardTitle>
-              <CardDescription>
-                Select your nearest Kota Kings location for delivery and menu
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <Label htmlFor="store-select">Select Your Nearest Store</Label>
-                <div className="relative">
-                  <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4 z-10" />
-                  {vendorsLoading ? <Input value="Loading stores..." disabled className="pl-10 cursor-not-allowed" /> : vendorOptions.length === 0 ? <Input value="No stores available yet" disabled className="pl-10 cursor-not-allowed" /> : <Select value={nearestShop} onValueChange={handleStoreChange}>
-                      <SelectTrigger className="pl-10">
-                        <SelectValue placeholder="Select your nearest store" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {vendorOptions.map(option => <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>)}
-                      </SelectContent>
-                    </Select>}
-                </div>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <MapPin className="h-5 w-5" />
+              Preferred Store
+            </CardTitle>
+            <CardDescription>
+              Select your nearest Kota Kings location for delivery and menu
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              <Label htmlFor="store-select">Select Your Nearest Store</Label>
+              <div className="relative">
+                <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4 z-10" />
+                {vendorsLoading ? <Input value="Loading stores..." disabled className="pl-10 cursor-not-allowed" /> : vendorOptions.length === 0 ? <Input value="No stores available yet" disabled className="pl-10 cursor-not-allowed" /> : <Select value={nearestShop} onValueChange={handleStoreChange}>
+                    <SelectTrigger className="pl-10">
+                      <SelectValue placeholder="Select your nearest store" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {vendorOptions.map(option => <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>)}
+                    </SelectContent>
+                  </Select>}
               </div>
-            </CardContent>
-          </Card>
-        )}
+            </div>
+          </CardContent>
+        </Card>
 
         <Card>
           
