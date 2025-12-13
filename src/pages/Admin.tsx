@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2, Users, Crown } from 'lucide-react';
-import { toast } from '@/hooks/use-toast';
+
 
 interface UserProfile {
   id: string;
@@ -65,11 +65,6 @@ const Admin = () => {
       setUsers(usersWithRoles);
     } catch (error) {
       console.error('Error fetching data:', error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to fetch user data. Please try again.",
-      });
     } finally {
       setLoading(false);
     }
@@ -99,18 +94,8 @@ const Admin = () => {
       setUsers(prev => prev.map(user => 
         user.user_id === userId ? { ...user, role: newRole } : user
       ));
-
-      toast({
-        title: "Role updated",
-        description: `User role has been updated to ${newRole}.`,
-      });
     } catch (error) {
       console.error('Error updating role:', error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to update user role. Please try again.",
-      });
     } finally {
       setUpdatingRoles(prev => {
         const newSet = new Set(prev);

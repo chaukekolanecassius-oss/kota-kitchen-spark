@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useReducer, ReactNode, useMemo, useCallback } from 'react';
-import { toast } from "sonner";
 
 export interface CartItem {
   id: string | number;
@@ -104,7 +103,6 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const addItem = useCallback((item: Omit<CartItem, 'quantity'>) => {
     dispatch({ type: 'ADD_ITEM', payload: item });
-    toast.success(`${item.name} added to cart!`);
   }, []);
 
   const removeItem = useCallback((id: string | number) => {

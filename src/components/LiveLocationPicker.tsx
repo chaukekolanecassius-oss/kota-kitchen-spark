@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { MapPin, Crosshair, CheckCircle, AlertCircle } from "lucide-react";
-import { toast } from "@/hooks/use-toast";
+
 import { LocationMap } from "./LocationMap";
 
 interface LiveLocationPickerProps {
@@ -96,10 +96,6 @@ export const LiveLocationPicker = ({
       }
 
       setLocationStatus('success');
-      toast({
-        title: "Location Updated",
-        description: "Using your current live location for delivery.",
-      });
 
     } catch (error: any) {
       console.error('Geolocation error:', error);
@@ -115,11 +111,7 @@ export const LiveLocationPicker = ({
         errorMessage = "Location request timed out. Please try again.";
       }
       
-      toast({
-        title: "Location Error",
-        description: errorMessage,
-        variant: "destructive",
-      });
+      // Error handled silently
     } finally {
       setIsGettingLocation(false);
     }
@@ -132,11 +124,6 @@ export const LiveLocationPicker = ({
       address: "",
       coordinates: { lat: 0, lng: 0 },
       isLiveLocation: false
-    });
-    
-    toast({
-      title: "Live Location Cleared",
-      description: "You can now enter a manual address.",
     });
   };
 
