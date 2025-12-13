@@ -224,6 +224,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         
         if (profileError) {
           console.error('Error updating profile with nearest shop:', profileError);
+        } else {
+          // Re-fetch profile to update local state
+          await fetchProfile(data.user.id);
         }
       }
       
