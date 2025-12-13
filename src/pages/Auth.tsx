@@ -459,31 +459,34 @@ const Auth = () => {
 
             {/* Biometric Authentication Button */}
             {!isForgotPassword && !biometricChecking && (
-              isNativePlatform && biometricAvailable ? (
-                <Button 
-                  type="button" 
-                  onClick={handleBiometricAuth} 
-                  disabled={isLoading || isBiometricLoading}
-                  variant="outline"
-                  className="w-full h-12 bg-white/10 border-white/30 text-white hover:bg-white/20 hover:border-white/50 font-medium rounded-xl transition-all duration-300 flex items-center justify-center gap-2"
-                >
-                  {isBiometricLoading ? (
-                    <>
-                      <Loader2 className="h-5 w-5 animate-spin" />
-                      Authenticating...
-                    </>
-                  ) : (
-                    <>
-                      <Fingerprint className="h-5 w-5" />
-                      Continue with {biometryType === 'face' ? 'Face ID' : 'Fingerprint'}
-                    </>
-                  )}
-                </Button>
-              ) : isNativePlatform && !biometricAvailable ? (
-                <p className="text-white/50 text-xs text-center">
-                  Biometric authentication not available on this device.
-                </p>
-              ) : !isNativePlatform ? (
+              biometricAvailable ? (
+                <div className="flex flex-col items-center gap-2 pt-2">
+                  <div className="flex items-center gap-2 text-white/40">
+                    <div className="h-px w-12 bg-white/20"></div>
+                    <span className="text-xs">or</span>
+                    <div className="h-px w-12 bg-white/20"></div>
+                  </div>
+                  <Button 
+                    type="button" 
+                    onClick={handleBiometricAuth} 
+                    disabled={isLoading || isBiometricLoading}
+                    variant="outline"
+                    className="w-full h-12 bg-white/10 border-white/30 text-white hover:bg-white/20 hover:border-white/50 font-medium rounded-xl transition-all duration-300 flex items-center justify-center gap-2"
+                  >
+                    {isBiometricLoading ? (
+                      <>
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        Authenticating...
+                      </>
+                    ) : (
+                      <>
+                        <Fingerprint className="h-5 w-5" />
+                        Continue with {biometryType === 'face' ? 'Face ID' : 'Fingerprint'}
+                      </>
+                    )}
+                  </Button>
+                </div>
+              ) : (
                 <div className="flex flex-col items-center gap-2 pt-2">
                   <div className="flex items-center gap-2 text-white/40">
                     <div className="h-px w-12 bg-white/20"></div>
@@ -500,10 +503,10 @@ const Auth = () => {
                     Continue with Fingerprint
                   </Button>
                   <p className="text-white/40 text-xs text-center">
-                    Available on the mobile app
+                    Biometric not available on this device
                   </p>
                 </div>
-              ) : null
+              )
             )}
           </form>
 
