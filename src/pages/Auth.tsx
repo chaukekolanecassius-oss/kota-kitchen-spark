@@ -7,12 +7,11 @@ import { PasswordInput } from '@/components/ui/password-input';
 import { PasswordStrengthIndicator, getPasswordStrength } from '@/components/ui/password-strength-indicator';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Loader2, Mail, Lock, User, MapPin, Store, Fingerprint } from 'lucide-react';
+import { Loader2, Mail, Lock, User, MapPin, Store } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/cloudClient';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useApprovedVendors } from '@/hooks/useApprovedVendors';
-import { useBiometricAuth } from '@/hooks/useBiometricAuth';
 
 const Auth = () => {
   const navigate = useNavigate();
@@ -23,19 +22,7 @@ const Auth = () => {
     loading: authLoading
   } = useAuth();
   const { vendorOptions, loading: vendorsLoading } = useApprovedVendors();
-  const { 
-    isAvailable: biometricAvailable, 
-    isChecking: biometricChecking, 
-    biometryType,
-    isNativePlatform,
-    verifyIdentity, 
-    saveCredentials, 
-    getCredentials,
-    hasStoredCredentials 
-  } = useBiometricAuth();
-  
   const [isLoading, setIsLoading] = useState(false);
-  const [isBiometricLoading, setIsBiometricLoading] = useState(false);
   const [isSignUp, setIsSignUp] = useState(false);
   const [isForgotPassword, setIsForgotPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
@@ -48,18 +35,6 @@ const Auth = () => {
   const [vendorStoreName, setVendorStoreName] = useState<string>('');
   const [checkingVendor, setCheckingVendor] = useState(false);
   const [shakeForm, setShakeForm] = useState(false);
-  const [hasSavedBiometric, setHasSavedBiometric] = useState(false);
-
-  // Check if user has saved biometric credentials
-  useEffect(() => {
-    const checkSavedCredentials = async () => {
-      if (biometricAvailable && !biometricChecking) {
-        const hasCreds = await hasStoredCredentials();
-        setHasSavedBiometric(hasCreds);
-      }
-    };
-    checkSavedCredentials();
-  }, [biometricAvailable, biometricChecking, hasStoredCredentials]);
 
   const triggerShake = () => {
     setShakeForm(true);
@@ -156,11 +131,6 @@ const Auth = () => {
         return;
       }
 
-      // Save credentials for biometric login if available
-      if (biometricAvailable) {
-        await saveCredentials(emailInput, passwordInput);
-      }
-
       toast.success('Account created successfully!');
       navigate('/');
     } catch (err: any) {
@@ -169,110 +139,6 @@ const Auth = () => {
       triggerShake();
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  const handleBiometricAuth = async () => {
-    if (!biometricAvailable) {
-      toast.error('Biometric authentication not available on this device.');
-      return;
-    }
-
-    setIsBiometricLoading(true);
-    
-    try {
-      // First verify identity with biometrics
-      const verified = await verifyIdentity('Authenticate to sign in');
-      
-      if (!verified) {
-        toast.error('Biometric authentication failed or was cancelled.');
-        triggerShake();
-        setIsBiometricLoading(false);
-        return;
-      }
-
-      // Check if we have stored credentials (for returning users)
-      const credentials = await getCredentials();
-      
-      if (credentials && credentials.username && credentials.password) {
-        // Sign in with stored credentials
-        const { error } = await signIn(credentials.username, credentials.password);
-        
-        if (error) {
-          toast.error('Authentication failed. Please sign in with email and password.');
-          triggerShake();
-        } else {
-          toast.success('Signed in with biometrics!');
-          navigate('/');
-        }
-      } else {
-        // No stored credentials - user needs to sign up first or save credentials
-        if (isSignUp) {
-          // For signup, check if form is valid first
-          if (!emailInput || !passwordInput || !fullNameInput) {
-            toast.error('Please fill in all required fields first, then use biometric authentication.');
-            triggerShake();
-            setIsBiometricLoading(false);
-            return;
-          }
-          
-          // Validate password
-          if (passwordInput !== confirmPasswordInput) {
-            toast.error('Passwords do not match.');
-            triggerShake();
-            setIsBiometricLoading(false);
-            return;
-          }
-          
-          const strength = getPasswordStrength(passwordInput);
-          if (strength === 'weak') {
-            toast.error('Please choose a stronger password.');
-            triggerShake();
-            setIsBiometricLoading(false);
-            return;
-          }
-          
-          // Create account
-          const storeToSave = selectedStore && selectedStore !== 'none' ? selectedStore : undefined;
-          const { error } = await signUp(emailInput, passwordInput, fullNameInput, storeToSave);
-          
-          if (error) {
-            toast.error(error.message || 'Failed to create account');
-            triggerShake();
-          } else {
-            // Save credentials for future biometric logins
-            await saveCredentials(emailInput, passwordInput);
-            toast.success('Account created! You can now use biometrics to sign in.');
-            navigate('/');
-          }
-        } else {
-          // For sign in without stored credentials
-          if (!emailInput || !passwordInput) {
-            toast.error('Please enter your email and password first, then use biometric to save credentials.');
-            triggerShake();
-            setIsBiometricLoading(false);
-            return;
-          }
-          
-          // Sign in and save credentials
-          const { error } = await signIn(emailInput, passwordInput);
-          
-          if (!error) {
-            await saveCredentials(emailInput, passwordInput);
-            toast.success('Signed in! Biometric login enabled for next time.');
-            navigate('/');
-          } else {
-            toast.error('Sign in failed. Please check your credentials.');
-            triggerShake();
-          }
-        }
-      }
-    } catch (err: any) {
-      console.error('Biometric auth error:', err);
-      toast.error('Biometric authentication failed. Please try again.');
-      triggerShake();
-    } finally {
-      setIsBiometricLoading(false);
     }
   };
   const handleForgotPassword = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -450,64 +316,12 @@ const Auth = () => {
                 
               </div>}
             
-            <Button type="submit" disabled={isLoading || isBiometricLoading} className="w-full h-12 bg-button-gradient hover:shadow-glow border-0 text-white font-medium rounded-xl transition-all duration-300 hover:scale-[1.02]">
+            <Button type="submit" disabled={isLoading} className="w-full h-12 bg-button-gradient hover:shadow-glow border-0 text-white font-medium rounded-xl transition-all duration-300 hover:scale-[1.02]">
               {isLoading ? <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   {isForgotPassword ? 'Sending email...' : isSignUp ? 'Creating account...' : 'Signing in...'}
                 </> : isForgotPassword ? 'SEND RESET EMAIL' : isSignUp ? 'SIGN UP' : 'LOGIN'}
             </Button>
-
-            {/* Biometric Authentication Button */}
-            {!isForgotPassword && !biometricChecking && (
-              biometricAvailable ? (
-                <div className="flex flex-col items-center gap-2 pt-2">
-                  <div className="flex items-center gap-2 text-white/40">
-                    <div className="h-px w-12 bg-white/20"></div>
-                    <span className="text-xs">or</span>
-                    <div className="h-px w-12 bg-white/20"></div>
-                  </div>
-                  <Button 
-                    type="button" 
-                    onClick={handleBiometricAuth} 
-                    disabled={isLoading || isBiometricLoading}
-                    variant="outline"
-                    className="w-full h-12 bg-white/10 border-white/30 text-white hover:bg-white/20 hover:border-white/50 font-medium rounded-xl transition-all duration-300 flex items-center justify-center gap-2"
-                  >
-                    {isBiometricLoading ? (
-                      <>
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                        Authenticating...
-                      </>
-                    ) : (
-                      <>
-                        <Fingerprint className="h-5 w-5" />
-                        Continue with {biometryType === 'face' ? 'Face ID' : 'Fingerprint'}
-                      </>
-                    )}
-                  </Button>
-                </div>
-              ) : (
-                <div className="flex flex-col items-center gap-2 pt-2">
-                  <div className="flex items-center gap-2 text-white/40">
-                    <div className="h-px w-12 bg-white/20"></div>
-                    <span className="text-xs">or</span>
-                    <div className="h-px w-12 bg-white/20"></div>
-                  </div>
-                  <Button 
-                    type="button" 
-                    disabled
-                    variant="outline"
-                    className="w-full h-12 bg-white/5 border-white/20 text-white/50 font-medium rounded-xl flex items-center justify-center gap-2 cursor-not-allowed"
-                  >
-                    <Fingerprint className="h-5 w-5" />
-                    Continue with Fingerprint
-                  </Button>
-                  <p className="text-white/40 text-xs text-center">
-                    Biometric not available on this device
-                  </p>
-                </div>
-              )
-            )}
           </form>
 
           {/* Toggle between sign in and sign up */}
