@@ -459,7 +459,7 @@ const Auth = () => {
 
             {/* Biometric Authentication Button */}
             {!isForgotPassword && !biometricChecking && (
-              biometricAvailable && isNativePlatform ? (
+              isNativePlatform && biometricAvailable ? (
                 <Button 
                   type="button" 
                   onClick={handleBiometricAuth} 
@@ -475,10 +475,7 @@ const Auth = () => {
                   ) : (
                     <>
                       <Fingerprint className="h-5 w-5" />
-                      {hasSavedBiometric 
-                        ? `Continue with ${biometryType === 'face' ? 'Face ID' : 'Fingerprint'}` 
-                        : `Continue with ${biometryType === 'face' ? 'Face ID' : 'Fingerprint'}`
-                      }
+                      Continue with {biometryType === 'face' ? 'Face ID' : 'Fingerprint'}
                     </>
                   )}
                 </Button>
@@ -486,6 +483,26 @@ const Auth = () => {
                 <p className="text-white/50 text-xs text-center">
                   Biometric authentication not available on this device.
                 </p>
+              ) : !isNativePlatform ? (
+                <div className="flex flex-col items-center gap-2 pt-2">
+                  <div className="flex items-center gap-2 text-white/40">
+                    <div className="h-px w-12 bg-white/20"></div>
+                    <span className="text-xs">or</span>
+                    <div className="h-px w-12 bg-white/20"></div>
+                  </div>
+                  <Button 
+                    type="button" 
+                    disabled
+                    variant="outline"
+                    className="w-full h-12 bg-white/5 border-white/20 text-white/50 font-medium rounded-xl flex items-center justify-center gap-2 cursor-not-allowed"
+                  >
+                    <Fingerprint className="h-5 w-5" />
+                    Continue with Fingerprint
+                  </Button>
+                  <p className="text-white/40 text-xs text-center">
+                    Available on the mobile app
+                  </p>
+                </div>
               ) : null
             )}
           </form>
