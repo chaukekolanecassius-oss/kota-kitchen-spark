@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/cloudClient';
-import { toast } from '@/hooks/use-toast';
+import { toast as sonnerToast } from 'sonner';
 
 interface UserProfile {
   id: string;
@@ -178,9 +178,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       
       if (error) {
-        toast({
-          variant: "destructive",
-          title: "Sign in failed",
+        sonnerToast.error("Sign in failed", {
           description: error.message,
         });
       }
@@ -188,9 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { error };
     } catch (error) {
       const message = 'An unexpected error occurred during sign in';
-      toast({
-        variant: "destructive",
-        title: "Sign in failed",
+      sonnerToast.error("Sign in failed", {
         description: message,
       });
       return { error: new Error(message) };
@@ -213,9 +209,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       
       if (error) {
-        toast({
-          variant: "destructive",
-          title: "Sign up failed",
+        sonnerToast.error("Sign up failed", {
           description: error.message,
         });
         return { error };
@@ -236,9 +230,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { error };
     } catch (error) {
       const message = 'An unexpected error occurred during sign up';
-      toast({
-        variant: "destructive",
-        title: "Sign up failed",
+      sonnerToast.error("Sign up failed", {
         description: message,
       });
       return { error: new Error(message) };
@@ -263,15 +255,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setProfile({ ...profile, nearest_shop: shopId });
       }
 
-      toast({
-        title: "Store updated",
+      sonnerToast.success("Store updated", {
         description: "Your preferred store has been updated successfully.",
       });
     } catch (error: any) {
       console.error('Error updating nearest shop:', error);
-      toast({
-        variant: "destructive",
-        title: "Update failed",
+      sonnerToast.error("Update failed", {
         description: error.message || "Failed to update preferred store",
       });
       throw error;
@@ -293,8 +282,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setProfile(null);
         setIsAdmin(false);
         
-        toast({
-          title: "Signed out",
+        sonnerToast.success("Signed out", {
           description: "You have been signed out successfully.",
         });
         return;
@@ -314,8 +302,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setProfile(null);
       setIsAdmin(false);
       
-      toast({
-        title: "Signed out",
+      sonnerToast.success("Signed out", {
         description: "You have been signed out successfully.",
       });
       
@@ -329,8 +316,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsAdmin(false);
       
       // Show a more gentle error message
-      toast({
-        title: "Signed out",
+      sonnerToast.success("Signed out", {
         description: "You have been signed out (session may have already expired).",
       });
     } finally {
