@@ -629,12 +629,17 @@ const OrdersManagement = () => {
                           Placed on {new Date(order.created_at).toLocaleDateString()} at {new Date(order.created_at).toLocaleTimeString()}
                         </p>
                       </div>
-                      <div className="text-right">
+                      <div className="text-right space-y-1">
+                        {order.delivery_option === 'delivery' && order.delivery_fee && (
+                          <div className="text-xs text-muted-foreground">
+                            Delivery Fee: R{order.delivery_fee.toFixed(2)}
+                          </div>
+                        )}
                         <div className="text-lg font-bold text-primary">
-                          R{(order.total_amount + (order.delivery_option === 'delivery' ? (order.delivery_fee ?? 0) : 0)).toFixed(2)}
+                          Total: R{(order.total_amount + (order.delivery_option === 'delivery' ? (order.delivery_fee ?? 0) : 0)).toFixed(2)}
                         </div>
                         <Badge variant={order.delivery_option === 'delivery' ? 'default' : 'secondary'}>
-                          {order.delivery_option === 'delivery' ? `Delivery${order.delivery_fee ? ` (+R${order.delivery_fee.toFixed(2)})` : ''}` : 'Pickup'}
+                          {order.delivery_option === 'delivery' ? 'Delivery' : 'Pickup'}
                         </Badge>
                       </div>
                     </div>
@@ -779,7 +784,7 @@ const OrdersManagement = () => {
                          </div>
                          
                           <div className="flex justify-center">
-                            <OrderReceipt order={order} isAdmin={true} />
+                            <OrderReceipt order={order} isAdmin={false} />
                           </div>
 
                          {order.status === 'pending' && (
