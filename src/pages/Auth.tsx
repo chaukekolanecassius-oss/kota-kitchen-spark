@@ -120,25 +120,15 @@ const Auth = () => {
     setIsLoading(true);
     
     try {
-      // Create account directly without email verification
-      const { error } = await signUp(emailInput, passwordInput, fullNameInput);
+      // Pass selected store to signUp so it's saved with the profile
+      const storeToSave = selectedStore && selectedStore !== 'none' ? selectedStore : undefined;
+      const { error } = await signUp(emailInput, passwordInput, fullNameInput, storeToSave);
       
       if (error) {
         toast.error(error.message || 'Failed to create account');
         triggerShake();
         setIsLoading(false);
         return;
-      }
-
-      // Update profile with selected store if provided
-      if (selectedStore && selectedStore !== 'none') {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (user) {
-          await supabase
-            .from('profiles')
-            .update({ nearest_shop: selectedStore })
-            .eq('user_id', user.id);
-        }
       }
 
       toast.success('Account created successfully!');
