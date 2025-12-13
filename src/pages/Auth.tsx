@@ -56,7 +56,7 @@ const Auth = () => {
         try {
           const { data, error } = await supabase
             .from('vendors')
-            .select('business_name')
+            .select('id, business_name')
             .ilike('email', emailInput)
             .eq('status', 'approved')
             .maybeSingle();
@@ -64,7 +64,7 @@ const Auth = () => {
           if (data && !error) {
             setIsVendorOwner(true);
             setVendorStoreName(data.business_name);
-            setSelectedStore(data.business_name);
+            setSelectedStore(data.id); // Save vendor ID, not business_name
           } else {
             setIsVendorOwner(false);
             setVendorStoreName('');
