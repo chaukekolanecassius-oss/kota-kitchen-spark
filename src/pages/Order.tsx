@@ -378,25 +378,37 @@ const Order = () => {
     <>
     {/* Demo Order Dialog */}
     <Dialog open={showDemoDialog} onOpenChange={setShowDemoDialog}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="text-center flex items-center justify-center gap-2">
-            <FlaskConical className="h-6 w-6 text-kota-yellow" />
-            Demo Order
-          </DialogTitle>
-          <DialogDescription className="text-center pt-4 text-base">
+      <DialogContent className="max-w-md border-0 overflow-hidden p-0">
+        {/* Gradient Header */}
+        <div className="bg-gradient-to-r from-kota-red to-kota-yellow p-6 text-center">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/20 mb-4">
+            <FlaskConical className="h-8 w-8 text-white" />
+          </div>
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-bold text-white">
+              Demo Order
+            </DialogTitle>
+          </DialogHeader>
+        </div>
+        
+        {/* Content */}
+        <div className="p-6">
+          <DialogDescription className="text-center text-base text-foreground font-medium mb-4">
             {DEMO_ORDER_MESSAGE}
           </DialogDescription>
-        </DialogHeader>
-        <div className="flex flex-col items-center gap-4 py-4">
-          <div className="bg-muted/50 rounded-lg p-4 text-center">
+          <div className="bg-gradient-to-r from-kota-red/10 to-kota-yellow/10 rounded-lg p-4 text-center border border-kota-yellow/20">
             <p className="text-sm text-muted-foreground">
               This demo store allows you to explore the ordering experience without placing a real order.
             </p>
           </div>
-          <Button onClick={() => setShowDemoDialog(false)} className="bg-gradient-to-r from-kota-red to-kota-yellow hover:from-kota-red/90 hover:to-kota-yellow/90">
-            Got it!
-          </Button>
+          <div className="flex justify-center mt-6">
+            <Button 
+              onClick={() => setShowDemoDialog(false)} 
+              className="bg-gradient-to-r from-kota-red to-kota-yellow hover:from-kota-red/90 hover:to-kota-yellow/90 text-white font-semibold px-8"
+            >
+              Got it!
+            </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
