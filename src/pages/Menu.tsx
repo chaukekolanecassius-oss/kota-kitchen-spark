@@ -2,13 +2,14 @@ import React, { useEffect, useState } from "react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Loader2, Store } from "lucide-react";
+import { Loader2, Store, FlaskConical } from "lucide-react";
 import { Link } from "react-router-dom";
 import AnimatedCartButton from "@/components/AnimatedCartButton";
 import AnimatedSignInButton from "@/components/AnimatedSignInButton";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/cloudClient";
+import { isDemoVendor } from "@/hooks/useDemoStore";
 import comingSoonImage from "@/assets/coming-soon-hq.png";
 import storeIcon from "@/assets/store-icon.jpg";
 
@@ -38,6 +39,8 @@ const Menu = () => {
   const [vendor, setVendor] = useState<Vendor | null>(null);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [loading, setLoading] = useState(true);
+  
+  const isDemo = isDemoVendor(profile?.nearest_shop);
 
   useEffect(() => {
     if (profile?.nearest_shop) {
@@ -147,6 +150,12 @@ const Menu = () => {
         } : {}}
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+          {isDemo && (
+            <Badge variant="outline" className="mb-4 bg-background/20 border-white text-white text-sm px-3 py-1">
+              <FlaskConical className="h-4 w-4 mr-1 inline" />
+              DEMO STORE
+            </Badge>
+          )}
           {vendor.logo_url && (
             <img 
               src={vendor.logo_url} 
@@ -163,6 +172,11 @@ const Menu = () => {
           {vendor.description && (
             <p className="text-lg md:text-xl text-primary-foreground/90 max-w-2xl mx-auto">
               {vendor.description}
+            </p>
+          )}
+          {isDemo && (
+            <p className="text-sm text-primary-foreground/70 mt-4 max-w-xl mx-auto">
+              This is a demo store for testing. Orders placed here are not real.
             </p>
           )}
         </div>
