@@ -8,8 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Minus, Plus, ShoppingCart } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Minus, Plus, ShoppingCart, FlaskConical } from "lucide-react";
 
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -18,6 +18,7 @@ import AnimatedOrderButton from "@/components/AnimatedOrderButton";
 import AnimatedDeleteButton from "@/components/AnimatedDeleteButton";
 import DeliveryGroupStatus from "@/components/DeliveryGroupStatus";
 import { OrderReceipt } from "@/components/OrderReceipt";
+import { isDemoVendor, DEMO_ORDER_MESSAGE } from "@/hooks/useDemoStore";
 
 import comingSoonImage from "@/assets/coming-soon-hq.png";
 
@@ -74,6 +75,10 @@ const Order = () => {
   const [vendorDeliveryFee, setVendorDeliveryFee] = useState<number | null>(null);
   const [showReceiptDialog, setShowReceiptDialog] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<any>(null);
+  const [showDemoDialog, setShowDemoDialog] = useState(false);
+  
+  // Check if current vendor is demo store
+  const isDemo = isDemoVendor(profile?.nearest_shop);
 
   // Check if the user's preferred vendor offers delivery and get delivery fee
   useEffect(() => {
@@ -204,6 +209,28 @@ const Order = () => {
     }
     
     setIsSubmitting(true);
+    
+    // Handle demo order - skip real submission
+    if (isDemo) {
+      // Show demo dialog after animation
+      setTimeout(() => {
+        setShowDemoDialog(true);
+        clearCart();
+        setCustomerInfo({ 
+          name: "", 
+          phone: "", 
+          deliveryOption: "", 
+          address: "", 
+          notes: ""
+        });
+      }, 7000);
+      
+      setTimeout(() => {
+        setIsSubmitting(false);
+      }, 10000);
+      
+      return;
+    }
     
     try {
       // Force session refresh to ensure we have a valid token
@@ -349,6 +376,31 @@ const Order = () => {
 
   return (
     <>
+    {/* Demo Order Dialog */}
+    <Dialog open={showDemoDialog} onOpenChange={setShowDemoDialog}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="text-center flex items-center justify-center gap-2">
+            <FlaskConical className="h-6 w-6 text-kota-yellow" />
+            Demo Order
+          </DialogTitle>
+          <DialogDescription className="text-center pt-4 text-base">
+            {DEMO_ORDER_MESSAGE}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="flex flex-col items-center gap-4 py-4">
+          <div className="bg-muted/50 rounded-lg p-4 text-center">
+            <p className="text-sm text-muted-foreground">
+              This demo store allows you to explore the ordering experience without placing a real order.
+            </p>
+          </div>
+          <Button onClick={() => setShowDemoDialog(false)} className="bg-gradient-to-r from-kota-red to-kota-yellow hover:from-kota-red/90 hover:to-kota-yellow/90">
+            Got it!
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+
     {/* Receipt Dialog */}
     <Dialog open={showReceiptDialog} onOpenChange={setShowReceiptDialog}>
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
@@ -368,11 +420,19 @@ const Order = () => {
       {/* Header */}
       <div className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+          {isDemo && (
+            <Badge variant="outline" className="mb-4 bg-background/20 border-white text-white text-sm px-3 py-1">
+              <FlaskConical className="h-4 w-4 mr-1 inline" />
+              DEMO STORE
+            </Badge>
+          )}
           <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-primary-foreground mb-4">
             Place Your Order
           </h1>
           <p className="text-lg md:text-xl text-primary-foreground/90 max-w-2xl mx-auto">
-            Select your favorites and we'll prepare them fresh for you!
+            {isDemo 
+              ? "Explore the ordering experience with this demo store" 
+              : "Select your favorites and we'll prepare them fresh for you!"}
           </p>
         </div>
       </div>

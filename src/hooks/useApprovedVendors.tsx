@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/cloudClient';
+import { DEMO_VENDOR_ID } from '@/hooks/useDemoStore';
 
 interface ApprovedVendor {
   id: string;
@@ -33,11 +34,16 @@ export const useApprovedVendors = () => {
     }
   };
 
-  const vendorOptions = vendors.map(vendor => ({
-    value: vendor.id,
-    label: `${vendor.business_name}${vendor.place ? ` – ${vendor.place}` : ''}`,
-    slug: vendor.slug,
-  }));
+  const vendorOptions = vendors.map(vendor => {
+    const isDemo = vendor.id === DEMO_VENDOR_ID;
+    const demoLabel = isDemo ? ' (DEMO)' : '';
+    return {
+      value: vendor.id,
+      label: `${vendor.business_name}${vendor.place ? ` – ${vendor.place}` : ''}${demoLabel}`,
+      slug: vendor.slug,
+      isDemo,
+    };
+  });
 
   return { vendors, vendorOptions, loading, refetch: fetchApprovedVendors };
 };
