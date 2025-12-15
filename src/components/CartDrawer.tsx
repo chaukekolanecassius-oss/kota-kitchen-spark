@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,30 @@ const CartDrawer = () => {
   const { items, total, itemCount, updateQuantity, removeItem, clearCart } = useCart();
   const navigate = useNavigate();
   const [open, setOpen] = React.useState(false);
+  
+  // Swipe gesture handling
+  const touchStartX = useRef<number>(0);
+  const touchEndX = useRef<number>(0);
+  const minSwipeDistance = 50;
+
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  }, []);
+
+  const handleTouchMove = useCallback((e: React.TouchEvent) => {
+    touchEndX.current = e.touches[0].clientX;
+  }, []);
+
+  const handleTouchEnd = useCallback(() => {
+    const swipeDistance = touchEndX.current - touchStartX.current;
+    // Swipe right to close (since sheet opens from right)
+    if (swipeDistance > minSwipeDistance) {
+      setOpen(false);
+    }
+    // Reset
+    touchStartX.current = 0;
+    touchEndX.current = 0;
+  }, []);
 
   const handleProceedToCheckout = () => {
     setOpen(false);
@@ -34,7 +58,12 @@ const CartDrawer = () => {
           )}
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-full sm:max-w-md flex flex-col h-full">
+      <SheetContent 
+        className="w-full sm:max-w-md flex flex-col h-full"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
         <SheetHeader className="flex-shrink-0 pb-4 pr-8">
           <SheetTitle className="text-lg md:text-xl">Your Cart ({itemCount} items)</SheetTitle>
         </SheetHeader>
