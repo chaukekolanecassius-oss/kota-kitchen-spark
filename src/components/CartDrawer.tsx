@@ -97,13 +97,13 @@ const CartDrawer = () => {
               </div>
               
               {/* Fixed footer with total and buttons */}
-              <div className="flex-shrink-0 border-t pt-4 mt-4 space-y-3 md:space-y-4 bg-background">
-                <div className="flex justify-between items-center font-semibold text-base md:text-lg mb-2">
+              <div className="flex-shrink-0 border-t pt-4 mt-4 bg-background">
+                <div className="flex justify-between items-center font-semibold text-base md:text-lg pb-20">
                   <span>Total:</span>
                   <span className="text-kota-red">R{total.toFixed(2)}</span>
                 </div>
                 
-                <div className="space-y-2 pt-16">
+                <div className="space-y-2">
                   <AnimatedCheckoutButton onClick={handleProceedToCheckout} />
                   <Button 
                     variant="outline" 
