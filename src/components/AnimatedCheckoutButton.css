@@ -112,7 +112,7 @@
 
 .checkout-btn.s--processing .checkout-btn__drone-cont--shift-x {
   transition: transform 2.6s 2.4s;
-  transform: translateX(calc(100% - 80px));
+  transform: translateX(calc(100% - 50px));
 }
 
 .checkout-btn.s--processing .checkout-btn__drone-cont--landing {
