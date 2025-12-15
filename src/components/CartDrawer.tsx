@@ -4,7 +4,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { ShoppingCart, Plus, Minus, X } from "lucide-react";
+import { ShoppingCart, Plus, Minus } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import AnimatedDeleteButton from "./AnimatedDeleteButton";
 import AnimatedCheckoutButton from "./AnimatedCheckoutButton";
@@ -35,18 +35,8 @@ const CartDrawer = () => {
         </Button>
       </SheetTrigger>
       <SheetContent className="w-full sm:max-w-md flex flex-col h-full">
-        <SheetHeader className="flex-shrink-0 pb-4">
-          <div className="flex items-center justify-between">
-            <SheetTitle className="text-lg md:text-xl">Your Cart ({itemCount} items)</SheetTitle>
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="h-8 w-8 p-0" 
-              onClick={() => setOpen(false)}
-            >
-              <X className="h-5 w-5" />
-            </Button>
-          </div>
+        <SheetHeader className="flex-shrink-0 pb-4 pr-8">
+          <SheetTitle className="text-lg md:text-xl">Your Cart ({itemCount} items)</SheetTitle>
         </SheetHeader>
         
         <div className="flex-1 flex flex-col min-h-0 mt-2">
