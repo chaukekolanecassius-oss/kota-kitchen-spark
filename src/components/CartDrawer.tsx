@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ShoppingCart, Plus, Minus } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import AnimatedDeleteButton from "./AnimatedDeleteButton";
+import AnimatedCheckoutButton from "./AnimatedCheckoutButton";
 
 const CartDrawer = () => {
   const { items, total, itemCount, updateQuantity, removeItem, clearCart } = useCart();
@@ -103,13 +104,7 @@ const CartDrawer = () => {
                 </div>
                 
                 <div className="space-y-2">
-                   <Button 
-                     className="w-full min-h-[48px] text-sm md:text-base" 
-                     size="lg"
-                     onClick={handleProceedToCheckout}
-                   >
-                    Proceed to Checkout
-                  </Button>
+                  <AnimatedCheckoutButton onClick={handleProceedToCheckout} />
                   <Button 
                     variant="outline" 
                     className="w-full min-h-[44px] text-sm md:text-base" 
