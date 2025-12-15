@@ -1,0 +1,454 @@
+.checkout-btn {
+  position: relative;
+  width: 100%;
+  height: 64px;
+  padding-left: 70px;
+  padding-right: 15px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, hsl(var(--kota-red)) 0%, hsl(var(--kota-yellow)) 100%);
+  transition: background-color 1s;
+  cursor: pointer;
+  border: none;
+  overflow: visible;
+}
+
+.checkout-btn:before,
+.checkout-btn:after {
+  content: '';
+  position: absolute;
+  left: 5%;
+  bottom: 100%;
+  width: 14%;
+  height: 6px;
+  background: hsl(var(--kota-red));
+  transform: scaleX(0);
+  transform-origin: 0 100%;
+}
+
+.checkout-btn:after {
+  left: 19%;
+  width: 66%;
+}
+
+.checkout-btn.s--processing {
+  background: linear-gradient(135deg, hsl(142 76% 36%) 0%, hsl(160 84% 39%) 100%);
+  transition-delay: 6.4s;
+}
+
+.checkout-btn.s--processing:before,
+.checkout-btn.s--processing:after {
+  transform: scaleX(1);
+  background-color: hsl(160 84% 39%);
+}
+
+.checkout-btn.s--processing:before {
+  transition: transform 0.6s 1.2s, background-color 1s 6.4s;
+}
+
+.checkout-btn.s--processing:after {
+  transition: transform 1.8s 2.4s, background-color 1s 6.4s;
+}
+
+.checkout-btn.s--reverting {
+  background: linear-gradient(135deg, hsl(var(--kota-red)) 0%, hsl(var(--kota-yellow)) 100%);
+  transition: background-color 0.5s 0.96s;
+}
+
+.checkout-btn.s--reverting:before,
+.checkout-btn.s--reverting:after {
+  opacity: 0;
+}
+
+.checkout-btn svg {
+  overflow: visible;
+  fill: none;
+  stroke-linejoin: round;
+}
+
+.checkout-btn__revert-line {
+  position: absolute;
+  left: 5%;
+  bottom: 100%;
+  width: 80%;
+  height: 6px;
+  background: hsl(160 84% 39%);
+  transform-origin: 0 50%;
+  opacity: 0;
+}
+
+.checkout-btn.s--reverting .checkout-btn__revert-line {
+  opacity: 1;
+  transform: scaleX(0);
+  transition: transform 0.864s;
+}
+
+.checkout-btn__drone-cont {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.checkout-btn__drone-cont--takeoff {
+  z-index: -1;
+  opacity: 0;
+}
+
+.checkout-btn.s--processing .checkout-btn__drone-cont--takeoff {
+  opacity: 1;
+  transform: translateY(-70px);
+  transition: transform 0.8s, opacity 0.2s;
+  transition-delay: 1.2s;
+}
+
+.checkout-btn.s--processing .checkout-btn__drone-cont--shift-x {
+  transition: transform 2.6s 2.4s;
+  transform: translateX(210px);
+}
+
+.checkout-btn.s--processing .checkout-btn__drone-cont--landing {
+  transform: translateY(24px);
+  transition: transform 0.3s 5s;
+}
+
+.checkout-btn__drone {
+  position: absolute;
+  left: 16px;
+  top: -12px;
+  width: 68px;
+  height: 56px;
+  stroke: #000;
+  stroke-width: 2px;
+  fill: none;
+}
+
+@keyframes tiltAnim {
+  8%, 24% {
+    transform: rotate(0);
+  }
+  35%, 70% {
+    transform: rotate(8deg);
+  }
+  85% {
+    transform: rotate(-4deg);
+  }
+  95%, 100% {
+    transform: rotate(0);
+  }
+}
+
+.checkout-btn.s--processing .checkout-btn__drone {
+  transform-origin: 50% 100%;
+  animation: tiltAnim 4.4s 1.2s;
+}
+
+.checkout-btn__drone-leaving {
+  transition: transform 1.1s 5.6s, opacity 0.55s 6.15s;
+}
+
+.checkout-btn.s--processing .checkout-btn__drone-leaving {
+  transform: translate(150px, -150px) rotate(20deg) scale(0.3);
+  opacity: 0;
+}
+
+.checkout-btn__drone-arm {
+  --rotation: 0deg;
+  transform-origin: 68px 56px;
+  transform: rotate(var(--rotation));
+}
+
+.checkout-btn__drone-arm--2 {
+  transform: scaleX(-1) rotate(var(--rotation));
+}
+
+.checkout-btn.s--processing .checkout-btn__drone-arm {
+  --rotation: 25deg;
+  transition: transform 0.3s 5.3s;
+}
+
+.checkout-btn__drone-green {
+  fill: hsl(var(--kota-red));
+}
+
+.checkout-btn.s--processing .checkout-btn__drone-green {
+  fill: hsl(160 84% 39%);
+  transition: fill 1s 6.4s;
+}
+
+.checkout-btn__drone-yellow {
+  fill: hsl(var(--kota-yellow));
+}
+
+.checkout-btn__drone-package {
+  stroke-width: 4px;
+}
+
+@keyframes revertAnim {
+  40%, 45% {
+    transform: translate(-420px, 0);
+  }
+  75% {
+    transform: translate(-420px, -100px);
+  }
+  100% {
+    transform: translate(-420px, 100px);
+  }
+}
+
+.checkout-btn.s--reverting .checkout-btn__drone-package {
+  opacity: 0;
+  transition: opacity 0s 2s;
+  animation: revertAnim 2s;
+}
+
+.checkout-btn__circle {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  border-radius: 50%;
+  background: hsl(var(--kota-red));
+}
+
+.checkout-btn.s--processing .checkout-btn__circle {
+  background-color: hsl(160 84% 39%);
+  transition: background-color 1s;
+  transition-delay: 6.4s;
+}
+
+.checkout-btn.s--reverting .checkout-btn__circle {
+  background-color: hsl(var(--kota-red));
+  transition: background-color 0.5s 0.96s;
+}
+
+.checkout-btn__circle-inner {
+  overflow: hidden;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.checkout-btn__circle-package {
+  width: 14px;
+  height: 18px;
+  stroke: #fff;
+  stroke-width: 3px;
+}
+
+.checkout-btn.s--processing .checkout-btn__circle-package {
+  transform: translateY(-70px);
+  transition: transform 0.8s 1.2s;
+}
+
+.checkout-btn.s--reverting .checkout-btn__circle-package {
+  transform: translateY(0);
+  transition: transform 0.16s 1.6s;
+}
+
+.checkout-btn__circle-grabbers {
+  --grabY: 0px;
+  --grabRotate: 0;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.checkout-btn__circle-grabbers:before,
+.checkout-btn__circle-grabbers:after {
+  content: '';
+  position: absolute;
+  right: 5px;
+  top: -12px;
+  width: 14px;
+  height: 8px;
+  border: 2px solid #000;
+  border-left: none;
+  border-bottom: none;
+  transform: translateY(var(--grabY)) rotate(var(--grabRotate));
+  transition: transform 0.8s;
+}
+
+.checkout-btn__circle-grabbers:before {
+  right: auto;
+  left: 5px;
+  transform: translateY(var(--grabY)) scaleX(-1) rotate(var(--grabRotate));
+}
+
+@keyframes grabAnim {
+  40%, 59.999% {
+    --grabY: 15px;
+    --grabRotate: 55deg;
+  }
+  60%, 100% {
+    --grabY: -55px;
+    --grabRotate: 55deg;
+  }
+}
+
+.checkout-btn.s--processing .checkout-btn__circle-grabbers {
+  animation: grabAnim 2s forwards;
+}
+
+.checkout-btn__circle-progress {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  stroke: #fff;
+  stroke-width: 2px;
+}
+
+.checkout-btn__circle-progress-line {
+  stroke-dasharray: 125.68138122558594, 125.68138122558594;
+  stroke-dashoffset: 125.68138122558594;
+}
+
+.checkout-btn.s--processing .checkout-btn__circle-progress-line {
+  stroke-dashoffset: 0;
+  transition: all 0.5s 6.7s;
+}
+
+.checkout-btn.s--reverting .checkout-btn__circle-progress-line {
+  stroke-dashoffset: 125.68138122558594;
+  transition: all 0.5s 0.96s;
+}
+
+.checkout-btn__circle-progress-checkmark {
+  stroke-dasharray: 21.21320343017578, 21.21320343017578;
+  stroke-dashoffset: 21.21320343017578;
+}
+
+.checkout-btn.s--processing .checkout-btn__circle-progress-checkmark {
+  stroke-dashoffset: 0;
+  transition: all 0.5s 6.7s;
+}
+
+.checkout-btn.s--reverting .checkout-btn__circle-progress-checkmark {
+  stroke-dashoffset: 21.21320343017578;
+  transition: all 0.5s 0.96s;
+}
+
+.checkout-btn__text-fields {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.checkout-btn__text {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: translateY(20px);
+  will-change: opacity, transform;
+  pointer-events: none;
+}
+
+@keyframes textAnimation {
+  20%, 80% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+.checkout-btn__text--step-0 {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.checkout-btn.s--processing .checkout-btn__text {
+  transition: all 0.4s;
+}
+
+.checkout-btn.s--processing .checkout-btn__text--step-0 {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+
+.checkout-btn.s--processing .checkout-btn__text--step-1 {
+  animation: textAnimation 2s 0s;
+}
+
+.checkout-btn.s--processing .checkout-btn__text--step-2 {
+  animation: textAnimation 2s 1.6s;
+}
+
+.checkout-btn.s--processing .checkout-btn__text--step-3 {
+  animation: textAnimation 2s 3.2s;
+}
+
+.checkout-btn.s--processing .checkout-btn__text--step-4 {
+  transition-delay: 4.8s;
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.checkout-btn.s--reverting .checkout-btn__text--step-0 {
+  opacity: 1;
+  transform: translateY(0);
+  transition: all 0.4s 1s;
+}
+
+.checkout-btn.s--reverting .checkout-btn__text--step-4 {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.4s 0.8s;
+}
+
+.checkout-btn__text-dots {
+  letter-spacing: -0.5px;
+  font-size: 22px;
+}
+
+@keyframes dotAnimation {
+  10%, 90% {
+    opacity: 0;
+  }
+  40%, 60% {
+    opacity: 1;
+  }
+}
+
+.checkout-btn__text-dots span {
+  opacity: 0;
+  animation: dotAnimation 1.2s 0.4s infinite;
+}
+
+.checkout-btn__text-dots:before,
+.checkout-btn__text-dots:after {
+  content: '.';
+  opacity: 0;
+}
+
+.checkout-btn__text-dots:before {
+  animation: dotAnimation 1.2s infinite;
+}
+
+.checkout-btn__text-dots:after {
+  animation: dotAnimation 1.2s 0.8s infinite;
+}
