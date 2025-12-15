@@ -59,13 +59,13 @@ const CartDrawer = () => {
         </Button>
       </SheetTrigger>
       <SheetContent 
-        className="w-full sm:max-w-md flex flex-col h-full"
+        className="w-full sm:max-w-md flex flex-col h-full pt-12"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
         {/* Swipe indicator - visible only on mobile */}
-        <div className="md:hidden flex flex-col items-center justify-center py-2 -mt-2 mb-2">
+        <div className="md:hidden flex flex-col items-center justify-center py-2 mb-2">
           <div className="w-10 h-1 bg-muted-foreground/30 rounded-full mb-2" />
           <div className="flex items-center gap-1 text-muted-foreground text-xs">
             <ChevronRight className="h-3 w-3 animate-[pulse_1.5s_ease-in-out_infinite]" />
