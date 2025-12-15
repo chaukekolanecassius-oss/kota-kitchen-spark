@@ -4,7 +4,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { ShoppingCart, Plus, Minus } from "lucide-react";
+import { ShoppingCart, Plus, Minus, ChevronRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import AnimatedDeleteButton from "./AnimatedDeleteButton";
 import AnimatedCheckoutButton from "./AnimatedCheckoutButton";
@@ -64,6 +64,15 @@ const CartDrawer = () => {
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
+        {/* Swipe indicator - visible only on mobile */}
+        <div className="md:hidden flex flex-col items-center justify-center py-2 -mt-2 mb-2">
+          <div className="w-10 h-1 bg-muted-foreground/30 rounded-full mb-2" />
+          <div className="flex items-center gap-1 text-muted-foreground text-xs">
+            <ChevronRight className="h-3 w-3 animate-[pulse_1.5s_ease-in-out_infinite]" />
+            <span>Swipe right to close</span>
+          </div>
+        </div>
+        
         <SheetHeader className="flex-shrink-0 pb-4 pr-8">
           <SheetTitle className="text-lg md:text-xl">Your Cart ({itemCount} items)</SheetTitle>
         </SheetHeader>
