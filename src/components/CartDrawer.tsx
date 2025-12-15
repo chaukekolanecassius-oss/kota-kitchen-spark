@@ -50,7 +50,7 @@ const CartDrawer = () => {
           ) : (
             <>
               {/* Scrollable cart items */}
-              <div className="flex-1 overflow-y-auto space-y-3 pr-2">
+              <div className="flex-1 overflow-y-auto overflow-x-visible space-y-3 pr-2">
                 {items.map((item) => (
                   <Card key={item.id}>
                     <CardContent className="p-3 md:p-4">
@@ -97,7 +97,7 @@ const CartDrawer = () => {
               </div>
               
               {/* Fixed footer with total and buttons */}
-              <div className="flex-shrink-0 border-t pt-20 mt-4 bg-background">
+              <div className="flex-shrink-0 border-t pt-20 mt-4 bg-background relative z-10">
                 <div className="space-y-2">
                   <AnimatedCheckoutButton onClick={handleProceedToCheckout} />
                   <Button 
