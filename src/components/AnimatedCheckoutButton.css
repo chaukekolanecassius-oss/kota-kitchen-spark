@@ -1,15 +1,23 @@
 .checkout-btn {
   position: relative;
   width: 100%;
-  height: 64px;
-  padding-left: 70px;
-  padding-right: 15px;
+  height: 56px;
+  padding-left: 55px;
+  padding-right: 10px;
   border-radius: 10px;
   background: linear-gradient(135deg, hsl(var(--kota-red)) 0%, hsl(var(--kota-yellow)) 100%);
   transition: background-color 1s;
   cursor: pointer;
   border: none;
   overflow: visible;
+}
+
+@media (min-width: 768px) {
+  .checkout-btn {
+    height: 64px;
+    padding-left: 70px;
+    padding-right: 15px;
+  }
 }
 
 .checkout-btn:before,
@@ -104,7 +112,7 @@
 
 .checkout-btn.s--processing .checkout-btn__drone-cont--shift-x {
   transition: transform 2.6s 2.4s;
-  transform: translateX(210px);
+  transform: translateX(calc(100% - 80px));
 }
 
 .checkout-btn.s--processing .checkout-btn__drone-cont--landing {
@@ -114,13 +122,22 @@
 
 .checkout-btn__drone {
   position: absolute;
-  left: 16px;
-  top: -12px;
-  width: 68px;
-  height: 56px;
+  left: 10px;
+  top: -10px;
+  width: 50px;
+  height: 42px;
   stroke: #000;
   stroke-width: 2px;
   fill: none;
+}
+
+@media (min-width: 768px) {
+  .checkout-btn__drone {
+    left: 16px;
+    top: -12px;
+    width: 68px;
+    height: 56px;
+  }
 }
 
 @keyframes tiltAnim {
@@ -204,13 +221,22 @@
 
 .checkout-btn__circle {
   position: absolute;
-  left: 15px;
+  left: 10px;
   top: 50%;
-  width: 40px;
-  height: 40px;
-  margin-top: -20px;
+  width: 32px;
+  height: 32px;
+  margin-top: -16px;
   border-radius: 50%;
   background: hsl(var(--kota-red));
+}
+
+@media (min-width: 768px) {
+  .checkout-btn__circle {
+    left: 15px;
+    width: 40px;
+    height: 40px;
+    margin-top: -20px;
+  }
 }
 
 .checkout-btn.s--processing .checkout-btn__circle {
@@ -345,9 +371,16 @@
   width: 100%;
   height: 100%;
   color: #fff;
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
+}
+
+@media (min-width: 768px) {
+  .checkout-btn__text-fields {
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
 }
 
 .checkout-btn__text {
