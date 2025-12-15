@@ -17,9 +17,9 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    const { customerName, orderTotal } = await req.json();
+    const { customerName, orderTotal, vendorId } = await req.json();
 
-    console.log('Notifying admins of new order from:', customerName);
+    console.log('Notifying admins and store owner of new order from:', customerName, 'vendorId:', vendorId);
 
     // Get all admin users
     const { data: adminRoles, error: adminError } = await supabaseClient
@@ -32,29 +32,53 @@ serve(async (req) => {
       throw adminError;
     }
 
-    if (!adminRoles || adminRoles.length === 0) {
-      console.log('No admin users found');
+    // Collect all user IDs to notify (admins + vendor owner)
+    const userIdsToNotify: Set<string> = new Set();
+
+    // Add admins
+    if (adminRoles) {
+      adminRoles.forEach((admin) => userIdsToNotify.add(admin.user_id));
+    }
+
+    // Get vendor owner if vendorId is provided
+    if (vendorId) {
+      const { data: vendorOwners, error: vendorError } = await supabaseClient
+        .from('vendor_roles')
+        .select('user_id')
+        .eq('vendor_id', vendorId)
+        .eq('role', 'owner');
+
+      if (vendorError) {
+        console.error('Error fetching vendor owner:', vendorError);
+      } else if (vendorOwners) {
+        vendorOwners.forEach((owner) => userIdsToNotify.add(owner.user_id));
+        console.log(`Found ${vendorOwners.length} vendor owner(s) for vendor ${vendorId}`);
+      }
+    }
+
+    if (userIdsToNotify.size === 0) {
+      console.log('No users to notify');
       return new Response(
-        JSON.stringify({ message: 'No admin users found' }),
+        JSON.stringify({ message: 'No users to notify' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
       );
     }
 
-    console.log(`Found ${adminRoles.length} admin(s)`);
+    console.log(`Notifying ${userIdsToNotify.size} user(s)`);
 
     const notificationTitle = '🔔 New Order Received!';
     const notificationBody = `${customerName} placed an order for R${orderTotal}`;
 
-    // Send notification to each admin using the unified push notification service
+    // Send notification to each user using the unified push notification service
     const notificationResults = await Promise.allSettled(
-      adminRoles.map(async (adminRole) => {
+      Array.from(userIdsToNotify).map(async (userId) => {
         try {
-          console.log(`Sending push notification to admin: ${adminRole.user_id}`);
+          console.log(`Sending push notification to user: ${userId}`);
           
           // Call the send-push-notification edge function
           const { data, error } = await supabaseClient.functions.invoke('send-push-notification', {
             body: {
-              userId: adminRole.user_id,
+              userId: userId,
               title: notificationTitle,
               body: notificationBody,
               url: '/orders'
@@ -62,30 +86,30 @@ serve(async (req) => {
           });
 
           if (error) {
-            console.error('Error sending notification to admin:', adminRole.user_id, error);
+            console.error('Error sending notification to user:', userId, error);
             return { success: false, error: error.message };
           }
 
-          console.log('Notification sent to admin:', adminRole.user_id, data);
+          console.log('Notification sent to user:', userId, data);
           return { success: true, data };
         } catch (error: any) {
-          console.error('Error notifying admin:', adminRole.user_id, error);
+          console.error('Error notifying user:', userId, error);
           return { success: false, error: error.message };
         }
       })
     );
 
-    const successfulAdmins = notificationResults.filter(
+    const successfulUsers = notificationResults.filter(
       r => r.status === 'fulfilled' && (r.value as any).success
     ).length;
 
-    console.log(`Notified ${successfulAdmins} out of ${adminRoles.length} admin(s)`);
+    console.log(`Notified ${successfulUsers} out of ${userIdsToNotify.size} user(s)`);
 
     return new Response(
       JSON.stringify({ 
-        message: `Notified ${successfulAdmins} admin(s)`,
-        total: adminRoles.length,
-        successful: successfulAdmins
+        message: `Notified ${successfulUsers} user(s)`,
+        total: userIdsToNotify.size,
+        successful: successfulUsers
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
     );
