@@ -281,11 +281,12 @@ serve(async (req) => {
         }
       }),
       
-      // Notify admins
+      // Notify admins and store owner
       supabase.functions.invoke('notify-admins-new-order', {
         body: {
           customerName: orderRequest.customer_name,
-          orderTotal: calculatedTotal
+          orderTotal: calculatedTotal,
+          vendorId: vendorId
         }
       }).then(response => {
         if (response.error) {
