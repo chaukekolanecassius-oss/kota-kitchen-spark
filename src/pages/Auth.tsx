@@ -20,6 +20,8 @@ const Auth = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   
   // Form states
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
   const [emailInput, setEmailInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
   const [confirmPasswordInput, setConfirmPasswordInput] = useState('');
@@ -86,10 +88,7 @@ const Auth = () => {
   const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
-    const formData = new FormData(e.currentTarget);
-    const email = formData.get('email') as string;
-    const password = formData.get('password') as string;
-    const result = await signIn(email, password);
+    const result = await signIn(loginEmail, loginPassword);
     if (result.error) {
       triggerShake();
     }
@@ -152,9 +151,9 @@ const Auth = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <div className={`auth-container rounded-2xl ${isActive ? 'active' : ''} ${shakeForm ? 'shake' : ''}`}>
+      <div className={`auth-container ${isActive ? 'active' : ''} ${shakeForm ? 'shake' : ''}`}>
         
-        {/* Login Form */}
+        {/* Login Form Box */}
         <div className="form-box login">
           <form onSubmit={handleSignIn}>
             <h2 className="animation" style={{ '--D': 0, '--S': 21 } as React.CSSProperties}>Login</h2>
@@ -162,9 +161,10 @@ const Auth = () => {
             <div className="input-box animation" style={{ '--D': 1, '--S': 22 } as React.CSSProperties}>
               <input 
                 type="email" 
-                name="email"
                 required 
                 disabled={isLoading}
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
               />
               <label>Email</label>
               <Mail className="icon w-5 h-5" />
@@ -173,10 +173,11 @@ const Auth = () => {
             <div className="input-box animation" style={{ '--D': 2, '--S': 23 } as React.CSSProperties}>
               <input 
                 type={showPassword ? 'text' : 'password'}
-                name="password"
                 required 
                 disabled={isLoading}
                 minLength={6}
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
               />
               <label>Password</label>
               <button 
@@ -203,7 +204,7 @@ const Auth = () => {
           </form>
         </div>
 
-        {/* Login Info */}
+        {/* Login Info Content */}
         <div className="info-content login">
           <h2 className="animation" style={{ '--D': 0, '--S': 20 } as React.CSSProperties}>Welcome<br />Back!</h2>
           <p className="animation" style={{ '--D': 1, '--S': 21 } as React.CSSProperties}>
@@ -211,7 +212,7 @@ const Auth = () => {
           </p>
         </div>
 
-        {/* Register Form */}
+        {/* Register Form Box */}
         <div className="form-box register">
           <form onSubmit={handleSignUp}>
             <h2 className="animation" style={{ '--li': 17, '--S': 0 } as React.CSSProperties}>Register</h2>
@@ -224,7 +225,7 @@ const Auth = () => {
                 value={fullNameInput}
                 onChange={(e) => setFullNameInput(e.target.value)}
               />
-              <label>Display Name</label>
+              <label>Username</label>
               <User className="icon w-5 h-5" />
             </div>
             
@@ -317,7 +318,7 @@ const Auth = () => {
                     Select Nearby Store
                   </label>
                   <Select value={selectedStore} onValueChange={setSelectedStore}>
-                    <SelectTrigger className="w-full mt-2 bg-background border-muted-foreground/20">
+                    <SelectTrigger className="w-full mt-2 bg-background border-border">
                       <SelectValue placeholder="Select your nearest store" />
                     </SelectTrigger>
                     <SelectContent>
@@ -347,7 +348,7 @@ const Auth = () => {
           </form>
         </div>
 
-        {/* Register Info */}
+        {/* Register Info Content */}
         <div className="info-content register">
           <h2 className="animation" style={{ '--li': 17, '--S': 0 } as React.CSSProperties}>Welcome!</h2>
           <p className="animation" style={{ '--li': 18, '--S': 1 } as React.CSSProperties}>
@@ -355,7 +356,7 @@ const Auth = () => {
           </p>
         </div>
 
-        {/* Curved shapes */}
+        {/* Curved Shapes - Animated Background Elements */}
         <div className="curved-shape"></div>
         <div className="curved-shape2"></div>
       </div>
