@@ -394,10 +394,23 @@ const VendorManagement = () => {
   const deleteVendor = async (vendorId: string) => {
     setDeletingVendorId(vendorId);
     try {
-      // Delete related menu items first
+      // Delete all related records in order (respecting foreign key constraints)
+      // 1. Delete orders referencing this vendor
+      await supabase.from('orders').delete().eq('vendor_id', vendorId);
+      
+      // 2. Delete contact messages for this vendor
+      await supabase.from('contact_messages').delete().eq('vendor_id', vendorId);
+      
+      // 3. Delete vendor roles
+      await supabase.from('vendor_roles').delete().eq('vendor_id', vendorId);
+      
+      // 4. Delete vendor settings
+      await supabase.from('vendor_settings').delete().eq('vendor_id', vendorId);
+      
+      // 5. Delete menu items
       await supabase.from('menu_items').delete().eq('vendor_id', vendorId);
       
-      // Delete vendor
+      // 6. Finally delete the vendor
       const { error } = await supabase.from('vendors').delete().eq('id', vendorId);
       if (error) throw error;
 
