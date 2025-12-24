@@ -3,29 +3,25 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Download, Printer } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-
 const QRCodeDownload = () => {
-  const { toast } = useToast();
-  
+  const {
+    toast
+  } = useToast();
+
   // Get the website URL - always use the custom domain
   const getWebsiteUrl = () => {
     return 'https://www.gsv-kotahub.online';
   };
-  
   const websiteUrl = getWebsiteUrl();
-
   const downloadQR = () => {
     const svg = document.getElementById('qr-code-svg');
     if (!svg) return;
-
     const svgData = new XMLSerializer().serializeToString(svg);
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     const img = new Image();
-
     canvas.width = 512;
     canvas.height = 512;
-
     img.onload = () => {
       ctx?.drawImage(img, 0, 0, 512, 512);
       const pngFile = canvas.toDataURL('image/png');
@@ -33,21 +29,17 @@ const QRCodeDownload = () => {
       downloadLink.download = 'kota-menu-qr-code.png';
       downloadLink.href = pngFile;
       downloadLink.click();
-      
       toast({
         title: "QR Code Downloaded",
-        description: "Your QR code has been saved successfully!",
+        description: "Your QR code has been saved successfully!"
       });
     };
-
     img.src = 'data:image/svg+xml;base64,' + btoa(svgData);
   };
-
   const printQR = () => {
     const printWindow = window.open('', '', 'width=600,height=600');
     const svg = document.getElementById('qr-code-svg');
     if (!svg || !printWindow) return;
-
     printWindow.document.write(`
       <html>
         <head>
@@ -84,41 +76,9 @@ const QRCodeDownload = () => {
     printWindow.document.close();
     printWindow.print();
   };
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Kota Kings Website QR Code</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col items-center gap-4">
-        <div className="p-6 bg-white rounded-lg">
-          <QRCodeSVG
-            id="qr-code-svg"
-            value={websiteUrl}
-            size={200}
-            level="H"
-            includeMargin={true}
-          />
-        </div>
-        <p className="text-sm text-muted-foreground text-center">
-          Scan to visit Kota Kings
-        </p>
-        <p className="text-xs text-muted-foreground text-center">
-          {websiteUrl}
-        </p>
-        <div className="flex gap-2">
-          <Button onClick={downloadQR} variant="default">
-            <Download className="mr-2 h-4 w-4" />
-            Download
-          </Button>
-          <Button onClick={printQR} variant="outline">
-            <Printer className="mr-2 h-4 w-4" />
-            Print
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
-  );
+  return <Card>
+      
+      
+    </Card>;
 };
-
 export default QRCodeDownload;
