@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { Button } from '@/components/ui/button';
+import AnimatedAuthButton from '@/components/AnimatedAuthButton';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { PasswordStrengthIndicator, getPasswordStrength } from '@/components/ui/password-strength-indicator';
@@ -316,12 +316,14 @@ const Auth = () => {
                 
               </div>}
             
-            <Button type="submit" disabled={isLoading} className="w-full h-12 bg-button-gradient hover:shadow-glow border-0 text-white font-medium rounded-xl transition-all duration-300 hover:scale-[1.02]">
-              {isLoading ? <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {isForgotPassword ? 'Sending email...' : isSignUp ? 'Creating account...' : 'Signing in...'}
-                </> : isForgotPassword ? 'SEND RESET EMAIL' : isSignUp ? 'SIGN UP' : 'LOGIN'}
-            </Button>
+            <AnimatedAuthButton 
+              type="submit" 
+              disabled={isLoading}
+              isLoading={isLoading}
+              loadingText={isForgotPassword ? 'Sending email...' : isSignUp ? 'Creating account...' : 'Signing in...'}
+            >
+              {isForgotPassword ? 'SEND RESET EMAIL' : isSignUp ? 'SIGN UP' : 'LOGIN'}
+            </AnimatedAuthButton>
           </form>
 
           {/* Toggle between sign in and sign up */}
