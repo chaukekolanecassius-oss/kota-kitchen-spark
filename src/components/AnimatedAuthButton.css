@@ -10,8 +10,8 @@
   background-color: transparent;
   border-radius: 100px;
   font-weight: 600;
-  color: hsl(var(--primary));
-  box-shadow: 0 0 0 2px hsl(var(--primary));
+  color: white;
+  box-shadow: 0 0 0 2px white;
   cursor: pointer;
   overflow: hidden;
   transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
@@ -22,7 +22,7 @@
 .animated-auth-button svg {
   position: absolute;
   width: 24px;
-  fill: hsl(var(--primary));
+  fill: white;
   z-index: 9;
   transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -42,7 +42,7 @@
   transform: translate(-50%, -50%);
   width: 20px;
   height: 20px;
-  background-color: hsl(var(--primary));
+  background-color: white;
   border-radius: 50%;
   opacity: 0;
   transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
@@ -57,7 +57,7 @@
 
 .animated-auth-button:hover {
   box-shadow: 0 0 0 12px transparent;
-  color: hsl(var(--primary-foreground));
+  color: #212121;
   border-radius: 12px;
 }
 
@@ -74,12 +74,12 @@
 }
 
 .animated-auth-button:hover svg {
-  fill: hsl(var(--primary-foreground));
+  fill: #212121;
 }
 
 .animated-auth-button:active {
   scale: 0.95;
-  box-shadow: 0 0 0 4px hsl(var(--primary));
+  box-shadow: 0 0 0 4px white;
 }
 
 .animated-auth-button:hover .circle {
@@ -94,8 +94,8 @@
 }
 
 .animated-auth-button:disabled:hover {
-  box-shadow: 0 0 0 2px hsl(var(--primary));
-  color: hsl(var(--primary));
+  box-shadow: 0 0 0 2px white;
+  color: white;
   border-radius: 100px;
 }
 
@@ -118,5 +118,5 @@
 }
 
 .animated-auth-button:disabled:hover svg {
-  fill: hsl(var(--primary));
+  fill: white;
 }
