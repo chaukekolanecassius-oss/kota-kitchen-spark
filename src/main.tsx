@@ -14,4 +14,25 @@ if ('serviceWorker' in navigator) {
     });
 }
 
+// Disable context menu, copy, paste, cut on mobile
+const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+if (isMobile) {
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
+  document.addEventListener('copy', (e) => {
+    if (!(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
+      e.preventDefault();
+    }
+  });
+  document.addEventListener('cut', (e) => {
+    if (!(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
+      e.preventDefault();
+    }
+  });
+  document.addEventListener('selectstart', (e) => {
+    if (!(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
+      e.preventDefault();
+    }
+  });
+}
+
 createRoot(document.getElementById("root")!).render(<App />);
