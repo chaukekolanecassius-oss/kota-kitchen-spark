@@ -42,7 +42,7 @@
   transform: translate(-50%, -50%);
   width: 20px;
   height: 20px;
-  background-color: white;
+  background-color: hsl(var(--primary));
   border-radius: 50%;
   opacity: 0;
   transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
@@ -57,7 +57,7 @@
 
 .animated-auth-button:hover {
   box-shadow: 0 0 0 12px transparent;
-  color: #212121;
+  color: hsl(var(--primary-foreground));
   border-radius: 12px;
 }
 
@@ -74,7 +74,7 @@
 }
 
 .animated-auth-button:hover svg {
-  fill: #212121;
+  fill: hsl(var(--primary-foreground));
 }
 
 .animated-auth-button:active {
