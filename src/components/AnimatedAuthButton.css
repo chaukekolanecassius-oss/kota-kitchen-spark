@@ -55,37 +55,49 @@
   transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.animated-auth-button:hover {
+.animated-auth-button:hover,
+.animated-auth-button:active {
   box-shadow: 0 0 0 12px transparent;
   color: hsl(var(--primary-foreground));
   border-radius: 12px;
 }
 
-.animated-auth-button:hover .arr-1 {
+.animated-auth-button:hover .arr-1,
+.animated-auth-button:active .arr-1 {
   right: -25%;
 }
 
-.animated-auth-button:hover .arr-2 {
+.animated-auth-button:hover .arr-2,
+.animated-auth-button:active .arr-2 {
   left: 16px;
 }
 
-.animated-auth-button:hover .text {
+.animated-auth-button:hover .text,
+.animated-auth-button:active .text {
   transform: translateX(12px);
 }
 
-.animated-auth-button:hover svg {
+.animated-auth-button:hover svg,
+.animated-auth-button:active svg {
   fill: hsl(var(--primary-foreground));
 }
 
-.animated-auth-button:active {
-  scale: 0.95;
-  box-shadow: 0 0 0 4px white;
-}
-
-.animated-auth-button:hover .circle {
+.animated-auth-button:hover .circle,
+.animated-auth-button:active .circle {
   width: 220px;
   height: 220px;
   opacity: 1;
+}
+
+/* Mobile touch feedback */
+@media (hover: none) and (pointer: coarse) {
+  .animated-auth-button {
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  .animated-auth-button:active {
+    scale: 0.98;
+  }
 }
 
 .animated-auth-button:disabled {
