@@ -89,10 +89,23 @@
   opacity: 1;
 }
 
-/* Mobile touch feedback */
+/* Mobile touch feedback - faster animations */
 @media (hover: none) and (pointer: coarse) {
   .animated-auth-button {
     -webkit-tap-highlight-color: transparent;
+    transition: all 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  
+  .animated-auth-button svg {
+    transition: all 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  
+  .animated-auth-button .circle {
+    transition: all 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  
+  .animated-auth-button .text {
+    transition: all 0.25s cubic-bezier(0.23, 1, 0.32, 1);
   }
   
   .animated-auth-button:active {
