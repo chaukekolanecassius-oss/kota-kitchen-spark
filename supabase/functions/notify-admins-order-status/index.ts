@@ -28,7 +28,18 @@ serve(async (req) => {
 
     const { orderId, customerName, newStatus, orderTotal } = await req.json();
 
-    console.log('Notifying admins of order status change:', { orderId, customerName, newStatus });
+    console.log('Notifying of order status change:', { orderId, customerName, newStatus });
+
+    // Get the order to find the customer's user_id
+    const { data: order, error: orderError } = await supabaseClient
+      .from('orders')
+      .select('user_id')
+      .eq('id', orderId)
+      .single();
+
+    if (orderError) {
+      console.error('Error fetching order:', orderError);
+    }
 
     // Get all admin users
     const { data: adminRoles, error: adminError } = await supabaseClient
@@ -41,61 +52,90 @@ serve(async (req) => {
       throw adminError;
     }
 
-    if (!adminRoles || adminRoles.length === 0) {
-      console.log('No admin users found');
-      return new Response(
-        JSON.stringify({ message: 'No admin users found' }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
-      );
+    const statusLabel = statusLabels[newStatus] || newStatus;
+    
+    // Customer notification
+    const customerNotificationTitle = '🍔 Order Update';
+    const customerNotificationBody = `Your order is now ${statusLabel}!`;
+    
+    // Admin notification
+    const adminNotificationTitle = '📦 Order Status Updated';
+    const adminNotificationBody = `${customerName}'s order (R${orderTotal}) is now ${statusLabel}`;
+
+    // Notify the customer first
+    let customerNotified = false;
+    if (order?.user_id) {
+      try {
+        console.log(`Sending push notification to customer: ${order.user_id}`);
+        
+        const { data, error } = await supabaseClient.functions.invoke('send-push-notification', {
+          body: {
+            userId: order.user_id,
+            title: customerNotificationTitle,
+            body: customerNotificationBody,
+            url: '/orders'
+          }
+        });
+
+        if (error) {
+          console.error('Error sending notification to customer:', error);
+        } else {
+          console.log('Notification sent to customer:', data);
+          customerNotified = true;
+        }
+      } catch (error: any) {
+        console.error('Error notifying customer:', error.message);
+      }
+    } else {
+      console.log('No user_id found for order, cannot notify customer');
     }
 
-    console.log(`Found ${adminRoles.length} admin(s)`);
+    // Send notification to each admin
+    let successfulAdmins = 0;
+    if (adminRoles && adminRoles.length > 0) {
+      console.log(`Found ${adminRoles.length} admin(s)`);
+      
+      const notificationResults = await Promise.allSettled(
+        adminRoles.map(async (adminRole) => {
+          try {
+            console.log(`Sending push notification to admin: ${adminRole.user_id}`);
+            
+            const { data, error } = await supabaseClient.functions.invoke('send-push-notification', {
+              body: {
+                userId: adminRole.user_id,
+                title: adminNotificationTitle,
+                body: adminNotificationBody,
+                url: '/orders'
+              }
+            });
 
-    const statusLabel = statusLabels[newStatus] || newStatus;
-    const notificationTitle = '📦 Order Status Updated';
-    const notificationBody = `${customerName}'s order (R${orderTotal}) is now ${statusLabel}`;
-
-    // Send notification to each admin using the unified push notification service
-    const notificationResults = await Promise.allSettled(
-      adminRoles.map(async (adminRole) => {
-        try {
-          console.log(`Sending push notification to admin: ${adminRole.user_id}`);
-          
-          // Call the send-push-notification edge function
-          const { data, error } = await supabaseClient.functions.invoke('send-push-notification', {
-            body: {
-              userId: adminRole.user_id,
-              title: notificationTitle,
-              body: notificationBody,
-              url: '/orders'
+            if (error) {
+              console.error('Error sending notification to admin:', adminRole.user_id, error);
+              return { success: false, error: error.message };
             }
-          });
 
-          if (error) {
-            console.error('Error sending notification to admin:', adminRole.user_id, error);
+            console.log('Notification sent to admin:', adminRole.user_id, data);
+            return { success: true, data };
+          } catch (error: any) {
+            console.error('Error notifying admin:', adminRole.user_id, error);
             return { success: false, error: error.message };
           }
+        })
+      );
 
-          console.log('Notification sent to admin:', adminRole.user_id, data);
-          return { success: true, data };
-        } catch (error: any) {
-          console.error('Error notifying admin:', adminRole.user_id, error);
-          return { success: false, error: error.message };
-        }
-      })
-    );
+      successfulAdmins = notificationResults.filter(
+        r => r.status === 'fulfilled' && (r.value as any).success
+      ).length;
+    }
 
-    const successfulAdmins = notificationResults.filter(
-      r => r.status === 'fulfilled' && (r.value as any).success
-    ).length;
-
-    console.log(`Notified ${successfulAdmins} out of ${adminRoles.length} admin(s)`);
+    console.log(`Notified: customer=${customerNotified}, admins=${successfulAdmins}/${adminRoles?.length || 0}`);
 
     return new Response(
       JSON.stringify({ 
-        message: `Notified ${successfulAdmins} admin(s)`,
-        total: adminRoles.length,
-        successful: successfulAdmins
+        message: `Notified customer=${customerNotified}, admins=${successfulAdmins}`,
+        customerNotified,
+        adminsNotified: successfulAdmins,
+        totalAdmins: adminRoles?.length || 0
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
     );
