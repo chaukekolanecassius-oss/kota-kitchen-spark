@@ -437,6 +437,7 @@ const Order = () => {
       }
       
       // Call the create-payment-intent edge function
+      console.log('[Order] Calling create-payment-intent...');
       const { data, error } = await supabase.functions.invoke('create-payment-intent', {
         body: {
           order_items: items,
@@ -450,6 +451,8 @@ const Order = () => {
         },
       });
 
+      console.log('[Order] create-payment-intent response:', { data, error });
+
       if (error) {
         console.error('Payment intent error:', error);
         toast({
@@ -462,16 +465,20 @@ const Order = () => {
       }
 
       if (data?.clientSecret) {
-        // Show the payment sheet
+        console.log('[Order] Got client secret, showing payment sheet');
+        // Show the payment sheet - amount comes in ZAR, convert to cents for display
         setPaymentClientSecret(data.clientSecret);
-        setPaymentAmount(data.amount);
+        setPaymentAmount(Math.round(data.amount * 100)); // Convert to cents for display
         setShowPaymentSheet(true);
+        setIsPaymentLoading(false);
       } else {
+        console.error('[Order] No clientSecret in response');
         toast({
           title: "Payment Error",
           description: "Failed to initialize payment session.",
           variant: "destructive",
         });
+        setIsPaymentLoading(false);
       }
     } catch (error) {
       console.error('Payment error:', error);
@@ -480,7 +487,6 @@ const Order = () => {
         description: "An unexpected error occurred.",
         variant: "destructive",
       });
-    } finally {
       setIsPaymentLoading(false);
     }
   };
