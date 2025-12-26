@@ -825,14 +825,15 @@ const Order = () => {
                     <Select
                       value={customerInfo.deliveryOption}
                       onValueChange={(value) => setCustomerInfo({ ...customerInfo, deliveryOption: value })}
-                      required
                     >
-                      <SelectTrigger className="min-h-[44px]">
+                      <SelectTrigger className="min-h-[44px]" id="delivery">
                         <SelectValue placeholder="Choose pickup or delivery" />
                       </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="pickup" className="whitespace-nowrap">Pickup - Collect from store</SelectItem>
-                        <SelectItem value="delivery" disabled={vendorDeliveryAvailable === false} className="whitespace-nowrap">
+                      <SelectContent position="popper" sideOffset={4} className="z-[100]">
+                        <SelectItem value="pickup">
+                          Pickup - Collect from store
+                        </SelectItem>
+                        <SelectItem value="delivery" disabled={vendorDeliveryAvailable === false}>
                           {vendorDeliveryAvailable === false 
                             ? "Delivery (Not available)" 
                             : vendorDeliveryFee && vendorDeliveryFee > 0 
