@@ -3,7 +3,7 @@
   height: 36px;
   padding: 0 12px;
   font-size: 14px;
-  background: linear-gradient(135deg, hsl(15 88% 55%) 0%, hsl(45 95% 65%) 100%);
+  background: #1a1a1a;
   color: white;
   border: none;
   border-radius: 6px;
@@ -20,7 +20,7 @@
 
 .pay-btn:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 5px 15px hsla(15 88% 55% / 0.4);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
 }
 
 .pay-btn:disabled {
@@ -41,7 +41,7 @@
   left: 0;
   width: 16px;
   height: 16px;
-  color: hsl(45 95% 65%);
+  color: #22c55e;
   opacity: 0;
   visibility: hidden;
 }
