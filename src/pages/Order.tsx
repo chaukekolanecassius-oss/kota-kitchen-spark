@@ -23,6 +23,7 @@ import { StripePaymentSheet } from "@/components/StripePaymentSheet";
 import AnimatedPayButton from "@/components/AnimatedPayButton";
 import AnimatedCheckoutCard from "@/components/AnimatedCheckoutCard";
 import CancelledPaymentCard from "@/components/CancelledPaymentCard";
+import VoiceAssistant from "@/components/VoiceAssistant";
 
 
 import comingSoonImage from "@/assets/coming-soon-hq.png";
@@ -892,6 +893,9 @@ const Order = () => {
         </div>
       </div>
     </div>
+    
+    {/* Voice Assistant */}
+    <VoiceAssistant />
     </>
   );
 };
