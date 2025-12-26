@@ -93,6 +93,7 @@
 .pay-btn:active .check-icon {
   animation: checkmarkAppear 0.6s ease forwards;
   visibility: visible;
+  color: #15803d;
 }
 
 .pay-btn .btn-text {
