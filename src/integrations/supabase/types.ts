@@ -331,6 +331,7 @@ export type Database = {
       }
       vendor_settings: {
         Row: {
+          accepts_card_payment: boolean | null
           accepts_delivery: boolean | null
           accepts_pickup: boolean | null
           auto_accept_orders: boolean | null
@@ -342,6 +343,7 @@ export type Database = {
           vendor_id: string
         }
         Insert: {
+          accepts_card_payment?: boolean | null
           accepts_delivery?: boolean | null
           accepts_pickup?: boolean | null
           auto_accept_orders?: boolean | null
@@ -353,6 +355,7 @@ export type Database = {
           vendor_id: string
         }
         Update: {
+          accepts_card_payment?: boolean | null
           accepts_delivery?: boolean | null
           accepts_pickup?: boolean | null
           auto_accept_orders?: boolean | null
