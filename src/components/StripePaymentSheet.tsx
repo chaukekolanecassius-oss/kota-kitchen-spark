@@ -8,7 +8,7 @@ import {
 } from '@stripe/react-stripe-js';
 import { Button } from '@/components/ui/button';
 import { Loader2, CreditCard, CheckCircle, XCircle, X } from 'lucide-react';
-import { toast } from '@/hooks/use-toast';
+
 import { supabase } from '@/integrations/supabase/cloudClient';
 import AnimatedCreditCard from './AnimatedCreditCard';
 
@@ -100,26 +100,13 @@ function PaymentForm({ onSuccess, onCancel, onError, amount, cardholderName, onC
         console.error('Payment error:', error);
         setPaymentStatus('error');
         onError(error.message || 'Payment failed');
-        toast({
-          title: "Payment Failed",
-          description: error.message || "Something went wrong with your payment.",
-          variant: "destructive",
-        });
       } else if (paymentIntent && paymentIntent.status === 'succeeded') {
         setPaymentStatus('success');
-        toast({
-          title: "Payment Successful",
-          description: "Your order has been placed!",
-        });
         // Small delay to show success state
         setTimeout(() => {
           onSuccess();
         }, 1500);
       } else if (paymentIntent && paymentIntent.status === 'processing') {
-        toast({
-          title: "Payment Processing",
-          description: "Your payment is being processed.",
-        });
         // Wait and check status
         setTimeout(() => {
           onSuccess();
