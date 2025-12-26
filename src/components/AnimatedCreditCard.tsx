@@ -114,9 +114,6 @@ const AnimatedCreditCard: React.FC<AnimatedCreditCardProps> = ({ onCardDataChang
 
   return (
     <div className="animated-card-wrapper">
-      <div className="payment-title">
-        <h1>Card Details Preview</h1>
-      </div>
       
       <div className="container">
         <div className={`creditcard ${isFlipped ? 'flipped' : ''}`}>

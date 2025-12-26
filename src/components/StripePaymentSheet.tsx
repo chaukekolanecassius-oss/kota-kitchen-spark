@@ -129,11 +129,6 @@ function PaymentForm({ onSuccess, onCancel, onError, amount }: PaymentFormProps)
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
-        <p className="text-sm text-muted-foreground mb-1">Amount to pay</p>
-        <p className="text-3xl font-bold text-primary">R{(amount / 100).toFixed(2)}</p>
-      </div>
-
       <div className="min-h-[200px]">
         <PaymentElement 
           options={{
@@ -333,7 +328,7 @@ export function StripePaymentSheet({
       {/* Header */}
       <div className="sticky top-0 bg-background border-b border-border z-10">
         <div className="flex items-center justify-between p-4 max-w-lg mx-auto">
-          <h1 className="text-xl font-bold">Complete Payment</h1>
+          <h1 className="text-xl font-bold">Payment Information</h1>
           <button 
             onClick={onCancel}
             className="p-2 hover:bg-muted rounded-full transition-colors"
@@ -344,12 +339,20 @@ export function StripePaymentSheet({
         </div>
       </div>
 
-      {/* Animated Credit Card Preview */}
+      {/* Amount Display */}
       <div className="max-w-lg mx-auto px-4 pt-4">
+        <div className="p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800 text-center">
+          <p className="text-sm text-muted-foreground mb-1">Amount to pay</p>
+          <p className="text-3xl font-bold text-primary">R{(amount / 100).toFixed(2)}</p>
+        </div>
+      </div>
+
+      {/* Animated Credit Card - Main Visual */}
+      <div className="max-w-lg mx-auto px-4 pt-2">
         <AnimatedCreditCard />
       </div>
 
-      {/* Payment Form */}
+      {/* Payment Form with hidden Stripe elements */}
       <div className="max-w-lg mx-auto p-4 pb-8">
         <Elements stripe={stripeInstance} options={options}>
           <PaymentForm 
