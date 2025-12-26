@@ -21,6 +21,7 @@ import { OrderReceipt } from "@/components/OrderReceipt";
 import { isDemoVendor, DEMO_ORDER_MESSAGE } from "@/hooks/useDemoStore";
 import { StripePaymentSheet } from "@/components/StripePaymentSheet";
 import AnimatedPayButton from "@/components/AnimatedPayButton";
+import AnimatedCheckoutCard from "@/components/AnimatedCheckoutCard";
 import { toast } from "@/hooks/use-toast";
 
 import comingSoonImage from "@/assets/coming-soon-hq.png";
@@ -882,24 +883,12 @@ const Order = () => {
                         disabled={items.length === 0 || isSubmitting || !isFormValid}
                       />
                     ) : (
-                      <Button
-                        type="button"
+                      <AnimatedCheckoutCard
                         onClick={handleCardPayment}
                         disabled={items.length === 0 || isPaymentLoading || !isFormValid}
-                        className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-3 text-lg font-semibold rounded-xl shadow-lg min-h-[56px]"
-                      >
-                        {isPaymentLoading ? (
-                          <>
-                            <Loader2 className="h-5 w-5 mr-2 animate-spin" />
-                            Redirecting to payment...
-                          </>
-                        ) : (
-                          <>
-                            <CreditCard className="h-5 w-5 mr-2" />
-                            Pay R{finalTotal.toFixed(2)} with Card
-                          </>
-                        )}
-                      </Button>
+                        isLoading={isPaymentLoading}
+                        amount={`R${finalTotal.toFixed(2)}`}
+                      />
                     )}
                   </div>
                 </form>
