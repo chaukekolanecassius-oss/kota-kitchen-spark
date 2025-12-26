@@ -11,16 +11,25 @@ interface AnimatedCheckoutCardProps {
 const AnimatedCheckoutCard = ({ onClick, disabled, isLoading, amount }: AnimatedCheckoutCardProps) => {
   const [isAnimating, setIsAnimating] = useState(false);
 
+  const isMobile = () => {
+    return window.innerWidth <= 768 || 'ontouchstart' in window;
+  };
+
   const handleClick = () => {
     if (disabled || isLoading || isAnimating) return;
     
-    // Start animation
-    setIsAnimating(true);
-    
-    // Wait for animation to complete (1.5s for card animation + 0.5s buffer)
-    setTimeout(() => {
+    // On mobile: show animation first, then proceed
+    if (isMobile()) {
+      setIsAnimating(true);
+      
+      // Wait for animation to complete (1.5s for card animation + 0.5s buffer)
+      setTimeout(() => {
+        onClick();
+      }, 2000);
+    } else {
+      // On desktop: proceed immediately (hover already shows animation)
       onClick();
-    }, 2000);
+    }
   };
 
   const showAnimation = isAnimating || isLoading;
