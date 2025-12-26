@@ -439,8 +439,8 @@ const Order = () => {
       if (data?.url) {
         // Clear cart before redirect
         clearCart();
-        // Open Stripe checkout in new tab (required for iframe environments)
-        window.open(data.url, '_blank');
+        // Redirect to Stripe checkout in same window
+        window.location.href = data.url;
       }
     } catch (error) {
       console.error('Payment error:', error);
