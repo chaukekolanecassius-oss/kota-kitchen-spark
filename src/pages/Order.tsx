@@ -23,6 +23,7 @@ import { StripePaymentSheet } from "@/components/StripePaymentSheet";
 import AnimatedPayButton from "@/components/AnimatedPayButton";
 import AnimatedCheckoutCard from "@/components/AnimatedCheckoutCard";
 import CancelledPaymentCard from "@/components/CancelledPaymentCard";
+import AnimatedCreditCard from "@/components/AnimatedCreditCard";
 import { toast } from "@/hooks/use-toast";
 
 import comingSoonImage from "@/assets/coming-soon-hq.png";
@@ -671,6 +672,7 @@ const Order = () => {
       />
     )}
 
+
     <div className="min-h-screen bg-background">
       {/* Header */}
       <div className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16">
@@ -882,6 +884,16 @@ const Order = () => {
                       className="min-h-[88px] resize-none"
                     />
                   </div>
+                  {/* Animated Credit Card Preview - Show when card payment is selected */}
+                  {paymentMethod === 'card' && !showCancelledAnimation && items.length > 0 && (
+                    <div className="mb-4">
+                      <AnimatedCreditCard />
+                      <p className="text-center text-xs text-muted-foreground mt-2">
+                        ↑ Interactive preview only. Actual payment processed securely by Stripe.
+                      </p>
+                    </div>
+                  )}
+                  
                   <div className="flex flex-col sm:flex-row justify-center gap-3 pt-4">
                     {paymentMethod === 'cash' ? (
                       <AnimatedOrderButton

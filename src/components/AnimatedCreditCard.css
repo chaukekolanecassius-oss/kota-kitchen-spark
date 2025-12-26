@@ -1,0 +1,347 @@
+/* ANIMATED CREDIT CARD STYLES */
+.animated-card-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem;
+}
+
+.animated-card-wrapper .payment-title {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.animated-card-wrapper .payment-title h1 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+
+.animated-card-wrapper .container {
+  width: 100%;
+  max-width: 350px;
+  height: 220px;
+  perspective: 1000px;
+  margin-bottom: 1rem;
+}
+
+.animated-card-wrapper .creditcard {
+  width: 100%;
+  max-width: 350px;
+  transform-style: preserve-3d;
+  transition: transform 0.6s;
+  cursor: pointer;
+}
+
+.animated-card-wrapper .creditcard .front,
+.animated-card-wrapper .creditcard .back {
+  position: absolute;
+  width: 100%;
+  max-width: 350px;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.animated-card-wrapper .creditcard .back {
+  transform: rotateY(180deg);
+}
+
+.animated-card-wrapper .creditcard.flipped {
+  transform: rotateY(180deg);
+}
+
+.animated-card-wrapper .creditcard svg#cardfront,
+.animated-card-wrapper .creditcard svg#cardback {
+  width: 100%;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  border-radius: 16px;
+}
+
+/* Card Single Icon */
+.animated-card-wrapper #ccsingle {
+  position: absolute;
+  right: 15px;
+  top: 20px;
+}
+
+.animated-card-wrapper #ccsingle svg {
+  width: 80px;
+  max-height: 50px;
+}
+
+/* Card Colors */
+.animated-card-wrapper .creditcard .lightcolor,
+.animated-card-wrapper .creditcard .darkcolor {
+  transition: fill 0.5s;
+}
+
+.animated-card-wrapper .creditcard .grey {
+  fill: #bdbdbd;
+}
+
+.animated-card-wrapper .creditcard .greydark {
+  fill: #616161;
+}
+
+.animated-card-wrapper .creditcard .red {
+  fill: #ef5350;
+}
+
+.animated-card-wrapper .creditcard .reddark {
+  fill: #d32f2f;
+}
+
+.animated-card-wrapper .creditcard .orange {
+  fill: #ff9800;
+}
+
+.animated-card-wrapper .creditcard .orangedark {
+  fill: #ef6c00;
+}
+
+.animated-card-wrapper .creditcard .yellow {
+  fill: #ffeb3b;
+}
+
+.animated-card-wrapper .creditcard .yellowdark {
+  fill: #f9a825;
+}
+
+.animated-card-wrapper .creditcard .green {
+  fill: #66bb6a;
+}
+
+.animated-card-wrapper .creditcard .greendark {
+  fill: #388e3c;
+}
+
+.animated-card-wrapper .creditcard .cyan {
+  fill: #26c6da;
+}
+
+.animated-card-wrapper .creditcard .cyandark {
+  fill: #0097a7;
+}
+
+.animated-card-wrapper .creditcard .blue {
+  fill: #03A9F4;
+}
+
+.animated-card-wrapper .creditcard .bluedark {
+  fill: #0288D1;
+}
+
+.animated-card-wrapper .creditcard .purple {
+  fill: #ab47bc;
+}
+
+.animated-card-wrapper .creditcard .purpledark {
+  fill: #7b1fa2;
+}
+
+/* FRONT OF CARD */
+.animated-card-wrapper #svgname {
+  text-transform: uppercase;
+}
+
+.animated-card-wrapper #cardfront .st2 {
+  fill: #FFFFFF;
+}
+
+.animated-card-wrapper #cardfront .st3 {
+  font-family: 'Courier New', monospace;
+  font-weight: 600;
+}
+
+.animated-card-wrapper #cardfront .st4 {
+  font-size: 48px;
+}
+
+.animated-card-wrapper #cardfront .st5 {
+  font-family: 'Courier New', monospace;
+  font-weight: 400;
+}
+
+.animated-card-wrapper #cardfront .st6 {
+  font-size: 28px;
+}
+
+.animated-card-wrapper #cardfront .st7 {
+  opacity: 0.6;
+  fill: #FFFFFF;
+}
+
+.animated-card-wrapper #cardfront .st8 {
+  font-size: 20px;
+}
+
+.animated-card-wrapper #cardfront .st9 {
+  font-size: 32px;
+}
+
+.animated-card-wrapper #cardfront .st10 {
+  font-family: 'Courier New', monospace;
+  font-weight: 300;
+}
+
+.animated-card-wrapper #cardfront .st11 {
+  font-size: 14px;
+}
+
+.animated-card-wrapper #cardfront .st12 {
+  fill: #4C4C4C;
+}
+
+/* BACK OF CARD */
+.animated-card-wrapper #cardback .st0 {
+  fill: none;
+  stroke: #0F0F0F;
+  stroke-miterlimit: 10;
+}
+
+.animated-card-wrapper #cardback .st2 {
+  fill: #111111;
+}
+
+.animated-card-wrapper #cardback .st3 {
+  fill: #F2F2F2;
+}
+
+.animated-card-wrapper #cardback .st4 {
+  fill: #D8D2DB;
+}
+
+.animated-card-wrapper #cardback .st5 {
+  fill: #C4C4C4;
+}
+
+.animated-card-wrapper #cardback .st6 {
+  font-family: 'Courier New', monospace;
+  font-weight: 400;
+}
+
+.animated-card-wrapper #cardback .st7 {
+  font-size: 24px;
+}
+
+.animated-card-wrapper #cardback .st8 {
+  opacity: 0.6;
+}
+
+.animated-card-wrapper #cardback .st9 {
+  fill: #FFFFFF;
+}
+
+.animated-card-wrapper #cardback .st10 {
+  font-size: 20px;
+}
+
+.animated-card-wrapper #cardback .st11 {
+  fill: #EAEAEA;
+}
+
+.animated-card-wrapper #cardback .st12 {
+  font-family: 'Courier New', monospace;
+}
+
+.animated-card-wrapper #cardback .st13 {
+  font-size: 32px;
+}
+
+/* FORM STYLES */
+.animated-card-wrapper .form-container {
+  display: grid;
+  grid-column-gap: 10px;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto auto;
+  grid-template-areas: 
+    "name name"
+    "number number"
+    "expiration security";
+  max-width: 350px;
+  width: 100%;
+  padding: 0;
+  color: hsl(var(--foreground));
+}
+
+.animated-card-wrapper .field-container {
+  position: relative;
+  margin-bottom: 0.75rem;
+}
+
+.animated-card-wrapper .field-container:first-of-type {
+  grid-area: name;
+}
+
+.animated-card-wrapper .field-container:nth-of-type(2) {
+  grid-area: number;
+}
+
+.animated-card-wrapper .field-container:nth-of-type(3) {
+  grid-area: expiration;
+}
+
+.animated-card-wrapper .field-container:nth-of-type(4) {
+  grid-area: security;
+}
+
+.animated-card-wrapper .field-container label {
+  display: block;
+  padding-bottom: 5px;
+  font-size: 12px;
+  color: hsl(var(--muted-foreground));
+}
+
+.animated-card-wrapper .field-container input {
+  margin-top: 3px;
+  padding: 12px;
+  font-size: 14px;
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.animated-card-wrapper .field-container input:focus {
+  outline: none;
+  border-color: hsl(var(--primary));
+  box-shadow: 0 0 0 2px hsl(var(--primary) / 0.2);
+}
+
+.animated-card-wrapper .ccicon {
+  height: 32px;
+  position: absolute;
+  right: 8px;
+  top: calc(50% + 2px);
+  width: 50px;
+}
+
+@media (max-width: 480px) {
+  .animated-card-wrapper .container {
+    height: 180px;
+    max-width: 280px;
+  }
+  
+  .animated-card-wrapper .creditcard,
+  .animated-card-wrapper .creditcard .front,
+  .animated-card-wrapper .creditcard .back {
+    max-width: 280px;
+  }
+  
+  .animated-card-wrapper .form-container {
+    max-width: 280px;
+  }
+  
+  .animated-card-wrapper #cardfront .st4 {
+    font-size: 36px;
+  }
+  
+  .animated-card-wrapper #cardfront .st6 {
+    font-size: 22px;
+  }
+}
