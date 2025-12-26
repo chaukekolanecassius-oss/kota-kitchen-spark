@@ -2,10 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Hide Stripe test mode badge */
+/* Hide Stripe test mode badge (keep selectors narrow to avoid hiding other portals/menus) */
 iframe[src*="stripe.com"][name*="privateStripeFrame"],
-div[class*="StripeElement"] ~ div[style*="position: fixed"],
-#root ~ div[style*="position: fixed"][style*="z-index"] {
+iframe[src*="js.stripe.com"] {
   display: none !important;
   visibility: hidden !important;
   opacity: 0 !important;
