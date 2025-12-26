@@ -20,6 +20,7 @@ import DeliveryGroupStatus from "@/components/DeliveryGroupStatus";
 import { OrderReceipt } from "@/components/OrderReceipt";
 import { isDemoVendor, DEMO_ORDER_MESSAGE } from "@/hooks/useDemoStore";
 import { StripePaymentSheet } from "@/components/StripePaymentSheet";
+import AnimatedPayButton from "@/components/AnimatedPayButton";
 import { toast } from "@/hooks/use-toast";
 
 import comingSoonImage from "@/assets/coming-soon-hq.png";
@@ -760,7 +761,7 @@ const Order = () => {
                       </div>
                       <div className="mt-3 pt-3 border-t border-border/50 space-y-3">
                         <Label className="text-sm text-muted-foreground">Payment Method:</Label>
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 flex-wrap">
                           <Button
                             type="button"
                             variant={paymentMethod === 'cash' ? 'default' : 'outline'}
@@ -770,16 +771,19 @@ const Order = () => {
                           >
                             Cash on Delivery
                           </Button>
-                          <Button
-                            type="button"
-                            variant={paymentMethod === 'card' ? 'default' : 'outline'}
-                            size="sm"
-                            onClick={() => setPaymentMethod('card')}
-                            className={paymentMethod === 'card' ? 'bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white' : ''}
-                          >
-                            <CreditCard className="h-4 w-4 mr-1" />
-                            Pay with Card
-                          </Button>
+                          {paymentMethod === 'card' ? (
+                            <div className="ring-2 ring-primary ring-offset-2 rounded-lg">
+                              <AnimatedPayButton 
+                                onClick={() => setPaymentMethod('card')}
+                                disabled={false}
+                              />
+                            </div>
+                          ) : (
+                            <AnimatedPayButton 
+                              onClick={() => setPaymentMethod('card')}
+                              disabled={false}
+                            />
+                          )}
                         </div>
                       </div>
                     </div>
