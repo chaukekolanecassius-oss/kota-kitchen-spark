@@ -645,31 +645,17 @@ const Order = () => {
       </DialogContent>
     </Dialog>
 
-    {/* Stripe Payment Sheet Dialog */}
-    <Dialog open={showPaymentSheet} onOpenChange={(open) => {
-      if (!open) handlePaymentCancel();
-    }}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="text-center flex items-center justify-center gap-2">
-            <CreditCard className="h-5 w-5" />
-            Complete Payment
-          </DialogTitle>
-          <DialogDescription className="text-center">
-            Enter your payment details to complete your order
-          </DialogDescription>
-        </DialogHeader>
-        {paymentClientSecret && (
-          <StripePaymentSheet
-            clientSecret={paymentClientSecret}
-            amount={paymentAmount}
-            onSuccess={handlePaymentSuccess}
-            onCancel={handlePaymentCancel}
-            onError={handlePaymentError}
-          />
-        )}
-      </DialogContent>
-    </Dialog>
+    {/* Stripe Payment Sheet - Full Screen Overlay */}
+    {paymentClientSecret && (
+      <StripePaymentSheet
+        clientSecret={paymentClientSecret}
+        amount={paymentAmount}
+        onSuccess={handlePaymentSuccess}
+        onCancel={handlePaymentCancel}
+        onError={handlePaymentError}
+        isOpen={showPaymentSheet}
+      />
+    )}
 
     <div className="min-h-screen bg-background">
       {/* Header */}
