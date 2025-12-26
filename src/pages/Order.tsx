@@ -79,6 +79,7 @@ const Order = () => {
   const [deliveryGroupFee, setDeliveryGroupFee] = useState<number | null>(null);
   const [vendorDeliveryAvailable, setVendorDeliveryAvailable] = useState<boolean | null>(null);
   const [vendorDeliveryFee, setVendorDeliveryFee] = useState<number | null>(null);
+  const [vendorAcceptsCard, setVendorAcceptsCard] = useState<boolean>(true);
   const [showReceiptDialog, setShowReceiptDialog] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<any>(null);
   const [showDemoDialog, setShowDemoDialog] = useState(false);
@@ -91,33 +92,52 @@ const Order = () => {
   // Check if current vendor is demo store
   const isDemo = isDemoVendor(profile?.nearest_shop);
 
-  // Check if the user's preferred vendor offers delivery and get delivery fee
+  // Check if the user's preferred vendor offers delivery, get delivery fee, and check card payment setting
   useEffect(() => {
-    const checkVendorDelivery = async () => {
+    const checkVendorSettings = async () => {
       if (!profile?.nearest_shop) {
         setVendorDeliveryAvailable(null);
         setVendorDeliveryFee(null);
+        setVendorAcceptsCard(true);
         return;
       }
 
       try {
-        const { data, error } = await supabase
+        // Fetch vendor delivery settings
+        const { data: vendorData, error: vendorError } = await supabase
           .from('vendors')
           .select('delivery_available, delivery_fee')
           .eq('id', profile.nearest_shop)
           .maybeSingle();
 
-        if (error) throw error;
-        setVendorDeliveryAvailable(data?.delivery_available ?? false);
-        setVendorDeliveryFee(data?.delivery_fee ?? null);
+        if (vendorError) throw vendorError;
+        setVendorDeliveryAvailable(vendorData?.delivery_available ?? false);
+        setVendorDeliveryFee(vendorData?.delivery_fee ?? null);
+
+        // Fetch vendor card payment setting
+        const { data: settingsData, error: settingsError } = await supabase
+          .from('vendor_settings')
+          .select('accepts_card_payment')
+          .eq('vendor_id', profile.nearest_shop)
+          .maybeSingle();
+
+        if (settingsError) throw settingsError;
+        // Default to true if no settings exist
+        setVendorAcceptsCard(settingsData?.accepts_card_payment ?? true);
+        
+        // If card payment is disabled and current method is card, switch to cash
+        if (settingsData?.accepts_card_payment === false && paymentMethod === 'card') {
+          setPaymentMethod('cash');
+        }
       } catch (error) {
-        console.error('Error checking vendor delivery:', error);
+        console.error('Error checking vendor settings:', error);
         setVendorDeliveryAvailable(null);
         setVendorDeliveryFee(null);
+        setVendorAcceptsCard(true);
       }
     };
 
-    checkVendorDelivery();
+    checkVendorSettings();
   }, [profile?.nearest_shop]);
 
   // Fetch current delivery group fee for delivery orders
@@ -779,10 +799,12 @@ const Order = () => {
                           >
                             Cash on Delivery
                           </Button>
-                          <AnimatedPayButton 
-                            onClick={() => setPaymentMethod('card')}
-                            disabled={false}
-                          />
+                          {vendorAcceptsCard && (
+                            <AnimatedPayButton 
+                              onClick={() => setPaymentMethod('card')}
+                              disabled={false}
+                            />
+                          )}
                         </div>
                       </div>
                     </div>
