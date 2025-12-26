@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Loader2, Store, FlaskConical } from "lucide-react";
 import { Link } from "react-router-dom";
 import AnimatedCartButton from "@/components/AnimatedCartButton";
-import VoiceAssistant from "@/components/VoiceAssistant";
 import AnimatedSignInButton from "@/components/AnimatedSignInButton";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -231,9 +230,6 @@ const Menu = () => {
           </div>
         )}
       </div>
-      
-      {/* Voice Assistant */}
-      <VoiceAssistant />
     </div>
   );
 };
