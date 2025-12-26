@@ -167,18 +167,32 @@ serve(async (req) => {
 
           if (oneSignalResponse.ok) {
             const result = await oneSignalResponse.json();
-            console.log('OneSignal notification sent successfully:', result);
-            oneSignalSuccess = true;
+            console.log('OneSignal notification result:', result);
             
-            // Return early if OneSignal succeeds
-            return new Response(
-              JSON.stringify({ 
-                message: 'OneSignal notification sent successfully',
-                provider: 'onesignal',
-                successful: 1
-              }),
-              { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
-            );
+            // Check if the player ID is invalid
+            if (result.errors?.invalid_player_ids?.includes(profile.onesignal_player_id)) {
+              console.log('Invalid OneSignal player ID detected, clearing from database:', profile.onesignal_player_id);
+              
+              // Clear the invalid player ID from the profile
+              await supabaseClient
+                .from('profiles')
+                .update({ onesignal_player_id: null })
+                .eq('user_id', userId);
+              
+              // Don't return, fall through to legacy push
+              console.log('Cleared invalid player ID, falling back to legacy push');
+            } else if (result.id) {
+              // Successfully sent via OneSignal
+              oneSignalSuccess = true;
+              return new Response(
+                JSON.stringify({ 
+                  message: 'OneSignal notification sent successfully',
+                  provider: 'onesignal',
+                  successful: 1
+                }),
+                { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
+              );
+            }
           } else {
             const error = await oneSignalResponse.text();
             console.error('OneSignal error:', error);
