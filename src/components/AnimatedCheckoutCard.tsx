@@ -1,3 +1,4 @@
+import { useState } from "react";
 import "./AnimatedCheckoutCard.css";
 
 interface AnimatedCheckoutCardProps {
@@ -8,12 +9,28 @@ interface AnimatedCheckoutCardProps {
 }
 
 const AnimatedCheckoutCard = ({ onClick, disabled, isLoading, amount }: AnimatedCheckoutCardProps) => {
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  const handleClick = () => {
+    if (disabled || isLoading || isAnimating) return;
+    
+    // Start animation
+    setIsAnimating(true);
+    
+    // Wait for animation to complete (1.5s for card animation + 0.5s buffer)
+    setTimeout(() => {
+      onClick();
+    }, 2000);
+  };
+
+  const showAnimation = isAnimating || isLoading;
+
   return (
     <button
       type="button"
-      className="checkout-card-container"
-      onClick={onClick}
-      disabled={disabled || isLoading}
+      className={`checkout-card-container ${showAnimation ? 'animating' : ''}`}
+      onClick={handleClick}
+      disabled={disabled || isLoading || isAnimating}
     >
       <div className="left-side">
         <div className="card">
@@ -31,7 +48,7 @@ const AnimatedCheckoutCard = ({ onClick, disabled, isLoading, amount }: Animated
       </div>
       <div className="right-side">
         <div className="new">
-          {isLoading ? "Processing..." : amount ? `Pay ${amount}` : "Checkout"}
+          {isAnimating && !isLoading ? "Processing..." : isLoading ? "Redirecting..." : amount ? `Pay ${amount}` : "Checkout"}
         </div>
         <svg viewBox="0 0 451.846 451.847" height="512" width="512" xmlns="http://www.w3.org/2000/svg" className="arrow">
           <path fill="#cfcfcf" d="M345.441 248.292L151.154 442.573c-12.359 12.365-32.397 12.365-44.75 0-12.354-12.354-12.354-32.391 0-44.744L278.318 225.92 106.409 54.017c-12.354-12.359-12.354-32.394 0-44.748 12.354-12.359 32.391-12.359 44.75 0l194.287 194.284c6.177 6.18 9.262 14.271 9.262 22.366 0 8.099-3.091 16.196-9.267 22.373z" />

@@ -102,11 +102,13 @@
   margin: 10px 0 0 -30px;
 }
 
-.checkout-card-container:hover:not(:disabled) .card {
+.checkout-card-container:hover:not(:disabled) .card,
+.checkout-card-container.animating .card {
   animation: checkout-slide-top 1.2s cubic-bezier(0.645, 0.045, 0.355, 1) both;
 }
 
-.checkout-card-container:hover:not(:disabled) .post {
+.checkout-card-container:hover:not(:disabled) .post,
+.checkout-card-container.animating .post {
   animation: checkout-slide-post 1s cubic-bezier(0.165, 0.84, 0.44, 1) both;
 }
 
@@ -211,7 +213,8 @@
   font-weight: 600;
 }
 
-.checkout-card-container:hover:not(:disabled) .dollar {
+.checkout-card-container:hover:not(:disabled) .dollar,
+.checkout-card-container.animating .dollar {
   animation: checkout-fade-in-fwd 0.3s 1s backwards;
 }
 
@@ -226,6 +229,15 @@
   }
 }
 
+/* Animating state - expand left side */
+.checkout-card-container.animating .left-side {
+  width: 100%;
+}
+
+.checkout-card-container.animating {
+  transform: scale(1.03);
+}
+
 /* Mobile responsiveness */
 @media only screen and (max-width: 480px) {
   .checkout-card-container {
@@ -233,7 +245,8 @@
     transform-origin: center;
   }
 
-  .checkout-card-container:hover:not(:disabled) {
+  .checkout-card-container:hover:not(:disabled),
+  .checkout-card-container.animating {
     transform: scale(0.88);
   }
 
