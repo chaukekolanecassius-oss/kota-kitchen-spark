@@ -23,7 +23,7 @@ import { StripePaymentSheet } from "@/components/StripePaymentSheet";
 import AnimatedPayButton from "@/components/AnimatedPayButton";
 import AnimatedCheckoutCard from "@/components/AnimatedCheckoutCard";
 import CancelledPaymentCard from "@/components/CancelledPaymentCard";
-import { toast } from "@/hooks/use-toast";
+
 
 import comingSoonImage from "@/assets/coming-soon-hq.png";
 
@@ -402,21 +402,11 @@ const Order = () => {
 
     // Validate required fields
     if (!customerInfo.name || !customerInfo.phone || !customerInfo.deliveryOption) {
-      toast({
-        title: "Missing Information",
-        description: "Please fill in all required fields.",
-        variant: "destructive",
-      });
       return;
     }
 
     // Validate delivery address if delivery is selected
     if (customerInfo.deliveryOption === 'delivery' && !customerInfo.address) {
-      toast({
-        title: "Missing Address",
-        description: "Please enter your delivery address.",
-        variant: "destructive",
-      });
       return;
     }
 
@@ -452,11 +442,6 @@ const Order = () => {
 
         if (groupError) {
           console.error('Error getting delivery group:', groupError);
-          toast({
-            title: "Error",
-            description: "Failed to process delivery group.",
-            variant: "destructive",
-          });
           setIsPaymentLoading(false);
           return;
         }
@@ -482,11 +467,6 @@ const Order = () => {
 
       if (error) {
         console.error('Payment intent error:', error);
-        toast({
-          title: "Payment Error",
-          description: error.message || "Failed to initialize payment.",
-          variant: "destructive",
-        });
         setIsPaymentLoading(false);
         return;
       }
@@ -500,20 +480,10 @@ const Order = () => {
         setIsPaymentLoading(false);
       } else {
         console.error('[Order] No clientSecret in response');
-        toast({
-          title: "Payment Error",
-          description: "Failed to initialize payment session.",
-          variant: "destructive",
-        });
         setIsPaymentLoading(false);
       }
     } catch (error) {
       console.error('Payment error:', error);
-      toast({
-        title: "Payment Error",
-        description: "An unexpected error occurred.",
-        variant: "destructive",
-      });
       setIsPaymentLoading(false);
     }
   };
@@ -582,11 +552,7 @@ const Order = () => {
       });
     } catch (error) {
       console.error('Error creating order after payment:', error);
-      // Payment succeeded, so still show success but with order creation issue
-      toast({
-        title: "Payment Successful",
-        description: "Your payment was processed. Order confirmation is pending.",
-      });
+      // Payment succeeded, so still clear cart
       clearCart();
     }
   };
@@ -596,10 +562,6 @@ const Order = () => {
     setShowPaymentSheet(false);
     setPaymentClientSecret(null);
     setShowCancelledAnimation(true);
-    toast({
-      title: "Payment Cancelled",
-      description: "Your payment was cancelled.",
-    });
   };
 
   // Handle payment error
