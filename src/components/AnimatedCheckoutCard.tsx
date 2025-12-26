@@ -22,11 +22,11 @@ const AnimatedCheckoutCard = ({ onClick, disabled, isLoading, amount }: Animated
     if (isMobile()) {
       setIsAnimating(true);
       
-      // Wait for animation to complete (1.2s matches the CSS animation duration)
+      // Wait for animation to complete
       setTimeout(() => {
         setIsAnimating(false); // Reset animation state
         onClick();
-      }, 1200);
+      }, 500);
     } else {
       // On desktop: proceed immediately (hover already shows animation)
       onClick();
