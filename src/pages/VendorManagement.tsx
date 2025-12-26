@@ -12,7 +12,7 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 
-import { Store, Plus, Check, X, Loader2, MapPin, Phone, Clock, Image, Upload, Trash2, UtensilsCrossed, Eye, ExternalLink, Pencil } from 'lucide-react';
+import { Store, Plus, Check, X, Loader2, MapPin, Phone, Clock, Image, Upload, Trash2, UtensilsCrossed, Eye, ExternalLink, Pencil, CreditCard } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 // No-op toast for silent operation
@@ -65,6 +65,8 @@ const VendorManagement = () => {
   const [menuDialogOpen, setMenuDialogOpen] = useState(false);
   const [addItemDialogOpen, setAddItemDialogOpen] = useState(false);
   const menuImageInputRef = useRef<HTMLInputElement>(null);
+  const [vendorCardSettings, setVendorCardSettings] = useState<Record<string, boolean>>({});
+  const [togglingCardPayment, setTogglingCardPayment] = useState<string | null>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const bannerInputRef = useRef<HTMLInputElement>(null);
   const heroInputRef = useRef<HTMLInputElement>(null);
@@ -147,6 +149,27 @@ const VendorManagement = () => {
 
       if (error) throw error;
       setVendors(data || []);
+
+      // Fetch card payment settings for all vendors
+      if (data && data.length > 0) {
+        const vendorIds = data.map(v => v.id);
+        const { data: settings } = await supabase
+          .from('vendor_settings')
+          .select('vendor_id, accepts_card_payment')
+          .in('vendor_id', vendorIds);
+
+        const cardSettings: Record<string, boolean> = {};
+        settings?.forEach(s => {
+          cardSettings[s.vendor_id] = s.accepts_card_payment ?? true;
+        });
+        // Default to true for vendors without settings
+        vendorIds.forEach(id => {
+          if (!(id in cardSettings)) {
+            cardSettings[id] = true;
+          }
+        });
+        setVendorCardSettings(cardSettings);
+      }
     } catch (error: any) {
       console.error('Error fetching vendors:', error);
       toast({
@@ -156,6 +179,44 @@ const VendorManagement = () => {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const toggleCardPayment = async (vendorId: string, enabled: boolean) => {
+    setTogglingCardPayment(vendorId);
+    try {
+      // Check if settings exist
+      const { data: existing } = await supabase
+        .from('vendor_settings')
+        .select('id')
+        .eq('vendor_id', vendorId)
+        .single();
+
+      if (existing) {
+        await supabase
+          .from('vendor_settings')
+          .update({ accepts_card_payment: enabled })
+          .eq('vendor_id', vendorId);
+      } else {
+        await supabase
+          .from('vendor_settings')
+          .insert({ vendor_id: vendorId, accepts_card_payment: enabled });
+      }
+
+      setVendorCardSettings(prev => ({ ...prev, [vendorId]: enabled }));
+      toast({
+        title: 'Success',
+        description: `Card payments ${enabled ? 'enabled' : 'disabled'} for this vendor.`,
+      });
+    } catch (error: any) {
+      console.error('Error toggling card payment:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to update card payment setting.',
+      });
+    } finally {
+      setTogglingCardPayment(null);
     }
   };
 
@@ -921,6 +982,18 @@ const VendorManagement = () => {
                                   <Badge variant={vendor.delivery_available ? 'default' : 'outline'} className="text-xs">
                                     {vendor.delivery_available ? 'Delivery Available' : 'No Delivery'}
                                   </Badge>
+                                </div>
+                                <div className="flex items-center gap-2 mt-2">
+                                  <CreditCard className="h-4 w-4" />
+                                  <span className="text-sm">Card Payments:</span>
+                                  <Switch
+                                    checked={vendorCardSettings[vendor.id] ?? true}
+                                    onCheckedChange={(checked) => toggleCardPayment(vendor.id, checked)}
+                                    disabled={togglingCardPayment === vendor.id}
+                                  />
+                                  <span className="text-xs text-muted-foreground">
+                                    {vendorCardSettings[vendor.id] ?? true ? 'Enabled' : 'Disabled'}
+                                  </span>
                                 </div>
                                 <p className="text-xs mt-2">
                                   Created: {new Date(vendor.created_at).toLocaleDateString()}
