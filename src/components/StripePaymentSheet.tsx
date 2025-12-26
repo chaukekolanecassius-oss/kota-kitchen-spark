@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, CreditCard, CheckCircle, XCircle, X } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/cloudClient';
+import AnimatedCreditCard from './AnimatedCreditCard';
 
 // Store stripe promise globally to avoid recreating
 let stripePromise: Promise<Stripe | null> | null = null;
@@ -341,6 +342,11 @@ export function StripePaymentSheet({
             <X className="h-6 w-6" />
           </button>
         </div>
+      </div>
+
+      {/* Animated Credit Card Preview */}
+      <div className="max-w-lg mx-auto px-4 pt-4">
+        <AnimatedCreditCard />
       </div>
 
       {/* Payment Form */}
