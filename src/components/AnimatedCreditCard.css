@@ -7,24 +7,11 @@
   padding: 1rem;
 }
 
-.animated-card-wrapper .payment-title {
-  width: 100%;
-  text-align: center;
-  margin-bottom: 1rem;
-}
-
-.animated-card-wrapper .payment-title h1 {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: hsl(var(--foreground));
-}
-
 .animated-card-wrapper .container {
   width: 100%;
   max-width: 350px;
   height: 220px;
   perspective: 1000px;
-  margin-bottom: 1rem;
 }
 
 .animated-card-wrapper .creditcard {
@@ -57,18 +44,6 @@
   width: 100%;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
   border-radius: 16px;
-}
-
-/* Card Single Icon */
-.animated-card-wrapper #ccsingle {
-  position: absolute;
-  right: 15px;
-  top: 20px;
-}
-
-.animated-card-wrapper #ccsingle svg {
-  width: 80px;
-  max-height: 50px;
 }
 
 /* Card Colors */
