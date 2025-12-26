@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Minus, Plus, ShoppingCart, FlaskConical } from "lucide-react";
+import { Minus, Plus, ShoppingCart, FlaskConical, CreditCard, Loader2 } from "lucide-react";
 
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -70,12 +70,14 @@ const Order = () => {
     notes: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isPaymentLoading, setIsPaymentLoading] = useState(false);
   const [deliveryGroupFee, setDeliveryGroupFee] = useState<number | null>(null);
   const [vendorDeliveryAvailable, setVendorDeliveryAvailable] = useState<boolean | null>(null);
   const [vendorDeliveryFee, setVendorDeliveryFee] = useState<number | null>(null);
   const [showReceiptDialog, setShowReceiptDialog] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<any>(null);
   const [showDemoDialog, setShowDemoDialog] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card'>('cash');
   
   // Check if current vendor is demo store
   const isDemo = isDemoVendor(profile?.nearest_shop);
@@ -357,6 +359,96 @@ const Order = () => {
     }
   };
 
+  // Handle card payment via Stripe
+  const handleCardPayment = async () => {
+    if (!user) {
+      navigate("/auth");
+      return;
+    }
+
+    if (items.length === 0) return;
+
+    // Validate required fields
+    if (!customerInfo.name || !customerInfo.phone || !customerInfo.deliveryOption) {
+      return;
+    }
+
+    // Validate delivery address if delivery is selected
+    if (customerInfo.deliveryOption === 'delivery' && !customerInfo.address) {
+      return;
+    }
+
+    // Demo store doesn't support real payments
+    if (isDemo) {
+      setShowDemoDialog(true);
+      return;
+    }
+
+    setIsPaymentLoading(true);
+
+    try {
+      // Force session refresh
+      const { data: refreshData, error: refreshError } = await supabase.auth.refreshSession();
+      let session = refreshData?.session;
+      
+      if (refreshError || !session) {
+        const { data: { session: currentSession }, error: sessionError } = await supabase.auth.getSession();
+        session = currentSession;
+        
+        if (sessionError || !session) {
+          navigate("/auth");
+          setIsPaymentLoading(false);
+          return;
+        }
+      }
+
+      // Get delivery group if needed
+      let deliveryGroupId = null;
+      if (customerInfo.deliveryOption === 'delivery') {
+        const { data: groupId, error: groupError } = await supabase
+          .rpc('get_or_create_delivery_group');
+
+        if (groupError) {
+          console.error('Error getting delivery group:', groupError);
+          setIsPaymentLoading(false);
+          return;
+        }
+        deliveryGroupId = groupId;
+      }
+
+      // Call the create-payment edge function
+      const { data, error } = await supabase.functions.invoke('create-payment', {
+        body: {
+          order_items: items,
+          delivery_fee: deliveryFee,
+          customer_name: customerInfo.name,
+          customer_phone: customerInfo.phone,
+          delivery_option: customerInfo.deliveryOption,
+          delivery_address: customerInfo.address || null,
+          delivery_group_id: deliveryGroupId,
+          special_notes: customerInfo.notes || null,
+        },
+      });
+
+      if (error) {
+        console.error('Payment error:', error);
+        setIsPaymentLoading(false);
+        return;
+      }
+
+      if (data?.url) {
+        // Clear cart before redirect
+        clearCart();
+        // Redirect to Stripe checkout
+        window.location.href = data.url;
+      }
+    } catch (error) {
+      console.error('Payment error:', error);
+    } finally {
+      setIsPaymentLoading(false);
+    }
+  };
+
   // Show loading while checking auth
   if (loading) {
     return (
@@ -523,12 +615,28 @@ const Order = () => {
                         <span>Total:</span>
                         <span className="text-kota-red">R{finalTotal.toFixed(2)}</span>
                       </div>
-                      <div className="mt-3 pt-3 border-t border-border/50">
-                        <div className="flex items-center justify-between text-sm">
-                          <span className="text-muted-foreground">Payment Method:</span>
-                          <Badge variant="outline" className="font-medium">
+                      <div className="mt-3 pt-3 border-t border-border/50 space-y-3">
+                        <Label className="text-sm text-muted-foreground">Payment Method:</Label>
+                        <div className="flex gap-2">
+                          <Button
+                            type="button"
+                            variant={paymentMethod === 'cash' ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => setPaymentMethod('cash')}
+                            className={paymentMethod === 'cash' ? 'bg-kota-red hover:bg-kota-red/90' : ''}
+                          >
                             Cash on Delivery
-                          </Badge>
+                          </Button>
+                          <Button
+                            type="button"
+                            variant={paymentMethod === 'card' ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => setPaymentMethod('card')}
+                            className={paymentMethod === 'card' ? 'bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white' : ''}
+                          >
+                            <CreditCard className="h-4 w-4 mr-1" />
+                            Pay with Card
+                          </Button>
                         </div>
                       </div>
                     </div>
@@ -628,11 +736,32 @@ const Order = () => {
                       className="min-h-[88px] resize-none"
                     />
                   </div>
-                  <div className="flex justify-center pt-4">
-                    <AnimatedOrderButton
-                      onClick={() => handleSubmitOrder({ preventDefault: () => {} } as React.FormEvent)}
-                      disabled={items.length === 0 || isSubmitting || !isFormValid}
-                    />
+                  <div className="flex flex-col sm:flex-row justify-center gap-3 pt-4">
+                    {paymentMethod === 'cash' ? (
+                      <AnimatedOrderButton
+                        onClick={() => handleSubmitOrder({ preventDefault: () => {} } as React.FormEvent)}
+                        disabled={items.length === 0 || isSubmitting || !isFormValid}
+                      />
+                    ) : (
+                      <Button
+                        type="button"
+                        onClick={handleCardPayment}
+                        disabled={items.length === 0 || isPaymentLoading || !isFormValid}
+                        className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-3 text-lg font-semibold rounded-xl shadow-lg min-h-[56px]"
+                      >
+                        {isPaymentLoading ? (
+                          <>
+                            <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+                            Redirecting to payment...
+                          </>
+                        ) : (
+                          <>
+                            <CreditCard className="h-5 w-5 mr-2" />
+                            Pay R{finalTotal.toFixed(2)} with Card
+                          </>
+                        )}
+                      </Button>
+                    )}
                   </div>
                 </form>
               </CardContent>
