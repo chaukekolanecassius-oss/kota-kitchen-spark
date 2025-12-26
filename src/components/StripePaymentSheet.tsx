@@ -10,7 +10,14 @@ import { Button } from '@/components/ui/button';
 import { Loader2, CreditCard, CheckCircle, XCircle, X } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '');
+// Get the publishable key - fallback to empty string if not set
+const stripePublishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '';
+
+// Only create stripe promise if key exists
+const stripePromise = stripePublishableKey ? loadStripe(stripePublishableKey) : null;
+
+// Log for debugging
+console.log('[StripePaymentSheet] Publishable key exists:', !!stripePublishableKey);
 
 interface PaymentFormProps {
   onSuccess: () => void;
@@ -26,8 +33,14 @@ function PaymentForm({ onSuccess, onCancel, onError, amount }: PaymentFormProps)
   const [paymentStatus, setPaymentStatus] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
   const [isElementsReady, setIsElementsReady] = useState(false);
 
+  useEffect(() => {
+    console.log('[PaymentForm] Stripe loaded:', !!stripe);
+    console.log('[PaymentForm] Elements loaded:', !!elements);
+  }, [stripe, elements]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log('[PaymentForm] Form submitted');
 
     if (!stripe || !elements) {
       return;
@@ -187,7 +200,26 @@ export function StripePaymentSheet({
     }
   }, [clientSecret, isOpen]);
 
+  useEffect(() => {
+    console.log('[StripePaymentSheet] isOpen:', isOpen, 'isReady:', isReady, 'clientSecret exists:', !!clientSecret);
+  }, [isOpen, isReady, clientSecret]);
+
   if (!isOpen) return null;
+
+  // Check if Stripe is properly configured
+  if (!stripePromise) {
+    console.error('[StripePaymentSheet] Stripe publishable key is missing!');
+    return (
+      <div className="fixed inset-0 z-50 bg-background flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4 p-8 text-center max-w-md">
+          <XCircle className="h-16 w-16 text-destructive" />
+          <h2 className="text-xl font-bold text-destructive">Payment Configuration Error</h2>
+          <p className="text-muted-foreground">Stripe is not properly configured. Please contact support.</p>
+          <Button onClick={onCancel} variant="outline">Go Back</Button>
+        </div>
+      </div>
+    );
+  }
 
   if (!isReady || !clientSecret) {
     return (
