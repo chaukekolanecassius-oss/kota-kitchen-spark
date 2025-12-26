@@ -131,47 +131,95 @@ serve(async (req) => {
 
     console.log('User profile:', { email: profile?.email, hasPlayerId: !!profile?.onesignal_player_id });
 
-    // Try OneSignal first if player ID exists
+    // Try OneSignal notification
     let oneSignalSuccess = false;
-    if (profile?.onesignal_player_id) {
+    const oneSignalAppId = Deno.env.get('ONESIGNAL_APP_ID');
+    const oneSignalApiKey = Deno.env.get('ONESIGNAL_REST_API_KEY');
+    
+    if (oneSignalAppId && oneSignalApiKey) {
       try {
-        const oneSignalAppId = Deno.env.get('ONESIGNAL_APP_ID');
-        const oneSignalApiKey = Deno.env.get('ONESIGNAL_REST_API_KEY');
+        // First try with external_user_id (more reliable for native apps)
+        console.log('Trying OneSignal notification via external_user_id:', userId);
+        
+        const oneSignalPayload: Record<string, any> = {
+          app_id: oneSignalAppId,
+          include_external_user_ids: [userId],
+          headings: { en: title },
+          contents: { en: body },
+          // Target channel for native apps
+          channel_for_external_user_ids: 'push',
+        };
+        
+        // Only add data for deep linking in native apps
+        if (url) {
+          oneSignalPayload.data = { path: url };
+        }
 
-        if (!oneSignalAppId || !oneSignalApiKey) {
-          console.log('OneSignal not configured');
+        const oneSignalResponse = await fetch('https://onesignal.com/api/v1/notifications', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Basic ${oneSignalApiKey}`,
+          },
+          body: JSON.stringify(oneSignalPayload),
+        });
+
+        if (oneSignalResponse.ok) {
+          const result = await oneSignalResponse.json();
+          console.log('OneSignal external_user_id result:', result);
+          
+          // Check if notification was actually sent (recipients > 0)
+          if (result.id && result.recipients > 0) {
+            console.log('OneSignal notification sent successfully via external_user_id');
+            oneSignalSuccess = true;
+            return new Response(
+              JSON.stringify({ 
+                message: 'OneSignal notification sent successfully',
+                provider: 'onesignal',
+                method: 'external_user_id',
+                successful: result.recipients
+              }),
+              { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
+            );
+          } else {
+            console.log('OneSignal external_user_id: no recipients found, trying player_id...');
+          }
         } else {
-          console.log('Sending OneSignal notification to player:', profile.onesignal_player_id);
+          const error = await oneSignalResponse.text();
+          console.error('OneSignal external_user_id error:', error);
+        }
 
-          // Build the payload - for mobile apps, don't include url/web_url with relative paths
-          const oneSignalPayload: Record<string, any> = {
+        // Fallback to player_id if external_user_id didn't work
+        if (!oneSignalSuccess && profile?.onesignal_player_id) {
+          console.log('Trying OneSignal notification via player_id:', profile.onesignal_player_id);
+          
+          const playerPayload: Record<string, any> = {
             app_id: oneSignalAppId,
             include_player_ids: [profile.onesignal_player_id],
             headings: { en: title },
             contents: { en: body },
           };
           
-          // Only add data for deep linking in native apps
           if (url) {
-            oneSignalPayload.data = { path: url };
+            playerPayload.data = { path: url };
           }
 
-          const oneSignalResponse = await fetch('https://onesignal.com/api/v1/notifications', {
+          const playerResponse = await fetch('https://onesignal.com/api/v1/notifications', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'Authorization': `Basic ${oneSignalApiKey}`,
             },
-            body: JSON.stringify(oneSignalPayload),
+            body: JSON.stringify(playerPayload),
           });
 
-          if (oneSignalResponse.ok) {
-            const result = await oneSignalResponse.json();
-            console.log('OneSignal notification result:', result);
+          if (playerResponse.ok) {
+            const result = await playerResponse.json();
+            console.log('OneSignal player_id result:', result);
             
             // Check if the player ID is invalid
             if (result.errors?.invalid_player_ids?.includes(profile.onesignal_player_id)) {
-              console.log('Invalid OneSignal player ID detected, clearing from database:', profile.onesignal_player_id);
+              console.log('Invalid OneSignal player ID detected, clearing from database');
               
               // Clear the invalid player ID from the profile
               await supabaseClient
@@ -179,28 +227,29 @@ serve(async (req) => {
                 .update({ onesignal_player_id: null })
                 .eq('user_id', userId);
               
-              // Don't return, fall through to legacy push
               console.log('Cleared invalid player ID, falling back to legacy push');
-            } else if (result.id) {
-              // Successfully sent via OneSignal
+            } else if (result.id && result.recipients > 0) {
               oneSignalSuccess = true;
               return new Response(
                 JSON.stringify({ 
                   message: 'OneSignal notification sent successfully',
                   provider: 'onesignal',
-                  successful: 1
+                  method: 'player_id',
+                  successful: result.recipients
                 }),
                 { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
               );
             }
           } else {
-            const error = await oneSignalResponse.text();
-            console.error('OneSignal error:', error);
+            const error = await playerResponse.text();
+            console.error('OneSignal player_id error:', error);
           }
         }
       } catch (error: any) {
         console.error('OneSignal error:', error.message);
       }
+    } else {
+      console.log('OneSignal not configured');
     }
 
     // Fallback to existing push notification system if OneSignal fails or not configured
