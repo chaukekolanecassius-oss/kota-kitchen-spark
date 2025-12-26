@@ -416,6 +416,9 @@ const Order = () => {
         deliveryGroupId = groupId;
       }
 
+      // Check if running in mobile app (Median/Capacitor)
+      const isMobileApp = !!(window as any).median || !!(window as any).Capacitor;
+      
       // Call the create-payment edge function
       const { data, error } = await supabase.functions.invoke('create-payment', {
         body: {
@@ -427,6 +430,7 @@ const Order = () => {
           delivery_address: customerInfo.address || null,
           delivery_group_id: deliveryGroupId,
           special_notes: customerInfo.notes || null,
+          isMobileApp: isMobileApp,
         },
       });
 

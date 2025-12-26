@@ -140,15 +140,33 @@ serve(async (req) => {
     };
 
     // Create checkout session
-    // Use /#/ for HashRouter compatibility
-    const origin = req.headers.get("origin") || "https://kota-kings.lovable.app";
+    // Check if request is from mobile app (Median/Capacitor)
+    const isMobileApp = body.isMobileApp === true;
+    const webOrigin = req.headers.get("origin") || "https://kota-kings.lovable.app";
+    
+    // For mobile apps, use the app's deep link scheme
+    // For web, use the web URL with hash router
+    let successUrl: string;
+    let cancelUrl: string;
+    
+    if (isMobileApp) {
+      // Use Median's deep link scheme - this will open the app directly
+      successUrl = `https://kota-kings.lovable.app/#/payment-success?session_id={CHECKOUT_SESSION_ID}`;
+      cancelUrl = `https://kota-kings.lovable.app/#/order`;
+    } else {
+      successUrl = `${webOrigin}/#/payment-success?session_id={CHECKOUT_SESSION_ID}`;
+      cancelUrl = `${webOrigin}/#/order`;
+    }
+    
+    logStep("Creating session with URLs", { successUrl, cancelUrl, isMobileApp });
+    
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       customer_email: customerId ? undefined : user.email,
       line_items: lineItems,
       mode: "payment",
-      success_url: `${origin}/#/payment-success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/#/order`,
+      success_url: successUrl,
+      cancel_url: cancelUrl,
       metadata: orderMetadata,
       payment_intent_data: {
         metadata: orderMetadata,
