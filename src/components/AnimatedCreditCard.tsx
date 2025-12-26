@@ -3,39 +3,53 @@ import './AnimatedCreditCard.css';
 
 interface AnimatedCreditCardProps {
   name?: string;
-  cardNumber?: string;
-  expiration?: string;
+  cardBrand?: string;
   isFlipped?: boolean;
-  cardType?: string;
 }
 
 const AnimatedCreditCard: React.FC<AnimatedCreditCardProps> = ({ 
   name = '',
-  cardNumber = '',
-  expiration = '',
+  cardBrand = 'unknown',
   isFlipped = false,
-  cardType = 'unknown'
 }) => {
-  // Get card colors based on type
-  const getCardColors = (type: string) => {
-    switch (type) {
+  // Get card colors based on brand
+  const getCardColors = (brand: string) => {
+    const normalizedBrand = brand.toLowerCase();
+    switch (normalizedBrand) {
       case 'visa': return { light: 'blue', dark: 'bluedark' };
       case 'mastercard': return { light: 'red', dark: 'reddark' };
-      case 'amex': return { light: 'cyan', dark: 'cyandark' };
+      case 'amex': 
+      case 'american_express': return { light: 'cyan', dark: 'cyandark' };
       case 'discover': return { light: 'orange', dark: 'orangedark' };
-      case 'diners': return { light: 'purple', dark: 'purpledark' };
+      case 'diners': 
+      case 'diners_club': return { light: 'purple', dark: 'purpledark' };
       case 'jcb': return { light: 'green', dark: 'greendark' };
-      case 'maestro': return { light: 'yellow', dark: 'yellowdark' };
       case 'unionpay': return { light: 'cyan', dark: 'cyandark' };
       default: return { light: 'grey', dark: 'greydark' };
     }
   };
 
-  const cardColor = getCardColors(cardType);
+  // Get brand display name
+  const getBrandDisplayName = (brand: string) => {
+    const normalizedBrand = brand.toLowerCase();
+    switch (normalizedBrand) {
+      case 'visa': return 'VISA';
+      case 'mastercard': return 'MASTERCARD';
+      case 'amex':
+      case 'american_express': return 'AMEX';
+      case 'discover': return 'DISCOVER';
+      case 'diners':
+      case 'diners_club': return 'DINERS';
+      case 'jcb': return 'JCB';
+      case 'unionpay': return 'UNIONPAY';
+      default: return '';
+    }
+  };
 
-  const displayNumber = cardNumber || '•••• •••• •••• ••••';
+  const cardColor = getCardColors(cardBrand);
+  const brandName = getBrandDisplayName(cardBrand);
+
   const displayName = name || 'CARDHOLDER NAME';
-  const displayExpiry = expiration || 'MM/YY';
 
   return (
     <div className="animated-card-wrapper">
@@ -54,13 +68,17 @@ const AnimatedCreditCard: React.FC<AnimatedCreditCardProps> = ({
                   </g>
                   <path className={`darkcolor ${cardColor.dark}`} d="M750,431V193.2c-217.6-57.5-556.4-13.5-750,24.9V431c0,22.1,17.9,40,40,40h670C732.1,471,750,453.1,750,431z" />
                 </g>
-                <text transform="matrix(1 0 0 1 60.106 295.0121)" id="svgnumber" className="st2 st3 st4">{displayNumber}</text>
+                {/* Card brand name */}
+                {brandName && (
+                  <text transform="matrix(1 0 0 1 600 80)" className="st2 st5 brand-text">{brandName}</text>
+                )}
+                <text transform="matrix(1 0 0 1 60.106 295.0121)" id="svgnumber" className="st2 st3 st4">•••• •••• •••• ••••</text>
                 <text transform="matrix(1 0 0 1 54.1064 428.1723)" id="svgname" className="st2 st5 st6">{displayName}</text>
                 <text transform="matrix(1 0 0 1 54.1074 389.8793)" className="st7 st5 st8">cardholder name</text>
                 <text transform="matrix(1 0 0 1 479.7754 388.8793)" className="st7 st5 st8">expiration</text>
                 <text transform="matrix(1 0 0 1 65.1054 241.5)" className="st7 st5 st8">card number</text>
                 <g>
-                  <text transform="matrix(1 0 0 1 574.4219 433.8095)" id="svgexpire" className="st2 st5 st9">{displayExpiry}</text>
+                  <text transform="matrix(1 0 0 1 574.4219 433.8095)" id="svgexpire" className="st2 st5 st9">••/••</text>
                   <text transform="matrix(1 0 0 1 479.3848 417.0097)" className="st2 st10 st11">VALID</text>
                   <text transform="matrix(1 0 0 1 479.3848 435.6762)" className="st2 st10 st11">THRU</text>
                   <polygon className="st2" points="554.5,421 540.4,414.2 540.4,427.9" />
