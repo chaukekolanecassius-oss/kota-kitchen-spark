@@ -1,0 +1,235 @@
+.cancelled-card-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem 0;
+  cursor: pointer;
+}
+
+.cancelled-container {
+  background-color: hsl(var(--muted));
+  display: flex;
+  width: 250px;
+  height: 75px;
+  position: relative;
+  border-radius: 5px;
+  transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.cancelled-left-side {
+  background: linear-gradient(135deg, hsl(var(--destructive)), hsl(var(--destructive) / 0.7));
+  width: 85px;
+  height: 75px;
+  border-radius: 4px 0 0 4px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: width 0.3s ease-in-out;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.cancelled-container.animating .cancelled-left-side {
+  width: 100%;
+}
+
+.cancelled-right-side {
+  width: calc(100% - 85px);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  justify-content: space-between;
+  white-space: nowrap;
+  position: relative;
+  transition: background-color 0.3s ease-in-out;
+}
+
+.cancelled-arrow {
+  width: 14px;
+  height: 14px;
+  margin-right: 12px;
+  transition: transform 0.3s ease-in-out;
+}
+
+.cancelled-new {
+  font-size: 15px;
+  font-family: inherit;
+  margin-left: 12px;
+  color: hsl(var(--foreground));
+  font-weight: 500;
+  transition: color 0.3s ease-in-out;
+}
+
+.cancelled-card {
+  width: 48px;
+  height: 30px;
+  background-color: hsl(var(--muted-foreground) / 0.3);
+  border-radius: 4px;
+  position: absolute;
+  display: flex;
+  z-index: 10;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 5px 5px 5px -2px rgba(0, 0, 0, 0.2);
+}
+
+.cancelled-card-line {
+  width: 42px;
+  height: 8px;
+  background-color: hsl(var(--muted));
+  border-radius: 1px;
+  margin-top: 4px;
+}
+
+.cancelled-buttons {
+  width: 5px;
+  height: 5px;
+  background-color: hsl(var(--foreground) / 0.6);
+  box-shadow: 0 -6px 0 0 hsl(var(--foreground) / 0.4), 0 6px 0 0 hsl(var(--foreground) / 0.8);
+  border-radius: 50%;
+  margin-top: 3px;
+  transform: rotate(90deg);
+  margin: 6px 0 0 -18px;
+}
+
+.cancelled-container.animating .cancelled-card {
+  animation: cancelled-slide-top 2s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+}
+
+.cancelled-container.animating .cancelled-post {
+  animation: cancelled-slide-post 2s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+
+@keyframes cancelled-slide-top {
+  0% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-45px) rotate(90deg);
+  }
+  30% {
+    transform: translateY(-45px) rotate(90deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(90deg);
+  }
+  75% {
+    transform: translateY(-5px) rotate(90deg);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes cancelled-slide-post {
+  0% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(-45px);
+  }
+  75% {
+    transform: translateY(-45px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.cancelled-post {
+  width: 42px;
+  height: 50px;
+  background-color: hsl(var(--card));
+  position: absolute;
+  z-index: 11;
+  bottom: 6px;
+  top: 75px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.cancelled-post-line {
+  width: 32px;
+  height: 5px;
+  background-color: hsl(var(--muted-foreground) / 0.5);
+  position: absolute;
+  border-radius: 0 0 2px 2px;
+  right: 5px;
+  top: 5px;
+}
+
+.cancelled-post-line:before {
+  content: "";
+  position: absolute;
+  width: 32px;
+  height: 5px;
+  background-color: hsl(var(--muted-foreground) / 0.7);
+  top: -5px;
+}
+
+.cancelled-screen {
+  width: 32px;
+  height: 15px;
+  background-color: hsl(var(--background));
+  position: absolute;
+  top: 14px;
+  right: 5px;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cancelled-icon {
+  font-size: 11px;
+  font-weight: bold;
+  color: hsl(var(--destructive));
+  animation: cancelled-bounce 1s infinite;
+}
+
+@keyframes cancelled-bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.cancelled-numbers {
+  width: 7px;
+  height: 7px;
+  background-color: hsl(var(--muted-foreground) / 0.5);
+  box-shadow: 0 -11px 0 0 hsl(var(--muted-foreground) / 0.5), 0 11px 0 0 hsl(var(--muted-foreground) / 0.5);
+  border-radius: 1px;
+  position: absolute;
+  transform: rotate(90deg);
+  left: 17px;
+  top: 34px;
+}
+
+.cancelled-numbers-line2 {
+  width: 7px;
+  height: 7px;
+  background-color: hsl(var(--muted-foreground) / 0.3);
+  box-shadow: 0 -11px 0 0 hsl(var(--muted-foreground) / 0.3), 0 11px 0 0 hsl(var(--muted-foreground) / 0.3);
+  border-radius: 1px;
+  position: absolute;
+  transform: rotate(90deg);
+  left: 17px;
+  top: 45px;
+}
+
+@media only screen and (max-width: 480px) {
+  .cancelled-container {
+    transform: scale(0.9);
+  }
+
+  .cancelled-new {
+    font-size: 13px;
+  }
+}

@@ -22,6 +22,7 @@ import { isDemoVendor, DEMO_ORDER_MESSAGE } from "@/hooks/useDemoStore";
 import { StripePaymentSheet } from "@/components/StripePaymentSheet";
 import AnimatedPayButton from "@/components/AnimatedPayButton";
 import AnimatedCheckoutCard from "@/components/AnimatedCheckoutCard";
+import CancelledPaymentCard from "@/components/CancelledPaymentCard";
 import { toast } from "@/hooks/use-toast";
 
 import comingSoonImage from "@/assets/coming-soon-hq.png";
@@ -85,6 +86,7 @@ const Order = () => {
   const [showPaymentSheet, setShowPaymentSheet] = useState(false);
   const [paymentClientSecret, setPaymentClientSecret] = useState<string | null>(null);
   const [paymentAmount, setPaymentAmount] = useState<number>(0);
+  const [showCancelledAnimation, setShowCancelledAnimation] = useState(false);
   
   // Check if current vendor is demo store
   const isDemo = isDemoVendor(profile?.nearest_shop);
@@ -368,6 +370,9 @@ const Order = () => {
 
   // Handle card payment via Stripe Payment Sheet (in-app, no redirect)
   const handleCardPayment = async () => {
+    // Hide cancelled animation when starting new payment
+    setShowCancelledAnimation(false);
+    
     if (!user) {
       navigate("/auth");
       return;
@@ -570,6 +575,7 @@ const Order = () => {
   const handlePaymentCancel = () => {
     setShowPaymentSheet(false);
     setPaymentClientSecret(null);
+    setShowCancelledAnimation(true);
     toast({
       title: "Payment Cancelled",
       description: "Your payment was cancelled.",
@@ -882,6 +888,8 @@ const Order = () => {
                         onClick={() => handleSubmitOrder({ preventDefault: () => {} } as React.FormEvent)}
                         disabled={items.length === 0 || isSubmitting || !isFormValid}
                       />
+                    ) : showCancelledAnimation ? (
+                      <CancelledPaymentCard isVisible={true} onRetry={handleCardPayment} />
                     ) : (
                       <AnimatedCheckoutCard
                         onClick={handleCardPayment}
