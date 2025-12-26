@@ -146,7 +146,7 @@ serve(async (req) => {
     const successUrl = `${webOrigin}/#/payment-success?session_id={CHECKOUT_SESSION_ID}`;
     const cancelUrl = `${webOrigin}/#/order`;
     
-    logStep("Creating session with URLs", { successUrl, cancelUrl, isMobileApp });
+    logStep("Creating session with URLs", { successUrl, cancelUrl });
     
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
