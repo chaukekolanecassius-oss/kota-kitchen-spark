@@ -26,6 +26,7 @@ const VendorMenu = lazy(() => import("./pages/VendorMenu"));
 const VendorContact = lazy(() => import("./pages/VendorContact"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
+const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 
 // Lazy load non-critical components
 const PWAInstallPrompt = lazy(() => import("./components/PWAInstallPrompt").then(m => ({ default: m.PWAInstallPrompt })));
@@ -95,6 +96,7 @@ const App = () => (
                       <Route path="/vendors" element={<VendorManagement />} />
                       <Route path="/vendor/:slug/menu" element={<VendorMenu />} />
                       <Route path="/vendor/:slug/contact" element={<VendorContact />} />
+                      <Route path="/payment-success" element={<PaymentSuccess />} />
                       {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                       <Route path="*" element={<NotFound />} />
                     </Routes>
