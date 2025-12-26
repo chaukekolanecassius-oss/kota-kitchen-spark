@@ -19,6 +19,8 @@ import AnimatedDeleteButton from "@/components/AnimatedDeleteButton";
 import DeliveryGroupStatus from "@/components/DeliveryGroupStatus";
 import { OrderReceipt } from "@/components/OrderReceipt";
 import { isDemoVendor, DEMO_ORDER_MESSAGE } from "@/hooks/useDemoStore";
+import { StripePaymentSheet } from "@/components/StripePaymentSheet";
+import { toast } from "@/hooks/use-toast";
 
 import comingSoonImage from "@/assets/coming-soon-hq.png";
 
@@ -78,6 +80,9 @@ const Order = () => {
   const [completedOrder, setCompletedOrder] = useState<any>(null);
   const [showDemoDialog, setShowDemoDialog] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card'>('cash');
+  const [showPaymentSheet, setShowPaymentSheet] = useState(false);
+  const [paymentClientSecret, setPaymentClientSecret] = useState<string | null>(null);
+  const [paymentAmount, setPaymentAmount] = useState<number>(0);
   
   // Check if current vendor is demo store
   const isDemo = isDemoVendor(profile?.nearest_shop);
@@ -359,7 +364,7 @@ const Order = () => {
     }
   };
 
-  // Handle card payment via Stripe
+  // Handle card payment via Stripe Payment Sheet (in-app, no redirect)
   const handleCardPayment = async () => {
     if (!user) {
       navigate("/auth");
@@ -370,11 +375,21 @@ const Order = () => {
 
     // Validate required fields
     if (!customerInfo.name || !customerInfo.phone || !customerInfo.deliveryOption) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all required fields.",
+        variant: "destructive",
+      });
       return;
     }
 
     // Validate delivery address if delivery is selected
     if (customerInfo.deliveryOption === 'delivery' && !customerInfo.address) {
+      toast({
+        title: "Missing Address",
+        description: "Please enter your delivery address.",
+        variant: "destructive",
+      });
       return;
     }
 
@@ -410,17 +425,19 @@ const Order = () => {
 
         if (groupError) {
           console.error('Error getting delivery group:', groupError);
+          toast({
+            title: "Error",
+            description: "Failed to process delivery group.",
+            variant: "destructive",
+          });
           setIsPaymentLoading(false);
           return;
         }
         deliveryGroupId = groupId;
       }
-
-      // Check if running in mobile app (Median/Capacitor)
-      const isMobileApp = !!(window as any).median || !!(window as any).Capacitor;
       
-      // Call the create-payment edge function
-      const { data, error } = await supabase.functions.invoke('create-payment', {
+      // Call the create-payment-intent edge function
+      const { data, error } = await supabase.functions.invoke('create-payment-intent', {
         body: {
           order_items: items,
           delivery_fee: deliveryFee,
@@ -430,27 +447,131 @@ const Order = () => {
           delivery_address: customerInfo.address || null,
           delivery_group_id: deliveryGroupId,
           special_notes: customerInfo.notes || null,
-          isMobileApp: isMobileApp,
         },
       });
 
       if (error) {
-        console.error('Payment error:', error);
+        console.error('Payment intent error:', error);
+        toast({
+          title: "Payment Error",
+          description: error.message || "Failed to initialize payment.",
+          variant: "destructive",
+        });
         setIsPaymentLoading(false);
         return;
       }
 
-      if (data?.url) {
-        // Clear cart before redirect
-        clearCart();
-        // Redirect to Stripe checkout in same window
-        window.location.href = data.url;
+      if (data?.clientSecret) {
+        // Show the payment sheet
+        setPaymentClientSecret(data.clientSecret);
+        setPaymentAmount(data.amount);
+        setShowPaymentSheet(true);
+      } else {
+        toast({
+          title: "Payment Error",
+          description: "Failed to initialize payment session.",
+          variant: "destructive",
+        });
       }
     } catch (error) {
       console.error('Payment error:', error);
+      toast({
+        title: "Payment Error",
+        description: "An unexpected error occurred.",
+        variant: "destructive",
+      });
     } finally {
       setIsPaymentLoading(false);
     }
+  };
+
+  // Handle successful payment
+  const handlePaymentSuccess = async () => {
+    setShowPaymentSheet(false);
+    setPaymentClientSecret(null);
+    
+    // Submit the order to the database
+    try {
+      let deliveryGroupId = null;
+      if (customerInfo.deliveryOption === 'delivery') {
+        const { data: groupId } = await supabase.rpc('get_or_create_delivery_group');
+        deliveryGroupId = groupId;
+      }
+
+      const { data: responseData, error: functionError } = await supabase.functions.invoke('submit-order', {
+        body: {
+          customer_name: customerInfo.name,
+          customer_phone: customerInfo.phone,
+          delivery_option: customerInfo.deliveryOption,
+          delivery_address: customerInfo.address || null,
+          delivery_group_id: deliveryGroupId,
+          special_notes: customerInfo.notes || null,
+          order_items: items,
+          payment_method: 'card',
+          payment_status: 'paid',
+        },
+      });
+
+      if (functionError || !responseData?.success) {
+        console.error('Order submission error:', functionError || responseData);
+      }
+
+      const orderData = responseData?.order;
+      
+      // Prepare order for receipt
+      const orderForReceipt = {
+        id: orderData?.id,
+        order_number: orderData?.order_number,
+        customer_name: customerInfo.name,
+        customer_phone: customerInfo.phone,
+        delivery_option: customerInfo.deliveryOption,
+        delivery_address: customerInfo.address || null,
+        special_notes: customerInfo.notes || null,
+        order_items: items,
+        total_amount: responseData?.calculated_total || finalTotal,
+        delivery_fee: customerInfo.deliveryOption === 'delivery' ? deliveryFee : 0,
+        status: 'confirmed',
+        created_at: new Date().toISOString(),
+      };
+
+      // Show receipt dialog
+      setCompletedOrder(orderForReceipt);
+      setShowReceiptDialog(true);
+
+      // Clear cart and form
+      clearCart();
+      setCustomerInfo({ 
+        name: "", 
+        phone: "", 
+        deliveryOption: "", 
+        address: "", 
+        notes: ""
+      });
+    } catch (error) {
+      console.error('Error creating order after payment:', error);
+      // Payment succeeded, so still show success but with order creation issue
+      toast({
+        title: "Payment Successful",
+        description: "Your payment was processed. Order confirmation is pending.",
+      });
+      clearCart();
+    }
+  };
+
+  // Handle payment cancellation
+  const handlePaymentCancel = () => {
+    setShowPaymentSheet(false);
+    setPaymentClientSecret(null);
+    toast({
+      title: "Payment Cancelled",
+      description: "Your payment was cancelled.",
+    });
+  };
+
+  // Handle payment error
+  const handlePaymentError = (error: string) => {
+    console.error('Payment error:', error);
+    // Keep the payment sheet open so user can retry
   };
 
   // Show loading while checking auth
@@ -521,6 +642,32 @@ const Order = () => {
         <div className="flex justify-center mt-4">
           <Button onClick={() => setShowReceiptDialog(false)}>Close</Button>
         </div>
+      </DialogContent>
+    </Dialog>
+
+    {/* Stripe Payment Sheet Dialog */}
+    <Dialog open={showPaymentSheet} onOpenChange={(open) => {
+      if (!open) handlePaymentCancel();
+    }}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="text-center flex items-center justify-center gap-2">
+            <CreditCard className="h-5 w-5" />
+            Complete Payment
+          </DialogTitle>
+          <DialogDescription className="text-center">
+            Enter your payment details to complete your order
+          </DialogDescription>
+        </DialogHeader>
+        {paymentClientSecret && (
+          <StripePaymentSheet
+            clientSecret={paymentClientSecret}
+            amount={paymentAmount}
+            onSuccess={handlePaymentSuccess}
+            onCancel={handlePaymentCancel}
+            onError={handlePaymentError}
+          />
+        )}
       </DialogContent>
     </Dialog>
 
