@@ -116,9 +116,14 @@
   fill: #7b1fa2;
 }
 
-/* FRONT OF CARD */
 .animated-card-wrapper #svgname {
   text-transform: uppercase;
+}
+
+.animated-card-wrapper .brand-text {
+  font-size: 32px;
+  font-weight: 700;
+  text-anchor: end;
 }
 
 .animated-card-wrapper #cardfront .st2 {

@@ -52,9 +52,12 @@ interface PaymentFormProps {
   onCancel: () => void;
   onError: (error: string) => void;
   amount: number;
+  cardholderName: string;
+  onCardholderNameChange: (name: string) => void;
+  onCardBrandChange: (brand: string) => void;
 }
 
-function PaymentForm({ onSuccess, onCancel, onError, amount }: PaymentFormProps) {
+function PaymentForm({ onSuccess, onCancel, onError, amount, cardholderName, onCardholderNameChange, onCardBrandChange }: PaymentFormProps) {
   const stripe = useStripe();
   const elements = useElements();
   const [isProcessing, setIsProcessing] = useState(false);
@@ -65,6 +68,13 @@ function PaymentForm({ onSuccess, onCancel, onError, amount }: PaymentFormProps)
     console.log('[PaymentForm] Stripe loaded:', !!stripe);
     console.log('[PaymentForm] Elements loaded:', !!elements);
   }, [stripe, elements]);
+
+  const handlePaymentElementChange = (event: any) => {
+    // Detect card brand from the payment element change event
+    if (event.value?.type === 'card' && event.value?.card?.brand) {
+      onCardBrandChange(event.value.card.brand);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -129,12 +139,29 @@ function PaymentForm({ onSuccess, onCancel, onError, amount }: PaymentFormProps)
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      {/* Cardholder Name Input */}
+      <div className="space-y-2">
+        <label htmlFor="cardholder-name" className="text-sm font-medium text-foreground">
+          Cardholder Name
+        </label>
+        <input
+          id="cardholder-name"
+          type="text"
+          value={cardholderName}
+          onChange={(e) => onCardholderNameChange(e.target.value.toUpperCase())}
+          placeholder="JOHN DOE"
+          maxLength={25}
+          className="w-full px-3 py-3 rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors"
+        />
+      </div>
+
       <div className="min-h-[200px]">
         <PaymentElement 
           options={{
             layout: 'tabs',
           }}
           onReady={() => setIsElementsReady(true)}
+          onChange={handlePaymentElementChange}
         />
       </div>
 
@@ -217,6 +244,8 @@ export function StripePaymentSheet({
   const [stripeInstance, setStripeInstance] = useState<Stripe | null>(null);
   const [isLoadingStripe, setIsLoadingStripe] = useState(true);
   const [stripeError, setStripeError] = useState(false);
+  const [cardholderName, setCardholderName] = useState('');
+  const [cardBrand, setCardBrand] = useState('unknown');
 
   // Load Stripe when component opens
   useEffect(() => {
@@ -349,10 +378,10 @@ export function StripePaymentSheet({
 
       {/* Animated Credit Card Visual */}
       <div className="max-w-lg mx-auto px-4 pt-2 pb-4">
-        <AnimatedCreditCard />
+        <AnimatedCreditCard name={cardholderName} cardBrand={cardBrand} />
       </div>
 
-      {/* Payment Form with hidden Stripe elements */}
+      {/* Payment Form */}
       <div className="max-w-lg mx-auto p-4 pb-8">
         <Elements stripe={stripeInstance} options={options}>
           <PaymentForm 
@@ -360,6 +389,9 @@ export function StripePaymentSheet({
             onCancel={onCancel} 
             onError={onError}
             amount={amount}
+            cardholderName={cardholderName}
+            onCardholderNameChange={setCardholderName}
+            onCardBrandChange={setCardBrand}
           />
         </Elements>
       </div>
