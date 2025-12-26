@@ -250,77 +250,6 @@
   font-size: 32px;
 }
 
-/* FORM STYLES */
-.animated-card-wrapper .form-container {
-  display: grid;
-  grid-column-gap: 10px;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto auto auto;
-  grid-template-areas: 
-    "name name"
-    "number number"
-    "expiration security";
-  max-width: 350px;
-  width: 100%;
-  padding: 0;
-  color: hsl(var(--foreground));
-}
-
-.animated-card-wrapper .field-container {
-  position: relative;
-  margin-bottom: 0.75rem;
-}
-
-.animated-card-wrapper .field-container:first-of-type {
-  grid-area: name;
-}
-
-.animated-card-wrapper .field-container:nth-of-type(2) {
-  grid-area: number;
-}
-
-.animated-card-wrapper .field-container:nth-of-type(3) {
-  grid-area: expiration;
-}
-
-.animated-card-wrapper .field-container:nth-of-type(4) {
-  grid-area: security;
-}
-
-.animated-card-wrapper .field-container label {
-  display: block;
-  padding-bottom: 5px;
-  font-size: 12px;
-  color: hsl(var(--muted-foreground));
-}
-
-.animated-card-wrapper .field-container input {
-  margin-top: 3px;
-  padding: 12px;
-  font-size: 14px;
-  width: 100%;
-  border-radius: 6px;
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--background));
-  color: hsl(var(--foreground));
-  box-sizing: border-box;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.animated-card-wrapper .field-container input:focus {
-  outline: none;
-  border-color: hsl(var(--primary));
-  box-shadow: 0 0 0 2px hsl(var(--primary) / 0.2);
-}
-
-.animated-card-wrapper .ccicon {
-  height: 32px;
-  position: absolute;
-  right: 8px;
-  top: calc(50% + 2px);
-  width: 50px;
-}
-
 @media (max-width: 480px) {
   .animated-card-wrapper .container {
     height: 180px;
@@ -330,10 +259,6 @@
   .animated-card-wrapper .creditcard,
   .animated-card-wrapper .creditcard .front,
   .animated-card-wrapper .creditcard .back {
-    max-width: 280px;
-  }
-  
-  .animated-card-wrapper .form-container {
     max-width: 280px;
   }
   
