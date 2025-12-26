@@ -144,15 +144,16 @@ serve(async (req) => {
     const isMobileApp = body.isMobileApp === true;
     const webOrigin = req.headers.get("origin") || "https://kota-kings.lovable.app";
     
-    // For mobile apps, use the app's deep link scheme
+    // For mobile apps, use the app's custom URL scheme to redirect back to the app
     // For web, use the web URL with hash router
     let successUrl: string;
     let cancelUrl: string;
     
     if (isMobileApp) {
-      // Use Median's deep link scheme - this will open the app directly
-      successUrl = `https://kota-kings.lovable.app/#/payment-success?session_id={CHECKOUT_SESSION_ID}`;
-      cancelUrl = `https://kota-kings.lovable.app/#/order`;
+      // Use Median's custom URL scheme - this opens the app directly after payment
+      // The scheme "kotakingssa://" is registered in Median.co app settings
+      successUrl = `kotakingssa://payment-success?session_id={CHECKOUT_SESSION_ID}`;
+      cancelUrl = `kotakingssa://order`;
     } else {
       successUrl = `${webOrigin}/#/payment-success?session_id={CHECKOUT_SESSION_ID}`;
       cancelUrl = `${webOrigin}/#/order`;
