@@ -1,63 +1,27 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React from 'react';
 import './AnimatedCreditCard.css';
 
 interface AnimatedCreditCardProps {
-  onCardDataChange?: (data: {
-    name: string;
-    cardNumber: string;
-    expiration: string;
-    securityCode: string;
-    cardType: string;
-  }) => void;
+  name?: string;
+  cardNumber?: string;
+  expiration?: string;
+  securityCode?: string;
+  isFlipped?: boolean;
+  cardType?: string;
 }
 
 type CardType = 'visa' | 'mastercard' | 'amex' | 'discover' | 'diners' | 'jcb' | 'maestro' | 'unionpay' | 'unknown';
 
-const AnimatedCreditCard: React.FC<AnimatedCreditCardProps> = ({ onCardDataChange }) => {
-  const [name, setName] = useState('');
-  const [cardNumber, setCardNumber] = useState('');
-  const [expiration, setExpiration] = useState('');
-  const [securityCode, setSecurityCode] = useState('');
-  const [isFlipped, setIsFlipped] = useState(false);
-  const [cardType, setCardType] = useState<CardType>('unknown');
-  const [cardColor, setCardColor] = useState({ light: 'grey', dark: 'greydark' });
-
-  // Format card number with spaces
-  const formatCardNumber = (value: string) => {
-    const cleaned = value.replace(/\D/g, '');
-    const limited = cleaned.slice(0, 16);
-    const groups = limited.match(/.{1,4}/g);
-    return groups ? groups.join(' ') : '';
-  };
-
-  // Format expiration date
-  const formatExpiration = (value: string) => {
-    const cleaned = value.replace(/\D/g, '');
-    const limited = cleaned.slice(0, 4);
-    if (limited.length >= 2) {
-      return `${limited.slice(0, 2)}/${limited.slice(2)}`;
-    }
-    return limited;
-  };
-
-  // Detect card type from number
-  const detectCardType = (number: string): CardType => {
-    const cleaned = number.replace(/\D/g, '');
-    
-    if (/^4/.test(cleaned)) return 'visa';
-    if (/^(5[1-5]|22[2-9]|2[3-7])/.test(cleaned)) return 'mastercard';
-    if (/^3[47]/.test(cleaned)) return 'amex';
-    if (/^(6011|65|64[4-9])/.test(cleaned)) return 'discover';
-    if (/^3(0[0-5]|[689])/.test(cleaned)) return 'diners';
-    if (/^(2131|1800|35)/.test(cleaned)) return 'jcb';
-    if (/^(5[0678]|6304|67)/.test(cleaned)) return 'maestro';
-    if (/^62/.test(cleaned)) return 'unionpay';
-    
-    return 'unknown';
-  };
-
+const AnimatedCreditCard: React.FC<AnimatedCreditCardProps> = ({ 
+  name = '',
+  cardNumber = '',
+  expiration = '',
+  securityCode = '',
+  isFlipped = false,
+  cardType = 'unknown'
+}) => {
   // Get card colors based on type
-  const getCardColors = (type: CardType) => {
+  const getCardColors = (type: string) => {
     switch (type) {
       case 'visa': return { light: 'blue', dark: 'bluedark' };
       case 'mastercard': return { light: 'red', dark: 'reddark' };
@@ -71,50 +35,15 @@ const AnimatedCreditCard: React.FC<AnimatedCreditCardProps> = ({ onCardDataChang
     }
   };
 
-  // Handle card number change
-  const handleCardNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const formatted = formatCardNumber(e.target.value);
-    setCardNumber(formatted);
-    const type = detectCardType(formatted);
-    setCardType(type);
-    setCardColor(getCardColors(type));
-  };
+  const cardColor = getCardColors(cardType);
 
-  // Handle expiration change
-  const handleExpirationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const formatted = formatExpiration(e.target.value);
-    setExpiration(formatted);
-  };
-
-  // Handle security code change
-  const handleSecurityCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const cleaned = e.target.value.replace(/\D/g, '').slice(0, 4);
-    setSecurityCode(cleaned);
-  };
-
-  // Flip card when focusing on security code
-  const handleSecurityFocus = () => setIsFlipped(true);
-  const handleSecurityBlur = () => setIsFlipped(false);
-
-  // Notify parent of changes
-  useEffect(() => {
-    onCardDataChange?.({
-      name,
-      cardNumber,
-      expiration,
-      securityCode,
-      cardType
-    });
-  }, [name, cardNumber, expiration, securityCode, cardType, onCardDataChange]);
-
-  const displayNumber = cardNumber || '0000 0000 0000 0000';
+  const displayNumber = cardNumber || '•••• •••• •••• ••••';
   const displayName = name || 'CARDHOLDER NAME';
   const displayExpiry = expiration || 'MM/YY';
   const displayCvv = securityCode || '•••';
 
   return (
     <div className="animated-card-wrapper">
-      
       <div className="container">
         <div className={`creditcard ${isFlipped ? 'flipped' : ''}`}>
           {/* Front of card */}
@@ -203,55 +132,6 @@ const AnimatedCreditCard: React.FC<AnimatedCreditCardProps> = ({ onCardDataChang
               </g>
             </svg>
           </div>
-        </div>
-      </div>
-      
-      <div className="form-container">
-        <div className="field-container">
-          <label htmlFor="cc-name">Cardholder Name</label>
-          <input 
-            id="cc-name" 
-            maxLength={25} 
-            type="text" 
-            value={name}
-            onChange={(e) => setName(e.target.value.toUpperCase())}
-            placeholder="JOHN DOE"
-          />
-        </div>
-        <div className="field-container">
-          <label htmlFor="cc-number">Card Number</label>
-          <input 
-            id="cc-number" 
-            type="text" 
-            inputMode="numeric"
-            value={cardNumber}
-            onChange={handleCardNumberChange}
-            placeholder="0000 0000 0000 0000"
-          />
-        </div>
-        <div className="field-container">
-          <label htmlFor="cc-expiration">Expiration (MM/YY)</label>
-          <input 
-            id="cc-expiration" 
-            type="text" 
-            inputMode="numeric"
-            value={expiration}
-            onChange={handleExpirationChange}
-            placeholder="MM/YY"
-          />
-        </div>
-        <div className="field-container">
-          <label htmlFor="cc-security">Security Code</label>
-          <input 
-            id="cc-security" 
-            type="text" 
-            inputMode="numeric"
-            value={securityCode}
-            onChange={handleSecurityCodeChange}
-            onFocus={handleSecurityFocus}
-            onBlur={handleSecurityBlur}
-            placeholder="CVV"
-          />
         </div>
       </div>
     </div>

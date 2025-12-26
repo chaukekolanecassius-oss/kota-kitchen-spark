@@ -347,8 +347,8 @@ export function StripePaymentSheet({
         </div>
       </div>
 
-      {/* Animated Credit Card - Main Visual */}
-      <div className="max-w-lg mx-auto px-4 pt-2">
+      {/* Animated Credit Card Visual */}
+      <div className="max-w-lg mx-auto px-4 pt-2 pb-4">
         <AnimatedCreditCard />
       </div>
 
