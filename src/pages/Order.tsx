@@ -771,12 +771,10 @@ const Order = () => {
                           >
                             Cash on Delivery
                           </Button>
-                          <div className={paymentMethod === 'card' ? 'ring-2 ring-kota-red ring-offset-1 rounded-md' : ''}>
-                            <AnimatedPayButton 
-                              onClick={() => setPaymentMethod('card')}
-                              disabled={false}
-                            />
-                          </div>
+                          <AnimatedPayButton 
+                            onClick={() => setPaymentMethod('card')}
+                            disabled={false}
+                          />
                         </div>
                       </div>
                     </div>
