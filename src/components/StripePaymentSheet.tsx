@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { loadStripe } from '@stripe/stripe-js';
+import { loadStripe, StripeElementsOptions } from '@stripe/stripe-js';
 import {
   Elements,
   PaymentElement,
@@ -7,7 +7,7 @@ import {
   useElements,
 } from '@stripe/react-stripe-js';
 import { Button } from '@/components/ui/button';
-import { Loader2, CreditCard, CheckCircle, XCircle } from 'lucide-react';
+import { Loader2, CreditCard, CheckCircle, XCircle, X } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
 const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '');
@@ -24,6 +24,7 @@ function PaymentForm({ onSuccess, onCancel, onError, amount }: PaymentFormProps)
   const elements = useElements();
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState<'idle' | 'processing' | 'success' | 'error'>('idle');
+  const [isElementsReady, setIsElementsReady] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,16 +88,26 @@ function PaymentForm({ onSuccess, onCancel, onError, amount }: PaymentFormProps)
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="p-4 bg-muted/50 rounded-lg">
-        <p className="text-sm text-muted-foreground mb-2">Amount to pay</p>
-        <p className="text-2xl font-bold text-primary">R{amount.toFixed(2)}</p>
+      <div className="p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800">
+        <p className="text-sm text-muted-foreground mb-1">Amount to pay</p>
+        <p className="text-3xl font-bold text-primary">R{(amount / 100).toFixed(2)}</p>
       </div>
 
-      <PaymentElement 
-        options={{
-          layout: 'accordion',
-        }}
-      />
+      <div className="min-h-[200px]">
+        <PaymentElement 
+          options={{
+            layout: 'tabs',
+          }}
+          onReady={() => setIsElementsReady(true)}
+        />
+      </div>
+
+      {!isElementsReady && (
+        <div className="flex items-center justify-center py-8">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <span className="ml-2 text-muted-foreground">Loading payment form...</span>
+        </div>
+      )}
 
       <div className="flex gap-3 pt-4">
         <Button
@@ -110,8 +121,8 @@ function PaymentForm({ onSuccess, onCancel, onError, amount }: PaymentFormProps)
         </Button>
         <Button
           type="submit"
-          disabled={!stripe || isProcessing}
-          className="flex-1"
+          disabled={!stripe || !elements || isProcessing || !isElementsReady}
+          className="flex-1 bg-primary hover:bg-primary/90"
         >
           {isProcessing ? (
             <>
@@ -126,21 +137,21 @@ function PaymentForm({ onSuccess, onCancel, onError, amount }: PaymentFormProps)
           ) : (
             <>
               <CreditCard className="mr-2 h-4 w-4" />
-              Pay Now
+              Pay R{(amount / 100).toFixed(2)}
             </>
           )}
         </Button>
       </div>
 
       {paymentStatus === 'success' && (
-        <div className="flex items-center justify-center gap-2 text-green-600 animate-pulse">
-          <CheckCircle className="h-5 w-5" />
-          <span>Payment successful! Redirecting...</span>
+        <div className="flex items-center justify-center gap-2 text-green-600 animate-pulse p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+          <CheckCircle className="h-6 w-6" />
+          <span className="font-medium">Payment successful! Redirecting...</span>
         </div>
       )}
 
       {paymentStatus === 'error' && (
-        <div className="flex items-center justify-center gap-2 text-destructive">
+        <div className="flex items-center justify-center gap-2 text-destructive p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
           <XCircle className="h-5 w-5" />
           <span>Payment failed. Please try again.</span>
         </div>
@@ -155,6 +166,7 @@ interface StripePaymentSheetProps {
   onSuccess: () => void;
   onCancel: () => void;
   onError: (error: string) => void;
+  isOpen: boolean;
 }
 
 export function StripePaymentSheet({ 
@@ -162,47 +174,88 @@ export function StripePaymentSheet({
   amount,
   onSuccess, 
   onCancel, 
-  onError 
+  onError,
+  isOpen
 }: StripePaymentSheetProps) {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    if (clientSecret) {
+    if (clientSecret && isOpen) {
       setIsReady(true);
+    } else {
+      setIsReady(false);
     }
-  }, [clientSecret]);
+  }, [clientSecret, isOpen]);
 
-  if (!isReady) {
+  if (!isOpen) return null;
+
+  if (!isReady || !clientSecret) {
     return (
-      <div className="flex items-center justify-center p-8">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="fixed inset-0 z-50 bg-background flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-12 w-12 animate-spin text-primary" />
+          <p className="text-lg text-muted-foreground">Preparing payment...</p>
+        </div>
       </div>
     );
   }
 
-  const options = {
+  const options: StripeElementsOptions = {
     clientSecret,
     appearance: {
-      theme: 'stripe' as const,
+      theme: 'stripe',
       variables: {
         colorPrimary: '#f97316',
         colorBackground: '#ffffff',
         colorText: '#1f2937',
         colorDanger: '#ef4444',
-        fontFamily: 'system-ui, sans-serif',
-        borderRadius: '8px',
+        fontFamily: 'system-ui, -apple-system, sans-serif',
+        borderRadius: '12px',
+        spacingUnit: '4px',
+      },
+      rules: {
+        '.Input': {
+          border: '1px solid #e5e7eb',
+          boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+        },
+        '.Input:focus': {
+          border: '2px solid #f97316',
+          boxShadow: '0 0 0 1px #f97316',
+        },
+        '.Label': {
+          fontWeight: '500',
+        },
       },
     },
   };
 
   return (
-    <Elements stripe={stripePromise} options={options}>
-      <PaymentForm 
-        onSuccess={onSuccess} 
-        onCancel={onCancel} 
-        onError={onError}
-        amount={amount}
-      />
-    </Elements>
+    <div className="fixed inset-0 z-50 bg-background overflow-y-auto">
+      {/* Header */}
+      <div className="sticky top-0 bg-background border-b border-border z-10">
+        <div className="flex items-center justify-between p-4 max-w-lg mx-auto">
+          <h1 className="text-xl font-bold">Complete Payment</h1>
+          <button 
+            onClick={onCancel}
+            className="p-2 hover:bg-muted rounded-full transition-colors"
+            aria-label="Close payment"
+          >
+            <X className="h-6 w-6" />
+          </button>
+        </div>
+      </div>
+
+      {/* Payment Form */}
+      <div className="max-w-lg mx-auto p-4 pb-8">
+        <Elements stripe={stripePromise} options={options}>
+          <PaymentForm 
+            onSuccess={onSuccess} 
+            onCancel={onCancel} 
+            onError={onError}
+            amount={amount}
+          />
+        </Elements>
+      </div>
+    </div>
   );
 }
