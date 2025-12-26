@@ -185,36 +185,33 @@ const VendorManagement = () => {
   const toggleCardPayment = async (vendorId: string, enabled: boolean) => {
     setTogglingCardPayment(vendorId);
     try {
-      // Check if settings exist
-      const { data: existing } = await supabase
+      // Check if settings exist using maybeSingle to avoid errors when no record exists
+      const { data: existing, error: fetchError } = await supabase
         .from('vendor_settings')
         .select('id')
         .eq('vendor_id', vendorId)
-        .single();
+        .maybeSingle();
+
+      if (fetchError) throw fetchError;
 
       if (existing) {
-        await supabase
+        const { error: updateError } = await supabase
           .from('vendor_settings')
           .update({ accepts_card_payment: enabled })
           .eq('vendor_id', vendorId);
+        if (updateError) throw updateError;
       } else {
-        await supabase
+        const { error: insertError } = await supabase
           .from('vendor_settings')
           .insert({ vendor_id: vendorId, accepts_card_payment: enabled });
+        if (insertError) throw insertError;
       }
 
       setVendorCardSettings(prev => ({ ...prev, [vendorId]: enabled }));
-      toast({
-        title: 'Success',
-        description: `Card payments ${enabled ? 'enabled' : 'disabled'} for this vendor.`,
-      });
     } catch (error: any) {
       console.error('Error toggling card payment:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Failed to update card payment setting.',
-      });
+      // Revert the UI state on error
+      setVendorCardSettings(prev => ({ ...prev, [vendorId]: !enabled }));
     } finally {
       setTogglingCardPayment(null);
     }
