@@ -2,13 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Hide Stripe test mode badge (keep selectors narrow to avoid hiding other portals/menus) */
-iframe[src*="stripe.com"][name*="privateStripeFrame"],
-iframe[src*="js.stripe.com"] {
-  display: none !important;
-  visibility: hidden !important;
-  opacity: 0 !important;
-}
+/* Note: Stripe test mode badge cannot be hidden via CSS without breaking payment forms */
 
 /* Global restrictions - disable select, copy, paste, context menu */
 *:not(input):not(textarea):not([contenteditable="true"]) {
