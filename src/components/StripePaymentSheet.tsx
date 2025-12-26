@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { loadStripe, StripeElementsOptions } from '@stripe/stripe-js';
+import { loadStripe, Stripe, StripeElementsOptions } from '@stripe/stripe-js';
 import {
   Elements,
   PaymentElement,
@@ -9,15 +9,42 @@ import {
 import { Button } from '@/components/ui/button';
 import { Loader2, CreditCard, CheckCircle, XCircle, X } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/cloudClient';
 
-// Get the publishable key - fallback to empty string if not set
-const stripePublishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '';
+// Store stripe promise globally to avoid recreating
+let stripePromise: Promise<Stripe | null> | null = null;
+let stripeKeyFetched = false;
 
-// Only create stripe promise if key exists
-const stripePromise = stripePublishableKey ? loadStripe(stripePublishableKey) : null;
+async function getStripePromise(): Promise<Stripe | null> {
+  // First try environment variable
+  const envKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
+  if (envKey) {
+    console.log('[StripePaymentSheet] Using env publishable key');
+    return loadStripe(envKey);
+  }
 
-// Log for debugging
-console.log('[StripePaymentSheet] Publishable key exists:', !!stripePublishableKey);
+  // Fallback: fetch from edge function
+  if (!stripeKeyFetched) {
+    stripeKeyFetched = true;
+    try {
+      console.log('[StripePaymentSheet] Fetching publishable key from edge function...');
+      const { data, error } = await supabase.functions.invoke('get-stripe-config');
+      if (error) {
+        console.error('[StripePaymentSheet] Error fetching config:', error);
+        return null;
+      }
+      if (data?.publishableKey) {
+        console.log('[StripePaymentSheet] Got publishable key from edge function');
+        stripePromise = loadStripe(data.publishableKey);
+        return stripePromise;
+      }
+    } catch (err) {
+      console.error('[StripePaymentSheet] Error:', err);
+    }
+  }
+
+  return stripePromise;
+}
 
 interface PaymentFormProps {
   onSuccess: () => void;
@@ -191,23 +218,62 @@ export function StripePaymentSheet({
   isOpen
 }: StripePaymentSheetProps) {
   const [isReady, setIsReady] = useState(false);
+  const [stripeInstance, setStripeInstance] = useState<Stripe | null>(null);
+  const [isLoadingStripe, setIsLoadingStripe] = useState(true);
+  const [stripeError, setStripeError] = useState(false);
+
+  // Load Stripe when component opens
+  useEffect(() => {
+    if (isOpen && !stripeInstance && !stripeError) {
+      setIsLoadingStripe(true);
+      getStripePromise()
+        .then((stripe) => {
+          if (stripe) {
+            setStripeInstance(stripe);
+            console.log('[StripePaymentSheet] Stripe loaded successfully');
+          } else {
+            setStripeError(true);
+            console.error('[StripePaymentSheet] Failed to load Stripe');
+          }
+        })
+        .catch((err) => {
+          console.error('[StripePaymentSheet] Error loading Stripe:', err);
+          setStripeError(true);
+        })
+        .finally(() => {
+          setIsLoadingStripe(false);
+        });
+    }
+  }, [isOpen, stripeInstance, stripeError]);
 
   useEffect(() => {
-    if (clientSecret && isOpen) {
+    if (clientSecret && isOpen && stripeInstance) {
       setIsReady(true);
     } else {
       setIsReady(false);
     }
-  }, [clientSecret, isOpen]);
+  }, [clientSecret, isOpen, stripeInstance]);
 
   useEffect(() => {
-    console.log('[StripePaymentSheet] isOpen:', isOpen, 'isReady:', isReady, 'clientSecret exists:', !!clientSecret);
-  }, [isOpen, isReady, clientSecret]);
+    console.log('[StripePaymentSheet] isOpen:', isOpen, 'isReady:', isReady, 'clientSecret exists:', !!clientSecret, 'stripeInstance:', !!stripeInstance);
+  }, [isOpen, isReady, clientSecret, stripeInstance]);
 
   if (!isOpen) return null;
 
+  // Loading Stripe
+  if (isLoadingStripe) {
+    return (
+      <div className="fixed inset-0 z-50 bg-background flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-12 w-12 animate-spin text-primary" />
+          <p className="text-lg text-muted-foreground">Loading payment system...</p>
+        </div>
+      </div>
+    );
+  }
+
   // Check if Stripe is properly configured
-  if (!stripePromise) {
+  if (stripeError || !stripeInstance) {
     console.error('[StripePaymentSheet] Stripe publishable key is missing!');
     return (
       <div className="fixed inset-0 z-50 bg-background flex items-center justify-center">
@@ -279,7 +345,7 @@ export function StripePaymentSheet({
 
       {/* Payment Form */}
       <div className="max-w-lg mx-auto p-4 pb-8">
-        <Elements stripe={stripePromise} options={options}>
+        <Elements stripe={stripeInstance} options={options}>
           <PaymentForm 
             onSuccess={onSuccess} 
             onCancel={onCancel} 
