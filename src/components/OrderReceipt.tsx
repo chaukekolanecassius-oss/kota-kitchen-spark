@@ -248,18 +248,18 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
 
   return (
     <>
-      {isAdmin && (
-        <div className="flex gap-2">
-          <Button onClick={handleDownload} variant="outline" size="sm" className="gap-2" disabled={isDownloading}>
-            <Download className="h-4 w-4" />
-            {isDownloading ? "Downloading..." : "Download"}
-          </Button>
+      <div className="flex gap-2">
+        <Button onClick={handleDownload} variant="outline" size="sm" className="gap-2" disabled={isDownloading}>
+          <Download className="h-4 w-4" />
+          {isDownloading ? "Downloading..." : "Download"}
+        </Button>
+        {isAdmin && (
           <Button onClick={handlePrint} variant="outline" size="sm" className="gap-2">
             <Printer className="h-4 w-4" />
             Print
           </Button>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Visible receipt for dialog display */}
       {showVisible && (
