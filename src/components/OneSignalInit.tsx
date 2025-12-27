@@ -45,8 +45,8 @@ export const OneSignalInit = () => {
       // Native Capacitor initialization
       initNativeOneSignal();
     } else {
-      // Web initialization
-      initWebOneSignal();
+      // Web notifications disabled
+      disableWebNotifications();
     }
 
     return () => {
@@ -156,6 +156,56 @@ export const OneSignalInit = () => {
 
     } catch (error) {
       console.error('[OneSignal] Native initialization error:', error);
+    }
+  };
+
+  const disableWebNotifications = async () => {
+    try {
+      console.log('[OneSignal] Web notifications disabled - opting out/unsubscribing');
+
+      // Remove any legacy web push subscription (PushManager)
+      if ('serviceWorker' in navigator) {
+        try {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(
+            registrations.map(async (reg) => {
+              try {
+                const sub = await reg.pushManager.getSubscription();
+                if (sub) {
+                  await sub.unsubscribe();
+                }
+              } catch (_) {}
+            })
+          );
+        } catch (e) {
+          console.log('[OneSignal] Failed to unsubscribe PushManager:', e);
+        }
+      }
+
+      // Opt-out from OneSignal web if it was previously initialized
+      try {
+        const os: any = (window as any).OneSignal;
+        if (os?.User?.PushSubscription?.optOut) {
+          await os.User.PushSubscription.optOut();
+        }
+        if (os?.logout) {
+          await os.logout();
+        }
+      } catch (e) {
+        console.log('[OneSignal] OneSignal opt-out/logout skipped:', e);
+      }
+
+      // Remove saved web subscriptions from backend for this user
+      if (user?.id) {
+        await supabase.from('push_subscriptions').delete().eq('user_id', user.id);
+      }
+
+      // Remove OneSignal web SDK script tag if present (prevents re-init)
+      document
+        .querySelectorAll('script[src*="OneSignalSDK"]')
+        .forEach((el) => el.parentElement?.removeChild(el));
+    } catch (error) {
+      console.error('[OneSignal] disableWebNotifications error:', error);
     }
   };
 
