@@ -78,10 +78,7 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
       receiptElement.style.display = originalDisplay;
       receiptElement.style.position = originalPosition;
 
-      toast({
-        title: "Success",
-        description: "Receipt downloaded successfully",
-      });
+      // Receipt downloaded successfully
     } catch (error) {
       console.error("Error downloading receipt:", error);
       toast({
