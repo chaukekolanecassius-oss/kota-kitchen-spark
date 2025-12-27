@@ -59,44 +59,4 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Push notifications remain unchanged
-self.addEventListener('push', (event) => {
-  console.log('Push notification received:', event);
-
-  const data = event.data ? event.data.json() : {};
-  const title = data.title || 'Kota Kings';
-  const options = {
-    body: data.body || 'You have a new notification',
-    icon: '/app-icon.png',
-    badge: '/app-icon.png',
-    tag: data.tag || 'notification',
-    requireInteraction: data.requireInteraction || false,
-    vibrate: [200, 100, 200, 100, 200],
-    silent: false,
-    renotify: true
-  };
-
-  event.waitUntil(self.registration.showNotification(title, options));
-});
-
-self.addEventListener('notificationclick', (event) => {
-  console.log('Notification clicked:', event);
-  event.notification.close();
-
-  const urlToOpen = `${self.location.origin}/#/orders`;
-
-  event.waitUntil((async () => {
-    const allClients = await clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const client of allClients) {
-      try {
-        if ('navigate' in client) {
-          await client.navigate(urlToOpen);
-        }
-        if ('focus' in client) {
-          return client.focus();
-        }
-      } catch (_) {}
-    }
-    return clients.openWindow(urlToOpen);
-  })());
-});
+// Push notifications disabled - using OneSignal for native apps only

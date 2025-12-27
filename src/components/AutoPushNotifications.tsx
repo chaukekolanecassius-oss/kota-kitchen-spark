@@ -4,17 +4,18 @@ import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 
 export const AutoPushNotifications = () => {
-  const { requestPermission, subscribeToPush, permission, isSupported, subscription } = usePushNotifications();
+  const { requestPermission, permission, isSupported, isNative } = usePushNotifications();
   const { user } = useAuth();
 
   useEffect(() => {
     const initPushNotifications = async () => {
-      if (!user || isSupported !== true) {
-        console.log('🔔 Push notifications: User not logged in or not supported');
+      // Only auto-request for native apps
+      if (!user || !isNative || isSupported !== true) {
+        console.log('🔔 Push notifications: User not logged in, not native, or not supported');
         return;
       }
 
-      console.log('🔔 Push notification status:', { permission, hasSubscription: !!subscription });
+      console.log('🔔 Push notification status:', { permission, isNative });
 
       // If permission denied, nothing we can do
       if (permission === 'denied') {
@@ -27,42 +28,18 @@ export const AutoPushNotifications = () => {
         console.log('📝 Requesting notification permission...');
         try {
           const granted = await requestPermission();
-          // If permission changed to granted immediately, attempt subscribe now
-          if (granted && !subscription) {
-            console.log('📡 Subscribing to push notifications (post-permission)...');
-            try {
-              await subscribeToPush();
-              console.log('✅ Successfully subscribed to push notifications!');
-              toast.success('Push notifications enabled');
-            } catch (error) {
-              console.error('❌ Error subscribing:', error);
-              toast.error('Failed to enable notifications');
-            }
+          if (granted) {
+            console.log('✅ Successfully enabled push notifications!');
+            toast.success('Push notifications enabled');
           }
         } catch (error) {
           console.error('❌ Error requesting permission:', error);
-          return;
         }
-      }
-
-      // Subscribe if permission granted but not yet subscribed
-      if (permission === 'granted' && !subscription) {
-        console.log('📡 Subscribing to push notifications...');
-        try {
-          await subscribeToPush();
-          console.log('✅ Successfully subscribed to push notifications!');
-          toast.success('Push notifications enabled');
-        } catch (error) {
-          console.error('❌ Error subscribing:', error);
-          toast.error('Failed to enable notifications');
-        }
-      } else if (subscription) {
-        console.log('✅ Already subscribed to push notifications');
       }
     };
 
     initPushNotifications();
-  }, [user, isSupported, permission, subscription, requestPermission, subscribeToPush]);
+  }, [user, isSupported, permission, isNative, requestPermission]);
 
   return null; // This component doesn't render anything
 };
