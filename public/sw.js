@@ -69,16 +69,11 @@ self.addEventListener('push', (event) => {
     body: data.body || 'You have a new notification',
     icon: '/app-icon.png',
     badge: '/app-icon.png',
-    image: data.image || null,
-    data: data.url || '/orders',
     tag: data.tag || 'notification',
     requireInteraction: data.requireInteraction || false,
     vibrate: [200, 100, 200, 100, 200],
     silent: false,
-    renotify: true,
-    timestamp: Date.now(),
-    dir: 'auto',
-    actions: []
+    renotify: true
   };
 
   event.waitUntil(self.registration.showNotification(title, options));
