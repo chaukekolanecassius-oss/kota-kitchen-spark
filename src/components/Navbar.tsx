@@ -20,8 +20,9 @@ const Navbar = () => {
   const isInstalled = usePWAInstalled();
   const isNativeApp = Capacitor.isNativePlatform();
   
-  // Check if user is the super admin for vendor management (only this email)
-  const canAccessVendorManagement = user?.email === SUPER_ADMIN_EMAIL;
+  // Check if user is the super admin for vendor management and admin panel (only this email)
+  const canAccessVendorManagement = (user?.email ?? '').toLowerCase() === SUPER_ADMIN_EMAIL;
+  const canAccessAdminPanel = (user?.email ?? '').toLowerCase() === SUPER_ADMIN_EMAIL;
 
   const navigation = [
     { name: "Home", href: "/" },
@@ -77,7 +78,7 @@ const Navbar = () => {
                             {isAdmin ? 'Orders Management' : 'My Orders'}
                           </Link>
                         </DropdownMenuItem>
-                        {isAdmin && isSuperAdmin && !isVendorOwner && (
+                        {canAccessAdminPanel && (
                           <>
                       <DropdownMenuItem asChild>
                               <Link to="/admin" className="flex items-center gap-2">
@@ -177,7 +178,7 @@ const Navbar = () => {
                       {isAdmin ? 'Orders Management' : 'My Orders'}
                     </Link>
                   </DropdownMenuItem>
-                  {isAdmin && isSuperAdmin && !isVendorOwner && (
+                  {canAccessAdminPanel && (
                     <>
                       <DropdownMenuItem asChild>
                         <Link to="/admin" className="flex items-center gap-2">
@@ -247,7 +248,7 @@ const Navbar = () => {
                       <Package className="h-4 w-4" />
                       {isAdmin ? 'Orders Management' : 'My Orders'}
                     </Link>
-                    {isAdmin && isSuperAdmin && !isVendorOwner && (
+                    {canAccessAdminPanel && (
                       <Link
                           to="/admin"
                           onClick={() => setMobileMenuOpen(false)}
