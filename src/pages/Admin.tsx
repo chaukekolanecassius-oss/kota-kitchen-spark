@@ -23,12 +23,12 @@ interface UserProfile {
 const SUPER_ADMIN_EMAIL = 'chaukekolanecassius@gmail.com';
 
 const Admin = () => {
-  const { user, isAdmin, loading: authLoading, profile } = useAuth();
+  const { user, isAdmin, loading: authLoading } = useAuth();
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingRoles, setUpdatingRoles] = useState<Set<string>>(new Set());
 
-  const isSuperAdminEmail = profile?.email === SUPER_ADMIN_EMAIL;
+  const isSuperAdminEmail = (user?.email ?? '').toLowerCase() === SUPER_ADMIN_EMAIL;
 
   useEffect(() => {
     if (isAdmin && isSuperAdminEmail) {
