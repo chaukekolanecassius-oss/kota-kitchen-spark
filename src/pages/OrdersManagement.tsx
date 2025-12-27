@@ -83,7 +83,7 @@ interface Vendor {
 
 const OrdersManagement = () => {
   // ALL HOOKS MUST BE AT THE TOP - BEFORE ANY CONDITIONAL LOGIC
-  const { user, isAdmin, isSuperAdmin, vendorIds, loading: authLoading } = useAuth();
+  const { user, isAdmin, isSuperAdmin, vendorIds, loading: authLoading, profile } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingStatus, setUpdatingStatus] = useState<Set<string>>(new Set());
@@ -92,6 +92,8 @@ const OrdersManagement = () => {
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [orderToDelete, setOrderToDelete] = useState<string | null>(null);
   const [vendors, setVendors] = useState<Vendor[]>([]);
+  const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [resettingOrders, setResettingOrders] = useState(false);
 
   // ALL useEffect hooks must also be at the top
   useEffect(() => {
@@ -372,6 +374,26 @@ const OrdersManagement = () => {
     ? orders 
     : orders.filter(order => order.status === selectedStatus);
 
+  const resetAllOrders = async () => {
+    setResetConfirmOpen(false);
+    try {
+      setResettingOrders(true);
+      
+      const { error } = await supabase
+        .from('orders')
+        .delete()
+        .neq('id', '00000000-0000-0000-0000-000000000000'); // Delete all orders
+      
+      if (error) throw error;
+      
+      setOrders([]);
+    } catch (error) {
+      console.error('Error resetting orders:', error);
+    } finally {
+      setResettingOrders(false);
+    }
+  };
+
   const getOrderStats = () => {
     const stats = {
       total: orders.length,
@@ -415,17 +437,52 @@ const OrdersManagement = () => {
                     : 'Track your order status and history'}
               </p>
             </div>
-            <Button 
-              onClick={fetchOrders}
-              variant="secondary"
-              className="bg-white/20 hover:bg-white/30 text-white border-white/30"
-            >
-              <RefreshCw className="h-4 w-4 mr-2" />
-              Refresh
-            </Button>
+            <div className="flex gap-2">
+              {isSuperAdmin && (
+                <Button 
+                  onClick={() => setResetConfirmOpen(true)}
+                  variant="destructive"
+                  className="bg-red-600 hover:bg-red-700 text-white"
+                  disabled={resettingOrders}
+                >
+                  {resettingOrders ? (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-4 w-4 mr-2" />
+                  )}
+                  Reset All
+                </Button>
+              )}
+              <Button 
+                onClick={fetchOrders}
+                variant="secondary"
+                className="bg-white/20 hover:bg-white/30 text-white border-white/30"
+              >
+                <RefreshCw className="h-4 w-4 mr-2" />
+                Refresh
+              </Button>
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Reset All Orders Confirmation Dialog */}
+      <AlertDialog open={resetConfirmOpen} onOpenChange={setResetConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reset All Orders?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete ALL orders from the system. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={resetAllOrders} className="bg-red-600 hover:bg-red-700">
+              Yes, Reset All Orders
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
         {/* Debug Info - only shows in development */}
