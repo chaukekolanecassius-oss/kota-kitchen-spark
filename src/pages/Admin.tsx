@@ -20,20 +20,24 @@ interface UserProfile {
   role?: string;
 }
 
+const SUPER_ADMIN_EMAIL = 'chaukekolanecassius@gmail.com';
+
 const Admin = () => {
-  const { user, isAdmin, loading: authLoading } = useAuth();
+  const { user, isAdmin, loading: authLoading, profile } = useAuth();
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingRoles, setUpdatingRoles] = useState<Set<string>>(new Set());
 
+  const isSuperAdminEmail = profile?.email === SUPER_ADMIN_EMAIL;
+
   useEffect(() => {
-    if (isAdmin) {
+    if (isAdmin && isSuperAdminEmail) {
       fetchData();
     }
-  }, [isAdmin]);
+  }, [isAdmin, isSuperAdminEmail]);
 
-  // Redirect if not authenticated or not admin
-  if (!authLoading && (!user || !isAdmin)) {
+  // Redirect if not authenticated, not admin, or not the super admin email
+  if (!authLoading && (!user || !isAdmin || !isSuperAdminEmail)) {
     return <Navigate to="/auth" replace />;
   }
 
