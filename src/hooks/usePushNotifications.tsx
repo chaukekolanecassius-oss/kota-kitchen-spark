@@ -44,25 +44,12 @@ export const usePushNotifications = () => {
           console.log('Push plugin not available on this platform:', probeErr);
         }
         
-        // Check if web push notifications are supported
-        const supported = 'serviceWorker' in navigator && 'PushManager' in window;
-        console.log('Web push supported:', supported);
-        setIsSupported(supported);
-        
-        if (supported) {
-          setPermission(Notification.permission);
-          // Always register service worker on web to ensure it's ready
-          await registerServiceWorker();
-        }
+        // Web push notifications disabled - only native supported
+        console.log('Web push disabled - native only');
+        setIsSupported(false);
       } catch (error) {
         console.error('Error initializing push notifications:', error);
-        // On error, try to detect web support as fallback
-        const webSupported = 'serviceWorker' in navigator && 'PushManager' in window;
-        console.log('Fallback web push check:', webSupported);
-        setIsSupported(webSupported);
-        if (webSupported) {
-          setPermission(Notification.permission);
-        }
+        setIsSupported(false);
       }
     };
     
@@ -90,62 +77,17 @@ export const usePushNotifications = () => {
     }
   };
 
-  // Auto-subscribe if permission already granted
+  // Auto-subscribe if permission already granted (native only)
   useEffect(() => {
     const ensureSubscribed = async () => {
       if (isSupported !== true) return;
       if (permission !== 'granted') return;
+      if (!isNative) return; // Skip web push
       
-      if (isNative) {
-        // Handle native push notifications
-        await setupNativePush();
-      } else {
-        // Handle web push notifications
-        try {
-          const registration = await navigator.serviceWorker.ready;
-          const existing = await registration.pushManager.getSubscription();
-          if (!existing) {
-            await subscribeToPush();
-          } else {
-            // Ensure it's saved in DB for the current user
-            if (user) {
-              try {
-                await supabase.functions.invoke('save-push-subscription', {
-                  body: {
-                    userId: user.id,
-                    subscription: existing.toJSON(),
-                    endpoint: existing.endpoint,
-                  },
-                });
-              } catch (err) {
-                console.error('Failed to save existing subscription via function:', err);
-              }
-            }
-            setSubscription(existing);
-          }
-        } catch (e) {
-          console.error('Auto-subscribe check failed:', e);
-        }
-      }
+      await setupNativePush();
     };
     ensureSubscribed();
   }, [isSupported, permission, user, isNative]);
-
-  const registerServiceWorker = async () => {
-    if (!('serviceWorker' in navigator)) {
-      console.log('Service workers are not supported');
-      return null;
-    }
-
-    try {
-      const registration = await navigator.serviceWorker.register('/sw.js');
-      console.log('Service Worker registered:', registration);
-      return registration;
-    } catch (error) {
-      console.error('Service Worker registration failed:', error);
-      return null;
-    }
-  };
 
   const setupNativePush = async () => {
     if (!user) return;
@@ -192,39 +134,29 @@ export const usePushNotifications = () => {
   };
 
   const requestPermission = async () => {
+    if (!isNative) {
+      toast.error('Push notifications are only supported in the native app');
+      return false;
+    }
+
     if (isSupported !== true) {
       toast.error('Push notifications are not supported on this device');
       return false;
     }
 
     try {
-      if (isNative) {
-        // Request native permissions
-        const result = await PushNotifications.requestPermissions();
-        const granted = result.receive === 'granted';
-        setPermission(granted ? 'granted' : 'denied');
-        
-        if (granted) {
-          toast.success('Notifications enabled successfully!');
-          await setupNativePush();
-          return true;
-        } else {
-          toast.error('Notification permission denied');
-          return false;
-        }
+      // Request native permissions
+      const result = await PushNotifications.requestPermissions();
+      const granted = result.receive === 'granted';
+      setPermission(granted ? 'granted' : 'denied');
+      
+      if (granted) {
+        toast.success('Notifications enabled successfully!');
+        await setupNativePush();
+        return true;
       } else {
-        // Request web permissions
-        const result = await Notification.requestPermission();
-        setPermission(result);
-
-        if (result === 'granted') {
-          toast.success('Notifications enabled successfully!');
-          await subscribeToPush();
-          return true;
-        } else {
-          toast.error('Notification permission denied');
-          return false;
-        }
+        toast.error('Notification permission denied');
+        return false;
       }
     } catch (error) {
       console.error('Error requesting notification permission:', error);
@@ -233,98 +165,25 @@ export const usePushNotifications = () => {
     }
   };
 
-  const subscribeToPush = async () => {
-    try {
-      // Always register SW first to avoid waiting on navigator.serviceWorker.ready forever
-      let registration = await navigator.serviceWorker.getRegistration();
-      if (!registration) {
-        registration = await registerServiceWorker();
-      }
-
-      if (!registration) {
-        throw new Error('Service Worker registration failed');
-      }
-
-      // Ensure an active controller exists
-      try {
-        await navigator.serviceWorker.ready;
-      } catch {}
-
-      // Get existing subscription or create new one
-      let sub = await registration.pushManager.getSubscription();
-
-      if (!sub) {
-        const response = await supabase.functions.invoke('get-vapid-key');
-        if (!response.data?.publicKey) throw new Error('Missing VAPID public key');
-
-        sub = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(response.data.publicKey),
-        });
-      }
-
-      setSubscription(sub);
-
-      // Save subscription to database (server-side to handle ownership changes)
-      if (user) {
-        const { error } = await supabase.functions.invoke('save-push-subscription', {
-          body: {
-            userId: user.id,
-            subscription: sub.toJSON(),
-            endpoint: sub.endpoint,
-          },
-        });
-        if (error) throw error;
-      }
-
-      return sub;
-    } catch (error) {
-      console.error('Error subscribing to push:', error);
-      toast.error('Failed to enable push notifications');
-      return null;
-    }
-  };
-
   const unsubscribe = async () => {
-    if (isNative) {
-      // Unregister from native push notifications
-      try {
-        await PushNotifications.removeAllListeners();
-        
-        if (user) {
-          await supabase
-            .from('push_subscriptions')
-            .delete()
-            .eq('user_id', user.id)
-            .like('endpoint', 'native:%');
-        }
-        
-        setPermission('default');
-        toast.success('Push notifications disabled');
-      } catch (error) {
-        console.error('Error unsubscribing from native push:', error);
-        toast.error('Failed to disable push notifications');
+    if (!isNative) return;
+    
+    try {
+      await PushNotifications.removeAllListeners();
+      
+      if (user) {
+        await supabase
+          .from('push_subscriptions')
+          .delete()
+          .eq('user_id', user.id)
+          .like('endpoint', 'native:%');
       }
-    } else {
-      // Unsubscribe from web push
-      if (!subscription) return;
-
-      try {
-        await subscription.unsubscribe();
-        
-        if (user) {
-          await supabase
-            .from('push_subscriptions')
-            .delete()
-            .eq('user_id', user.id);
-        }
-
-        setSubscription(null);
-        toast.success('Push notifications disabled');
-      } catch (error) {
-        console.error('Error unsubscribing:', error);
-        toast.error('Failed to disable push notifications');
-      }
+      
+      setPermission('default');
+      toast.success('Push notifications disabled');
+    } catch (error) {
+      console.error('Error unsubscribing from native push:', error);
+      toast.error('Failed to disable push notifications');
     }
   };
 
@@ -335,22 +194,5 @@ export const usePushNotifications = () => {
     isNative,
     requestPermission,
     unsubscribe,
-    subscribeToPush
   };
 };
-
-// Helper function to convert VAPID key
-function urlBase64ToUint8Array(base64String: string) {
-  const padding = '='.repeat((4 - base64String.length % 4) % 4);
-  const base64 = (base64String + padding)
-    .replace(/\-/g, '+')
-    .replace(/_/g, '/');
-
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
-  return outputArray;
-}
