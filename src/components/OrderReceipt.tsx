@@ -39,14 +39,15 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
   const receiptRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);
 
-  // Format phone number with +27 prefix
+  // Format phone number with +27 prefix and dashes
   const formatPhoneNumber = (phone: string) => {
-    const digits = phone.replace(/\D/g, '');
+    let digits = phone.replace(/\D/g, '');
     if (digits.startsWith('0')) {
-      return `+27 ${digits.slice(1)}`;
+      digits = digits.slice(1);
     }
-    if (digits.length === 9) {
-      return `+27 ${digits}`;
+    // Format as +27 XX-XXX-XXXX
+    if (digits.length >= 9) {
+      return `+27 ${digits.slice(0, 2)}-${digits.slice(2, 5)}-${digits.slice(5, 9)}`;
     }
     return `+27 ${digits}`;
   };
