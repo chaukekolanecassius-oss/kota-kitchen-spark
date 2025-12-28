@@ -13,7 +13,7 @@ import { z } from 'zod';
 const contactSchema = z.object({
   name: z.string().trim().min(1, 'Name is required').max(100, 'Name too long'),
   email: z.string().trim().email('Invalid email address').max(255, 'Email too long'),
-  phone: z.string().trim().regex(/^\d{10}$/, 'Phone number must be exactly 10 digits').optional().or(z.literal('')),
+  phone: z.string().trim().regex(/^\d{9}$/, 'Enter 9 digits after +27').optional().or(z.literal('')),
   message: z.string().trim().min(1, 'Message is required').max(1000, 'Message too long'),
 });
 
@@ -219,17 +219,24 @@ const VendorContact = () => {
 
               <div className="space-y-2">
                 <Label htmlFor="phone">Phone Number (optional)</Label>
-                <Input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  value={formData.phone}
-                  onChange={handleInputChange}
-                  placeholder="+27"
-                  maxLength={10}
-                  pattern="\d{10}"
-                  title="Phone number must be exactly 10 digits"
-                />
+                <div className="relative">
+                  <Input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    value={formData.phone}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/\D/g, '').slice(0, 9);
+                      setFormData(prev => ({ ...prev, phone: value }));
+                    }}
+                    placeholder="XX XXX XXXX"
+                    className="pl-12"
+                    maxLength={9}
+                    pattern="\d{9}"
+                    title="Enter 9 digits after +27"
+                  />
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">+27</span>
+                </div>
               </div>
 
               <div className="space-y-2">

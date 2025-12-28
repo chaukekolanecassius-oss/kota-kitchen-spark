@@ -196,9 +196,9 @@ const Order = () => {
 
   // Check if all required fields are filled
   const isFormValid = customerInfo.name.trim() !== '' && 
-                     customerInfo.phone.trim().length === 10 && 
+                     customerInfo.phone.trim().length === 9 && 
                      customerInfo.deliveryOption !== '' &&
-                     (customerInfo.deliveryOption !== 'delivery' || 
+                     (customerInfo.deliveryOption !== 'delivery' ||
                       customerInfo.address.trim() !== '');
 
   // Redirect to auth if not logged in
@@ -797,26 +797,29 @@ const Order = () => {
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="phone">Phone Number *</Label>
-                      <Input
-                        id="phone"
-                        type="tel"
-                        value={customerInfo.phone}
-                        onChange={(e) => {
-                          const value = e.target.value.replace(/\D/g, '').slice(0, 10);
-                          setCustomerInfo({ ...customerInfo, phone: value });
-                          if (value.length > 0 && value.length !== 10) {
-                            setPhoneError("Phone number must be exactly 10 digits");
-                          } else {
-                            setPhoneError("");
-                          }
-                        }}
-                        placeholder="+27"
-                        className="min-h-[44px]"
-                        maxLength={10}
-                        required
-                      />
+                      <div className="relative">
+                        <Input
+                          id="phone"
+                          type="tel"
+                          value={customerInfo.phone}
+                          onChange={(e) => {
+                            const value = e.target.value.replace(/\D/g, '').slice(0, 9);
+                            setCustomerInfo({ ...customerInfo, phone: value });
+                            if (value.length > 0 && value.length !== 9) {
+                              setPhoneError("Enter 9 digits after +27");
+                            } else {
+                              setPhoneError("");
+                            }
+                          }}
+                          placeholder="XX XXX XXXX"
+                          className="min-h-[44px] pl-12"
+                          maxLength={9}
+                          required
+                        />
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">+27</span>
+                      </div>
                       {phoneError && (
-                        <p className="text-sm text-destructive">{phoneError}</p>
+                        <p className="text-sm text-destructive mt-1">{phoneError}</p>
                       )}
                     </div>
                   </div>
