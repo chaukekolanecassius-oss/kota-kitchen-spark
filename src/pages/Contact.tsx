@@ -16,7 +16,7 @@ import storeIcon from "@/assets/store-icon.jpg";
 
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(100),
-  phone: z.string().trim().min(1, "Phone number is required").max(20),
+  phone: z.string().trim().regex(/^\d{10}$/, "Phone number must be exactly 10 digits"),
   email: z.string().trim().email("Invalid email").optional().or(z.literal('')),
   message: z.string().trim().min(1, "Message is required").max(1000)
 });
@@ -244,9 +244,12 @@ const Contact = () => {
                         type="tel" 
                         value={formData.phone} 
                         onChange={handleChange} 
-                        placeholder="Your phone number" 
+                        placeholder="+27" 
                         className="min-h-[44px]" 
                         required 
+                        maxLength={10}
+                        pattern="\d{10}"
+                        title="Phone number must be exactly 10 digits"
                       />
                     </div>
                   </div>

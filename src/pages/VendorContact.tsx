@@ -13,7 +13,7 @@ import { z } from 'zod';
 const contactSchema = z.object({
   name: z.string().trim().min(1, 'Name is required').max(100, 'Name too long'),
   email: z.string().trim().email('Invalid email address').max(255, 'Email too long'),
-  phone: z.string().trim().max(20, 'Phone number too long').optional(),
+  phone: z.string().trim().regex(/^\d{10}$/, 'Phone number must be exactly 10 digits').optional().or(z.literal('')),
   message: z.string().trim().min(1, 'Message is required').max(1000, 'Message too long'),
 });
 
@@ -225,8 +225,10 @@ const VendorContact = () => {
                   type="tel"
                   value={formData.phone}
                   onChange={handleInputChange}
-                  placeholder="Your phone number"
-                  maxLength={20}
+                  placeholder="+27"
+                  maxLength={10}
+                  pattern="\d{10}"
+                  title="Phone number must be exactly 10 digits"
                 />
               </div>
 
