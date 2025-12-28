@@ -245,9 +245,11 @@ const Contact = () => {
                           type="tel" 
                           value={formData.phone} 
                           onChange={(e) => {
-                            const value = e.target.value.replace(/\D/g, '').slice(0, 9);
+                            let value = e.target.value.replace(/\D/g, '');
+                            if (value.startsWith('0')) value = value.slice(1);
+                            value = value.slice(0, 9);
                             setFormData(prev => ({ ...prev, phone: value }));
-                          }} 
+                          }}
                           placeholder="XX XXX XXXX" 
                           className="min-h-[44px] pl-12" 
                           required 
