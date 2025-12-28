@@ -16,7 +16,7 @@ import storeIcon from "@/assets/store-icon.jpg";
 
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(100),
-  phone: z.string().trim().regex(/^\d{9}$/, "Enter 9 digits after +27"),
+  phone: z.string().trim().transform(v => v.replace(/\D/g, '')).pipe(z.string().regex(/^\d{9}$/, "Enter 9 digits after +27")),
   email: z.string().trim().email("Invalid email").optional().or(z.literal('')),
   message: z.string().trim().min(1, "Message is required").max(1000)
 });
@@ -245,16 +245,24 @@ const Contact = () => {
                           type="tel" 
                           value={formData.phone} 
                           onChange={(e) => {
-                            let value = e.target.value.replace(/\D/g, '');
-                            if (value.startsWith('0')) value = value.slice(1);
-                            value = value.slice(0, 9);
-                            setFormData(prev => ({ ...prev, phone: value }));
+                            let digits = e.target.value.replace(/\D/g, '');
+                            if (digits.startsWith('0')) digits = digits.slice(1);
+                            digits = digits.slice(0, 9);
+                            // Format with dashes: XX-XXX-XXXX
+                            let formatted = digits;
+                            if (digits.length > 2) {
+                              formatted = digits.slice(0, 2) + '-' + digits.slice(2);
+                            }
+                            if (digits.length > 5) {
+                              formatted = digits.slice(0, 2) + '-' + digits.slice(2, 5) + '-' + digits.slice(5);
+                            }
+                            setFormData(prev => ({ ...prev, phone: formatted }));
                           }}
-                          placeholder="XX XXX XXXX" 
+                          placeholder="XX-XXX-XXXX" 
                           className="min-h-[44px] pl-12" 
                           required 
-                          maxLength={9}
-                          pattern="\d{9}"
+                          maxLength={11}
+                          pattern="[\d-]+"
                           title="Enter 9 digits after +27"
                         />
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">+27</span>
