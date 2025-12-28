@@ -1,25 +1,52 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { useConversation } from "@elevenlabs/react";
 import { supabase } from "@/integrations/supabase/cloudClient";
 import { Button } from "@/components/ui/button";
 import { Mic, MicOff, Volume2 } from "lucide-react";
 import { toast } from "sonner";
+import { useCart } from "@/context/CartContext";
+import { useNavigate } from "react-router-dom";
+
+interface MenuItem {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  category: string;
+  image_url: string | null;
+}
 
 export function RufusVoiceAgent() {
   const [isConnecting, setIsConnecting] = useState(false);
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [enabled, setEnabled] = useState(() => {
     const stored = localStorage.getItem("rufus-enabled");
     return stored === null ? true : stored === "true";
   });
 
+  const { items: cartItems, addItem, removeItem, clearCart, total } = useCart();
+  const navigate = useNavigate();
+
+  // Fetch menu items for context
+  useEffect(() => {
+    const fetchMenu = async () => {
+      const { data } = await supabase
+        .from("menu_items")
+        .select("id, name, description, price, category, image_url")
+        .eq("is_available", true)
+        .order("category");
+      if (data) setMenuItems(data);
+    };
+    fetchMenu();
+  }, []);
+
   // Listen for storage changes (from Settings page)
-  React.useEffect(() => {
+  useEffect(() => {
     const handler = () => {
       const stored = localStorage.getItem("rufus-enabled");
       setEnabled(stored === null ? true : stored === "true");
     };
     window.addEventListener("storage", handler);
-    // Also listen for same-tab changes
     const interval = setInterval(handler, 500);
     return () => {
       window.removeEventListener("storage", handler);
@@ -27,7 +54,92 @@ export function RufusVoiceAgent() {
     };
   }, []);
 
+  // Client tools that Rufus can call
+  const clientTools = {
+    addToCart: (params: { itemName: string; quantity?: number }) => {
+      const item = menuItems.find(
+        (m) => m.name.toLowerCase().includes(params.itemName.toLowerCase())
+      );
+      if (!item) {
+        return `Sorry, I couldn't find "${params.itemName}" on the menu. Available items include: ${menuItems.slice(0, 5).map(m => m.name).join(", ")}.`;
+      }
+      const qty = params.quantity || 1;
+      for (let i = 0; i < qty; i++) {
+        addItem({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          image: item.image_url || "",
+          description: item.description || "",
+          category: item.category,
+        });
+      }
+      toast.success(`Added ${qty}x ${item.name} to cart`);
+      return `I've added ${qty} ${item.name} to your cart at R${item.price} each. Your cart now has ${cartItems.length + qty} items.`;
+    },
+
+    removeFromCart: (params: { itemName: string }) => {
+      const cartItem = cartItems.find(
+        (c) => c.name.toLowerCase().includes(params.itemName.toLowerCase())
+      );
+      if (!cartItem) {
+        return `I couldn't find "${params.itemName}" in your cart.`;
+      }
+      removeItem(cartItem.id);
+      toast.info(`Removed ${cartItem.name} from cart`);
+      return `I've removed ${cartItem.name} from your cart.`;
+    },
+
+    viewCart: () => {
+      if (cartItems.length === 0) {
+        return "Your cart is empty. Would you like to order something?";
+      }
+      const itemsList = cartItems
+        .map((item) => `${item.quantity}x ${item.name} at R${item.price}`)
+        .join(", ");
+      return `Your cart contains: ${itemsList}. Total: R${total}. Would you like to checkout?`;
+    },
+
+    clearCart: () => {
+      clearCart();
+      toast.info("Cart cleared");
+      return "I've cleared your cart.";
+    },
+
+    getMenuItems: (params: { category?: string }) => {
+      let items = menuItems;
+      if (params.category) {
+        items = menuItems.filter(
+          (m) => m.category.toLowerCase() === params.category?.toLowerCase()
+        );
+      }
+      if (items.length === 0) {
+        return "No items found in that category.";
+      }
+      const categories = [...new Set(menuItems.map((m) => m.category))];
+      const itemsList = items
+        .slice(0, 10)
+        .map((m) => `${m.name} - R${m.price}`)
+        .join(", ");
+      return `Available ${params.category || "menu"} items: ${itemsList}. Categories available: ${categories.join(", ")}.`;
+    },
+
+    goToCheckout: () => {
+      if (cartItems.length === 0) {
+        return "Your cart is empty. Add some items first!";
+      }
+      navigate("/order");
+      return `Taking you to checkout. Your total is R${total}.`;
+    },
+
+    goToMenu: () => {
+      navigate("/menu");
+      return "Taking you to the menu page where you can browse all items.";
+    },
+  };
+
   const conversation = useConversation({
+    clientTools,
     onConnect: () => {
       console.log("Connected to Rufus");
       toast.success("Rufus is ready to help!");
@@ -47,16 +159,13 @@ export function RufusVoiceAgent() {
   const startConversation = useCallback(async () => {
     setIsConnecting(true);
     try {
-      // Request microphone permission
       await navigator.mediaDevices.getUserMedia({ audio: true });
 
-      // Get token from backend function
       const { data, error } = await supabase.functions.invoke(
         "elevenlabs-conversation-token"
       );
 
       if (error) {
-        // supabase-js wraps non-2xx responses as FunctionsHttpError with a Response in error.context
         const res = (error as any)?.context as Response | undefined;
         if (res) {
           try {
@@ -68,7 +177,7 @@ export function RufusVoiceAgent() {
             const hint = maybeJson?.hint as string | undefined;
             throw new Error(hint ? `${msg} (${hint})` : msg);
           } catch {
-            // fallback to the generic error message
+            // fallback
           }
         }
         throw new Error(error.message || "Failed to get conversation token");
@@ -78,18 +187,20 @@ export function RufusVoiceAgent() {
         throw new Error("No token received");
       }
 
-      // Start the conversation with WebRTC
       await conversation.startSession({
         conversationToken: data.token,
         connectionType: "webrtc",
       });
-
     } catch (error) {
       console.error("Failed to start conversation:", error);
       if (error instanceof Error && error.name === "NotAllowedError") {
-        toast.error("Microphone access required. Please enable it in your browser settings.");
+        toast.error(
+          "Microphone access required. Please enable it in your browser settings."
+        );
       } else {
-        toast.error(error instanceof Error ? error.message : "Failed to connect to Rufus");
+        toast.error(
+          error instanceof Error ? error.message : "Failed to connect to Rufus"
+        );
       }
     } finally {
       setIsConnecting(false);
@@ -110,8 +221,12 @@ export function RufusVoiceAgent() {
       {/* Status indicator */}
       {isConnected && (
         <div className="bg-background/95 backdrop-blur-sm border border-border rounded-lg px-4 py-2 shadow-lg flex items-center gap-2">
-          <Volume2 
-            className={`h-4 w-4 ${conversation.isSpeaking ? 'text-primary animate-pulse' : 'text-muted-foreground'}`} 
+          <Volume2
+            className={`h-4 w-4 ${
+              conversation.isSpeaking
+                ? "text-primary animate-pulse"
+                : "text-muted-foreground"
+            }`}
           />
           <span className="text-sm text-foreground">
             {conversation.isSpeaking ? "Rufus is speaking..." : "Listening..."}
@@ -125,9 +240,9 @@ export function RufusVoiceAgent() {
         disabled={isConnecting}
         size="lg"
         className={`rounded-full h-14 w-14 shadow-lg transition-all duration-300 ${
-          isConnected 
-            ? 'bg-destructive hover:bg-destructive/90' 
-            : 'bg-primary hover:bg-primary/90'
+          isConnected
+            ? "bg-destructive hover:bg-destructive/90"
+            : "bg-primary hover:bg-primary/90"
         }`}
       >
         {isConnecting ? (
