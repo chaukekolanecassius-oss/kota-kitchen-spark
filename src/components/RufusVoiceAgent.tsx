@@ -6,6 +6,7 @@ import { Mic, MicOff, Volume2 } from "lucide-react";
 import { toast } from "sonner";
 import { useCart } from "@/context/CartContext";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 
 interface MenuItem {
   id: string;
@@ -16,9 +17,17 @@ interface MenuItem {
   image_url: string | null;
 }
 
+interface Vendor {
+  id: string;
+  business_name: string;
+  place: string | null;
+  description: string | null;
+}
+
 export function RufusVoiceAgent() {
   const [isConnecting, setIsConnecting] = useState(false);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
+  const [currentStore, setCurrentStore] = useState<Vendor | null>(null);
   const [enabled, setEnabled] = useState(() => {
     const stored = localStorage.getItem("rufus-enabled");
     return stored === null ? true : stored === "true";
@@ -26,19 +35,41 @@ export function RufusVoiceAgent() {
 
   const { items: cartItems, addItem, removeItem, clearCart, total } = useCart();
   const navigate = useNavigate();
+  const { profile } = useAuth();
 
-  // Fetch menu items for context
+  // Fetch store and menu items based on user's selected store
   useEffect(() => {
-    const fetchMenu = async () => {
-      const { data } = await supabase
-        .from("menu_items")
-        .select("id, name, description, price, category, image_url")
-        .eq("is_available", true)
-        .order("category");
-      if (data) setMenuItems(data);
+    const fetchStoreAndMenu = async () => {
+      if (!profile?.nearest_shop) {
+        setMenuItems([]);
+        setCurrentStore(null);
+        return;
+      }
+
+      // Fetch vendor/store details
+      const { data: vendorData } = await supabase
+        .from("vendors")
+        .select("id, business_name, place, description")
+        .eq("id", profile.nearest_shop)
+        .eq("status", "approved")
+        .maybeSingle();
+
+      if (vendorData) {
+        setCurrentStore(vendorData);
+
+        // Fetch menu items for this specific store
+        const { data: menuData } = await supabase
+          .from("menu_items")
+          .select("id, name, description, price, category, image_url")
+          .eq("vendor_id", profile.nearest_shop)
+          .eq("is_available", true)
+          .order("category");
+
+        if (menuData) setMenuItems(menuData);
+      }
     };
-    fetchMenu();
-  }, []);
+    fetchStoreAndMenu();
+  }, [profile?.nearest_shop]);
 
   // Listen for storage changes (from Settings page)
   useEffect(() => {
@@ -57,11 +88,15 @@ export function RufusVoiceAgent() {
   // Client tools that Rufus can call
   const clientTools = {
     addToCart: (params: { itemName: string; quantity?: number }) => {
+      if (!currentStore) {
+        return "You haven't selected a store yet. Please go to Settings to choose your nearest store first.";
+      }
       const item = menuItems.find(
         (m) => m.name.toLowerCase().includes(params.itemName.toLowerCase())
       );
       if (!item) {
-        return `Sorry, I couldn't find "${params.itemName}" on the menu. Available items include: ${menuItems.slice(0, 5).map(m => m.name).join(", ")}.`;
+        const availableItems = menuItems.slice(0, 5).map(m => m.name).join(", ");
+        return `Sorry, I couldn't find "${params.itemName}" on the ${currentStore.business_name} menu. Available items include: ${availableItems}.`;
       }
       const qty = params.quantity || 1;
       for (let i = 0; i < qty; i++) {
@@ -75,7 +110,7 @@ export function RufusVoiceAgent() {
         });
       }
       toast.success(`Added ${qty}x ${item.name} to cart`);
-      return `I've added ${qty} ${item.name} to your cart at R${item.price} each. Your cart now has ${cartItems.length + qty} items.`;
+      return `I've added ${qty} ${item.name} from ${currentStore.business_name} to your cart at R${item.price} each. Your cart now has ${cartItems.length + qty} items.`;
     },
 
     removeFromCart: (params: { itemName: string }) => {
@@ -107,6 +142,9 @@ export function RufusVoiceAgent() {
     },
 
     getMenuItems: (params: { category?: string }) => {
+      if (!currentStore) {
+        return "You haven't selected a store yet. Please go to Settings to choose your nearest store.";
+      }
       let items = menuItems;
       if (params.category) {
         items = menuItems.filter(
@@ -121,7 +159,14 @@ export function RufusVoiceAgent() {
         .slice(0, 10)
         .map((m) => `${m.name} - R${m.price}`)
         .join(", ");
-      return `Available ${params.category || "menu"} items: ${itemsList}. Categories available: ${categories.join(", ")}.`;
+      return `At ${currentStore.business_name}, available ${params.category || "menu"} items: ${itemsList}. Categories: ${categories.join(", ")}.`;
+    },
+
+    getStoreInfo: () => {
+      if (!currentStore) {
+        return "You haven't selected a store yet. Please go to Settings to choose your nearest store.";
+      }
+      return `You're ordering from ${currentStore.business_name}${currentStore.place ? ` in ${currentStore.place}` : ""}. ${currentStore.description || ""}`;
     },
 
     goToCheckout: () => {
@@ -136,13 +181,18 @@ export function RufusVoiceAgent() {
       navigate("/menu");
       return "Taking you to the menu page where you can browse all items.";
     },
+
+    goToSettings: () => {
+      navigate("/settings");
+      return "Taking you to settings where you can select your store.";
+    },
   };
 
   const conversation = useConversation({
     clientTools,
     onConnect: () => {
-      console.log("Connected to Rufus");
-      toast.success("Rufus is ready to help!");
+      console.log("Connected to Rufus at store:", currentStore?.business_name);
+      toast.success(`Rufus is ready to help${currentStore ? ` at ${currentStore.business_name}` : ""}!`);
     },
     onDisconnect: () => {
       console.log("Disconnected from Rufus");
