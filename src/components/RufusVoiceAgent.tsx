@@ -1,6 +1,6 @@
 import { useConversation } from "@elevenlabs/react";
 import { useState, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/cloudClient";
 import { Button } from "@/components/ui/button";
 import { Mic, MicOff, Volume2 } from "lucide-react";
 import { toast } from "sonner";
