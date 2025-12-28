@@ -74,6 +74,7 @@ const Order = () => {
     address: "",
     notes: "",
   });
+  const [phoneError, setPhoneError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPaymentLoading, setIsPaymentLoading] = useState(false);
   const [deliveryGroupFee, setDeliveryGroupFee] = useState<number | null>(null);
@@ -195,7 +196,7 @@ const Order = () => {
 
   // Check if all required fields are filled
   const isFormValid = customerInfo.name.trim() !== '' && 
-                     customerInfo.phone.trim() !== '' && 
+                     customerInfo.phone.trim().length === 10 && 
                      customerInfo.deliveryOption !== '' &&
                      (customerInfo.deliveryOption !== 'delivery' || 
                       customerInfo.address.trim() !== '');
@@ -800,11 +801,23 @@ const Order = () => {
                         id="phone"
                         type="tel"
                         value={customerInfo.phone}
-                        onChange={(e) => setCustomerInfo({ ...customerInfo, phone: e.target.value })}
-                        placeholder="Your phone number"
+                        onChange={(e) => {
+                          const value = e.target.value.replace(/\D/g, '').slice(0, 10);
+                          setCustomerInfo({ ...customerInfo, phone: value });
+                          if (value.length > 0 && value.length !== 10) {
+                            setPhoneError("Phone number must be exactly 10 digits");
+                          } else {
+                            setPhoneError("");
+                          }
+                        }}
+                        placeholder="+27"
                         className="min-h-[44px]"
+                        maxLength={10}
                         required
                       />
+                      {phoneError && (
+                        <p className="text-sm text-destructive">{phoneError}</p>
+                      )}
                     </div>
                   </div>
                   <div className="space-y-2">
