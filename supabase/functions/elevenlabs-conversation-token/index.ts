@@ -38,10 +38,24 @@ serve(async (req) => {
       const errorText = await response.text();
       console.error("ElevenLabs API error:", response.status, errorText);
 
-      // Surface auth issues clearly to the client (helps avoid "Failed to fetch" confusion)
+      // Surface auth/permission issues clearly to the client
       if (response.status === 401 || response.status === 403) {
+        // ElevenLabs often returns helpful JSON like:
+        // { detail: { status: "missing_permissions", message: "...convai_write..." } }
+        let detailMsg = "ElevenLabs authentication failed.";
+        try {
+          const parsed = JSON.parse(errorText);
+          const msg = parsed?.detail?.message ?? parsed?.message;
+          if (typeof msg === "string" && msg.trim()) detailMsg = msg;
+        } catch {
+          // ignore JSON parse issues
+        }
+
         return new Response(
-          JSON.stringify({ error: "ElevenLabs authentication failed. Check ELEVENLABS_API_KEY and ELEVENLABS_AGENT_ID." }),
+          JSON.stringify({
+            error: detailMsg,
+            hint: "In ElevenLabs, create/use an API key that includes the convai_write permission and confirm the Agent ID is correct.",
+          }),
           {
             status: response.status,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
