@@ -32,6 +32,7 @@ const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const PWAInstallPrompt = lazy(() => import("./components/PWAInstallPrompt").then(m => ({ default: m.PWAInstallPrompt })));
 const AutoPushNotifications = lazy(() => import("./components/AutoPushNotifications").then(m => ({ default: m.AutoPushNotifications })));
 const OneSignalInit = lazy(() => import("./components/OneSignalInit").then(m => ({ default: m.OneSignalInit })));
+const RufusVoiceAgent = lazy(() => import("./components/RufusVoiceAgent").then(m => ({ default: m.RufusVoiceAgent })));
 
 import { CartProvider } from "./context/CartContext";
 import { ThemeProvider } from "./components/ThemeProvider";
@@ -69,6 +70,7 @@ const App = () => (
               <PWAInstallPrompt />
               <AutoPushNotifications />
               <OneSignalInit />
+              <RufusVoiceAgent />
             </Suspense>
             <Toaster />
             <Sonner />
