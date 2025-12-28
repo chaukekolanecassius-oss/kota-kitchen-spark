@@ -687,9 +687,9 @@ const Order = () => {
               <DeliveryGroupStatus showForCustomer={true} />
             )}
             {/* Cart Summary */}
-            <Card className="animated-gradient-card">
+            <Card>
               <CardHeader>
-                <CardTitle className="text-lg md:text-xl text-white">Your Order</CardTitle>
+                <CardTitle className="text-lg md:text-xl">Your Order</CardTitle>
               </CardHeader>
               <CardContent>
                 {items.length === 0 ? (
@@ -777,9 +777,9 @@ const Order = () => {
             </Card>
 
             {/* Customer Information Form */}
-            <Card className="animated-gradient-card">
+            <Card>
               <CardHeader>
-                <CardTitle className="text-lg md:text-xl text-white">Your Details</CardTitle>
+                <CardTitle className="text-lg md:text-xl">Your Details</CardTitle>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmitOrder} className="space-y-4">
