@@ -1,8 +1,9 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
 };
 
 serve(async (req) => {
@@ -36,6 +37,18 @@ serve(async (req) => {
     if (!response.ok) {
       const errorText = await response.text();
       console.error("ElevenLabs API error:", response.status, errorText);
+
+      // Surface auth issues clearly to the client (helps avoid "Failed to fetch" confusion)
+      if (response.status === 401 || response.status === 403) {
+        return new Response(
+          JSON.stringify({ error: "ElevenLabs authentication failed. Check ELEVENLABS_API_KEY and ELEVENLABS_AGENT_ID." }),
+          {
+            status: response.status,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          }
+        );
+      }
+
       throw new Error(`ElevenLabs API error: ${response.status}`);
     }
 
