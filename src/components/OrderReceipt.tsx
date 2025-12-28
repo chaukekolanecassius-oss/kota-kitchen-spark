@@ -39,6 +39,18 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
   const receiptRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);
 
+  // Format phone number with +27 prefix
+  const formatPhoneNumber = (phone: string) => {
+    const digits = phone.replace(/\D/g, '');
+    if (digits.startsWith('0')) {
+      return `+27 ${digits.slice(1)}`;
+    }
+    if (digits.length === 9) {
+      return `+27 ${digits}`;
+    }
+    return `+27 ${digits}`;
+  };
+
   const handleDownload = async () => {
     const receiptElement = receiptRef.current;
     if (!receiptElement) return;
@@ -359,7 +371,7 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
               Customer Details
             </div>
             <div style={{ fontSize: "12px", marginTop: "3px" }}>{order.customer_name}</div>
-            <div style={{ fontSize: "12px", marginTop: "3px" }}>{order.customer_phone}</div>
+            <div style={{ fontSize: "12px", marginTop: "3px" }}>{formatPhoneNumber(order.customer_phone)}</div>
             <div style={{ marginTop: "10px" }}>
               <div
                 style={{
@@ -599,7 +611,7 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
               Customer Details
             </div>
             <div style={{ fontSize: "13px", marginTop: "3px" }}>{order.customer_name}</div>
-            <div style={{ fontSize: "13px", marginTop: "3px" }}>{order.customer_phone}</div>
+            <div style={{ fontSize: "13px", marginTop: "3px" }}>{formatPhoneNumber(order.customer_phone)}</div>
             <div style={{ marginTop: "10px" }}>
               <div
                 style={{
