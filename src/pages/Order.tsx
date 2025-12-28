@@ -803,7 +803,9 @@ const Order = () => {
                           type="tel"
                           value={customerInfo.phone}
                           onChange={(e) => {
-                            const value = e.target.value.replace(/\D/g, '').slice(0, 9);
+                            let value = e.target.value.replace(/\D/g, '');
+                            if (value.startsWith('0')) value = value.slice(1);
+                            value = value.slice(0, 9);
                             setCustomerInfo({ ...customerInfo, phone: value });
                             if (value.length > 0 && value.length !== 9) {
                               setPhoneError("Enter 9 digits after +27");
