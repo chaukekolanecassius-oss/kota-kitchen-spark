@@ -31,12 +31,27 @@ export function RufusVoiceAgent() {
       // Request microphone permission
       await navigator.mediaDevices.getUserMedia({ audio: true });
 
-      // Get token from edge function
+      // Get token from backend function
       const { data, error } = await supabase.functions.invoke(
         "elevenlabs-conversation-token"
       );
 
       if (error) {
+        // supabase-js wraps non-2xx responses as FunctionsHttpError with a Response in error.context
+        const res = (error as any)?.context as Response | undefined;
+        if (res) {
+          try {
+            const maybeJson = await res.clone().json();
+            const msg =
+              (maybeJson?.error as string | undefined) ||
+              (maybeJson?.message as string | undefined) ||
+              error.message;
+            const hint = maybeJson?.hint as string | undefined;
+            throw new Error(hint ? `${msg} (${hint})` : msg);
+          } catch {
+            // fallback to the generic error message
+          }
+        }
         throw new Error(error.message || "Failed to get conversation token");
       }
 
