@@ -1,5 +1,5 @@
+import React, { useState, useCallback } from "react";
 import { useConversation } from "@elevenlabs/react";
-import { useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/cloudClient";
 import { Button } from "@/components/ui/button";
 import { Mic, MicOff, Volume2 } from "lucide-react";
@@ -7,6 +7,25 @@ import { toast } from "sonner";
 
 export function RufusVoiceAgent() {
   const [isConnecting, setIsConnecting] = useState(false);
+  const [enabled, setEnabled] = useState(() => {
+    const stored = localStorage.getItem("rufus-enabled");
+    return stored === null ? true : stored === "true";
+  });
+
+  // Listen for storage changes (from Settings page)
+  React.useEffect(() => {
+    const handler = () => {
+      const stored = localStorage.getItem("rufus-enabled");
+      setEnabled(stored === null ? true : stored === "true");
+    };
+    window.addEventListener("storage", handler);
+    // Also listen for same-tab changes
+    const interval = setInterval(handler, 500);
+    return () => {
+      window.removeEventListener("storage", handler);
+      clearInterval(interval);
+    };
+  }, []);
 
   const conversation = useConversation({
     onConnect: () => {
@@ -83,6 +102,8 @@ export function RufusVoiceAgent() {
   }, [conversation]);
 
   const isConnected = conversation.status === "connected";
+
+  if (!enabled) return null;
 
   return (
     <div className="fixed bottom-24 right-4 z-50 flex flex-col items-end gap-2">

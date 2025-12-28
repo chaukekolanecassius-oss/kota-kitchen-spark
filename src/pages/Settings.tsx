@@ -3,7 +3,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info, User, Trash2, Key, AtSign, MapPin, Receipt } from "lucide-react";
+import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info, User, Trash2, Key, AtSign, MapPin, Receipt, Mic } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
@@ -48,6 +48,10 @@ const Settings = () => {
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [rufusEnabled, setRufusEnabled] = useState(() => {
+    const stored = localStorage.getItem("rufus-enabled");
+    return stored === null ? true : stored === "true";
+  });
   useEffect(() => {
     if (profile) {
       setDisplayName(profile.full_name || "");
@@ -377,8 +381,33 @@ const Settings = () => {
         </Card>
 
         <Card>
-          
-          
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Mic className="h-5 w-5" />
+              Voice Assistant
+            </CardTitle>
+            <CardDescription>
+              Control the Rufus voice assistant
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="rufus-toggle" className="flex flex-col space-y-1">
+                <span>Enable Rufus</span>
+                <span className="font-normal text-sm text-muted-foreground">
+                  Show the voice assistant button on all pages
+                </span>
+              </Label>
+              <Switch
+                id="rufus-toggle"
+                checked={rufusEnabled}
+                onCheckedChange={(checked) => {
+                  setRufusEnabled(checked);
+                  localStorage.setItem("rufus-enabled", String(checked));
+                }}
+              />
+            </div>
+          </CardContent>
         </Card>
 
 
