@@ -50,7 +50,8 @@ const Settings = () => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [rufusEnabled, setRufusEnabled] = useState(() => {
     const stored = localStorage.getItem("rufus-enabled");
-    return stored === null ? true : stored === "true";
+    // Default: disabled
+    return stored === null ? false : stored === "true";
   });
   useEffect(() => {
     if (profile) {
