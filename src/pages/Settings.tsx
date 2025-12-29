@@ -3,7 +3,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info, User, Trash2, Key, AtSign, MapPin, Receipt, Mic } from "lucide-react";
+import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info, User, Trash2, Key, AtSign, MapPin, Receipt } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
@@ -48,11 +48,11 @@ const Settings = () => {
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [rufusEnabled, setRufusEnabled] = useState(() => {
-    const stored = localStorage.getItem("rufus-enabled");
-    // Default: disabled
-    return stored === null ? false : stored === "true";
-  });
+  // Rufus disabled for now - uncomment when ready to re-enable
+  // const [rufusEnabled, setRufusEnabled] = useState(() => {
+  //   const stored = localStorage.getItem("rufus-enabled");
+  //   return stored === null ? false : stored === "true";
+  // });
   useEffect(() => {
     if (profile) {
       setDisplayName(profile.full_name || "");
@@ -381,7 +381,8 @@ const Settings = () => {
           </CardContent>
         </Card>
 
-        <Card>
+        {/* Rufus disabled for now - uncomment when ready to re-enable */}
+        {/* <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Mic className="h-5 w-5" />
@@ -409,7 +410,7 @@ const Settings = () => {
               />
             </div>
           </CardContent>
-        </Card>
+        </Card> */}
 
 
         <Card>
