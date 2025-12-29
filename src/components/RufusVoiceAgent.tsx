@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useConversation } from "@elevenlabs/react";
 import { supabase } from "@/integrations/supabase/cloudClient";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,26 @@ export function RufusVoiceAgent() {
   const { items: cartItems, addItem, removeItem, clearCart, total } = useCart();
   const navigate = useNavigate();
   const { profile } = useAuth();
+
+  // Use refs to access current values in client tools without causing re-renders
+  const menuItemsRef = useRef<MenuItem[]>([]);
+  const currentStoreRef = useRef<Vendor | null>(null);
+  const cartItemsRef = useRef(cartItems);
+  const totalRef = useRef(total);
+
+  // Keep refs in sync
+  useEffect(() => {
+    menuItemsRef.current = menuItems;
+  }, [menuItems]);
+
+  useEffect(() => {
+    currentStoreRef.current = currentStore;
+  }, [currentStore]);
+
+  useEffect(() => {
+    cartItemsRef.current = cartItems;
+    totalRef.current = total;
+  }, [cartItems, total]);
 
   // Fetch store and menu items based on user's selected store
   useEffect(() => {
@@ -85,18 +105,22 @@ export function RufusVoiceAgent() {
     };
   }, []);
 
-  // Client tools that Rufus can call
-  const clientTools = {
+  // Memoized client tools that use refs to access current values
+  const clientTools = useMemo(() => ({
     addToCart: (params: { itemName: string; quantity?: number }) => {
-      if (!currentStore) {
+      const store = currentStoreRef.current;
+      const items = menuItemsRef.current;
+      const cart = cartItemsRef.current;
+      
+      if (!store) {
         return "You haven't selected a store yet. Please go to Settings to choose your nearest store first.";
       }
-      const item = menuItems.find(
+      const item = items.find(
         (m) => m.name.toLowerCase().includes(params.itemName.toLowerCase())
       );
       if (!item) {
-        const availableItems = menuItems.slice(0, 5).map(m => m.name).join(", ");
-        return `Sorry, I couldn't find "${params.itemName}" on the ${currentStore.business_name} menu. Available items include: ${availableItems}.`;
+        const availableItems = items.slice(0, 5).map(m => m.name).join(", ");
+        return `Sorry, I couldn't find "${params.itemName}" on the ${store.business_name} menu. Available items include: ${availableItems}.`;
       }
       const qty = params.quantity || 1;
       for (let i = 0; i < qty; i++) {
@@ -110,11 +134,12 @@ export function RufusVoiceAgent() {
         });
       }
       toast.success(`Added ${qty}x ${item.name} to cart`);
-      return `I've added ${qty} ${item.name} from ${currentStore.business_name} to your cart at R${item.price} each. Your cart now has ${cartItems.length + qty} items.`;
+      return `I've added ${qty} ${item.name} from ${store.business_name} to your cart at R${item.price} each. Your cart now has ${cart.length + qty} items.`;
     },
 
     removeFromCart: (params: { itemName: string }) => {
-      const cartItem = cartItems.find(
+      const cart = cartItemsRef.current;
+      const cartItem = cart.find(
         (c) => c.name.toLowerCase().includes(params.itemName.toLowerCase())
       );
       if (!cartItem) {
@@ -126,13 +151,15 @@ export function RufusVoiceAgent() {
     },
 
     viewCart: () => {
-      if (cartItems.length === 0) {
+      const cart = cartItemsRef.current;
+      const cartTotal = totalRef.current;
+      if (cart.length === 0) {
         return "Your cart is empty. Would you like to order something?";
       }
-      const itemsList = cartItems
+      const itemsList = cart
         .map((item) => `${item.quantity}x ${item.name} at R${item.price}`)
         .join(", ");
-      return `Your cart contains: ${itemsList}. Total: R${total}. Would you like to checkout?`;
+      return `Your cart contains: ${itemsList}. Total: R${cartTotal}. Would you like to checkout?`;
     },
 
     clearCart: () => {
@@ -142,39 +169,45 @@ export function RufusVoiceAgent() {
     },
 
     getMenuItems: (params: { category?: string }) => {
-      if (!currentStore) {
+      const store = currentStoreRef.current;
+      const allItems = menuItemsRef.current;
+      
+      if (!store) {
         return "You haven't selected a store yet. Please go to Settings to choose your nearest store.";
       }
-      let items = menuItems;
+      let items = allItems;
       if (params.category) {
-        items = menuItems.filter(
+        items = allItems.filter(
           (m) => m.category.toLowerCase() === params.category?.toLowerCase()
         );
       }
       if (items.length === 0) {
         return "No items found in that category.";
       }
-      const categories = [...new Set(menuItems.map((m) => m.category))];
+      const categories = [...new Set(allItems.map((m) => m.category))];
       const itemsList = items
         .slice(0, 10)
         .map((m) => `${m.name} - R${m.price}`)
         .join(", ");
-      return `At ${currentStore.business_name}, available ${params.category || "menu"} items: ${itemsList}. Categories: ${categories.join(", ")}.`;
+      return `At ${store.business_name}, available ${params.category || "menu"} items: ${itemsList}. Categories: ${categories.join(", ")}.`;
     },
 
     getStoreInfo: () => {
-      if (!currentStore) {
+      const store = currentStoreRef.current;
+      if (!store) {
         return "You haven't selected a store yet. Please go to Settings to choose your nearest store.";
       }
-      return `You're ordering from ${currentStore.business_name}${currentStore.place ? ` in ${currentStore.place}` : ""}. ${currentStore.description || ""}`;
+      return `You're ordering from ${store.business_name}${store.place ? ` in ${store.place}` : ""}. ${store.description || ""}`;
     },
 
     goToCheckout: () => {
-      if (cartItems.length === 0) {
+      const cart = cartItemsRef.current;
+      const cartTotal = totalRef.current;
+      if (cart.length === 0) {
         return "Your cart is empty. Add some items first!";
       }
       navigate("/order");
-      return `Taking you to checkout. Your total is R${total}.`;
+      return `Taking you to checkout. Your total is R${cartTotal}.`;
     },
 
     goToMenu: () => {
@@ -186,13 +219,14 @@ export function RufusVoiceAgent() {
       navigate("/settings");
       return "Taking you to settings where you can select your store.";
     },
-  };
+  }), [addItem, removeItem, clearCart, navigate]);
 
   const conversation = useConversation({
     clientTools,
     onConnect: () => {
-      console.log("Connected to Rufus at store:", currentStore?.business_name);
-      toast.success(`Rufus is ready to help${currentStore ? ` at ${currentStore.business_name}` : ""}!`);
+      const store = currentStoreRef.current;
+      console.log("Connected to Rufus at store:", store?.business_name);
+      toast.success(`Rufus is ready to help${store ? ` at ${store.business_name}` : ""}!`);
     },
     onDisconnect: () => {
       console.log("Disconnected from Rufus");
