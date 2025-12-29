@@ -30,7 +30,8 @@ export function RufusVoiceAgent() {
   const [currentStore, setCurrentStore] = useState<Vendor | null>(null);
   const [enabled, setEnabled] = useState(() => {
     const stored = localStorage.getItem("rufus-enabled");
-    return stored === null ? true : stored === "true";
+    // Default: disabled
+    return stored === null ? false : stored === "true";
   });
 
   const { items: cartItems, addItem, removeItem, clearCart, total } = useCart();
@@ -95,7 +96,7 @@ export function RufusVoiceAgent() {
   useEffect(() => {
     const handler = () => {
       const stored = localStorage.getItem("rufus-enabled");
-      setEnabled(stored === null ? true : stored === "true");
+      setEnabled(stored === null ? false : stored === "true");
     };
     window.addEventListener("storage", handler);
     const interval = setInterval(handler, 500);
@@ -241,7 +242,25 @@ export function RufusVoiceAgent() {
   });
 
   const startConversation = useCallback(async () => {
+    if (isConnecting) return;
+
+    const store = currentStoreRef.current;
+    if (!store) {
+      toast.error("Please select your nearest store in Settings first.");
+      navigate("/settings");
+      return;
+    }
+
     setIsConnecting(true);
+
+    // Safety: if the connection hangs, reset the UI
+    const timeoutId = window.setTimeout(() => {
+      if (conversation.status !== "connected") {
+        setIsConnecting(false);
+        toast.error("Rufus is taking too long to connect. Please try again.");
+      }
+    }, 15000);
+
     try {
       await navigator.mediaDevices.getUserMedia({ audio: true });
 
@@ -287,9 +306,10 @@ export function RufusVoiceAgent() {
         );
       }
     } finally {
+      window.clearTimeout(timeoutId);
       setIsConnecting(false);
     }
-  }, [conversation]);
+  }, [conversation, isConnecting, navigate]);
 
   const stopConversation = useCallback(async () => {
     await conversation.endSession();
