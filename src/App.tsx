@@ -65,16 +65,19 @@ const App = () => (
       <ThemeProvider defaultTheme="light" storageKey="kota-theme">
         <AuthProvider>
           <CartProvider>
-            {/* Defer non-critical components */}
+            {/* Defer non-critical components - outside router */}
             <Suspense fallback={null}>
               <PWAInstallPrompt />
               <AutoPushNotifications />
               <OneSignalInit />
-              <RufusVoiceAgent />
             </Suspense>
             <Toaster />
             <Sonner />
             <HashRouter>
+              {/* RufusVoiceAgent needs Router context for useNavigate */}
+              <Suspense fallback={null}>
+                <RufusVoiceAgent />
+              </Suspense>
               <div className="flex flex-col min-h-screen">
                 <Navbar />
                 <main className="flex-1">
