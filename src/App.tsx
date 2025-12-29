@@ -32,7 +32,8 @@ const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const PWAInstallPrompt = lazy(() => import("./components/PWAInstallPrompt").then(m => ({ default: m.PWAInstallPrompt })));
 const AutoPushNotifications = lazy(() => import("./components/AutoPushNotifications").then(m => ({ default: m.AutoPushNotifications })));
 const OneSignalInit = lazy(() => import("./components/OneSignalInit").then(m => ({ default: m.OneSignalInit })));
-const RufusVoiceAgent = lazy(() => import("./components/RufusVoiceAgent").then(m => ({ default: m.RufusVoiceAgent })));
+// Rufus disabled for now - uncomment when ready to re-enable
+// const RufusVoiceAgent = lazy(() => import("./components/RufusVoiceAgent").then(m => ({ default: m.RufusVoiceAgent })));
 
 import { CartProvider } from "./context/CartContext";
 import { ThemeProvider } from "./components/ThemeProvider";
@@ -74,10 +75,10 @@ const App = () => (
             <Toaster />
             <Sonner />
             <HashRouter>
-              {/* RufusVoiceAgent needs Router context for useNavigate */}
-              <Suspense fallback={null}>
+              {/* Rufus disabled for now - uncomment when ready to re-enable */}
+              {/* <Suspense fallback={null}>
                 <RufusVoiceAgent />
-              </Suspense>
+              </Suspense> */}
               <div className="flex flex-col min-h-screen">
                 <Navbar />
                 <main className="flex-1">
