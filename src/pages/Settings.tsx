@@ -3,7 +3,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info, User, Trash2, Key, AtSign, MapPin, Receipt } from "lucide-react";
+import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info, User, Trash2, Key, AtSign, MapPin, Receipt, MessageSquare } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
@@ -31,7 +31,8 @@ const Settings = () => {
     profile,
     signOut,
     updateNearestShop,
-    isAdmin
+    isAdmin,
+    isVendorOwner
   } = useAuth();
   const navigate = useNavigate();
   const {
@@ -412,6 +413,28 @@ const Settings = () => {
           </CardContent>
         </Card> */}
 
+        {/* Vendor Messages - Only visible to vendor owners */}
+        {isVendorOwner && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MessageSquare className="h-5 w-5" />
+                Customer Messages
+              </CardTitle>
+              <CardDescription>
+                View and reply to messages from your customers
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Link to="/vendor/messages">
+                <Button className="w-full">
+                  <MessageSquare className="h-4 w-4 mr-2" />
+                  View Messages
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        )}
 
         <Card>
           <CardHeader>
