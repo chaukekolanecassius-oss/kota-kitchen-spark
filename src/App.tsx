@@ -24,6 +24,7 @@ const About = lazy(() => import("./pages/About"));
 const VendorManagement = lazy(() => import("./pages/VendorManagement"));
 const VendorMenu = lazy(() => import("./pages/VendorMenu"));
 const VendorContact = lazy(() => import("./pages/VendorContact"));
+const VendorMessages = lazy(() => import("./pages/VendorMessages"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
 const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
@@ -102,6 +103,7 @@ const App = () => (
                       <Route path="/vendors" element={<VendorManagement />} />
                       <Route path="/vendor/:slug/menu" element={<VendorMenu />} />
                       <Route path="/vendor/:slug/contact" element={<VendorContact />} />
+                      <Route path="/vendor/messages" element={<VendorMessages />} />
                       <Route path="/payment-success" element={<PaymentSuccess />} />
                       {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                       <Route path="*" element={<NotFound />} />

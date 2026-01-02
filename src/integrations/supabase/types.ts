@@ -23,6 +23,9 @@ export type Database = {
           id: string
           is_read: boolean | null
           message: string
+          replied_at: string | null
+          replied_by: string | null
+          reply_message: string | null
           vendor_id: string
         }
         Insert: {
@@ -33,6 +36,9 @@ export type Database = {
           id?: string
           is_read?: boolean | null
           message: string
+          replied_at?: string | null
+          replied_by?: string | null
+          reply_message?: string | null
           vendor_id: string
         }
         Update: {
@@ -43,6 +49,9 @@ export type Database = {
           id?: string
           is_read?: boolean | null
           message?: string
+          replied_at?: string | null
+          replied_by?: string | null
+          reply_message?: string | null
           vendor_id?: string
         }
         Relationships: [
