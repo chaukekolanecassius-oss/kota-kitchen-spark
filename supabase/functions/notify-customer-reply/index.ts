@@ -1,0 +1,166 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+
+serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const { messageId, replyMessage } = await req.json();
+
+    if (!messageId || !replyMessage) {
+      return new Response(
+        JSON.stringify({ error: 'Missing required fields: messageId, replyMessage' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+      );
+    }
+
+    const supabaseClient = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+    );
+
+    // Fetch the message details
+    const { data: message, error: messageError } = await supabaseClient
+      .from('contact_messages')
+      .select('id, customer_name, customer_email, message, vendor_id')
+      .eq('id', messageId)
+      .single();
+
+    if (messageError || !message) {
+      console.error('Error fetching message:', messageError);
+      return new Response(
+        JSON.stringify({ error: 'Message not found' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 404 }
+      );
+    }
+
+    // Fetch vendor details
+    const { data: vendor, error: vendorError } = await supabaseClient
+      .from('vendors')
+      .select('business_name, phone')
+      .eq('id', message.vendor_id)
+      .single();
+
+    if (vendorError) {
+      console.error('Error fetching vendor:', vendorError);
+    }
+
+    const vendorName = vendor?.business_name || 'The Store';
+    const vendorPhone = vendor?.phone || '';
+
+    console.log('Sending reply notification to:', message.customer_email);
+
+    // Send email via Resend
+    const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
+    
+    if (!RESEND_API_KEY) {
+      console.error('RESEND_API_KEY not configured');
+      return new Response(
+        JSON.stringify({ error: 'Email service not configured' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
+      );
+    }
+
+    // Truncate original message for preview
+    const originalMessagePreview = message.message.length > 200 
+      ? message.message.substring(0, 200) + '...' 
+      : message.message;
+
+    const emailHtml = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reply from ${vendorName}</title>
+</head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
+  <div style="background: linear-gradient(135deg, #f97316, #ea580c); padding: 30px; border-radius: 12px 12px 0 0; text-align: center;">
+    <h1 style="color: white; margin: 0; font-size: 24px;">📬 You have a reply!</h1>
+  </div>
+  
+  <div style="background: #fff; padding: 30px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 12px 12px;">
+    <p style="font-size: 16px; margin-bottom: 20px;">
+      Hi <strong>${message.customer_name}</strong>,
+    </p>
+    
+    <p style="font-size: 16px; margin-bottom: 20px;">
+      <strong>${vendorName}</strong> has replied to your message:
+    </p>
+    
+    <div style="background: #f3f4f6; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+      <p style="margin: 0; font-size: 15px; color: #374151;">
+        <strong>Your original message:</strong><br>
+        <span style="color: #6b7280; font-style: italic;">"${originalMessagePreview}"</span>
+      </p>
+    </div>
+    
+    <div style="background: #fef3c7; padding: 20px; border-radius: 8px; border-left: 4px solid #f97316; margin-bottom: 20px;">
+      <p style="margin: 0; font-size: 15px; color: #374151;">
+        <strong>Reply from ${vendorName}:</strong><br>
+        ${replyMessage}
+      </p>
+    </div>
+    
+    ${vendorPhone ? `
+    <p style="font-size: 14px; color: #6b7280; margin-top: 20px;">
+      📞 Need to contact us directly? Call: <a href="tel:${vendorPhone}" style="color: #f97316;">${vendorPhone}</a>
+    </p>
+    ` : ''}
+    
+    <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 30px 0;">
+    
+    <p style="font-size: 12px; color: #9ca3af; text-align: center; margin: 0;">
+      This email was sent because you contacted ${vendorName} through Kota Kings.<br>
+      Thank you for being a valued customer! 🍔
+    </p>
+  </div>
+</body>
+</html>
+    `;
+
+    const emailResponse = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${RESEND_API_KEY}`,
+      },
+      body: JSON.stringify({
+        from: 'Kota Kings <noreply@resend.dev>',
+        to: [message.customer_email],
+        subject: `📬 ${vendorName} replied to your message`,
+        html: emailHtml,
+      }),
+    });
+
+    if (!emailResponse.ok) {
+      const errorData = await emailResponse.text();
+      console.error('Resend API error:', errorData);
+      return new Response(
+        JSON.stringify({ error: 'Failed to send email', details: errorData }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
+      );
+    }
+
+    const emailResult = await emailResponse.json();
+    console.log('Email sent successfully:', emailResult);
+
+    return new Response(
+      JSON.stringify({ success: true, emailId: emailResult.id }),
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
+    );
+  } catch (error: any) {
+    console.error('Error in notify-customer-reply:', error);
+    return new Response(
+      JSON.stringify({ error: error.message }),
+      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
+    );
+  }
+});
