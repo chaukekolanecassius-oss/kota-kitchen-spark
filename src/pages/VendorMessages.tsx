@@ -135,25 +135,6 @@ const VendorMessages = () => {
 
       if (error) throw error;
 
-      // Send email notification to customer
-      try {
-        const { error: notifyError } = await supabase.functions.invoke('notify-customer-reply', {
-          body: {
-            messageId: selectedMessage.id,
-            replyMessage: replyText.trim(),
-          },
-        });
-
-        if (notifyError) {
-          console.error('Error sending notification:', notifyError);
-          // Don't fail the whole operation if notification fails
-        } else {
-          console.log('Customer notified via email');
-        }
-      } catch (notifyErr) {
-        console.error('Failed to send customer notification:', notifyErr);
-      }
-
       // Update local state
       setMessages(prev =>
         prev.map(m =>
@@ -169,7 +150,7 @@ const VendorMessages = () => {
         )
       );
 
-      toast.success('Reply saved and customer notified');
+      toast.success('Reply saved successfully');
       setReplyDialogOpen(false);
       setSelectedMessage(null);
       setReplyText('');
