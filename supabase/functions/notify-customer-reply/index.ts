@@ -21,10 +21,10 @@ serve(async (req) => {
       );
     }
 
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
+    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+    
+    const supabaseClient = createClient(supabaseUrl, supabaseServiceKey);
 
     // Fetch the message details
     const { data: message, error: messageError } = await supabaseClient
@@ -56,6 +56,47 @@ serve(async (req) => {
     const vendorPhone = vendor?.phone || '';
 
     console.log('Sending reply notification to:', message.customer_email);
+
+    // Try to find the customer's user profile by email for push notification
+    const { data: customerProfile } = await supabaseClient
+      .from('profiles')
+      .select('user_id')
+      .eq('email', message.customer_email)
+      .single();
+
+    let pushNotificationSent = false;
+    
+    if (customerProfile?.user_id) {
+      console.log('Found customer user_id:', customerProfile.user_id);
+      
+      // Send push notification via send-push-notification function
+      try {
+        const pushResponse = await fetch(`${supabaseUrl}/functions/v1/send-push-notification`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${supabaseServiceKey}`,
+          },
+          body: JSON.stringify({
+            userId: customerProfile.user_id,
+            title: `📬 ${vendorName} replied to your message`,
+            body: replyMessage.length > 100 ? replyMessage.substring(0, 100) + '...' : replyMessage,
+          }),
+        });
+
+        const pushResult = await pushResponse.json();
+        console.log('Push notification result:', pushResult);
+        
+        if (pushResult.success || pushResult.sent) {
+          pushNotificationSent = true;
+          console.log('Push notification sent successfully');
+        }
+      } catch (pushError) {
+        console.error('Error sending push notification:', pushError);
+      }
+    } else {
+      console.log('Customer not found as registered user, skipping push notification');
+    }
 
     // Send email via Resend
     const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
@@ -153,7 +194,11 @@ serve(async (req) => {
     console.log('Email sent successfully:', emailResult);
 
     return new Response(
-      JSON.stringify({ success: true, emailId: emailResult.id }),
+      JSON.stringify({ 
+        success: true, 
+        emailId: emailResult.id,
+        pushNotificationSent 
+      }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
     );
   } catch (error: any) {
