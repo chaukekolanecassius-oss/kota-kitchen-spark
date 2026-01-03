@@ -98,23 +98,19 @@ serve(async (req) => {
       console.log('Customer not found as registered user, skipping push notification');
     }
 
-    // Send email via Resend
+    // Try to send email via Resend (optional - may fail without verified domain)
+    let emailSent = false;
+    let emailId = null;
     const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
     
-    if (!RESEND_API_KEY) {
-      console.error('RESEND_API_KEY not configured');
-      return new Response(
-        JSON.stringify({ error: 'Email service not configured' }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
-      );
-    }
+    if (RESEND_API_KEY) {
+      try {
+        // Truncate original message for preview
+        const originalMessagePreview = message.message.length > 200 
+          ? message.message.substring(0, 200) + '...' 
+          : message.message;
 
-    // Truncate original message for preview
-    const originalMessagePreview = message.message.length > 200 
-      ? message.message.substring(0, 200) + '...' 
-      : message.message;
-
-    const emailHtml = `
+        const emailHtml = `
 <!DOCTYPE html>
 <html>
 <head>
@@ -165,39 +161,54 @@ serve(async (req) => {
   </div>
 </body>
 </html>
-    `;
+        `;
 
-    const emailResponse = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${RESEND_API_KEY}`,
-      },
-      body: JSON.stringify({
-        from: 'Kota Kings <noreply@resend.dev>',
-        to: [message.customer_email],
-        subject: `📬 ${vendorName} replied to your message`,
-        html: emailHtml,
-      }),
-    });
+        const emailResponse = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${RESEND_API_KEY}`,
+          },
+          body: JSON.stringify({
+            from: 'Kota Kings <noreply@resend.dev>',
+            to: [message.customer_email],
+            subject: `📬 ${vendorName} replied to your message`,
+            html: emailHtml,
+          }),
+        });
 
-    if (!emailResponse.ok) {
-      const errorData = await emailResponse.text();
-      console.error('Resend API error:', errorData);
-      return new Response(
-        JSON.stringify({ error: 'Failed to send email', details: errorData }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
-      );
+        if (emailResponse.ok) {
+          const emailResult = await emailResponse.json();
+          emailId = emailResult.id;
+          emailSent = true;
+          console.log('Email sent successfully:', emailResult);
+        } else {
+          const errorData = await emailResponse.text();
+          console.log('Email sending skipped (domain not verified):', errorData);
+        }
+      } catch (emailError) {
+        console.log('Email sending failed:', emailError);
+      }
+    } else {
+      console.log('RESEND_API_KEY not configured, skipping email');
     }
 
-    const emailResult = await emailResponse.json();
-    console.log('Email sent successfully:', emailResult);
+    // Success if either push or email was sent
+    const success = pushNotificationSent || emailSent;
+    
+    console.log('Notification summary:', { pushNotificationSent, emailSent, success });
 
     return new Response(
       JSON.stringify({ 
-        success: true, 
-        emailId: emailResult.id,
-        pushNotificationSent 
+        success,
+        pushNotificationSent,
+        emailSent,
+        emailId,
+        message: pushNotificationSent 
+          ? 'Customer notified via push notification' 
+          : emailSent 
+            ? 'Customer notified via email' 
+            : 'Customer is not a registered user with notifications enabled'
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
     );
