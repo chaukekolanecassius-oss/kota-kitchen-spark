@@ -90,7 +90,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Send email with Resend
     const emailResponse = await resend.emails.send({
-      from: "Kota Kings SA <onboarding@resend.dev>",
+      from: "Kota Kings SA <noreply@gsv-kotahub.online>",
       to: [email],
       subject: "Your Kota Kings SA verification code",
       html: `
