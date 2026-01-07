@@ -88,7 +88,7 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    // Send email with Resend (using default domain until custom domain is verified)
+    // Send email with Resend
     const emailResponse = await resend.emails.send({
       from: "Kota Kings SA <onboarding@resend.dev>",
       to: [email],
@@ -131,6 +131,23 @@ const handler = async (req: Request): Promise<Response> => {
         </html>
       `,
     });
+
+    console.log("Resend response:", emailResponse);
+
+    // Check if email actually sent
+    if (emailResponse.error) {
+      console.error("Resend error:", emailResponse.error);
+      // Delete the verification code since email failed
+      await supabase
+        .from("verification_codes")
+        .delete()
+        .eq("email", email.toLowerCase());
+        
+      return new Response(
+        JSON.stringify({ error: "Failed to send verification email. Please verify your domain at resend.com/domains or use your Resend account email for testing." }),
+        { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
 
     console.log("Email sent successfully:", emailResponse);
 
