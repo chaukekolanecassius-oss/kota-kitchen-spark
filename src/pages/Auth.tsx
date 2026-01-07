@@ -132,8 +132,27 @@ const Auth = () => {
         },
       });
 
-      if (error || data?.error) {
-        toast.error(data?.error || error?.message || 'Failed to send verification code');
+      // Extract error message properly from response
+      let errorMessage = null;
+      if (data?.error) {
+        errorMessage = data.error;
+      } else if (error) {
+        // Try to parse error context for the actual message
+        try {
+          const errorContext = error.context;
+          if (errorContext?.body) {
+            const parsedBody = JSON.parse(errorContext.body);
+            errorMessage = parsedBody.error || error.message;
+          } else {
+            errorMessage = error.message;
+          }
+        } catch {
+          errorMessage = error.message;
+        }
+      }
+
+      if (errorMessage) {
+        toast.error(errorMessage);
         triggerShake();
         setIsLoading(false);
         return;
