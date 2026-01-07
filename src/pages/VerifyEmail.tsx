@@ -43,17 +43,38 @@ const VerifyEmail = () => {
   }, [resendCountdown]);
 
   const handleInputChange = (index: number, value: string) => {
-    // Only allow digits
-    if (value && !/^\d$/.test(value)) return;
+    // Handle pasted content (multiple digits)
+    const digits = value.replace(/\D/g, '');
+    
+    if (digits.length > 1) {
+      // User pasted multiple digits - distribute them
+      const pastedDigits = digits.slice(0, 6 - index).split('');
+      const newCode = [...code];
+      pastedDigits.forEach((digit, i) => {
+        if (index + i < 6) {
+          newCode[index + i] = digit;
+        }
+      });
+      setCode(newCode);
+      setError('');
+      
+      // Focus the appropriate input
+      const nextIndex = Math.min(index + pastedDigits.length, 5);
+      inputRefs.current[nextIndex]?.focus();
+      return;
+    }
 
-    const newCode = [...code];
-    newCode[index] = value;
-    setCode(newCode);
-    setError('');
+    // Single digit input
+    if (digits.length === 1 || value === '') {
+      const newCode = [...code];
+      newCode[index] = digits;
+      setCode(newCode);
+      setError('');
 
-    // Auto-focus next input
-    if (value && index < 5) {
-      inputRefs.current[index + 1]?.focus();
+      // Auto-focus next input
+      if (digits && index < 5) {
+        inputRefs.current[index + 1]?.focus();
+      }
     }
   };
 
@@ -64,13 +85,20 @@ const VerifyEmail = () => {
     }
   };
 
-  const handlePaste = (e: React.ClipboardEvent) => {
+  const handlePaste = (e: React.ClipboardEvent, index: number = 0) => {
     e.preventDefault();
     const pastedData = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
-    if (pastedData.length === 6) {
-      const newCode = pastedData.split('');
+    if (pastedData.length > 0) {
+      const newCode = [...code];
+      pastedData.split('').forEach((digit, i) => {
+        if (index + i < 6) {
+          newCode[index + i] = digit;
+        }
+      });
       setCode(newCode);
-      inputRefs.current[5]?.focus();
+      setError('');
+      const nextIndex = Math.min(index + pastedData.length, 5);
+      inputRefs.current[nextIndex]?.focus();
     }
   };
 
@@ -177,17 +205,20 @@ const VerifyEmail = () => {
           </p>
 
           {/* Code inputs */}
-          <div className="flex justify-center gap-2 mb-6" onPaste={handlePaste}>
+          <div className="flex justify-center gap-2 mb-6">
             {code.map((digit, index) => (
               <Input
                 key={index}
                 ref={(el) => (inputRefs.current[index] = el)}
                 type="text"
                 inputMode="numeric"
-                maxLength={1}
+                pattern="[0-9]*"
+                autoComplete="one-time-code"
+                maxLength={6}
                 value={digit}
                 onChange={(e) => handleInputChange(index, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(index, e)}
+                onPaste={(e) => handlePaste(e, index)}
                 disabled={isLoading}
                 className="w-12 h-14 text-center text-2xl font-bold bg-white/10 border-white/20 text-white rounded-xl focus:bg-white/15 focus:border-white/40 transition-all"
               />
