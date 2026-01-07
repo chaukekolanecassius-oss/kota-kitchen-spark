@@ -118,8 +118,26 @@ const VerifyEmail = () => {
         body: { email, code: fullCode }
       });
 
-      if (verifyError || data?.error) {
-        const errorMessage = data?.error || verifyError?.message || 'Verification failed';
+      // Extract error message properly from response
+      let errorMessage = null;
+      if (data?.error) {
+        errorMessage = data.error;
+      } else if (verifyError) {
+        // Try to parse error context for the actual message
+        try {
+          const errorContext = verifyError.context;
+          if (errorContext?.body) {
+            const parsedBody = JSON.parse(errorContext.body);
+            errorMessage = parsedBody.error || verifyError.message;
+          } else {
+            errorMessage = verifyError.message;
+          }
+        } catch {
+          errorMessage = verifyError.message;
+        }
+      }
+
+      if (errorMessage) {
         setError(errorMessage);
         toast.error(errorMessage);
         setIsLoading(false);
@@ -153,8 +171,26 @@ const VerifyEmail = () => {
         body: { email, fullName, password, selectedStore }
       });
 
-      if (resendError || data?.error) {
-        const errorMessage = data?.error || resendError?.message || 'Failed to resend code';
+      // Extract error message properly from response
+      let errorMessage = null;
+      if (data?.error) {
+        errorMessage = data.error;
+      } else if (resendError) {
+        // Try to parse error context for the actual message
+        try {
+          const errorContext = resendError.context;
+          if (errorContext?.body) {
+            const parsedBody = JSON.parse(errorContext.body);
+            errorMessage = parsedBody.error || resendError.message;
+          } else {
+            errorMessage = resendError.message;
+          }
+        } catch {
+          errorMessage = resendError.message;
+        }
+      }
+
+      if (errorMessage) {
         setError(errorMessage);
         toast.error(errorMessage);
         setIsResending(false);
