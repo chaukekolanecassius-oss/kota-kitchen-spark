@@ -122,7 +122,6 @@ const VerifyEmail = () => {
       // Check for error in response data first
       if (data?.error) {
         setError(data.error);
-        toast.error(data.error);
         setIsLoading(false);
         return;
       }
@@ -131,7 +130,6 @@ const VerifyEmail = () => {
       if (verifyError) {
         const errorMessage = await getFunctionErrorMessage(verifyError, 'Verification failed');
         setError(errorMessage);
-        toast.error(errorMessage);
         setIsLoading(false);
         return;
       }
@@ -147,7 +145,6 @@ const VerifyEmail = () => {
       console.error('Verification error:', err);
       const msg = await getFunctionErrorMessage(err, 'Verification failed');
       setError(msg);
-      toast.error(msg);
     } finally {
       setIsLoading(false);
     }
