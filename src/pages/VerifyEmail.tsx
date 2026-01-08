@@ -118,26 +118,34 @@ const VerifyEmail = () => {
         body: { email, code: fullCode }
       });
 
-      // Extract error message properly from response
-      let errorMessage = null;
+      // Check for error in response data first
       if (data?.error) {
-        errorMessage = data.error;
-      } else if (verifyError) {
-        // Try to parse error context for the actual message
-        try {
-          const errorContext = verifyError.context;
-          if (errorContext?.body) {
-            const parsedBody = JSON.parse(errorContext.body);
-            errorMessage = parsedBody.error || verifyError.message;
-          } else {
-            errorMessage = verifyError.message;
-          }
-        } catch {
-          errorMessage = verifyError.message;
-        }
+        setError(data.error);
+        toast.error(data.error);
+        setIsLoading(false);
+        return;
       }
 
-      if (errorMessage) {
+      // Handle FunctionsHttpError (non-2xx status)
+      if (verifyError) {
+        let errorMessage = 'Verification failed';
+        
+        if (verifyError.message) {
+          try {
+            if (verifyError.context?.body) {
+              const bodyText = typeof verifyError.context.body === 'string' 
+                ? verifyError.context.body 
+                : await verifyError.context.body.text?.() || JSON.stringify(verifyError.context.body);
+              const parsed = JSON.parse(bodyText);
+              errorMessage = parsed.error || verifyError.message;
+            } else {
+              errorMessage = verifyError.message;
+            }
+          } catch {
+            errorMessage = verifyError.message;
+          }
+        }
+        
         setError(errorMessage);
         toast.error(errorMessage);
         setIsLoading(false);
@@ -171,26 +179,34 @@ const VerifyEmail = () => {
         body: { email, fullName, password, selectedStore }
       });
 
-      // Extract error message properly from response
-      let errorMessage = null;
+      // Check for error in response data first
       if (data?.error) {
-        errorMessage = data.error;
-      } else if (resendError) {
-        // Try to parse error context for the actual message
-        try {
-          const errorContext = resendError.context;
-          if (errorContext?.body) {
-            const parsedBody = JSON.parse(errorContext.body);
-            errorMessage = parsedBody.error || resendError.message;
-          } else {
-            errorMessage = resendError.message;
-          }
-        } catch {
-          errorMessage = resendError.message;
-        }
+        setError(data.error);
+        toast.error(data.error);
+        setIsResending(false);
+        return;
       }
 
-      if (errorMessage) {
+      // Handle FunctionsHttpError (non-2xx status)
+      if (resendError) {
+        let errorMessage = 'Failed to resend code';
+        
+        if (resendError.message) {
+          try {
+            if (resendError.context?.body) {
+              const bodyText = typeof resendError.context.body === 'string' 
+                ? resendError.context.body 
+                : await resendError.context.body.text?.() || JSON.stringify(resendError.context.body);
+              const parsed = JSON.parse(bodyText);
+              errorMessage = parsed.error || resendError.message;
+            } else {
+              errorMessage = resendError.message;
+            }
+          } catch {
+            errorMessage = resendError.message;
+          }
+        }
+        
         setError(errorMessage);
         toast.error(errorMessage);
         setIsResending(false);
