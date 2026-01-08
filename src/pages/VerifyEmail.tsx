@@ -6,6 +6,7 @@ import { Loader2, Mail, ArrowLeft, RefreshCw } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/cloudClient';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
+import { getFunctionErrorMessage } from '@/lib/functionError';
 
 const VerifyEmail = () => {
   const navigate = useNavigate();
@@ -126,26 +127,9 @@ const VerifyEmail = () => {
         return;
       }
 
-      // Handle FunctionsHttpError (non-2xx status)
+      // Handle non-2xx function errors
       if (verifyError) {
-        let errorMessage = 'Verification failed';
-        
-        if (verifyError.message) {
-          try {
-            if (verifyError.context?.body) {
-              const bodyText = typeof verifyError.context.body === 'string' 
-                ? verifyError.context.body 
-                : await verifyError.context.body.text?.() || JSON.stringify(verifyError.context.body);
-              const parsed = JSON.parse(bodyText);
-              errorMessage = parsed.error || verifyError.message;
-            } else {
-              errorMessage = verifyError.message;
-            }
-          } catch {
-            errorMessage = verifyError.message;
-          }
-        }
-        
+        const errorMessage = await getFunctionErrorMessage(verifyError, 'Verification failed');
         setError(errorMessage);
         toast.error(errorMessage);
         setIsLoading(false);
@@ -161,8 +145,9 @@ const VerifyEmail = () => {
       navigate('/');
     } catch (err: any) {
       console.error('Verification error:', err);
-      setError(err.message || 'Verification failed');
-      toast.error(err.message || 'Verification failed');
+      const msg = await getFunctionErrorMessage(err, 'Verification failed');
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsLoading(false);
     }
@@ -187,26 +172,9 @@ const VerifyEmail = () => {
         return;
       }
 
-      // Handle FunctionsHttpError (non-2xx status)
+      // Handle non-2xx function errors
       if (resendError) {
-        let errorMessage = 'Failed to resend code';
-        
-        if (resendError.message) {
-          try {
-            if (resendError.context?.body) {
-              const bodyText = typeof resendError.context.body === 'string' 
-                ? resendError.context.body 
-                : await resendError.context.body.text?.() || JSON.stringify(resendError.context.body);
-              const parsed = JSON.parse(bodyText);
-              errorMessage = parsed.error || resendError.message;
-            } else {
-              errorMessage = resendError.message;
-            }
-          } catch {
-            errorMessage = resendError.message;
-          }
-        }
-        
+        const errorMessage = await getFunctionErrorMessage(resendError, 'Failed to resend code');
         setError(errorMessage);
         toast.error(errorMessage);
         setIsResending(false);
@@ -220,8 +188,9 @@ const VerifyEmail = () => {
       inputRefs.current[0]?.focus();
     } catch (err: any) {
       console.error('Resend error:', err);
-      setError(err.message || 'Failed to resend code');
-      toast.error(err.message || 'Failed to resend code');
+      const msg = await getFunctionErrorMessage(err, 'Failed to resend code');
+      setError(msg);
+      toast.error(msg);
     } finally {
       setIsResending(false);
     }
