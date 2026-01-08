@@ -132,26 +132,37 @@ const Auth = () => {
         },
       });
 
-      // Extract error message properly from response
-      let errorMessage = null;
+      // Check for error in response data first (successful HTTP but error in body)
       if (data?.error) {
-        errorMessage = data.error;
-      } else if (error) {
-        // Try to parse error context for the actual message
-        try {
-          const errorContext = error.context;
-          if (errorContext?.body) {
-            const parsedBody = JSON.parse(errorContext.body);
-            errorMessage = parsedBody.error || error.message;
-          } else {
-            errorMessage = error.message;
-          }
-        } catch {
-          errorMessage = error.message;
-        }
+        toast.error(data.error);
+        triggerShake();
+        setIsLoading(false);
+        return;
       }
 
-      if (errorMessage) {
+      // Handle FunctionsHttpError (non-2xx status)
+      if (error) {
+        let errorMessage = 'Failed to send verification code';
+        
+        // The error might have the response body we need
+        if (error.message) {
+          // Try to extract JSON error from the message or context
+          try {
+            // Check if error has context with response
+            if (error.context?.body) {
+              const bodyText = typeof error.context.body === 'string' 
+                ? error.context.body 
+                : await error.context.body.text?.() || JSON.stringify(error.context.body);
+              const parsed = JSON.parse(bodyText);
+              errorMessage = parsed.error || error.message;
+            } else {
+              errorMessage = error.message;
+            }
+          } catch {
+            errorMessage = error.message;
+          }
+        }
+        
         toast.error(errorMessage);
         triggerShake();
         setIsLoading(false);
