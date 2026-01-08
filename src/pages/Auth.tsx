@@ -12,6 +12,7 @@ import { supabase } from '@/integrations/supabase/cloudClient';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useApprovedVendors } from '@/hooks/useApprovedVendors';
+import { getFunctionErrorMessage } from '@/lib/functionError';
 
 const Auth = () => {
   const navigate = useNavigate();
@@ -140,29 +141,9 @@ const Auth = () => {
         return;
       }
 
-      // Handle FunctionsHttpError (non-2xx status)
+      // Handle non-2xx function errors
       if (error) {
-        let errorMessage = 'Failed to send verification code';
-        
-        // The error might have the response body we need
-        if (error.message) {
-          // Try to extract JSON error from the message or context
-          try {
-            // Check if error has context with response
-            if (error.context?.body) {
-              const bodyText = typeof error.context.body === 'string' 
-                ? error.context.body 
-                : await error.context.body.text?.() || JSON.stringify(error.context.body);
-              const parsed = JSON.parse(bodyText);
-              errorMessage = parsed.error || error.message;
-            } else {
-              errorMessage = error.message;
-            }
-          } catch {
-            errorMessage = error.message;
-          }
-        }
-        
+        const errorMessage = await getFunctionErrorMessage(error, 'Failed to send verification code');
         toast.error(errorMessage);
         triggerShake();
         setIsLoading(false);
@@ -182,7 +163,8 @@ const Auth = () => {
       });
     } catch (err: any) {
       console.error('Signup error:', err);
-      toast.error(err.message || 'Failed to send verification code');
+      const msg = await getFunctionErrorMessage(err, 'Failed to send verification code');
+      toast.error(msg);
       triggerShake();
     } finally {
       setIsLoading(false);
