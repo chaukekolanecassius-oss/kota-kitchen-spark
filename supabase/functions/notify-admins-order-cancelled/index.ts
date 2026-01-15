@@ -59,8 +59,8 @@ serve(async (req) => {
       vapidPrivateKey
     );
 
-    const notificationTitle = 'Order Cancelled';
-    const notificationBody = `${customerName} • R${orderTotal}`;
+    const notificationTitle = '⚠️ Order Cancelled';
+    const notificationBody = `${customerName} cancelled their order of R${orderTotal}`;
 
     // Send notification to each admin
     const notificationResults = await Promise.allSettled(

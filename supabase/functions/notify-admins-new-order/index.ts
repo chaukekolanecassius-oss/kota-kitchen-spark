@@ -66,8 +66,8 @@ serve(async (req) => {
 
     console.log(`Notifying ${userIdsToNotify.size} user(s)`);
 
-    const notificationTitle = 'New Order';
-    const notificationBody = `${customerName} • R${orderTotal}`;
+    const notificationTitle = '🔔 New Order Received!';
+    const notificationBody = `${customerName} placed an order for R${orderTotal}`;
 
     // Send notification to each user using the unified push notification service
     const notificationResults = await Promise.allSettled(
