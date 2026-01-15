@@ -114,9 +114,10 @@ export const usePushNotifications = () => {
 
       await PushNotifications.addListener('pushNotificationReceived', (notification) => {
         console.log('Push notification received:', notification);
-        // Show local notification if app is in foreground
-        toast.info(notification.title || 'New notification', {
+        // Show brief popup notification in foreground
+        toast(notification.title || 'Notification', {
           description: notification.body,
+          duration: 3000,
         });
       });
 
