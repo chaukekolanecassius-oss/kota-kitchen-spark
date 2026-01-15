@@ -1,3 +1,4 @@
+import type React from "react";
 import { Toaster as Sonner, toast } from "sonner";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
@@ -25,7 +26,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         },
         classNames: {
           toast:
-            "group toast group-[.toaster]:bg-gradient-to-r group-[.toaster]:from-kota-red group-[.toaster]:to-kota-yellow group-[.toaster]:text-white group-[.toaster]:border-none group-[.toaster]:shadow-lg group-[.toaster]:rounded-full group-[.toaster]:max-w-[85vw] group-[.toaster]:w-auto group-[.toaster]:mx-auto group-[.toaster]:text-center",
+            "group toast group-[.toaster]:bg-gradient-to-r group-[.toaster]:from-kota-red group-[.toaster]:to-kota-yellow group-[.toaster]:text-white group-[.toaster]:border-none group-[.toaster]:shadow-lg group-[.toaster]:rounded-full group-[.toaster]:max-w-[85vw] group-[.toaster]:w-auto group-[.toaster]:mx-auto group-[.toaster]:text-center group-[.toaster]:animate-in group-[.toaster]:fade-in-0 group-[.toaster]:slide-in-from-top-2 group-[.toaster]:duration-200",
           description: "group-[.toast]:text-white/90 group-[.toast]:text-xs group-[.toast]:mt-0.5",
           actionButton:
             "group-[.toast]:bg-white group-[.toast]:text-kota-red group-[.toast]:rounded-full group-[.toast]:text-xs group-[.toast]:px-3 group-[.toast]:py-1",
