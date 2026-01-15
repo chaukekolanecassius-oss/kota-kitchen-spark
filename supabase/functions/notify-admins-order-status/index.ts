@@ -54,13 +54,13 @@ serve(async (req) => {
 
     const statusLabel = statusLabels[newStatus] || newStatus;
     
-    // Customer notification
-    const customerNotificationTitle = '🍔 Order Update';
-    const customerNotificationBody = `Your order is now ${statusLabel}!`;
+    // Customer notification - brief and clear
+    const customerNotificationTitle = 'Order Update';
+    const customerNotificationBody = `Status: ${statusLabel}`;
     
-    // Admin notification
-    const adminNotificationTitle = '📦 Order Status Updated';
-    const adminNotificationBody = `${customerName}'s order (R${orderTotal}) is now ${statusLabel}`;
+    // Admin notification - brief and clear
+    const adminNotificationTitle = 'Order Update';
+    const adminNotificationBody = `${customerName} • ${statusLabel}`;
 
     // Notify the customer first
     let customerNotified = false;

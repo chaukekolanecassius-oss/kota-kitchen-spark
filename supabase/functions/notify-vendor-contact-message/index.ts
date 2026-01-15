@@ -73,10 +73,10 @@ serve(async (req) => {
 
     console.log(`Notifying ${usersToNotify.length} user(s)`);
 
-    // Truncate message for notification preview
-    const truncatedMessage = message.length > 80 ? message.substring(0, 80) + '...' : message;
-    const notificationTitle = `📩 New Message from ${customerName}`;
-    const notificationBody = `${truncatedMessage}\n📞 ${customerPhone}`;
+    // Brief notification for mobile popup
+    const truncatedMessage = message.length > 40 ? message.substring(0, 40) + '...' : message;
+    const notificationTitle = 'New Message';
+    const notificationBody = `${customerName}: ${truncatedMessage}`;
 
     // Send notification to each user using the unified push notification service
     const notificationResults = await Promise.allSettled(
