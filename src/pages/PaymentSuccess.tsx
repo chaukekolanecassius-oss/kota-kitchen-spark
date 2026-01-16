@@ -4,21 +4,50 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Home, Receipt, Loader2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import { supabase } from "@/integrations/supabase/cloudClient";
+import { useCart } from "@/context/CartContext";
 
 const PaymentSuccess = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const sessionId = searchParams.get("session_id");
+  const paymentId = searchParams.get("payment_id");
+  const sessionId = searchParams.get("session_id"); // Fallback for old Stripe flow
   const [isLoading, setIsLoading] = useState(true);
+  const [paymentStatus, setPaymentStatus] = useState<string | null>(null);
+  const { clearCart } = useCart();
 
   useEffect(() => {
-    // Simulate verification delay
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 1500);
+    const checkPaymentStatus = async () => {
+      if (paymentId) {
+        try {
+          // Check if payment was processed
+          const { data, error } = await supabase
+            .from('pending_payments')
+            .select('status, order_id')
+            .eq('id', paymentId)
+            .single();
 
-    return () => clearTimeout(timer);
-  }, [sessionId]);
+          if (error) {
+            console.error('Error checking payment:', error);
+          } else {
+            setPaymentStatus(data?.status || 'pending');
+          }
+        } catch (err) {
+          console.error('Error:', err);
+        }
+      }
+      
+      // Clear cart after successful payment
+      clearCart();
+      
+      // Short delay for UX
+      setTimeout(() => {
+        setIsLoading(false);
+      }, 1500);
+    };
+
+    checkPaymentStatus();
+  }, [paymentId, clearCart]);
 
   if (isLoading) {
     return (
@@ -63,19 +92,27 @@ const PaymentSuccess = () => {
           <CardContent className="space-y-6">
             <div className="text-center space-y-2">
               <p className="text-muted-foreground">
-                Your payment has been processed successfully. 
+                Your payment has been processed successfully via PayFast.
               </p>
               <p className="text-muted-foreground">
                 You will receive a notification when your order is ready.
               </p>
             </div>
 
-            {sessionId && (
+            {(paymentId || sessionId) && (
               <div className="bg-background rounded-lg p-4 border">
                 <p className="text-sm text-muted-foreground text-center">
-                  <span className="font-medium">Transaction ID:</span>
+                  <span className="font-medium">Reference:</span>
                   <br />
-                  <code className="text-xs">{sessionId}</code>
+                  <code className="text-xs">{paymentId || sessionId}</code>
+                </p>
+              </div>
+            )}
+
+            {paymentStatus && paymentStatus !== 'completed' && (
+              <div className="bg-yellow-50 dark:bg-yellow-950/20 rounded-lg p-4 border border-yellow-200 dark:border-yellow-900">
+                <p className="text-sm text-yellow-700 dark:text-yellow-400 text-center">
+                  Payment status: {paymentStatus}. Your order will be processed shortly.
                 </p>
               </div>
             )}
