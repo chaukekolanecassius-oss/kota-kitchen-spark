@@ -19,7 +19,8 @@ import AnimatedDeleteButton from "@/components/AnimatedDeleteButton";
 import DeliveryGroupStatus from "@/components/DeliveryGroupStatus";
 import { OrderReceipt } from "@/components/OrderReceipt";
 import { isDemoVendor, DEMO_ORDER_MESSAGE } from "@/hooks/useDemoStore";
-import { StripePaymentSheet } from "@/components/StripePaymentSheet";
+// PayFast replaces Stripe - no longer needed
+// import { StripePaymentSheet } from "@/components/StripePaymentSheet";
 import AnimatedPayButton from "@/components/AnimatedPayButton";
 import AnimatedCheckoutCard from "@/components/AnimatedCheckoutCard";
 import CancelledPaymentCard from "@/components/CancelledPaymentCard";
@@ -85,9 +86,7 @@ const Order = () => {
   const [completedOrder, setCompletedOrder] = useState<any>(null);
   const [showDemoDialog, setShowDemoDialog] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card'>('cash');
-  const [showPaymentSheet, setShowPaymentSheet] = useState(false);
-  const [paymentClientSecret, setPaymentClientSecret] = useState<string | null>(null);
-  const [paymentAmount, setPaymentAmount] = useState<number>(0);
+  // PayFast uses redirect flow, no payment sheet needed
   const [showCancelledAnimation, setShowCancelledAnimation] = useState(false);
   
   // Check if current vendor is demo store
@@ -389,7 +388,7 @@ const Order = () => {
     }
   };
 
-  // Handle card payment via Stripe Payment Sheet (in-app, no redirect)
+  // Handle card payment via PayFast (redirect-based flow)
   const handleCardPayment = async () => {
     // Hide cancelled animation when starting new payment
     setShowCancelledAnimation(false);
@@ -449,9 +448,9 @@ const Order = () => {
         deliveryGroupId = groupId;
       }
       
-      // Call the create-payment-intent edge function
-      console.log('[Order] Calling create-payment-intent...');
-      const { data, error } = await supabase.functions.invoke('create-payment-intent', {
+      // Call the create-payfast-payment edge function
+      console.log('[Order] Calling create-payfast-payment...');
+      const { data, error } = await supabase.functions.invoke('create-payfast-payment', {
         body: {
           order_items: items,
           delivery_fee: deliveryFee,
@@ -464,23 +463,36 @@ const Order = () => {
         },
       });
 
-      console.log('[Order] create-payment-intent response:', { data, error });
+      console.log('[Order] create-payfast-payment response:', { data, error });
 
       if (error) {
-        console.error('Payment intent error:', error);
+        console.error('PayFast payment error:', error);
         setIsPaymentLoading(false);
         return;
       }
 
-      if (data?.clientSecret) {
-        console.log('[Order] Got client secret, showing payment sheet');
-        // Show the payment sheet - amount comes in ZAR, convert to cents for display
-        setPaymentClientSecret(data.clientSecret);
-        setPaymentAmount(Math.round(data.amount * 100)); // Convert to cents for display
-        setShowPaymentSheet(true);
-        setIsPaymentLoading(false);
+      if (data?.formData && data?.redirectUrl) {
+        console.log('[Order] Got PayFast form data, redirecting...');
+        
+        // Create a form and submit to PayFast
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = data.redirectUrl;
+        form.style.display = 'none';
+        
+        // Add all form fields
+        Object.entries(data.formData).forEach(([key, value]) => {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = key;
+          input.value = value as string;
+          form.appendChild(input);
+        });
+        
+        document.body.appendChild(form);
+        form.submit();
       } else {
-        console.error('[Order] No clientSecret in response');
+        console.error('[Order] No form data in response');
         setIsPaymentLoading(false);
       }
     } catch (error) {
@@ -490,86 +502,10 @@ const Order = () => {
   };
 
   // Handle successful payment
-  const handlePaymentSuccess = async () => {
-    setShowPaymentSheet(false);
-    setPaymentClientSecret(null);
-    
-    // Submit the order to the database
-    try {
-      let deliveryGroupId = null;
-      if (customerInfo.deliveryOption === 'delivery') {
-        const { data: groupId } = await supabase.rpc('get_or_create_delivery_group');
-        deliveryGroupId = groupId;
-      }
+  // Payment success is now handled by PayFast redirect to /payment-success
+  // The webhook creates the order automatically
 
-      const { data: responseData, error: functionError } = await supabase.functions.invoke('submit-order', {
-        body: {
-          customer_name: customerInfo.name,
-          customer_phone: customerInfo.phone,
-          delivery_option: customerInfo.deliveryOption,
-          delivery_address: customerInfo.address || null,
-          delivery_group_id: deliveryGroupId,
-          special_notes: customerInfo.notes || null,
-          order_items: items,
-          payment_method: 'card',
-          payment_status: 'paid',
-        },
-      });
-
-      if (functionError || !responseData?.success) {
-        console.error('Order submission error:', functionError || responseData);
-      }
-
-      const orderData = responseData?.order;
-      
-      // Prepare order for receipt
-      const orderForReceipt = {
-        id: orderData?.id,
-        order_number: orderData?.order_number,
-        customer_name: customerInfo.name,
-        customer_phone: customerInfo.phone,
-        delivery_option: customerInfo.deliveryOption,
-        delivery_address: customerInfo.address || null,
-        special_notes: customerInfo.notes || null,
-        order_items: items,
-        total_amount: responseData?.calculated_total || finalTotal,
-        delivery_fee: customerInfo.deliveryOption === 'delivery' ? deliveryFee : 0,
-        status: 'confirmed',
-        created_at: new Date().toISOString(),
-      };
-
-      // Show receipt dialog
-      setCompletedOrder(orderForReceipt);
-      setShowReceiptDialog(true);
-
-      // Clear cart and form
-      clearCart();
-      setCustomerInfo({ 
-        name: "", 
-        phone: "", 
-        deliveryOption: "", 
-        address: "", 
-        notes: ""
-      });
-    } catch (error) {
-      console.error('Error creating order after payment:', error);
-      // Payment succeeded, so still clear cart
-      clearCart();
-    }
-  };
-
-  // Handle payment cancellation
-  const handlePaymentCancel = () => {
-    setShowPaymentSheet(false);
-    setPaymentClientSecret(null);
-    setShowCancelledAnimation(true);
-  };
-
-  // Handle payment error
-  const handlePaymentError = (error: string) => {
-    console.error('Payment error:', error);
-    // Keep the payment sheet open so user can retry
-  };
+  // Payment cancellation is now handled by PayFast redirect to /payment-cancelled
 
   // Show loading while checking auth
   if (loading) {
@@ -642,17 +578,7 @@ const Order = () => {
       </DialogContent>
     </Dialog>
 
-    {/* Stripe Payment Sheet - Full Screen Overlay */}
-    {paymentClientSecret && (
-      <StripePaymentSheet
-        clientSecret={paymentClientSecret}
-        amount={paymentAmount}
-        onSuccess={handlePaymentSuccess}
-        onCancel={handlePaymentCancel}
-        onError={handlePaymentError}
-        isOpen={showPaymentSheet}
-      />
-    )}
+    {/* PayFast uses redirect - no payment sheet needed */}
 
 
     <div className="min-h-screen bg-background">
