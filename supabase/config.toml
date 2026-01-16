@@ -66,11 +66,5 @@ verify_jwt = true
 [functions.get-stripe-config]
 verify_jwt = false
 
-[functions.create-payfast-payment]
-verify_jwt = true
-
-[functions.payfast-webhook]
-verify_jwt = false
-
 [functions.elevenlabs-conversation-token]
 verify_jwt = false
