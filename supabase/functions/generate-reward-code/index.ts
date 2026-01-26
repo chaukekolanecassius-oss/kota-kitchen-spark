@@ -200,61 +200,153 @@ const handler = async (req: Request): Promise<Response> => {
         const emailResult = await resend.emails.send({
           from: fromEmail,
           to: [customer_email],
-          subject: "🎉 You've Earned a Kota Kings Reward!",
+          subject: "🎁 Your Exclusive Kota Kings Reward is Here!",
           html: `
             <!DOCTYPE html>
-            <html>
+            <html lang="en">
             <head>
               <meta charset="UTF-8">
               <meta name="viewport" content="width=device-width, initial-scale=1.0">
-              <style>
-                body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; }
-                .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
-                .header { background: linear-gradient(135deg, #F97316 0%, #EA580C 100%); color: white; padding: 30px; text-align: center; }
-                .header h1 { margin: 0; font-size: 28px; }
-                .content { padding: 30px; }
-                .reward-box { background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%); border: 2px solid #F97316; border-radius: 12px; padding: 24px; text-align: center; margin: 20px 0; }
-                .reward-type { color: #EA580C; font-size: 24px; font-weight: bold; margin-bottom: 8px; }
-                .code-box { background: #1F2937; color: #F97316; font-family: monospace; font-size: 16px; padding: 16px; border-radius: 8px; margin: 20px 0; word-break: break-all; text-align: center; letter-spacing: 1px; }
-                .details { background: #F9FAFB; border-radius: 8px; padding: 16px; margin: 20px 0; }
-                .details p { margin: 8px 0; color: #374151; }
-                .footer { background: #1F2937; color: #9CA3AF; padding: 20px; text-align: center; font-size: 12px; }
-                .warning { color: #DC2626; font-weight: bold; }
-              </style>
+              <title>Your Kota Kings Reward</title>
             </head>
-            <body>
-              <div class="container">
-                <div class="header">
-                  <h1>🔥 Kota Kings SA</h1>
-                  <p>Thank you for being a loyal customer!</p>
-                </div>
-                <div class="content">
-                  <h2>You've earned a special reward!</h2>
-                  <div class="reward-box">
-                    <div class="reward-type">${rewardTypeLabel}</div>
-                    <p>${description}</p>
-                  </div>
-                  <p><strong>Your Reward Code:</strong></p>
-                  <div class="code-box">${plainCode}</div>
-                  <div class="details">
-                    <p><strong>📍 Redeem at:</strong> ${vendorData.business_name}</p>
-                    ${vendorData.address ? `<p><strong>📌 Address:</strong> ${vendorData.address}</p>` : ""}
-                    <p><strong>⏰ Valid until:</strong> ${new Date(expires_at).toLocaleDateString("en-ZA", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}</p>
-                  </div>
-                  <h3>How to Redeem:</h3>
-                  <ol>
-                    <li>Visit ${vendorData.business_name}</li>
-                    <li>Show this code to the store owner</li>
-                    <li>The store owner will verify and apply your reward</li>
-                    <li>Enjoy your reward! 🎉</li>
-                  </ol>
-                  <p class="warning">⚠️ Important: This code can only be used ONCE and only at the specified store.</p>
-                </div>
-                <div class="footer">
-                  <p>© ${new Date().getFullYear()} Kota Kings SA. All rights reserved.</p>
-                  <p>This is an automated email. Please do not reply.</p>
-                </div>
-              </div>
+            <body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f9fa;">
+              <table role="presentation" style="width: 100%; border-collapse: collapse;">
+                <tr>
+                  <td align="center" style="padding: 40px 20px;">
+                    <table role="presentation" style="max-width: 600px; width: 100%; border-collapse: collapse; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.08);">
+                      
+                      <!-- Header -->
+                      <tr>
+                        <td style="background: linear-gradient(135deg, #F97316 0%, #DC2626 100%); padding: 40px 30px; text-align: center;">
+                          <h1 style="margin: 0; color: #ffffff; font-size: 32px; font-weight: 700; letter-spacing: -0.5px;">🔥 KOTA KINGS SA</h1>
+                          <p style="margin: 10px 0 0 0; color: rgba(255,255,255,0.9); font-size: 16px;">South Africa's Favourite Kota</p>
+                        </td>
+                      </tr>
+                      
+                      <!-- Main Content -->
+                      <tr>
+                        <td style="padding: 40px 30px;">
+                          <h2 style="margin: 0 0 10px 0; color: #1f2937; font-size: 24px; font-weight: 600;">Hey there, Kota Lover! 👋</h2>
+                          <p style="margin: 0 0 25px 0; color: #6b7280; font-size: 16px; line-height: 1.6;">
+                            Great news! You've earned a special reward for being one of our valued customers. We appreciate you choosing Kota Kings!
+                          </p>
+                          
+                          <!-- Reward Box -->
+                          <table role="presentation" style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                              <td style="background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%); border-radius: 12px; padding: 25px; text-align: center; border: 2px solid #F59E0B;">
+                                <p style="margin: 0 0 8px 0; color: #92400E; font-size: 14px; text-transform: uppercase; font-weight: 600; letter-spacing: 1px;">Your Reward</p>
+                                <p style="margin: 0; color: #DC2626; font-size: 28px; font-weight: 700;">${rewardTypeLabel}</p>
+                                <p style="margin: 12px 0 0 0; color: #78350F; font-size: 14px;">${description}</p>
+                              </td>
+                            </tr>
+                          </table>
+                          
+                          <!-- Code Box -->
+                          <p style="margin: 25px 0 10px 0; color: #1f2937; font-size: 14px; font-weight: 600;">Your Unique Reward Code:</p>
+                          <table role="presentation" style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                              <td style="background-color: #1f2937; border-radius: 8px; padding: 18px; text-align: center;">
+                                <code style="color: #F97316; font-size: 15px; font-weight: 600; letter-spacing: 1px; word-break: break-all;">${plainCode}</code>
+                              </td>
+                            </tr>
+                          </table>
+                          
+                          <!-- Details -->
+                          <table role="presentation" style="width: 100%; border-collapse: collapse; margin-top: 25px; background-color: #f9fafb; border-radius: 8px;">
+                            <tr>
+                              <td style="padding: 20px;">
+                                <table role="presentation" style="width: 100%; border-collapse: collapse;">
+                                  <tr>
+                                    <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">📍 Redeem at:</td>
+                                    <td style="padding: 8px 0; color: #1f2937; font-size: 14px; font-weight: 600; text-align: right;">${vendorData.business_name}</td>
+                                  </tr>
+                                  ${vendorData.address ? `
+                                  <tr>
+                                    <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">📌 Address:</td>
+                                    <td style="padding: 8px 0; color: #1f2937; font-size: 14px; text-align: right;">${vendorData.address}</td>
+                                  </tr>
+                                  ` : ""}
+                                  <tr>
+                                    <td style="padding: 8px 0; color: #6b7280; font-size: 14px;">⏰ Valid until:</td>
+                                    <td style="padding: 8px 0; color: #1f2937; font-size: 14px; font-weight: 600; text-align: right;">${new Date(expires_at).toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</td>
+                                  </tr>
+                                </table>
+                              </td>
+                            </tr>
+                          </table>
+                          
+                          <!-- How to Redeem -->
+                          <h3 style="margin: 30px 0 15px 0; color: #1f2937; font-size: 18px; font-weight: 600;">How to Claim Your Reward:</h3>
+                          <table role="presentation" style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                              <td style="padding: 10px 0; vertical-align: top;">
+                                <table role="presentation" style="border-collapse: collapse;">
+                                  <tr>
+                                    <td style="background-color: #F97316; color: white; width: 28px; height: 28px; border-radius: 50%; text-align: center; font-weight: 600; font-size: 14px; vertical-align: middle;">1</td>
+                                    <td style="padding-left: 12px; color: #4b5563; font-size: 15px;">Visit <strong>${vendorData.business_name}</strong></td>
+                                  </tr>
+                                </table>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td style="padding: 10px 0; vertical-align: top;">
+                                <table role="presentation" style="border-collapse: collapse;">
+                                  <tr>
+                                    <td style="background-color: #F97316; color: white; width: 28px; height: 28px; border-radius: 50%; text-align: center; font-weight: 600; font-size: 14px; vertical-align: middle;">2</td>
+                                    <td style="padding-left: 12px; color: #4b5563; font-size: 15px;">Show this code to the store owner</td>
+                                  </tr>
+                                </table>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td style="padding: 10px 0; vertical-align: top;">
+                                <table role="presentation" style="border-collapse: collapse;">
+                                  <tr>
+                                    <td style="background-color: #F97316; color: white; width: 28px; height: 28px; border-radius: 50%; text-align: center; font-weight: 600; font-size: 14px; vertical-align: middle;">3</td>
+                                    <td style="padding-left: 12px; color: #4b5563; font-size: 15px;">They'll verify & apply your reward</td>
+                                  </tr>
+                                </table>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td style="padding: 10px 0; vertical-align: top;">
+                                <table role="presentation" style="border-collapse: collapse;">
+                                  <tr>
+                                    <td style="background-color: #10B981; color: white; width: 28px; height: 28px; border-radius: 50%; text-align: center; font-weight: 600; font-size: 14px; vertical-align: middle;">✓</td>
+                                    <td style="padding-left: 12px; color: #4b5563; font-size: 15px;">Enjoy your reward! 🎉</td>
+                                  </tr>
+                                </table>
+                              </td>
+                            </tr>
+                          </table>
+                          
+                          <!-- Warning -->
+                          <table role="presentation" style="width: 100%; border-collapse: collapse; margin-top: 25px;">
+                            <tr>
+                              <td style="background-color: #FEF2F2; border-left: 4px solid #EF4444; border-radius: 0 8px 8px 0; padding: 15px;">
+                                <p style="margin: 0; color: #991B1B; font-size: 13px; font-weight: 500;">
+                                  ⚠️ <strong>Important:</strong> This code can only be used <strong>once</strong> and only at the specified store. Don't share it!
+                                </p>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                      
+                      <!-- Footer -->
+                      <tr>
+                        <td style="background-color: #1f2937; padding: 30px; text-align: center;">
+                          <p style="margin: 0 0 10px 0; color: #F97316; font-size: 18px; font-weight: 600;">🔥 Kota Kings SA</p>
+                          <p style="margin: 0; color: #9ca3af; font-size: 12px;">Thank you for being part of the Kota Kings family!</p>
+                          <p style="margin: 15px 0 0 0; color: #6b7280; font-size: 11px;">© ${new Date().getFullYear()} Kota Kings SA. All rights reserved.</p>
+                        </td>
+                      </tr>
+                      
+                    </table>
+                  </td>
+                </tr>
+              </table>
             </body>
             </html>
           `,
