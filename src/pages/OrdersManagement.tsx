@@ -95,6 +95,61 @@ const OrdersManagement = () => {
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [resettingOrders, setResettingOrders] = useState(false);
 
+  // Define fetchOrders and fetchVendors before useEffect that uses them
+  const fetchOrders = async () => {
+    try {
+      setLoading(true);
+      
+      console.log('Fetching orders...', { user: !!user, isAdmin, isSuperAdmin, vendorIds });
+      
+      let query = supabase
+        .from('orders')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      // Super admin sees all orders
+      // Vendor staff sees only their vendor's orders
+      // Regular users see only their own orders
+      if (isSuperAdmin) {
+        // No filter - see all
+      } else if (isAdmin && vendorIds.length > 0) {
+        // Vendor admin - filter by their vendor(s)
+        query = query.in('vendor_id', vendorIds);
+      } else {
+        // Regular user - only their own orders
+        query = query.eq('user_id', user?.id);
+      }
+
+      const { data: ordersData, error } = await query;
+
+      if (error) {
+        console.error('Orders fetch error:', error);
+        throw error;
+      }
+
+      console.log('Orders fetched successfully:', ordersData?.length || 0);
+      setOrders((ordersData || []) as unknown as Order[]);
+    } catch (error) {
+      console.error('Error fetching orders:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchVendors = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('vendors')
+        .select('id, business_name')
+        .eq('status', 'approved');
+      
+      if (error) throw error;
+      setVendors(data || []);
+    } catch (error) {
+      console.error('Error fetching vendors:', error);
+    }
+  };
+
   // ALL useEffect hooks must also be at the top
   useEffect(() => {
     console.log('Auth state changed:', { user: !!user, isAdmin, isSuperAdmin, vendorIds, authLoading });
@@ -180,59 +235,6 @@ const OrdersManagement = () => {
     return <Navigate to="/auth" replace />;
   }
 
-  const fetchOrders = async () => {
-    try {
-      setLoading(true);
-      
-      console.log('Fetching orders...', { user: !!user, isAdmin, isSuperAdmin, vendorIds });
-      
-      let query = supabase
-        .from('orders')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      // Super admin sees all orders
-      // Vendor staff sees only their vendor's orders
-      // Regular users see only their own orders
-      if (isSuperAdmin) {
-        // No filter - see all
-      } else if (isAdmin && vendorIds.length > 0) {
-        // Vendor admin - filter by their vendor(s)
-        query = query.in('vendor_id', vendorIds);
-      } else {
-        // Regular user - only their own orders
-        query = query.eq('user_id', user?.id);
-      }
-
-      const { data: ordersData, error } = await query;
-
-      if (error) {
-        console.error('Orders fetch error:', error);
-        throw error;
-      }
-
-      console.log('Orders fetched successfully:', ordersData?.length || 0);
-      setOrders((ordersData || []) as unknown as Order[]);
-    } catch (error) {
-      console.error('Error fetching orders:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchVendors = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('vendors')
-        .select('id, business_name')
-        .eq('status', 'approved');
-      
-      if (error) throw error;
-      setVendors(data || []);
-    } catch (error) {
-      console.error('Error fetching vendors:', error);
-    }
-  };
 
   const updateOrderStatus = async (orderId: string, newStatus: Order['status']) => {
     try {
