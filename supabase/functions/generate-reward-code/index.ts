@@ -18,10 +18,9 @@ interface GenerateRewardRequest {
 
 // Generate secure random code in format: KOTAKINGS-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX
 function generateSecureCode(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Exclude confusing chars
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const segments: string[] = [];
   
-  // Generate 6 segments of 4 characters each
   for (let i = 0; i < 6; i++) {
     let segment = "";
     for (let j = 0; j < 4; j++) {
@@ -65,7 +64,8 @@ function generateEmailHTML(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Your Kota Kings Reward</title>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Your Kota Kings VIP Reward</title>
   <!--[if mso]>
   <noscript>
     <xml>
@@ -76,19 +76,23 @@ function generateEmailHTML(
   </noscript>
   <![endif]-->
 </head>
-<body style="margin: 0; padding: 0; background-color: #0f0f0f; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #0f0f0f; padding: 40px 20px;">
+<body style="margin: 0; padding: 0; background-color: #0a0a0a; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-font-smoothing: antialiased;">
+  
+  <!-- Wrapper Table -->
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #0a0a0a;">
     <tr>
-      <td align="center">
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width: 600px; width: 100%;">
+      <td align="center" style="padding: 40px 16px;">
+        
+        <!-- Main Container -->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 580px; width: 100%;">
           
-          <!-- Header with Logo -->
+          <!-- Logo Header -->
           <tr>
-            <td align="center" style="padding: 30px 0;">
-              <table role="presentation" cellpadding="0" cellspacing="0">
+            <td align="center" style="padding-bottom: 32px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                 <tr>
-                  <td style="background: linear-gradient(135deg, #F97316 0%, #DC2626 100%); padding: 16px 32px; border-radius: 50px;">
-                    <span style="font-size: 28px; font-weight: 800; color: #ffffff; letter-spacing: 2px;">🔥 KOTA KINGS</span>
+                  <td style="background: linear-gradient(135deg, #F97316, #DC2626); padding: 14px 28px; border-radius: 40px;">
+                    <span style="font-size: 22px; font-weight: 800; color: #ffffff; letter-spacing: 1px; text-decoration: none;">🔥 KOTA KINGS SA</span>
                   </td>
                 </tr>
               </table>
@@ -98,81 +102,96 @@ function generateEmailHTML(
           <!-- Main Card -->
           <tr>
             <td>
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: linear-gradient(180deg, #1a1a1a 0%, #0d0d0d 100%); border-radius: 24px; border: 1px solid #262626; overflow: hidden;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #111111; border-radius: 20px; overflow: hidden; border: 1px solid #222222;">
                 
-                <!-- Crown Banner -->
+                <!-- Hero Section -->
                 <tr>
-                  <td align="center" style="background: linear-gradient(135deg, #F97316 0%, #EA580C 50%, #DC2626 100%); padding: 40px 30px;">
-                    <div style="font-size: 60px; margin-bottom: 16px;">👑</div>
-                    <h1 style="margin: 0; color: #ffffff; font-size: 32px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px;">
-                      VIP Reward
+                  <td style="background: linear-gradient(135deg, #F97316 0%, #EA580C 50%, #DC2626 100%); padding: 48px 32px; text-align: center;">
+                    <div style="font-size: 56px; margin-bottom: 16px;">👑</div>
+                    <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;">
+                      VIP REWARD
                     </h1>
-                    <p style="margin: 12px 0 0 0; color: rgba(255,255,255,0.9); font-size: 16px; font-weight: 500;">
-                      Thank you for being a loyal customer!
+                    <p style="margin: 12px 0 0 0; color: rgba(255,255,255,0.9); font-size: 15px; font-weight: 400;">
+                      You've been selected for an exclusive reward!
                     </p>
                   </td>
                 </tr>
                 
-                <!-- Reward Details -->
+                <!-- Content Section -->
                 <tr>
-                  <td style="padding: 40px 30px;">
-                    <!-- Reward Badge -->
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: linear-gradient(135deg, #1e1e1e 0%, #161616 100%); border: 2px solid #F97316; border-radius: 16px; margin-bottom: 30px;">
+                  <td style="padding: 40px 32px;">
+                    
+                    <!-- Reward Box -->
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #1a1a1a; border: 2px solid #F97316; border-radius: 16px; margin-bottom: 32px;">
                       <tr>
-                        <td align="center" style="padding: 30px;">
-                          <div style="font-size: 14px; color: #F97316; font-weight: 600; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 12px;">
-                            YOUR REWARD
+                        <td style="padding: 32px; text-align: center;">
+                          <div style="font-size: 11px; color: #F97316; font-weight: 700; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 12px;">
+                            YOUR EXCLUSIVE REWARD
                           </div>
-                          <div style="font-size: 36px; color: #ffffff; font-weight: 800; margin-bottom: 8px;">
+                          <div style="font-size: 32px; color: #ffffff; font-weight: 800; margin-bottom: 12px;">
                             ${rewardTypeLabel}
                           </div>
-                          <div style="font-size: 15px; color: #9ca3af;">
+                          <div style="font-size: 14px; color: #a3a3a3; line-height: 1.5;">
                             ${description}
                           </div>
                         </td>
                       </tr>
                     </table>
                     
-                    <!-- Code Box -->
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: #000000; border-radius: 12px; margin-bottom: 30px;">
+                    <!-- Code Section -->
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #000000; border-radius: 12px; margin-bottom: 32px;">
                       <tr>
-                        <td align="center" style="padding: 24px;">
-                          <div style="font-size: 12px; color: #6b7280; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 12px;">
-                            🎟️ YOUR UNIQUE CODE
+                        <td style="padding: 28px; text-align: center;">
+                          <div style="font-size: 10px; color: #737373; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 16px;">
+                            🎟️ YOUR UNIQUE REDEMPTION CODE
                           </div>
-                          <div style="font-family: 'Courier New', monospace; font-size: 18px; color: #F97316; font-weight: 700; letter-spacing: 2px; word-break: break-all; padding: 16px 20px; background: #0a0a0a; border-radius: 8px; border: 1px dashed #F97316;">
-                            ${plainCode}
+                          <div style="background-color: #0a0a0a; border: 2px dashed #F97316; border-radius: 8px; padding: 18px 16px;">
+                            <span style="font-family: 'Courier New', Courier, monospace; font-size: 15px; color: #F97316; font-weight: 700; letter-spacing: 1px; word-break: break-all;">
+                              ${plainCode}
+                            </span>
                           </div>
                         </td>
                       </tr>
                     </table>
                     
-                    <!-- Store Info -->
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: #161616; border-radius: 12px; margin-bottom: 30px;">
+                    <!-- Store Details -->
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #1a1a1a; border-radius: 12px; margin-bottom: 32px;">
                       <tr>
                         <td style="padding: 24px;">
-                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                          <!-- Store -->
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom: 1px solid #2a2a2a;">
                             <tr>
-                              <td style="padding-bottom: 16px; border-bottom: 1px solid #262626;">
-                                <div style="display: flex; align-items: center;">
-                                  <span style="font-size: 20px; margin-right: 12px;">📍</span>
-                                  <div>
-                                    <div style="font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 1px;">Redeem At</div>
-                                    <div style="font-size: 18px; color: #ffffff; font-weight: 700; margin-top: 4px;">${vendorName}</div>
-                                    ${vendorAddress ? `<div style="font-size: 14px; color: #9ca3af; margin-top: 4px;">${vendorAddress}</div>` : ''}
-                                  </div>
-                                </div>
+                              <td style="padding: 12px 0 16px 0;">
+                                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                                  <tr>
+                                    <td style="vertical-align: top; padding-right: 14px;">
+                                      <span style="font-size: 24px;">📍</span>
+                                    </td>
+                                    <td style="vertical-align: top;">
+                                      <div style="font-size: 11px; color: #737373; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">Redeem At</div>
+                                      <div style="font-size: 17px; color: #ffffff; font-weight: 700;">${vendorName}</div>
+                                      ${vendorAddress ? `<div style="font-size: 13px; color: #a3a3a3; margin-top: 4px;">${vendorAddress}</div>` : ''}
+                                    </td>
+                                  </tr>
+                                </table>
                               </td>
                             </tr>
+                          </table>
+                          <!-- Expiry -->
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                             <tr>
-                              <td style="padding-top: 16px;">
-                                <div style="display: flex; align-items: center;">
-                                  <span style="font-size: 20px; margin-right: 12px;">⏰</span>
-                                  <div>
-                                    <div style="font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 1px;">Valid Until</div>
-                                    <div style="font-size: 18px; color: #ffffff; font-weight: 700; margin-top: 4px;">${expiryDate}</div>
-                                  </div>
-                                </div>
+                              <td style="padding: 16px 0 8px 0;">
+                                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                                  <tr>
+                                    <td style="vertical-align: top; padding-right: 14px;">
+                                      <span style="font-size: 24px;">⏰</span>
+                                    </td>
+                                    <td style="vertical-align: top;">
+                                      <div style="font-size: 11px; color: #737373; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">Valid Until</div>
+                                      <div style="font-size: 17px; color: #ffffff; font-weight: 700;">${expiryDate}</div>
+                                    </td>
+                                  </tr>
+                                </table>
                               </td>
                             </tr>
                           </table>
@@ -181,108 +200,98 @@ function generateEmailHTML(
                     </table>
                     
                     <!-- How to Redeem -->
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 32px;">
                       <tr>
                         <td>
-                          <div style="font-size: 16px; color: #ffffff; font-weight: 700; margin-bottom: 20px;">
-                            📋 How to Redeem Your Reward
+                          <div style="font-size: 15px; color: #ffffff; font-weight: 700; margin-bottom: 20px;">
+                            📋 How to Claim Your Reward
                           </div>
-                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                          
+                          <!-- Step 1 -->
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 14px;">
                             <tr>
-                              <td style="padding: 12px 0;">
-                                <table role="presentation" cellpadding="0" cellspacing="0">
-                                  <tr>
-                                    <td style="width: 36px; height: 36px; background: linear-gradient(135deg, #F97316 0%, #DC2626 100%); border-radius: 50%; text-align: center; vertical-align: middle;">
-                                      <span style="color: #ffffff; font-weight: 700; font-size: 14px;">1</span>
-                                    </td>
-                                    <td style="padding-left: 16px; color: #d1d5db; font-size: 15px;">
-                                      Visit <strong style="color: #ffffff;">${vendorName}</strong>
-                                    </td>
-                                  </tr>
-                                </table>
+                              <td style="width: 36px; vertical-align: top;">
+                                <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #F97316, #DC2626); border-radius: 50%; text-align: center; line-height: 32px; color: #ffffff; font-weight: 700; font-size: 13px;">1</div>
+                              </td>
+                              <td style="vertical-align: middle; padding-left: 12px;">
+                                <span style="color: #d1d5db; font-size: 14px;">Visit <strong style="color: #ffffff;">${vendorName}</strong></span>
                               </td>
                             </tr>
+                          </table>
+                          
+                          <!-- Step 2 -->
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 14px;">
                             <tr>
-                              <td style="padding: 12px 0;">
-                                <table role="presentation" cellpadding="0" cellspacing="0">
-                                  <tr>
-                                    <td style="width: 36px; height: 36px; background: linear-gradient(135deg, #F97316 0%, #DC2626 100%); border-radius: 50%; text-align: center; vertical-align: middle;">
-                                      <span style="color: #ffffff; font-weight: 700; font-size: 14px;">2</span>
-                                    </td>
-                                    <td style="padding-left: 16px; color: #d1d5db; font-size: 15px;">
-                                      Show this code to the store staff
-                                    </td>
-                                  </tr>
-                                </table>
+                              <td style="width: 36px; vertical-align: top;">
+                                <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #F97316, #DC2626); border-radius: 50%; text-align: center; line-height: 32px; color: #ffffff; font-weight: 700; font-size: 13px;">2</div>
+                              </td>
+                              <td style="vertical-align: middle; padding-left: 12px;">
+                                <span style="color: #d1d5db; font-size: 14px;">Show this email or code to staff</span>
                               </td>
                             </tr>
+                          </table>
+                          
+                          <!-- Step 3 -->
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 14px;">
                             <tr>
-                              <td style="padding: 12px 0;">
-                                <table role="presentation" cellpadding="0" cellspacing="0">
-                                  <tr>
-                                    <td style="width: 36px; height: 36px; background: linear-gradient(135deg, #F97316 0%, #DC2626 100%); border-radius: 50%; text-align: center; vertical-align: middle;">
-                                      <span style="color: #ffffff; font-weight: 700; font-size: 14px;">3</span>
-                                    </td>
-                                    <td style="padding-left: 16px; color: #d1d5db; font-size: 15px;">
-                                      They'll verify & apply your reward
-                                    </td>
-                                  </tr>
-                                </table>
+                              <td style="width: 36px; vertical-align: top;">
+                                <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #F97316, #DC2626); border-radius: 50%; text-align: center; line-height: 32px; color: #ffffff; font-weight: 700; font-size: 13px;">3</div>
+                              </td>
+                              <td style="vertical-align: middle; padding-left: 12px;">
+                                <span style="color: #d1d5db; font-size: 14px;">Staff will verify & apply your reward</span>
                               </td>
                             </tr>
+                          </table>
+                          
+                          <!-- Step 4 -->
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                             <tr>
-                              <td style="padding: 12px 0;">
-                                <table role="presentation" cellpadding="0" cellspacing="0">
-                                  <tr>
-                                    <td style="width: 36px; height: 36px; background: linear-gradient(135deg, #F97316 0%, #DC2626 100%); border-radius: 50%; text-align: center; vertical-align: middle;">
-                                      <span style="color: #ffffff; font-weight: 700; font-size: 14px;">4</span>
-                                    </td>
-                                    <td style="padding-left: 16px; color: #d1d5db; font-size: 15px;">
-                                      Enjoy your reward! 🎉
-                                    </td>
-                                  </tr>
-                                </table>
+                              <td style="width: 36px; vertical-align: top;">
+                                <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #F97316, #DC2626); border-radius: 50%; text-align: center; line-height: 32px; color: #ffffff; font-weight: 700; font-size: 13px;">4</div>
+                              </td>
+                              <td style="vertical-align: middle; padding-left: 12px;">
+                                <span style="color: #d1d5db; font-size: 14px;">Enjoy your meal! 🎉</span>
                               </td>
                             </tr>
                           </table>
                         </td>
                       </tr>
                     </table>
+                    
                   </td>
                 </tr>
                 
                 <!-- Warning Banner -->
                 <tr>
-                  <td>
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: linear-gradient(90deg, #7f1d1d 0%, #991b1b 100%); border-top: 1px solid #dc2626;">
-                      <tr>
-                        <td align="center" style="padding: 20px 30px;">
-                          <div style="color: #fecaca; font-size: 14px; font-weight: 600;">
-                            ⚠️ <strong>Important:</strong> This code can only be used <strong>ONCE</strong> and only at <strong>${vendorName}</strong>
-                          </div>
-                        </td>
-                      </tr>
-                    </table>
+                  <td style="background: linear-gradient(90deg, #7f1d1d, #991b1b); padding: 18px 32px; text-align: center; border-top: 1px solid #b91c1c;">
+                    <span style="color: #fecaca; font-size: 13px; font-weight: 600;">
+                      ⚠️ This code can only be used <strong>ONCE</strong> and only at <strong>${vendorName}</strong>
+                    </span>
                   </td>
                 </tr>
+                
               </table>
             </td>
           </tr>
           
           <!-- Footer -->
           <tr>
-            <td align="center" style="padding: 30px;">
-              <div style="color: #6b7280; font-size: 13px; line-height: 1.6;">
-                <p style="margin: 0 0 8px 0;">© ${new Date().getFullYear()} Kota Kings SA. All rights reserved.</p>
-                <p style="margin: 0; color: #4b5563;">This is an automated email. Please do not reply.</p>
-              </div>
+            <td style="padding: 32px 16px; text-align: center;">
+              <p style="margin: 0 0 8px 0; color: #525252; font-size: 12px;">
+                © ${new Date().getFullYear()} Kota Kings SA. All rights reserved.
+              </p>
+              <p style="margin: 0; color: #404040; font-size: 11px;">
+                This is an automated email from our rewards system. Please do not reply.
+              </p>
             </td>
           </tr>
           
         </table>
+        
       </td>
     </tr>
   </table>
+  
 </body>
 </html>
 `;
@@ -383,7 +392,7 @@ const handler = async (req: Request): Promise<Response> => {
     // Generate the secure code
     const plainCode = generateSecureCode();
     const codeHash = await hashCode(plainCode);
-    const codePrefix = plainCode.substring(0, 15); // "KOTAKINGS-XXXX" prefix
+    const codePrefix = plainCode.substring(0, 15);
 
     // Create the reward record
     const { data: rewardData, error: rewardError } = await supabase
@@ -420,7 +429,6 @@ const handler = async (req: Request): Promise<Response> => {
 
     if (codeError) {
       console.error("Error creating reward code:", codeError);
-      // Rollback reward creation
       await supabase.from("rewards").delete().eq("id", rewardData.id);
       return new Response(
         JSON.stringify({ error: "Failed to create reward code" }),
@@ -430,8 +438,8 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Get reward type label
     const rewardTypeLabel = {
-      percentage_discount: `${reward_value}% Discount`,
-      fixed_discount: `R${reward_value} Off`,
+      percentage_discount: `${reward_value}% OFF`,
+      fixed_discount: `R${reward_value} OFF`,
       free_item: reward_value,
     }[reward_type];
 
@@ -450,9 +458,9 @@ const handler = async (req: Request): Promise<Response> => {
         );
 
         const emailResult = await resend.emails.send({
-          from: "Kota Kings SA <onboarding@resend.dev>",
+          from: "Kota Kings SA <rewards@gsv-kotahub.online>",
           to: [customer_email],
-          subject: `🎁 You've earned a VIP Reward at ${vendorData.business_name}!`,
+          subject: `👑 You've earned a VIP Reward at ${vendorData.business_name}!`,
           html: emailHtml,
         });
 
@@ -465,7 +473,6 @@ const handler = async (req: Request): Promise<Response> => {
         }
       } catch (emailError) {
         console.error("Failed to send email:", emailError);
-        // Don't fail the request if email fails, but log it
       }
     } else {
       console.warn("RESEND_API_KEY not configured, skipping email");
