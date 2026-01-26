@@ -77,3 +77,6 @@ verify_jwt = true
 
 [functions.redeem-reward-code]
 verify_jwt = true
+
+[functions.auto-reward-top-customer]
+verify_jwt = false

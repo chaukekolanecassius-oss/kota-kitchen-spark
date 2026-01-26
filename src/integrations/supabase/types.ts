@@ -272,8 +272,10 @@ export type Database = {
           email: string
           full_name: string | null
           id: string
+          is_top_customer: boolean | null
           nearest_shop: string | null
           onesignal_player_id: string | null
+          top_customer_since: string | null
           updated_at: string
           user_id: string
         }
@@ -282,8 +284,10 @@ export type Database = {
           email: string
           full_name?: string | null
           id?: string
+          is_top_customer?: boolean | null
           nearest_shop?: string | null
           onesignal_player_id?: string | null
+          top_customer_since?: string | null
           updated_at?: string
           user_id: string
         }
@@ -292,8 +296,10 @@ export type Database = {
           email?: string
           full_name?: string | null
           id?: string
+          is_top_customer?: boolean | null
           nearest_shop?: string | null
           onesignal_player_id?: string | null
+          top_customer_since?: string | null
           updated_at?: string
           user_id?: string
         }
