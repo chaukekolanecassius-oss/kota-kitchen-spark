@@ -70,16 +70,16 @@ const App = () => (
       <ThemeProvider defaultTheme="light" storageKey="kota-theme">
         <AuthProvider>
           <CartProvider>
-            <AccountStatusBlocker>
-              {/* Defer non-critical components - outside router */}
-              <Suspense fallback={null}>
-                <PWAInstallPrompt />
-                <AutoPushNotifications />
-                <OneSignalInit />
-              </Suspense>
-              <Toaster />
-              <Sonner />
-              <HashRouter>
+            {/* Defer non-critical components - outside router */}
+            <Suspense fallback={null}>
+              <PWAInstallPrompt />
+              <AutoPushNotifications />
+              <OneSignalInit />
+            </Suspense>
+            <Toaster />
+            <Sonner />
+            <HashRouter>
+              <AccountStatusBlocker>
                 {/* Rufus disabled for now - uncomment when ready to re-enable */}
                 {/* <Suspense fallback={null}>
                   <RufusVoiceAgent />
@@ -117,8 +117,8 @@ const App = () => (
                     </Suspense>
                   </main>
                 </div>
-              </HashRouter>
-            </AccountStatusBlocker>
+              </AccountStatusBlocker>
+            </HashRouter>
           </CartProvider>
         </AuthProvider>
       </ThemeProvider>
