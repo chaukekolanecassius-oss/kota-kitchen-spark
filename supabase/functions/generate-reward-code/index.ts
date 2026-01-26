@@ -184,24 +184,30 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     // Send email to customer
+    const rewardTypeLabel = {
+      percentage_discount: `${reward_value}% Discount`,
+      fixed_discount: `R${reward_value} Off`,
+      free_item: reward_value,
+    }[reward_type];
+
     if (resendApiKey) {
       try {
         const resend = new Resend(resendApiKey);
         
-        const rewardTypeLabel = {
-          percentage_discount: `${reward_value}% Discount`,
-          fixed_discount: `R${reward_value} Off`,
-          free_item: reward_value,
-        }[reward_type];
+        // Use Resend's testing domain if no custom domain is verified
+        // Change to "Kota Kings SA <noreply@yourdomain.com>" once verified
+        const fromEmail = "Kota Kings SA <onboarding@resend.dev>";
 
-        await resend.emails.send({
-          from: "Kota Kings SA <noreply@kotakings.co.za>",
+        const emailResult = await resend.emails.send({
+          from: fromEmail,
           to: [customer_email],
           subject: "🎉 You've Earned a Kota Kings Reward!",
           html: `
             <!DOCTYPE html>
             <html>
             <head>
+              <meta charset="UTF-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1.0">
               <style>
                 body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; }
                 .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
@@ -254,11 +260,20 @@ const handler = async (req: Request): Promise<Response> => {
             </html>
           `,
         });
-        console.log("Reward email sent to:", customer_email);
-      } catch (emailError) {
-        console.error("Failed to send email:", emailError);
-        // Don't fail the request if email fails
+        
+        console.log("Email send result:", JSON.stringify(emailResult));
+        
+        if (emailResult.error) {
+          console.error("Resend API error:", emailResult.error);
+        } else {
+          console.log("Reward email sent successfully to:", customer_email, "ID:", emailResult.data?.id);
+        }
+      } catch (emailError: any) {
+        console.error("Failed to send email:", emailError?.message || emailError);
+        // Don't fail the request if email fails, but log the error
       }
+    } else {
+      console.warn("RESEND_API_KEY not configured - email not sent");
     }
 
     console.log("Reward created successfully:", rewardData.id);
