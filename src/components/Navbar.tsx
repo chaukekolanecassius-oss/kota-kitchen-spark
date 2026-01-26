@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useState, memo } from "react";
-import { Menu, X, User, LogOut, Crown, Package, Settings, Store } from "lucide-react";
+import { Menu, X, User, LogOut, Crown, Package, Settings, Store, Gift } from "lucide-react";
 import { usePWAInstalled } from "@/hooks/usePWAInstalled";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import CartDrawer from "./CartDrawer";
@@ -90,12 +90,20 @@ const Navbar = () => {
                           </>
                         )}
                         {canAccessVendorManagement && (
-                          <DropdownMenuItem asChild>
-                            <Link to="/vendors" className="flex items-center gap-2">
-                              <Store className="h-4 w-4" />
-                              Vendor Management
-                            </Link>
-                          </DropdownMenuItem>
+                          <>
+                            <DropdownMenuItem asChild>
+                              <Link to="/vendors" className="flex items-center gap-2">
+                                <Store className="h-4 w-4" />
+                                Vendor Management
+                              </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem asChild>
+                              <Link to="/admin/rewards" className="flex items-center gap-2">
+                                <Gift className="h-4 w-4" />
+                                Loyalty Rewards
+                              </Link>
+                            </DropdownMenuItem>
+                          </>
                         )}
                         <DropdownMenuItem asChild>
                           <Link to="/settings" className="flex items-center gap-2">
@@ -190,12 +198,20 @@ const Navbar = () => {
                     </>
                   )}
                   {canAccessVendorManagement && (
-                    <DropdownMenuItem asChild>
-                      <Link to="/vendors" className="flex items-center gap-2">
-                        <Store className="h-4 w-4" />
-                        Vendor Management
-                      </Link>
-                    </DropdownMenuItem>
+                    <>
+                      <DropdownMenuItem asChild>
+                        <Link to="/vendors" className="flex items-center gap-2">
+                          <Store className="h-4 w-4" />
+                          Vendor Management
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link to="/admin/rewards" className="flex items-center gap-2">
+                          <Gift className="h-4 w-4" />
+                          Loyalty Rewards
+                        </Link>
+                      </DropdownMenuItem>
+                    </>
                   )}
                   <DropdownMenuItem asChild>
                     <Link to="/settings" className="flex items-center gap-2">
@@ -259,14 +275,24 @@ const Navbar = () => {
                         </Link>
                     )}
                     {canAccessVendorManagement && (
-                      <Link
-                        to="/vendors"
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
-                      >
-                        <Store className="h-4 w-4" />
-                        Vendor Management
-                      </Link>
+                      <>
+                        <Link
+                          to="/vendors"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
+                        >
+                          <Store className="h-4 w-4" />
+                          Vendor Management
+                        </Link>
+                        <Link
+                          to="/admin/rewards"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
+                        >
+                          <Gift className="h-4 w-4" />
+                          Loyalty Rewards
+                        </Link>
+                      </>
                     )}
                     <button
                       onClick={() => {
