@@ -128,7 +128,15 @@ export function AccountStatusBlocker({ children }: { children: React.ReactNode }
           <div className="flex items-start gap-3 rounded-lg bg-muted/50 p-4 border border-border">
             <AlertTriangle className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
             <div className="text-sm text-muted-foreground">
-              <p>If you believe this is a mistake, please contact our support team for assistance.</p>
+              <p>
+                If you believe this is a mistake, please contact our support team at{" "}
+                <a 
+                  href="mailto:kotakingsza@gmail.com" 
+                  className="text-primary hover:underline font-medium"
+                >
+                  kotakingsza@gmail.com
+                </a>
+              </p>
             </div>
           </div>
 
