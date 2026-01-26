@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useState, memo } from "react";
-import { Menu, X, User, LogOut, Crown, Package, Settings, Store, Gift } from "lucide-react";
+import { Menu, X, User, LogOut, Crown, Package, Settings, Store, Gift, Ticket } from "lucide-react";
 import { usePWAInstalled } from "@/hooks/usePWAInstalled";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import CartDrawer from "./CartDrawer";
@@ -104,6 +104,14 @@ const Navbar = () => {
                               </Link>
                             </DropdownMenuItem>
                           </>
+                        )}
+                        {isVendorOwner && (
+                          <DropdownMenuItem asChild>
+                            <Link to="/redeem-reward" className="flex items-center gap-2">
+                              <Ticket className="h-4 w-4" />
+                              Redeem Reward
+                            </Link>
+                          </DropdownMenuItem>
                         )}
                         <DropdownMenuItem asChild>
                           <Link to="/settings" className="flex items-center gap-2">
@@ -213,6 +221,14 @@ const Navbar = () => {
                       </DropdownMenuItem>
                     </>
                   )}
+                  {isVendorOwner && (
+                    <DropdownMenuItem asChild>
+                      <Link to="/redeem-reward" className="flex items-center gap-2">
+                        <Ticket className="h-4 w-4" />
+                        Redeem Reward
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem asChild>
                     <Link to="/settings" className="flex items-center gap-2">
                       <Settings className="h-4 w-4" />
@@ -293,6 +309,16 @@ const Navbar = () => {
                           Rewards Management
                         </Link>
                       </>
+                    )}
+                    {isVendorOwner && (
+                      <Link
+                        to="/redeem-reward"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
+                      >
+                        <Ticket className="h-4 w-4" />
+                        Redeem Reward
+                      </Link>
                     )}
                     <button
                       onClick={() => {
