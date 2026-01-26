@@ -168,15 +168,13 @@ const AdminRewards = () => {
   };
 
   const handleCreateReward = async () => {
-    const recipientEmail = customerEmail.trim().toLowerCase();
-
-    if (!rewardType || !rewardValue || !description || !recipientEmail || !selectedVendor || !expiryDays) {
+    if (!rewardType || !rewardValue || !description || !customerEmail || !selectedVendor || !expiryDays) {
       toast.error('Please fill in all fields');
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(recipientEmail)) {
+    if (!emailRegex.test(customerEmail)) {
       toast.error('Please enter a valid email address');
       return;
     }
@@ -187,14 +185,12 @@ const AdminRewards = () => {
       const expiresAt = new Date();
       expiresAt.setDate(expiresAt.getDate() + parseInt(expiryDays));
 
-      toast.message(`Sending reward to ${recipientEmail}…`);
-
       const response = await supabase.functions.invoke('generate-reward-code', {
         body: {
           reward_type: rewardType,
           reward_value: rewardValue,
           description,
-          customer_email: recipientEmail,
+          customer_email: customerEmail,
           vendor_id: selectedVendor,
           expires_at: expiresAt.toISOString(),
         },
@@ -204,7 +200,7 @@ const AdminRewards = () => {
         throw new Error(response.error.message || 'Failed to create reward');
       }
 
-      toast.success('🎉 Reward created! Email is being sent.');
+      toast.success('🎉 Reward created and sent to customer!');
       
       // Reset form
       setRewardType('');
