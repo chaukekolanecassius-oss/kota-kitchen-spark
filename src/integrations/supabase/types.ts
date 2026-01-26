@@ -326,6 +326,168 @@ export type Database = {
         }
         Relationships: []
       }
+      reward_code_attempts: {
+        Row: {
+          attempted_at: string
+          id: string
+          user_id: string
+          vendor_id: string
+          was_successful: boolean
+        }
+        Insert: {
+          attempted_at?: string
+          id?: string
+          user_id: string
+          vendor_id: string
+          was_successful?: boolean
+        }
+        Update: {
+          attempted_at?: string
+          id?: string
+          user_id?: string
+          vendor_id?: string
+          was_successful?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reward_code_attempts_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reward_codes: {
+        Row: {
+          code_hash: string
+          code_prefix: string
+          created_at: string
+          expired_at: string | null
+          id: string
+          reward_id: string
+          status: Database["public"]["Enums"]["reward_status"]
+          used_at: string | null
+        }
+        Insert: {
+          code_hash: string
+          code_prefix: string
+          created_at?: string
+          expired_at?: string | null
+          id?: string
+          reward_id: string
+          status?: Database["public"]["Enums"]["reward_status"]
+          used_at?: string | null
+        }
+        Update: {
+          code_hash?: string
+          code_prefix?: string
+          created_at?: string
+          expired_at?: string | null
+          id?: string
+          reward_id?: string
+          status?: Database["public"]["Enums"]["reward_status"]
+          used_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reward_codes_reward_id_fkey"
+            columns: ["reward_id"]
+            isOneToOne: false
+            referencedRelation: "rewards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reward_redemptions: {
+        Row: {
+          device_fingerprint: string | null
+          id: string
+          ip_address: string | null
+          redeemed_at: string
+          redeemed_by: string
+          reward_code_id: string
+          vendor_id: string
+        }
+        Insert: {
+          device_fingerprint?: string | null
+          id?: string
+          ip_address?: string | null
+          redeemed_at?: string
+          redeemed_by: string
+          reward_code_id: string
+          vendor_id: string
+        }
+        Update: {
+          device_fingerprint?: string | null
+          id?: string
+          ip_address?: string | null
+          redeemed_at?: string
+          redeemed_by?: string
+          reward_code_id?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reward_redemptions_reward_code_id_fkey"
+            columns: ["reward_code_id"]
+            isOneToOne: false
+            referencedRelation: "reward_codes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reward_redemptions_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rewards: {
+        Row: {
+          created_at: string
+          created_by: string
+          customer_email: string
+          description: string
+          expires_at: string
+          id: string
+          reward_type: Database["public"]["Enums"]["reward_type"]
+          reward_value: string
+          vendor_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          customer_email: string
+          description: string
+          expires_at: string
+          id?: string
+          reward_type: Database["public"]["Enums"]["reward_type"]
+          reward_value: string
+          vendor_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          customer_email?: string
+          description?: string
+          expires_at?: string
+          id?: string
+          reward_type?: Database["public"]["Enums"]["reward_type"]
+          reward_value?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rewards_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -539,6 +701,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_reward_rate_limit: {
+        Args: { _user_id: string; _vendor_id: string }
+        Returns: boolean
+      }
       cleanup_expired_verification_codes: { Args: never; Returns: undefined }
       close_expired_delivery_groups: { Args: never; Returns: undefined }
       get_next_order_number: { Args: never; Returns: number }
@@ -560,6 +726,7 @@ export type Database = {
         Returns: boolean
       }
       reset_delivery_groups: { Args: never; Returns: undefined }
+      update_expired_reward_codes: { Args: never; Returns: undefined }
     }
     Enums: {
       app_role:
@@ -570,6 +737,8 @@ export type Database = {
         | "vendor_manager"
         | "vendor_staff"
         | "owner"
+      reward_status: "active" | "used" | "expired"
+      reward_type: "percentage_discount" | "fixed_discount" | "free_item"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -706,6 +875,8 @@ export const Constants = {
         "vendor_staff",
         "owner",
       ],
+      reward_status: ["active", "used", "expired"],
+      reward_type: ["percentage_discount", "fixed_discount", "free_item"],
     },
   },
 } as const

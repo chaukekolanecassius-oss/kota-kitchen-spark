@@ -68,3 +68,12 @@ verify_jwt = false
 
 [functions.elevenlabs-conversation-token]
 verify_jwt = false
+
+[functions.generate-reward-code]
+verify_jwt = true
+
+[functions.validate-reward-code]
+verify_jwt = true
+
+[functions.redeem-reward-code]
+verify_jwt = true
