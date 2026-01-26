@@ -465,11 +465,10 @@ const handler = async (req: Request): Promise<Response> => {
         );
 
         const emailResult = await resend.emails.send({
-          from: "Kota Kings Rewards <noreply@gsv-kotahub.online>",
+          from: "Kota Kings Rewards <onboarding@resend.dev>",
           to: [normalizedCustomerEmail],
           subject: `🎁 Your Exclusive Reward Code from ${vendorData.business_name}`,
           html: emailHtml,
-          reply_to: "support@gsv-kotahub.online",
         });
 
         console.log("Email send result:", JSON.stringify(emailResult));
