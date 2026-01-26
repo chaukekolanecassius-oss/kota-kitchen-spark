@@ -197,8 +197,6 @@ const handler = async (req: Request): Promise<Response> => {
         // Using verified domain gsv-kotahub.online
         const fromEmail = "Kota Kings SA <noreply@gsv-kotahub.online>";
 
-        const logoUrl = "https://estbnatlhmhfgxhzmatw.supabase.co/storage/v1/object/public/email-assets/kota-kings-logo.png?v=1";
-        
         const emailResult = await resend.emails.send({
           from: fromEmail,
           to: [customer_email],
@@ -209,7 +207,7 @@ const handler = async (req: Request): Promise<Response> => {
             <head>
               <meta charset="UTF-8">
               <meta name="viewport" content="width=device-width, initial-scale=1.0">
-              <title>Your Kota Kings Reward</title>
+              <title>Your Reward</title>
             </head>
             <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f4f4f5; -webkit-font-smoothing: antialiased;">
               
@@ -223,12 +221,10 @@ const handler = async (req: Request): Promise<Response> => {
                   <td align="center" style="padding: 40px 20px;">
                     <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width: 600px; width: 100%; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);">
                       
-                      <!-- Logo Header -->
+                      <!-- Header -->
                       <tr>
                         <td align="center" style="padding: 32px 40px 24px 40px; background-color: #ffffff;">
-                          <img src="${logoUrl}" alt="Kota Kings SA" width="80" height="80" style="display: block; border-radius: 12px;" />
-                          <h1 style="margin: 16px 0 0 0; font-size: 24px; font-weight: 700; color: #18181b; letter-spacing: -0.5px;">KOTA KINGS SA</h1>
-                          <p style="margin: 4px 0 0 0; font-size: 14px; color: #71717a;">South Africa's Favourite Kota</p>
+                          <h1 style="margin: 0; font-size: 24px; font-weight: 700; color: #18181b; letter-spacing: -0.5px;">You've Earned a Reward! 🎉</h1>
                         </td>
                       </tr>
                       
@@ -236,16 +232,6 @@ const handler = async (req: Request): Promise<Response> => {
                       <tr>
                         <td style="padding: 0 40px;">
                           <div style="height: 1px; background: linear-gradient(to right, transparent, #e4e4e7, transparent);"></div>
-                        </td>
-                      </tr>
-                      
-                      <!-- Greeting -->
-                      <tr>
-                        <td style="padding: 32px 40px 24px 40px;">
-                          <h2 style="margin: 0 0 16px 0; font-size: 20px; font-weight: 600; color: #18181b;">You've Earned a Reward! 🎉</h2>
-                          <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #52525b;">
-                            Thank you for being a valued customer. As a token of our appreciation, here's a special reward just for you.
-                          </p>
                         </td>
                       </tr>
                       
@@ -384,9 +370,7 @@ const handler = async (req: Request): Promise<Response> => {
                           <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                             <tr>
                               <td align="center">
-                                <p style="margin: 0 0 8px 0; font-size: 14px; font-weight: 600; color: #f97316;">Kota Kings SA</p>
-                                <p style="margin: 0; font-size: 12px; color: #a1a1aa;">Thank you for being part of the Kota Kings family</p>
-                                <p style="margin: 16px 0 0 0; font-size: 11px; color: #a1a1aa;">© ${new Date().getFullYear()} Kota Kings SA. All rights reserved.</p>
+                                <p style="margin: 0; font-size: 11px; color: #a1a1aa;">© ${new Date().getFullYear()} All rights reserved.</p>
                               </td>
                             </tr>
                           </table>
@@ -394,11 +378,6 @@ const handler = async (req: Request): Promise<Response> => {
                       </tr>
                       
                     </table>
-                    
-                    <!-- Unsubscribe -->
-                    <p style="margin: 24px 0 0 0; font-size: 11px; color: #a1a1aa; text-align: center;">
-                      You received this email because you're a valued Kota Kings customer.
-                    </p>
                   </td>
                 </tr>
               </table>
