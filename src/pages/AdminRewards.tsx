@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/cloudClient';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,7 +12,24 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
-import { Loader2, Gift, Send, History, Users, TrendingUp, Award } from 'lucide-react';
+import { 
+  Loader2, 
+  Gift, 
+  Send, 
+  History, 
+  Users, 
+  TrendingUp, 
+  Award,
+  Sparkles,
+  ArrowLeft,
+  Mail,
+  Store,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  Crown
+} from 'lucide-react';
 import { format } from 'date-fns';
 
 interface Vendor {
@@ -204,11 +221,26 @@ const AdminRewards = () => {
     
     switch (code.status) {
       case 'active':
-        return <Badge className="bg-primary text-primary-foreground">Active</Badge>;
+        return (
+          <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border-0">
+            <CheckCircle2 className="w-3 h-3 mr-1" />
+            Active
+          </Badge>
+        );
       case 'used':
-        return <Badge variant="secondary">Used</Badge>;
+        return (
+          <Badge variant="secondary" className="bg-muted">
+            <Clock className="w-3 h-3 mr-1" />
+            Used
+          </Badge>
+        );
       case 'expired':
-        return <Badge variant="destructive">Expired</Badge>;
+        return (
+          <Badge variant="destructive" className="bg-destructive/10 text-destructive border-0">
+            <XCircle className="w-3 h-3 mr-1" />
+            Expired
+          </Badge>
+        );
       default:
         return <Badge variant="secondary">{code.status}</Badge>;
     }
@@ -217,7 +249,7 @@ const AdminRewards = () => {
   const getRewardTypeLabel = (type: string, value: string) => {
     switch (type) {
       case 'percentage_discount':
-        return `${value}% Discount`;
+        return `${value}% Off`;
       case 'fixed_discount':
         return `R${value} Off`;
       case 'free_item':
@@ -227,148 +259,237 @@ const AdminRewards = () => {
     }
   };
 
+  // Stats
+  const activeRewards = rewards.filter(r => r.reward_codes?.[0]?.status === 'active').length;
+  const usedRewards = rewards.filter(r => r.reward_codes?.[0]?.status === 'used').length;
+  const expiredRewards = rewards.filter(r => r.reward_codes?.[0]?.status === 'expired').length;
+
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-muted/50 to-background">
+        <div className="text-center space-y-4">
+          <div className="relative">
+            <div className="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin mx-auto"></div>
+            <Gift className="h-6 w-6 text-primary absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+          </div>
+          <p className="text-muted-foreground">Loading rewards dashboard...</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background to-muted">
-      <div className="container mx-auto px-4 py-6 md:py-8">
-        <div className="mb-6 md:mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent flex items-center gap-3">
-            <Gift className="h-8 w-8 text-primary" />
-            Loyalty Rewards
-          </h1>
-          <p className="text-muted-foreground">
-            Create and manage customer loyalty rewards
-          </p>
+    <div className="min-h-screen bg-gradient-to-br from-background via-muted/30 to-background">
+      <div className="container mx-auto px-4 py-8 md:py-10">
+        
+        {/* Back Button */}
+        <Link 
+          to="/" 
+          className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-6"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Home
+        </Link>
+
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex items-start gap-4 mb-4">
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-accent/20 blur-xl rounded-full"></div>
+              <div className="relative w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg">
+                <Gift className="h-7 w-7 text-white" />
+              </div>
+            </div>
+            <div>
+              <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
+                Loyalty Rewards
+              </h1>
+              <p className="text-muted-foreground mt-1">
+                Reward your loyal customers and drive repeat business
+              </p>
+            </div>
+          </div>
+          
+          {/* Stats Cards */}
+          <div className="grid grid-cols-3 gap-4 mt-6">
+            <Card className="border-0 shadow-sm bg-gradient-to-br from-emerald-50 to-emerald-100/50 dark:from-emerald-950/30 dark:to-emerald-900/20">
+              <CardContent className="p-4 text-center">
+                <p className="text-3xl font-bold text-emerald-600 dark:text-emerald-400">{activeRewards}</p>
+                <p className="text-sm text-emerald-700 dark:text-emerald-300">Active</p>
+              </CardContent>
+            </Card>
+            <Card className="border-0 shadow-sm bg-gradient-to-br from-muted to-muted/50">
+              <CardContent className="p-4 text-center">
+                <p className="text-3xl font-bold text-muted-foreground">{usedRewards}</p>
+                <p className="text-sm text-muted-foreground">Redeemed</p>
+              </CardContent>
+            </Card>
+            <Card className="border-0 shadow-sm bg-gradient-to-br from-destructive/10 to-destructive/5">
+              <CardContent className="p-4 text-center">
+                <p className="text-3xl font-bold text-destructive/80">{expiredRewards}</p>
+                <p className="text-sm text-destructive/70">Expired</p>
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
         <Tabs defaultValue="create" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="create" className="flex items-center gap-2">
+          <TabsList className="grid w-full grid-cols-3 h-12 p-1">
+            <TabsTrigger value="create" className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <Send className="h-4 w-4" />
-              Create Reward
+              <span className="hidden sm:inline">Create</span>
             </TabsTrigger>
-            <TabsTrigger value="history" className="flex items-center gap-2">
+            <TabsTrigger value="history" className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <History className="h-4 w-4" />
-              History
+              <span className="hidden sm:inline">History</span>
             </TabsTrigger>
-            <TabsTrigger value="customers" className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
-              Top Customers
+            <TabsTrigger value="customers" className="flex items-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Crown className="h-4 w-4" />
+              <span className="hidden sm:inline">Top Customers</span>
             </TabsTrigger>
           </TabsList>
 
           {/* Create Reward Tab */}
           <TabsContent value="create">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Award className="h-5 w-5" />
-                  Create New Reward
-                </CardTitle>
-                <CardDescription>
-                  Generate a unique reward code and send it to a loyal customer
-                </CardDescription>
+            <Card className="border shadow-sm">
+              <CardHeader className="border-b bg-muted/30">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
+                    <Award className="h-5 w-5 text-white" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-xl">Create New Reward</CardTitle>
+                    <CardDescription>
+                      Generate a unique code and send it to a loyal customer
+                    </CardDescription>
+                  </div>
+                </div>
               </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid gap-4 md:grid-cols-2">
+              <CardContent className="p-6 space-y-6">
+                {/* Reward Type & Value */}
+                <div className="grid gap-5 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label>Reward Type *</Label>
-                    <Select value={rewardType} onValueChange={setRewardType}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select reward type" />
+                    <Label className="flex items-center gap-2">
+                      <Gift className="h-4 w-4 text-muted-foreground" />
+                      Reward Type
+                    </Label>
+                    <Select value={rewardType} onValueChange={(v) => { setRewardType(v); setRewardValue(''); }}>
+                      <SelectTrigger className="h-12">
+                        <SelectValue placeholder="Choose reward type" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="percentage_discount">Percentage Discount</SelectItem>
-                        <SelectItem value="fixed_discount">Fixed Amount Discount</SelectItem>
-                        <SelectItem value="free_item">Free Item</SelectItem>
+                        <SelectItem value="percentage_discount">
+                          <span className="flex items-center gap-2">
+                            <span>💯</span> Percentage Discount
+                          </span>
+                        </SelectItem>
+                        <SelectItem value="fixed_discount">
+                          <span className="flex items-center gap-2">
+                            <span>💵</span> Fixed Amount Off
+                          </span>
+                        </SelectItem>
+                        <SelectItem value="free_item">
+                          <span className="flex items-center gap-2">
+                            <span>🎁</span> Free Item
+                          </span>
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Reward Value *</Label>
+                    <Label className="flex items-center gap-2">
+                      <Sparkles className="h-4 w-4 text-muted-foreground" />
+                      Reward Value
+                    </Label>
                     {rewardType === 'percentage_discount' && (
                       <Select value={rewardValue} onValueChange={setRewardValue}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select percentage" />
+                        <SelectTrigger className="h-12">
+                          <SelectValue placeholder="Select discount %" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="10">10%</SelectItem>
-                          <SelectItem value="15">15%</SelectItem>
-                          <SelectItem value="20">20%</SelectItem>
-                          <SelectItem value="25">25%</SelectItem>
-                          <SelectItem value="30">30%</SelectItem>
+                          <SelectItem value="10">10% Off</SelectItem>
+                          <SelectItem value="15">15% Off</SelectItem>
+                          <SelectItem value="20">20% Off</SelectItem>
+                          <SelectItem value="25">25% Off</SelectItem>
+                          <SelectItem value="30">30% Off</SelectItem>
                         </SelectContent>
                       </Select>
                     )}
                     {rewardType === 'fixed_discount' && (
                       <Select value={rewardValue} onValueChange={setRewardValue}>
-                        <SelectTrigger>
+                        <SelectTrigger className="h-12">
                           <SelectValue placeholder="Select amount" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="5">R5</SelectItem>
-                          <SelectItem value="7.50">R7.50</SelectItem>
-                          <SelectItem value="10">R10</SelectItem>
-                          <SelectItem value="15">R15</SelectItem>
-                          <SelectItem value="20">R20</SelectItem>
-                          <SelectItem value="25">R25</SelectItem>
-                          <SelectItem value="30">R30</SelectItem>
+                          <SelectItem value="5">R5 Off</SelectItem>
+                          <SelectItem value="7.50">R7.50 Off</SelectItem>
+                          <SelectItem value="10">R10 Off</SelectItem>
+                          <SelectItem value="15">R15 Off</SelectItem>
+                          <SelectItem value="20">R20 Off</SelectItem>
+                          <SelectItem value="25">R25 Off</SelectItem>
+                          <SelectItem value="30">R30 Off</SelectItem>
                         </SelectContent>
                       </Select>
                     )}
                     {rewardType === 'free_item' && (
                       <Select value={rewardValue} onValueChange={setRewardValue}>
-                        <SelectTrigger>
+                        <SelectTrigger className="h-12">
                           <SelectValue placeholder="Select free item" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="Free Kota">Free Kota</SelectItem>
-                          <SelectItem value="Free Chips">Free Chips</SelectItem>
-                          <SelectItem value="Free Coke">Free Coke</SelectItem>
-                          <SelectItem value="Free Burger">Free Burger</SelectItem>
-                          <SelectItem value="Free Vetkoek">Free Vetkoek</SelectItem>
+                          <SelectItem value="Free Kota">🍔 Free Kota</SelectItem>
+                          <SelectItem value="Free Chips">🍟 Free Chips</SelectItem>
+                          <SelectItem value="Free Coke">🥤 Free Coke</SelectItem>
+                          <SelectItem value="Free Burger">🍔 Free Burger</SelectItem>
+                          <SelectItem value="Free Vetkoek">🥧 Free Vetkoek</SelectItem>
                         </SelectContent>
                       </Select>
                     )}
                     {!rewardType && (
-                      <Input placeholder="Select reward type first" disabled />
+                      <Input placeholder="Select reward type first" disabled className="h-12" />
                     )}
                   </div>
                 </div>
 
+                {/* Description */}
                 <div className="space-y-2">
-                  <Label>Description *</Label>
+                  <Label className="flex items-center gap-2">
+                    <span className="text-muted-foreground">📝</span>
+                    Personal Message
+                  </Label>
                   <Textarea
                     placeholder="E.g., Thank you for being a loyal customer! Enjoy this special discount on your next order."
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     rows={3}
+                    className="resize-none"
                   />
                 </div>
 
-                <div className="grid gap-4 md:grid-cols-2">
+                {/* Customer & Store */}
+                <div className="grid gap-5 md:grid-cols-2">
                   <div className="space-y-2">
-                    <Label>Customer Email *</Label>
+                    <Label className="flex items-center gap-2">
+                      <Mail className="h-4 w-4 text-muted-foreground" />
+                      Customer Email
+                    </Label>
                     <Input
                       type="email"
                       placeholder="customer@example.com"
                       value={customerEmail}
                       onChange={(e) => setCustomerEmail(e.target.value)}
+                      className="h-12"
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Redeemable At Store *</Label>
+                    <Label className="flex items-center gap-2">
+                      <Store className="h-4 w-4 text-muted-foreground" />
+                      Redeemable At
+                    </Label>
                     <Select value={selectedVendor} onValueChange={setSelectedVendor}>
-                      <SelectTrigger>
+                      <SelectTrigger className="h-12">
                         <SelectValue placeholder="Select store" />
                       </SelectTrigger>
                       <SelectContent>
@@ -382,10 +503,14 @@ const AdminRewards = () => {
                   </div>
                 </div>
 
+                {/* Expiry */}
                 <div className="space-y-2">
-                  <Label>Valid For (Days)</Label>
+                  <Label className="flex items-center gap-2">
+                    <Calendar className="h-4 w-4 text-muted-foreground" />
+                    Valid For
+                  </Label>
                   <Select value={expiryDays} onValueChange={setExpiryDays}>
-                    <SelectTrigger className="w-40">
+                    <SelectTrigger className="w-full sm:w-48 h-12">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -401,17 +526,17 @@ const AdminRewards = () => {
                 <Button 
                   onClick={handleCreateReward} 
                   disabled={creating}
-                  className="w-full md:w-auto"
+                  className="w-full sm:w-auto h-12 px-8 bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90"
                   size="lg"
                 >
                   {creating ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                       Creating Reward...
                     </>
                   ) : (
                     <>
-                      <Send className="mr-2 h-4 w-4" />
+                      <Send className="mr-2 h-5 w-5" />
                       Create & Send Reward
                     </>
                   )}
@@ -422,51 +547,68 @@ const AdminRewards = () => {
 
           {/* History Tab */}
           <TabsContent value="history">
-            <Card>
-              <CardHeader>
-                <CardTitle>Reward History</CardTitle>
-                <CardDescription>
-                  View all created rewards and their status
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Reward</TableHead>
-                        <TableHead>Customer</TableHead>
-                        <TableHead>Store</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Expires</TableHead>
-                        <TableHead>Created</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {rewards.map((reward) => (
-                        <TableRow key={reward.id}>
-                          <TableCell className="font-medium">
-                            {getRewardTypeLabel(reward.reward_type, reward.reward_value)}
-                          </TableCell>
-                          <TableCell>{reward.customer_email}</TableCell>
-                          <TableCell>{reward.vendors?.business_name}</TableCell>
-                          <TableCell>{getStatusBadge(reward)}</TableCell>
-                          <TableCell>
-                            {format(new Date(reward.expires_at), 'dd MMM yyyy')}
-                          </TableCell>
-                          <TableCell>
-                            {format(new Date(reward.created_at), 'dd MMM yyyy')}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+            <Card className="border shadow-sm">
+              <CardHeader className="border-b bg-muted/30">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center">
+                    <History className="h-5 w-5 text-muted-foreground" />
+                  </div>
+                  <div>
+                    <CardTitle>Reward History</CardTitle>
+                    <CardDescription>
+                      Track all rewards you've created
+                    </CardDescription>
+                  </div>
                 </div>
-
-                {rewards.length === 0 && (
-                  <div className="text-center py-8">
-                    <Gift className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                    <p className="text-muted-foreground">No rewards created yet.</p>
+              </CardHeader>
+              <CardContent className="p-0">
+                {rewards.length > 0 ? (
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow className="bg-muted/30">
+                          <TableHead className="font-semibold">Reward</TableHead>
+                          <TableHead className="font-semibold">Customer</TableHead>
+                          <TableHead className="font-semibold">Store</TableHead>
+                          <TableHead className="font-semibold">Status</TableHead>
+                          <TableHead className="font-semibold">Expires</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {rewards.map((reward) => (
+                          <TableRow key={reward.id} className="hover:bg-muted/30">
+                            <TableCell>
+                              <div className="flex items-center gap-2">
+                                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                                  <Gift className="h-4 w-4 text-primary" />
+                                </div>
+                                <span className="font-medium">
+                                  {getRewardTypeLabel(reward.reward_type, reward.reward_value)}
+                                </span>
+                              </div>
+                            </TableCell>
+                            <TableCell className="text-muted-foreground">
+                              {reward.customer_email}
+                            </TableCell>
+                            <TableCell className="text-muted-foreground">
+                              {reward.vendors?.business_name}
+                            </TableCell>
+                            <TableCell>{getStatusBadge(reward)}</TableCell>
+                            <TableCell className="text-muted-foreground">
+                              {format(new Date(reward.expires_at), 'dd MMM yyyy')}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                ) : (
+                  <div className="text-center py-16">
+                    <div className="w-16 h-16 rounded-full bg-muted mx-auto mb-4 flex items-center justify-center">
+                      <Gift className="h-8 w-8 text-muted-foreground" />
+                    </div>
+                    <p className="text-muted-foreground font-medium">No rewards created yet</p>
+                    <p className="text-sm text-muted-foreground mt-1">Create your first reward to see it here</p>
                   </div>
                 )}
               </CardContent>
@@ -475,74 +617,93 @@ const AdminRewards = () => {
 
           {/* Top Customers Tab */}
           <TabsContent value="customers">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <TrendingUp className="h-5 w-5" />
-                  Top Customers
-                </CardTitle>
-                <CardDescription>
-                  Your most valuable customers based on order history
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Rank</TableHead>
-                        <TableHead>Customer</TableHead>
-                        <TableHead>Email</TableHead>
-                        <TableHead>Total Spent</TableHead>
-                        <TableHead>Orders</TableHead>
-                        <TableHead>Action</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {topCustomers.map((customer, index) => (
-                        <TableRow key={customer.user_id || customer.customer_name}>
-                          <TableCell>
-                            <Badge variant={index < 3 ? 'default' : 'secondary'}>
-                              #{index + 1}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="font-medium">
-                            {customer.customer_name}
-                          </TableCell>
-                          <TableCell>
-                            {customer.email || 'No email on file'}
-                          </TableCell>
-                          <TableCell className="font-semibold text-primary">
-                            R{customer.total_spent.toFixed(2)}
-                          </TableCell>
-                          <TableCell>{customer.order_count}</TableCell>
-                          <TableCell>
-                            {customer.email && (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => {
-                                  setCustomerEmail(customer.email!);
-                                  const tabsList = document.querySelector('[data-state="active"][value="customers"]');
-                                  const createTab = document.querySelector('[value="create"]') as HTMLButtonElement;
-                                  if (createTab) createTab.click();
-                                }}
-                              >
-                                <Gift className="h-4 w-4 mr-1" />
-                                Reward
-                              </Button>
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+            <Card className="border shadow-sm">
+              <CardHeader className="border-b bg-muted/30">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
+                    <Crown className="h-5 w-5 text-white" />
+                  </div>
+                  <div>
+                    <CardTitle>Top Customers</CardTitle>
+                    <CardDescription>
+                      Your most valuable customers by total spending
+                    </CardDescription>
+                  </div>
                 </div>
-
-                {topCustomers.length === 0 && (
-                  <div className="text-center py-8">
-                    <Users className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                    <p className="text-muted-foreground">No customer data available yet.</p>
+              </CardHeader>
+              <CardContent className="p-0">
+                {topCustomers.length > 0 ? (
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow className="bg-muted/30">
+                          <TableHead className="font-semibold w-16">Rank</TableHead>
+                          <TableHead className="font-semibold">Customer</TableHead>
+                          <TableHead className="font-semibold">Email</TableHead>
+                          <TableHead className="font-semibold text-right">Spent</TableHead>
+                          <TableHead className="font-semibold text-center">Orders</TableHead>
+                          <TableHead className="font-semibold">Action</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {topCustomers.map((customer, index) => (
+                          <TableRow key={customer.user_id || customer.customer_name} className="hover:bg-muted/30">
+                            <TableCell>
+                              {index < 3 ? (
+                                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+                                  index === 0 ? 'bg-gradient-to-br from-amber-300 to-amber-500 text-amber-900' :
+                                  index === 1 ? 'bg-gradient-to-br from-slate-300 to-slate-400 text-slate-800' :
+                                  'bg-gradient-to-br from-orange-300 to-orange-500 text-orange-900'
+                                }`}>
+                                  {index + 1}
+                                </div>
+                              ) : (
+                                <Badge variant="secondary" className="w-8 justify-center">
+                                  {index + 1}
+                                </Badge>
+                              )}
+                            </TableCell>
+                            <TableCell className="font-medium">
+                              {customer.customer_name}
+                            </TableCell>
+                            <TableCell className="text-muted-foreground text-sm">
+                              {customer.email || <span className="italic">No email</span>}
+                            </TableCell>
+                            <TableCell className="text-right font-semibold text-primary">
+                              R{customer.total_spent.toFixed(2)}
+                            </TableCell>
+                            <TableCell className="text-center">
+                              <Badge variant="secondary">{customer.order_count}</Badge>
+                            </TableCell>
+                            <TableCell>
+                              {customer.email && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => {
+                                    setCustomerEmail(customer.email!);
+                                    const createTab = document.querySelector('[value="create"]') as HTMLButtonElement;
+                                    if (createTab) createTab.click();
+                                  }}
+                                  className="h-8"
+                                >
+                                  <Gift className="h-3.5 w-3.5 mr-1.5" />
+                                  Reward
+                                </Button>
+                              )}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                ) : (
+                  <div className="text-center py-16">
+                    <div className="w-16 h-16 rounded-full bg-muted mx-auto mb-4 flex items-center justify-center">
+                      <Users className="h-8 w-8 text-muted-foreground" />
+                    </div>
+                    <p className="text-muted-foreground font-medium">No customer data yet</p>
+                    <p className="text-sm text-muted-foreground mt-1">Customer rankings will appear after orders are completed</p>
                   </div>
                 )}
               </CardContent>
