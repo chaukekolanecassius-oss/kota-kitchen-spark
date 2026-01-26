@@ -194,9 +194,8 @@ const handler = async (req: Request): Promise<Response> => {
       try {
         const resend = new Resend(resendApiKey);
         
-        // Use Resend's testing domain if no custom domain is verified
-        // Change to "Kota Kings SA <noreply@yourdomain.com>" once verified
-        const fromEmail = "Kota Kings SA <onboarding@resend.dev>";
+        // Using verified domain gsv-kotahub.online
+        const fromEmail = "Kota Kings SA <noreply@gsv-kotahub.online>";
 
         const emailResult = await resend.emails.send({
           from: fromEmail,
