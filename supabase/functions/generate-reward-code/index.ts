@@ -349,8 +349,10 @@ const handler = async (req: Request): Promise<Response> => {
     const requestBody: GenerateRewardRequest = await req.json();
     const { reward_type, reward_value, description, customer_email, vendor_id, expires_at } = requestBody;
 
+    const normalizedCustomerEmail = (customer_email ?? "").trim().toLowerCase();
+
     // Validate required fields
-    if (!reward_type || !reward_value || !description || !customer_email || !vendor_id || !expires_at) {
+    if (!reward_type || !reward_value || !description || !normalizedCustomerEmail || !vendor_id || !expires_at) {
       return new Response(
         JSON.stringify({ error: "Missing required fields" }),
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
@@ -359,7 +361,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(customer_email)) {
+    if (!emailRegex.test(normalizedCustomerEmail)) {
       return new Response(
         JSON.stringify({ error: "Invalid email format" }),
         { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
@@ -401,7 +403,7 @@ const handler = async (req: Request): Promise<Response> => {
         reward_type,
         reward_value,
         description,
-        customer_email: customer_email.toLowerCase(),
+        customer_email: normalizedCustomerEmail,
         vendor_id,
         expires_at,
         created_by: user.id,
@@ -443,11 +445,16 @@ const handler = async (req: Request): Promise<Response> => {
       free_item: reward_value,
     }[reward_type];
 
-    // Send email to customer
-    if (resendApiKey) {
+    // Send email to customer (queued in background to avoid slowing down the response)
+    const sendEmailTask = async () => {
+      if (!resendApiKey) {
+        console.warn("RESEND_API_KEY not configured, skipping email");
+        return;
+      }
+
       try {
         const resend = new Resend(resendApiKey);
-        
+
         const emailHtml = generateEmailHTML(
           plainCode,
           rewardTypeLabel,
@@ -459,24 +466,37 @@ const handler = async (req: Request): Promise<Response> => {
 
         const emailResult = await resend.emails.send({
           from: "Kota Kings Rewards <noreply@gsv-kotahub.online>",
-          to: [customer_email],
+          to: [normalizedCustomerEmail],
           subject: `🎁 Your Exclusive Reward Code from ${vendorData.business_name}`,
           html: emailHtml,
           reply_to: "support@gsv-kotahub.online",
         });
 
         console.log("Email send result:", JSON.stringify(emailResult));
-        
+
         if (emailResult.error) {
           console.error("Resend API error:", emailResult.error);
         } else {
-          console.log("Reward email sent successfully to:", customer_email, "ID:", emailResult.data?.id);
+          console.log(
+            "Reward email sent successfully to:",
+            normalizedCustomerEmail,
+            "ID:",
+            emailResult.data?.id
+          );
         }
       } catch (emailError) {
         console.error("Failed to send email:", emailError);
       }
+    };
+
+    // Prefer background task so the UI gets a fast response.
+    // (If EdgeRuntime isn't available for some reason, fall back to awaiting.)
+    // deno-lint-ignore no-explicit-any
+    const er: any = (globalThis as any).EdgeRuntime;
+    if (er?.waitUntil) {
+      er.waitUntil(sendEmailTask());
     } else {
-      console.warn("RESEND_API_KEY not configured, skipping email");
+      await sendEmailTask();
     }
 
     console.log("Reward created successfully:", rewardData.id);
@@ -486,7 +506,7 @@ const handler = async (req: Request): Promise<Response> => {
         success: true,
         reward_id: rewardData.id,
         code_prefix: codePrefix,
-        message: "Reward created and email sent successfully",
+        message: "Reward created. Email sending queued.",
       }),
       { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
