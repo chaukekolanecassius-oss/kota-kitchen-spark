@@ -263,6 +263,10 @@ serve(async (req) => {
 
     console.log('Order created successfully:', orderData.id);
 
+    // Get user's email for top customer reward
+    const { data: { user: authUser } } = await supabase.auth.getUser();
+    const userEmail = authUser?.email || '';
+
     // Send notifications (fire and forget - don't block order completion)
     Promise.allSettled([
       // Notify customer
@@ -294,7 +298,29 @@ serve(async (req) => {
         } else {
           console.log('Admin notification sent successfully');
         }
-      })
+      }),
+
+      // Check and reward top customer (fires after DB trigger updates is_top_customer)
+      (async () => {
+        // Small delay to allow trigger to complete
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+        if (vendorId && userEmail) {
+          return supabase.functions.invoke('auto-reward-top-customer', {
+            body: {
+              user_id: user.id,
+              user_email: userEmail,
+              vendor_id: vendorId
+            }
+          }).then(response => {
+            if (response.error) {
+              console.error('Error checking top customer reward:', response.error);
+            } else {
+              console.log('Top customer check completed:', response.data);
+            }
+          });
+        }
+      })()
     ]).catch(error => {
       console.error('Failed to send notifications:', error);
     });
