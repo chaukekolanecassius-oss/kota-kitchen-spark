@@ -488,6 +488,39 @@ export type Database = {
           },
         ]
       }
+      user_account_status: {
+        Row: {
+          action_by: string | null
+          created_at: string
+          id: string
+          reason: string | null
+          status: Database["public"]["Enums"]["account_status"]
+          suspended_until: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          action_by?: string | null
+          created_at?: string
+          id?: string
+          reason?: string | null
+          status?: Database["public"]["Enums"]["account_status"]
+          suspended_until?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          action_by?: string | null
+          created_at?: string
+          id?: string
+          reason?: string | null
+          status?: Database["public"]["Enums"]["account_status"]
+          suspended_until?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -729,6 +762,7 @@ export type Database = {
       update_expired_reward_codes: { Args: never; Returns: undefined }
     }
     Enums: {
+      account_status: "active" | "suspended" | "banned" | "blocked"
       app_role:
         | "admin"
         | "moderator"
@@ -866,6 +900,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      account_status: ["active", "suspended", "banned", "blocked"],
       app_role: [
         "admin",
         "moderator",
