@@ -401,6 +401,48 @@ const handler = async (req: Request): Promise<Response> => {
       console.warn("RESEND_API_KEY not configured - email not sent");
     }
 
+    // Send push notification to the customer if they have a profile
+    try {
+      const { data: customerProfile } = await supabase
+        .from("profiles")
+        .select("user_id")
+        .eq("email", customer_email.toLowerCase())
+        .maybeSingle();
+
+      if (customerProfile?.user_id) {
+        console.log("Sending push notification for reward to user:", customerProfile.user_id);
+        
+        const pushResponse = await fetch(
+          `${supabaseUrl}/functions/v1/send-push-notification`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${supabaseServiceKey}`,
+            },
+            body: JSON.stringify({
+              userId: customerProfile.user_id,
+              title: "🎁 You've Earned a Reward!",
+              body: `You received ${rewardTypeLabel} at ${vendorData.business_name}. Check your email for the code!`,
+              url: "/settings",
+            }),
+          }
+        );
+
+        if (pushResponse.ok) {
+          const pushResult = await pushResponse.json();
+          console.log("Push notification result:", JSON.stringify(pushResult));
+        } else {
+          const pushError = await pushResponse.text();
+          console.error("Push notification error:", pushError);
+        }
+      } else {
+        console.log("No profile found for customer email, skipping push notification");
+      }
+    } catch (pushError) {
+      console.error("Error sending push notification:", pushError);
+    }
+
     console.log("Reward created successfully:", rewardData.id);
 
     return new Response(
@@ -408,7 +450,7 @@ const handler = async (req: Request): Promise<Response> => {
         success: true,
         reward_id: rewardData.id,
         code_prefix: codePrefix,
-        message: "Reward created and email sent successfully",
+        message: "Reward created, email and push notification sent successfully",
       }),
       { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
