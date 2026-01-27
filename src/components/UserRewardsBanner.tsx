@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Gift, Clock, MapPin, Copy, Check, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -196,48 +196,40 @@ export const UserRewardsBanner = () => {
             <X className="h-4 w-4" />
           </Button>
           
-          <CardContent className="p-4">
-            <div className="flex items-start gap-4">
-              {/* Reward Icon */}
-              <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full flex items-center justify-center shadow-lg">
-                <Gift className="h-6 w-6 text-white" />
+          <CardContent className="p-4 pr-10">
+            {/* Reward Badge */}
+            <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-sm px-3 py-1 mb-3">
+              {getRewardLabel(reward)}
+            </Badge>
+            
+            {/* Reward Description */}
+            <p className="text-base font-medium text-foreground mb-2">
+              {reward.description}
+            </p>
+            
+            {/* Store Info */}
+            <p className="text-sm text-muted-foreground mb-2">
+              Redeem at: <strong className="text-foreground">{reward.vendor_name}</strong>
+            </p>
+            
+            {/* Expiry */}
+            <p className="text-sm text-amber-700 dark:text-amber-300 mb-3">
+              ⏰ {getTimeRemaining(reward.expires_at)}
+            </p>
+            
+            {/* Code Info */}
+            {reward.code_prefix && (
+              <div className="bg-black/5 dark:bg-white/5 rounded-lg p-3 mb-3">
+                <p className="text-xs text-muted-foreground mb-1">Your reward code starts with:</p>
+                <code className="text-lg font-mono font-bold text-foreground">
+                  {reward.code_prefix}...
+                </code>
               </div>
-              
-              {/* Reward Details */}
-              <div className="flex-1 min-w-0 pr-6">
-                <div className="flex items-center gap-2 flex-wrap mb-1">
-                  <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-sm px-2 py-0.5">
-                    {getRewardLabel(reward)}
-                  </Badge>
-                  <Badge variant="outline" className="text-xs border-amber-400 text-amber-700 dark:text-amber-300">
-                    <Clock className="h-3 w-3 mr-1" />
-                    {getTimeRemaining(reward.expires_at)}
-                  </Badge>
-                </div>
-                
-                <p className="text-sm font-medium text-foreground mb-1">
-                  {reward.description}
-                </p>
-                
-                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <MapPin className="h-3 w-3" />
-                  <span>Redeem at: <strong className="text-foreground">{reward.vendor_name}</strong></span>
-                </div>
-                
-                {reward.code_prefix && (
-                  <div className="mt-2 flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground">Code starts with:</span>
-                    <code className="text-xs font-mono bg-black/10 dark:bg-white/10 px-2 py-0.5 rounded">
-                      {reward.code_prefix}...
-                    </code>
-                  </div>
-                )}
-                
-                <p className="text-xs text-amber-600 dark:text-amber-400 mt-2 font-medium">
-                  📧 Check your email for the full reward code!
-                </p>
-              </div>
-            </div>
+            )}
+            
+            <p className="text-sm text-amber-600 dark:text-amber-400 font-medium">
+              Check your email for the full reward code!
+            </p>
           </CardContent>
         </Card>
       ))}
