@@ -385,11 +385,43 @@ serve(async (req) => {
       console.log("RESEND_API_KEY not configured, skipping email");
     }
 
+    // Send push notification to the user
+    try {
+      console.log("Sending push notification for top customer reward...");
+      
+      const pushResponse = await fetch(
+        `${supabaseUrl}/functions/v1/send-push-notification`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${supabaseServiceKey}`,
+          },
+          body: JSON.stringify({
+            userId: user_id,
+            title: "🏆 You're a Top Customer!",
+            body: `Congratulations! You've earned a 15% discount at ${vendorData.business_name}. Check your email for your reward code!`,
+            url: "/settings",
+          }),
+        }
+      );
+
+      if (pushResponse.ok) {
+        const pushResult = await pushResponse.json();
+        console.log("Push notification result:", JSON.stringify(pushResult));
+      } else {
+        const pushError = await pushResponse.text();
+        console.error("Push notification error:", pushError);
+      }
+    } catch (pushError) {
+      console.error("Error sending push notification:", pushError);
+    }
+
     return new Response(
       JSON.stringify({ 
         success: true, 
         reward_id: rewardData.id,
-        message: "Top customer reward created and sent"
+        message: "Top customer reward created, email and push notification sent"
       }),
       { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
