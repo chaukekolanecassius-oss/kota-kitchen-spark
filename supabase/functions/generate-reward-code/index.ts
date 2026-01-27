@@ -83,13 +83,27 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Verify the user's JWT and get their ID
     console.log("Verifying user token...");
-    const token = authHeader.replace("Bearer ", "");
+    const parts = authHeader.trim().split(/\s+/);
+    const token = parts.length >= 2 ? parts[1] : "";
+
+    if (!token || token === "null" || token === "undefined") {
+      console.log("Missing bearer token");
+      return new Response(
+        JSON.stringify({ error: "Authentication expired. Please sign in again." }),
+        { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
     const { data: { user }, error: authError } = await supabase.auth.getUser(token);
     
     if (authError) {
       console.error("Auth error:", authError);
+      const message =
+        authError?.name === "AuthSessionMissingError"
+          ? "Authentication expired. Please sign in again."
+          : "Invalid authentication";
       return new Response(
-        JSON.stringify({ error: "Invalid authentication" }),
+        JSON.stringify({ error: message }),
         { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }

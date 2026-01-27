@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/cloudClient';
+import { getFunctionErrorMessage } from '@/lib/functionError';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -179,6 +180,10 @@ const AdminRewards = () => {
       expiresAt.setDate(expiresAt.getDate() + parseInt(expiryDays));
 
       const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast.error('Your session expired. Please sign in again.');
+        return;
+      }
       
       const response = await supabase.functions.invoke('generate-reward-code', {
         body: {
@@ -192,7 +197,8 @@ const AdminRewards = () => {
       });
 
       if (response.error) {
-        throw new Error(response.error.message || 'Failed to create reward');
+        const msg = await getFunctionErrorMessage(response.error, 'Failed to create reward');
+        throw new Error(msg);
       }
 
       toast.success('Reward created and sent to customer!');
