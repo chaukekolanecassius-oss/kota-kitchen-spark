@@ -55,10 +55,11 @@ const handler = async (req: Request): Promise<Response> => {
     console.log("Starting reward generation process...");
     
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const resendApiKey = Deno.env.get("RESEND_API_KEY");
     
-    if (!supabaseUrl || !supabaseServiceKey) {
+    if (!supabaseUrl || !supabaseAnonKey || !supabaseServiceKey) {
       console.error("Missing Supabase environment variables");
       return new Response(
         JSON.stringify({ error: "Server configuration error" }),
@@ -66,8 +67,16 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
     
-    console.log("Creating Supabase client...");
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    console.log("Creating Supabase clients...");
+    // 1) Auth client: validates JWT using signing keys via getClaims
+    const authSupabase = createClient(
+      supabaseUrl,
+      supabaseAnonKey,
+      { global: { headers: { Authorization: req.headers.get("authorization") ?? "" } } },
+    );
+
+    // 2) Admin client: performs inserts/reads with elevated privileges
+    const adminSupabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Get the authorization header and validate admin
     const authHeader = req.headers.get("authorization");
@@ -94,36 +103,25 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    
-    if (authError) {
-      console.error("Auth error:", authError);
-      const message =
-        authError?.name === "AuthSessionMissingError"
-          ? "Authentication expired. Please sign in again."
-          : "Invalid authentication";
+    const { data: claimsData, error: claimsError } = await authSupabase.auth.getClaims(token);
+
+    if (claimsError || !claimsData?.claims) {
+      console.error("JWT claims error:", claimsError);
       return new Response(
-        JSON.stringify({ error: message }),
+        JSON.stringify({ error: "Authentication expired. Please sign in again." }),
         { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
-    
-    if (!user) {
-      console.log("No user found from token");
-      return new Response(
-        JSON.stringify({ error: "Invalid authentication" }),
-        { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
-    }
-    
-    console.log("User authenticated:", user.id);
+
+    const userId = claimsData.claims.sub;
+    console.log("User authenticated:", userId);
 
     // Check if user is admin
     console.log("Checking admin role...");
-    const { data: roleData, error: roleError } = await supabase
+    const { data: roleData, error: roleError } = await adminSupabase
       .from("user_roles")
       .select("role")
-      .eq("user_id", user.id)
+      .eq("user_id", userId)
       .eq("role", "admin")
       .maybeSingle();
 
@@ -184,7 +182,7 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     // Get vendor info
-    const { data: vendorData, error: vendorError } = await supabase
+    const { data: vendorData, error: vendorError } = await adminSupabase
       .from("vendors")
       .select("business_name, address")
       .eq("id", vendor_id)
@@ -203,7 +201,7 @@ const handler = async (req: Request): Promise<Response> => {
     const codePrefix = plainCode.substring(0, 15); // "KOTAKINGS-XXXX" prefix
 
     // Create the reward record
-    const { data: rewardData, error: rewardError } = await supabase
+    const { data: rewardData, error: rewardError } = await adminSupabase
       .from("rewards")
       .insert({
         reward_type,
@@ -212,7 +210,7 @@ const handler = async (req: Request): Promise<Response> => {
         customer_email: customer_email.toLowerCase(),
         vendor_id,
         expires_at,
-        created_by: user.id,
+        created_by: userId,
       })
       .select()
       .single();
@@ -226,7 +224,7 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     // Create the reward code record
-    const { error: codeError } = await supabase
+    const { error: codeError } = await adminSupabase
       .from("reward_codes")
       .insert({
         reward_id: rewardData.id,
@@ -238,7 +236,7 @@ const handler = async (req: Request): Promise<Response> => {
     if (codeError) {
       console.error("Error creating reward code:", codeError);
       // Rollback reward creation
-      await supabase.from("rewards").delete().eq("id", rewardData.id);
+      await adminSupabase.from("rewards").delete().eq("id", rewardData.id);
       return new Response(
         JSON.stringify({ error: "Failed to create reward code" }),
         { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
