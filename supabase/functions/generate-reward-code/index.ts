@@ -45,21 +45,36 @@ async function hashCode(code: string): Promise<string> {
 
 const handler = async (req: Request): Promise<Response> => {
   console.log("generate-reward-code function called");
+  console.log("Request method:", req.method);
   
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    console.log("Starting reward generation process...");
+    
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const resendApiKey = Deno.env.get("RESEND_API_KEY");
     
+    if (!supabaseUrl || !supabaseServiceKey) {
+      console.error("Missing Supabase environment variables");
+      return new Response(
+        JSON.stringify({ error: "Server configuration error" }),
+        { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+    
+    console.log("Creating Supabase client...");
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Get the authorization header and validate admin
     const authHeader = req.headers.get("authorization");
+    console.log("Auth header present:", !!authHeader);
+    
     if (!authHeader) {
+      console.log("No authorization header provided");
       return new Response(
         JSON.stringify({ error: "No authorization header" }),
         { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
@@ -67,32 +82,65 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     // Verify the user's JWT and get their ID
+    console.log("Verifying user token...");
     const token = authHeader.replace("Bearer ", "");
     const { data: { user }, error: authError } = await supabase.auth.getUser(token);
     
-    if (authError || !user) {
+    if (authError) {
+      console.error("Auth error:", authError);
       return new Response(
         JSON.stringify({ error: "Invalid authentication" }),
         { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
+    
+    if (!user) {
+      console.log("No user found from token");
+      return new Response(
+        JSON.stringify({ error: "Invalid authentication" }),
+        { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+    
+    console.log("User authenticated:", user.id);
 
     // Check if user is admin
-    const { data: roleData } = await supabase
+    console.log("Checking admin role...");
+    const { data: roleData, error: roleError } = await supabase
       .from("user_roles")
       .select("role")
       .eq("user_id", user.id)
       .eq("role", "admin")
       .maybeSingle();
 
+    if (roleError) {
+      console.error("Role check error:", roleError);
+    }
+
     if (!roleData) {
+      console.log("User is not admin");
       return new Response(
         JSON.stringify({ error: "Admin access required" }),
         { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
+    
+    console.log("Admin role confirmed");
 
-    const requestBody: GenerateRewardRequest = await req.json();
+    // Parse request body
+    console.log("Parsing request body...");
+    let requestBody: GenerateRewardRequest;
+    try {
+      requestBody = await req.json();
+      console.log("Request body parsed:", JSON.stringify(requestBody));
+    } catch (parseError) {
+      console.error("Failed to parse request body:", parseError);
+      return new Response(
+        JSON.stringify({ error: "Invalid request body" }),
+        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+    
     const { reward_type, reward_value, description, customer_email, vendor_id, expires_at } = requestBody;
 
     // Validate required fields
