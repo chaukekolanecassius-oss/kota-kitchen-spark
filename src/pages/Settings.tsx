@@ -3,7 +3,8 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info, User, Trash2, Key, AtSign, MapPin, Receipt, MessageSquare } from "lucide-react";
+import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info, User, Trash2, Key, AtSign, MapPin, Receipt, MessageSquare, Gift } from "lucide-react";
+import { UserRewardsBanner } from "@/components/UserRewardsBanner";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
@@ -177,6 +178,26 @@ const Settings = () => {
   };
   return <div className="container max-w-4xl mx-auto px-4 pt-20 pb-8">
       <h1 className="text-3xl font-bold mb-8">Settings</h1>
+
+      {/* Active Rewards Section */}
+      {user && (
+        <div className="mb-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Gift className="h-5 w-5 text-amber-500" />
+                Your Rewards
+              </CardTitle>
+              <CardDescription>
+                Active rewards and discounts available to you
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <UserRewardsBanner />
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       <div className="space-y-6">
         <Card>
