@@ -26,13 +26,32 @@ export const UserRewardsBanner = () => {
 
   useEffect(() => {
     const fetchRewards = async () => {
+      if (!user) {
+        setLoading(false);
+        return;
+      }
+
+      // Wait a bit for profile to load if user exists but profile doesn't
       if (!profile?.email) {
+        // Try to get email from user object directly
+        const userEmail = user.email;
+        if (!userEmail) {
+          setLoading(false);
+          return;
+        }
+      }
+
+      const customerEmail = (profile?.email || user.email || '').toLowerCase();
+      
+      if (!customerEmail) {
         setLoading(false);
         return;
       }
 
       try {
-        // Fetch active rewards for this user's email
+        console.log('Fetching rewards for email:', customerEmail);
+        
+        // Fetch active rewards for this user's email with joined data
         const { data: rewardsData, error: rewardsError } = await supabase
           .from('rewards')
           .select(`
@@ -41,15 +60,22 @@ export const UserRewardsBanner = () => {
             reward_value,
             description,
             expires_at,
-            vendor_id
+            vendor_id,
+            customer_email
           `)
-          .eq('customer_email', profile.email.toLowerCase())
+          .ilike('customer_email', customerEmail)
           .gt('expires_at', new Date().toISOString())
           .order('expires_at', { ascending: true });
 
-        if (rewardsError) throw rewardsError;
+        console.log('Rewards query result:', { rewardsData, rewardsError });
+
+        if (rewardsError) {
+          console.error('Rewards query error:', rewardsError);
+          throw rewardsError;
+        }
 
         if (!rewardsData || rewardsData.length === 0) {
+          console.log('No rewards found for this user');
           setRewards([]);
           setLoading(false);
           return;
@@ -63,14 +89,28 @@ export const UserRewardsBanner = () => {
           .in('reward_id', rewardIds)
           .eq('status', 'active');
 
-        if (codesError) throw codesError;
+        console.log('Reward codes query result:', { codesData, codesError });
+
+        if (codesError) {
+          console.error('Reward codes query error:', codesError);
+          throw codesError;
+        }
 
         // Filter to only rewards with active codes
         const activeRewardIds = new Set(codesData?.map(c => c.reward_id) || []);
         const activeRewards = rewardsData.filter(r => activeRewardIds.has(r.id));
 
+        console.log('Active rewards:', activeRewards);
+
         // Get vendor names
         const vendorIds = [...new Set(activeRewards.map(r => r.vendor_id))];
+        
+        if (vendorIds.length === 0) {
+          setRewards([]);
+          setLoading(false);
+          return;
+        }
+
         const { data: vendorsData } = await supabase
           .from('vendors')
           .select('id, business_name')
@@ -85,6 +125,7 @@ export const UserRewardsBanner = () => {
           code_prefix: codeMap.get(r.id) || undefined,
         }));
 
+        console.log('Final rewards with vendors:', rewardsWithVendors);
         setRewards(rewardsWithVendors);
       } catch (error) {
         console.error('Error fetching rewards:', error);
@@ -100,7 +141,7 @@ export const UserRewardsBanner = () => {
     if (dismissed) {
       setDismissedRewards(JSON.parse(dismissed));
     }
-  }, [profile?.email]);
+  }, [user, profile?.email]);
 
   const getTimeRemaining = (expiresAt: string) => {
     const now = new Date();
