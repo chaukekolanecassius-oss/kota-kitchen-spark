@@ -412,6 +412,21 @@ const handler = async (req: Request): Promise<Response> => {
       if (customerProfile?.user_id) {
         console.log("Sending push notification for reward to user:", customerProfile.user_id);
         
+        // Format expiry date for notification
+        const expiryDate = new Date(expires_at).toLocaleDateString("en-ZA", { 
+          day: "numeric", 
+          month: "short", 
+          year: "numeric" 
+        });
+        
+        // Build detailed notification body
+        const detailedBody = `🎉 ${rewardTypeLabel} at ${vendorData.business_name}!\n\n` +
+          `📝 ${description}\n` +
+          `📍 Location: ${vendorData.address || vendorData.business_name}\n` +
+          `⏰ Valid until: ${expiryDate}\n` +
+          `🔑 Code: ${plainCode}\n\n` +
+          `Show this code at checkout to redeem your reward!`;
+        
         const pushResponse = await fetch(
           `${supabaseUrl}/functions/v1/send-push-notification`,
           {
@@ -422,9 +437,9 @@ const handler = async (req: Request): Promise<Response> => {
             },
             body: JSON.stringify({
               userId: customerProfile.user_id,
-              title: "🎁 You've Earned a Reward!",
-              body: `You received ${rewardTypeLabel} at ${vendorData.business_name}. Check your email for the code!`,
-              url: "/settings",
+              title: `🎁 You've Earned ${rewardTypeLabel}!`,
+              body: detailedBody,
+              url: "/order",
             }),
           }
         );
