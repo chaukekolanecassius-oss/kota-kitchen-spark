@@ -462,54 +462,55 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     // Send push notification to the customer if they have a profile
+    // IMPORTANT: Push failures must NOT fail reward creation.
     try {
-      const { data: customerProfile } = await supabase
+      const { data: customerProfile, error: customerProfileError } = await adminSupabase
         .from("profiles")
         .select("user_id")
         .eq("email", customer_email.toLowerCase())
         .maybeSingle();
 
+      if (customerProfileError) {
+        console.error("Error looking up customer profile for push:", customerProfileError);
+      }
+
       if (customerProfile?.user_id) {
         console.log("Sending push notification for reward to user:", customerProfile.user_id);
-        
+
         // Format expiry date for notification
-        const expiryDate = new Date(expires_at).toLocaleDateString("en-ZA", { 
-          day: "numeric", 
-          month: "short", 
-          year: "numeric" 
+        const expiryDateLabel = new Date(expires_at).toLocaleDateString("en-ZA", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
         });
-        
+
         // Build detailed notification body
-        const detailedBody = `🎉 ${rewardTypeLabel} at ${vendorData.business_name}!\n\n` +
+        const detailedBody =
+          `🎉 ${rewardTypeLabel} at ${vendorData.business_name}!\n\n` +
           `📝 ${description}\n` +
           `📍 Location: ${vendorData.address || vendorData.business_name}\n` +
-          `⏰ Valid until: ${expiryDate}\n` +
+          `⏰ Valid until: ${expiryDateLabel}\n` +
           `🔑 Code: ${plainCode}\n\n` +
           `Show this code at checkout to redeem your reward!`;
-        
-        const pushResponse = await fetch(
-          `${supabaseUrl}/functions/v1/send-push-notification`,
+
+        // Use the existing push function (it handles OneSignal + web/native fallbacks)
+        const { data: pushData, error: pushInvokeError } = await adminSupabase.functions.invoke(
+          "send-push-notification",
           {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": `Bearer ${supabaseServiceKey}`,
-            },
-            body: JSON.stringify({
+            body: {
               userId: customerProfile.user_id,
               title: `🎁 You've Earned ${rewardTypeLabel}!`,
               body: detailedBody,
-              url: "/order",
-            }),
-          }
+              // keep it consistent with the customer view
+              url: "/orders",
+            },
+          },
         );
 
-        if (pushResponse.ok) {
-          const pushResult = await pushResponse.json();
-          console.log("Push notification result:", JSON.stringify(pushResult));
+        if (pushInvokeError) {
+          console.error("Push invoke error:", pushInvokeError);
         } else {
-          const pushError = await pushResponse.text();
-          console.error("Push notification error:", pushError);
+          console.log("Push notification result:", JSON.stringify(pushData));
         }
       } else {
         console.log("No profile found for customer email, skipping push notification");
