@@ -8,6 +8,7 @@ import { Separator } from '@/components/ui/separator';
 import { Loader2, Package, Receipt } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { OrderReceipt } from '@/components/OrderReceipt';
+import { UserRewardsBanner } from '@/components/UserRewardsBanner';
 import { format } from 'date-fns';
 
 interface OrderItem {
@@ -127,6 +128,11 @@ const ReceiptHistory = () => {
       </div>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
+        {/* Active Rewards Banner */}
+        <div className="mb-6">
+          <UserRewardsBanner />
+        </div>
+
         {/* Stats Card */}
         <Card className="mb-8">
           <CardContent className="p-6">

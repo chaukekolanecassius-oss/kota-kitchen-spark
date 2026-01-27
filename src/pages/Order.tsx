@@ -18,7 +18,6 @@ import AnimatedOrderButton from "@/components/AnimatedOrderButton";
 import AnimatedDeleteButton from "@/components/AnimatedDeleteButton";
 import DeliveryGroupStatus from "@/components/DeliveryGroupStatus";
 import { OrderReceipt } from "@/components/OrderReceipt";
-import { UserRewardsBanner } from "@/components/UserRewardsBanner";
 import { isDemoVendor, DEMO_ORDER_MESSAGE } from "@/hooks/useDemoStore";
 import { StripePaymentSheet } from "@/components/StripePaymentSheet";
 import AnimatedPayButton from "@/components/AnimatedPayButton";
@@ -682,9 +681,6 @@ const Order = () => {
 
           {/* Cart and Order Form */}
           <div className="lg:col-span-1 xl:col-span-2 space-y-6">
-            
-            {/* Active Rewards Banner */}
-            <UserRewardsBanner />
             
             {/* Delivery Group Status - Only show if delivery is selected */}
             {customerInfo.deliveryOption === 'delivery' && (
