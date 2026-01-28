@@ -12,15 +12,25 @@ interface EFTPaymentSheetProps {
   isOpen: boolean;
 }
 
-// EFT Bank Details - Update these with your actual bank details
+// EFT Bank Details
 const BANK_DETAILS = {
-  bankName: "FNB (First National Bank)",
+  bankName: "TymeBank",
   accountName: "Kota Kings",
-  accountNumber: "62XXXXXXXX",
-  branchCode: "250655",
-  accountType: "Business Cheque",
+  accountNumber: "51123987067",
+  branchCode: "678910",
+  accountType: "Savings",
   reference: "", // Will be set dynamically
 };
+
+// List of popular South African banks for reference
+const SA_BANKS = [
+  { name: "TymeBank", code: "678910" },
+  { name: "FNB (First National Bank)", code: "250655" },
+  { name: "Standard Bank", code: "051001" },
+  { name: "ABSA", code: "632005" },
+  { name: "Nedbank", code: "198765" },
+  { name: "Capitec Bank", code: "470010" },
+];
 
 export function EFTPaymentSheet({ 
   amount,
