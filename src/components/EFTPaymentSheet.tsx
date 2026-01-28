@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { CheckCircle, Copy, X, Building2 } from 'lucide-react';
+import { CheckCircle, Copy, X } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
-import AnimatedCreditCard from './AnimatedCreditCard';
+import { Checkbox } from '@/components/ui/checkbox';
 
 interface EFTPaymentSheetProps {
   amount: number;
@@ -15,22 +15,10 @@ interface EFTPaymentSheetProps {
 // EFT Bank Details
 const BANK_DETAILS = {
   bankName: "TymeBank",
-  accountName: "Kota Kings",
+  accountName: "Kota Kings SA",
   accountNumber: "51123987067",
   branchCode: "678910",
-  accountType: "Savings",
-  reference: "", // Will be set dynamically
 };
-
-// List of popular South African banks for reference
-const SA_BANKS = [
-  { name: "TymeBank", code: "678910" },
-  { name: "FNB (First National Bank)", code: "250655" },
-  { name: "Standard Bank", code: "051001" },
-  { name: "ABSA", code: "632005" },
-  { name: "Nedbank", code: "198765" },
-  { name: "Capitec Bank", code: "470010" },
-];
 
 export function EFTPaymentSheet({ 
   amount,
@@ -41,6 +29,7 @@ export function EFTPaymentSheet({
 }: EFTPaymentSheetProps) {
   const [copied, setCopied] = useState<string | null>(null);
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
+  const [paymentMade, setPaymentMade] = useState(false);
 
   if (!isOpen) return null;
 
@@ -58,7 +47,7 @@ export function EFTPaymentSheet({
     setPaymentConfirmed(true);
     toast({
       title: "Order Submitted",
-      description: "Your order has been placed. Please complete the EFT payment.",
+      description: "Your order has been placed. Thank you for your payment!",
     });
     setTimeout(() => {
       onSuccess();
@@ -74,7 +63,7 @@ export function EFTPaymentSheet({
       {/* Header */}
       <div className="sticky top-0 bg-background border-b border-border z-10">
         <div className="flex items-center justify-between p-4 max-w-lg mx-auto">
-          <h1 className="text-xl font-bold">EFT Payment Details</h1>
+          <h1 className="text-xl font-bold">EFT Payment</h1>
           <button 
             onClick={onCancel}
             className="p-2 hover:bg-muted rounded-full transition-colors"
@@ -85,146 +74,148 @@ export function EFTPaymentSheet({
         </div>
       </div>
 
-      {/* Amount Display */}
-      <div className="max-w-lg mx-auto px-4 pt-4">
-        <div className="p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800 text-center">
-          <p className="text-sm text-muted-foreground mb-1">Amount to pay</p>
-          <p className="text-3xl font-bold text-primary">{formatAmount(amount)}</p>
+      <div className="max-w-lg mx-auto p-4 space-y-6">
+        {/* Amount Card */}
+        <div className="bg-primary/10 rounded-xl p-6 text-center border border-primary/20">
+          <p className="text-sm text-muted-foreground mb-1">Amount Due</p>
+          <p className="text-4xl font-bold text-primary">{formatAmount(amount)}</p>
         </div>
-      </div>
 
-      {/* Animated Visual - Using the same animated card for consistency */}
-      <div className="max-w-lg mx-auto px-4 pt-2 pb-4">
-        <AnimatedCreditCard name="EFT TRANSFER" cardBrand="eft" />
-      </div>
-
-      {/* Bank Details */}
-      <div className="max-w-lg mx-auto p-4 pb-8 space-y-4">
-        <div className="bg-muted/50 rounded-lg p-4 space-y-3">
-          <div className="flex items-center gap-2 mb-4">
-            <Building2 className="h-5 w-5 text-primary" />
-            <h2 className="font-semibold text-lg">Bank Details</h2>
+        {/* Bank Details Card */}
+        <div className="bg-card rounded-xl border border-border overflow-hidden">
+          <div className="bg-muted/50 px-4 py-3 border-b border-border">
+            <h2 className="font-semibold">Bank Details</h2>
           </div>
-
-          {/* Bank Name */}
-          <div className="flex justify-between items-center p-3 bg-background rounded-lg border border-border">
-            <div>
-              <p className="text-xs text-muted-foreground">Bank</p>
-              <p className="font-medium">{BANK_DETAILS.bankName}</p>
+          
+          <div className="divide-y divide-border">
+            {/* Bank Name */}
+            <div className="flex justify-between items-center p-4">
+              <div>
+                <p className="text-xs text-muted-foreground">Bank</p>
+                <p className="font-medium">{BANK_DETAILS.bankName}</p>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => copyToClipboard(BANK_DETAILS.bankName, "Bank")}
+                className="h-8 w-8"
+              >
+                {copied === "Bank" ? <CheckCircle className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+              </Button>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => copyToClipboard(BANK_DETAILS.bankName, "Bank name")}
-            >
-              {copied === "Bank name" ? <CheckCircle className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
-            </Button>
-          </div>
 
-          {/* Account Name */}
-          <div className="flex justify-between items-center p-3 bg-background rounded-lg border border-border">
-            <div>
-              <p className="text-xs text-muted-foreground">Account Name</p>
-              <p className="font-medium">{BANK_DETAILS.accountName}</p>
+            {/* Account Name */}
+            <div className="flex justify-between items-center p-4">
+              <div>
+                <p className="text-xs text-muted-foreground">Account Name</p>
+                <p className="font-medium">{BANK_DETAILS.accountName}</p>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => copyToClipboard(BANK_DETAILS.accountName, "Account Name")}
+                className="h-8 w-8"
+              >
+                {copied === "Account Name" ? <CheckCircle className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+              </Button>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => copyToClipboard(BANK_DETAILS.accountName, "Account name")}
-            >
-              {copied === "Account name" ? <CheckCircle className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
-            </Button>
-          </div>
 
-          {/* Account Number */}
-          <div className="flex justify-between items-center p-3 bg-background rounded-lg border border-border">
-            <div>
-              <p className="text-xs text-muted-foreground">Account Number</p>
-              <p className="font-medium font-mono">{BANK_DETAILS.accountNumber}</p>
+            {/* Account Number */}
+            <div className="flex justify-between items-center p-4">
+              <div>
+                <p className="text-xs text-muted-foreground">Account Number</p>
+                <p className="font-medium font-mono tracking-wider">{BANK_DETAILS.accountNumber}</p>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => copyToClipboard(BANK_DETAILS.accountNumber, "Account Number")}
+                className="h-8 w-8"
+              >
+                {copied === "Account Number" ? <CheckCircle className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+              </Button>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => copyToClipboard(BANK_DETAILS.accountNumber, "Account number")}
-            >
-              {copied === "Account number" ? <CheckCircle className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
-            </Button>
-          </div>
 
-          {/* Branch Code */}
-          <div className="flex justify-between items-center p-3 bg-background rounded-lg border border-border">
-            <div>
-              <p className="text-xs text-muted-foreground">Branch Code</p>
-              <p className="font-medium font-mono">{BANK_DETAILS.branchCode}</p>
+            {/* Branch Code */}
+            <div className="flex justify-between items-center p-4">
+              <div>
+                <p className="text-xs text-muted-foreground">Branch Code</p>
+                <p className="font-medium font-mono">{BANK_DETAILS.branchCode}</p>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => copyToClipboard(BANK_DETAILS.branchCode, "Branch Code")}
+                className="h-8 w-8"
+              >
+                {copied === "Branch Code" ? <CheckCircle className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+              </Button>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => copyToClipboard(BANK_DETAILS.branchCode, "Branch code")}
-            >
-              {copied === "Branch code" ? <CheckCircle className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
-            </Button>
-          </div>
 
-          {/* Account Type */}
-          <div className="flex justify-between items-center p-3 bg-background rounded-lg border border-border">
-            <div>
-              <p className="text-xs text-muted-foreground">Account Type</p>
-              <p className="font-medium">{BANK_DETAILS.accountType}</p>
+            {/* Reference - Highlighted */}
+            <div className="flex justify-between items-center p-4 bg-primary/5">
+              <div>
+                <p className="text-xs text-muted-foreground">Your Reference (Important!)</p>
+                <p className="font-bold font-mono text-primary text-lg">{orderReference}</p>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => copyToClipboard(orderReference, "Reference")}
+                className="h-8 w-8"
+              >
+                {copied === "Reference" ? <CheckCircle className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+              </Button>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => copyToClipboard(BANK_DETAILS.accountType, "Account type")}
-            >
-              {copied === "Account type" ? <CheckCircle className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
-            </Button>
-          </div>
 
-          {/* Payment Reference */}
-          <div className="flex justify-between items-center p-3 bg-primary/10 rounded-lg border-2 border-primary">
-            <div>
-              <p className="text-xs text-muted-foreground">Payment Reference (Important!)</p>
-              <p className="font-bold font-mono text-primary">{orderReference}</p>
+            {/* Amount */}
+            <div className="flex justify-between items-center p-4 bg-primary/5">
+              <div>
+                <p className="text-xs text-muted-foreground">Amount</p>
+                <p className="font-bold text-lg text-primary">{formatAmount(amount)}</p>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => copyToClipboard((amount / 100).toFixed(2), "Amount")}
+                className="h-8 w-8"
+              >
+                {copied === "Amount" ? <CheckCircle className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+              </Button>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => copyToClipboard(orderReference, "Reference")}
-            >
-              {copied === "Reference" ? <CheckCircle className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
-            </Button>
-          </div>
-
-          {/* Amount */}
-          <div className="flex justify-between items-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
-            <div>
-              <p className="text-xs text-muted-foreground">Amount</p>
-              <p className="font-bold text-lg text-green-600 dark:text-green-400">{formatAmount(amount)}</p>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => copyToClipboard((amount / 100).toFixed(2), "Amount")}
-            >
-              {copied === "Amount" ? <CheckCircle className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
-            </Button>
           </div>
         </div>
 
         {/* Instructions */}
-        <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-4 border border-amber-200 dark:border-amber-800">
-          <h3 className="font-semibold text-amber-800 dark:text-amber-200 mb-2">Important Instructions</h3>
-          <ul className="text-sm text-amber-700 dark:text-amber-300 space-y-1">
-            <li>• Use the reference number exactly as shown above</li>
-            <li>• Payment must be received before order is prepared</li>
-            <li>• Send proof of payment via WhatsApp for faster processing</li>
-            <li>• EFT payments may take 1-2 hours to reflect</li>
-          </ul>
+        <div className="bg-muted/30 rounded-xl p-4 border border-border">
+          <h3 className="font-semibold mb-2">How to Pay</h3>
+          <ol className="text-sm text-muted-foreground space-y-2 list-decimal list-inside">
+            <li>Open your banking app</li>
+            <li>Add Kota Kings SA as a beneficiary</li>
+            <li>Use the reference: <span className="font-mono font-bold text-foreground">{orderReference}</span></li>
+            <li>Transfer <span className="font-bold text-foreground">{formatAmount(amount)}</span></li>
+            <li>Confirm below once payment is made</li>
+          </ol>
+        </div>
+
+        {/* Payment Confirmation Checkbox */}
+        <div className="flex items-start space-x-3 p-4 bg-card rounded-xl border border-border">
+          <Checkbox 
+            id="paymentMade" 
+            checked={paymentMade}
+            onCheckedChange={(checked) => setPaymentMade(checked === true)}
+            className="mt-0.5"
+          />
+          <label 
+            htmlFor="paymentMade" 
+            className="text-sm font-medium cursor-pointer leading-relaxed"
+          >
+            I confirm that I have made the EFT payment of {formatAmount(amount)} using reference <span className="font-mono font-bold">{orderReference}</span>
+          </label>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex gap-3 pt-4">
+        <div className="flex gap-3 pb-8">
           <Button
             type="button"
             variant="outline"
@@ -235,7 +226,7 @@ export function EFTPaymentSheet({
           </Button>
           <Button
             onClick={handleConfirmPayment}
-            disabled={paymentConfirmed}
+            disabled={!paymentMade || paymentConfirmed}
             className="flex-1 bg-primary hover:bg-primary/90"
           >
             {paymentConfirmed ? (
@@ -244,15 +235,15 @@ export function EFTPaymentSheet({
                 Order Placed!
               </>
             ) : (
-              "Confirm & Place Order"
+              "Place Order"
             )}
           </Button>
         </div>
 
         {paymentConfirmed && (
-          <div className="flex items-center justify-center gap-2 text-green-600 animate-pulse p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+          <div className="flex items-center justify-center gap-2 text-primary animate-pulse p-4 bg-primary/10 rounded-xl mb-8">
             <CheckCircle className="h-6 w-6" />
-            <span className="font-medium">Order placed! Complete your EFT payment.</span>
+            <span className="font-medium">Order confirmed! Thank you.</span>
           </div>
         )}
       </div>
