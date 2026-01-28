@@ -25,6 +25,7 @@ const AnimatedCreditCard: React.FC<AnimatedCreditCardProps> = ({
       case 'diners_club': return { light: 'purple', dark: 'purpledark' };
       case 'jcb': return { light: 'green', dark: 'greendark' };
       case 'unionpay': return { light: 'cyan', dark: 'cyandark' };
+      case 'eft': return { light: 'green', dark: 'greendark' };
       default: return { light: 'grey', dark: 'greydark' };
     }
   };
@@ -42,6 +43,7 @@ const AnimatedCreditCard: React.FC<AnimatedCreditCardProps> = ({
       case 'diners_club': return 'DINERS';
       case 'jcb': return 'JCB';
       case 'unionpay': return 'UNIONPAY';
+      case 'eft': return 'EFT TRANSFER';
       default: return '';
     }
   };
