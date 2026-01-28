@@ -19,7 +19,7 @@ import AnimatedDeleteButton from "@/components/AnimatedDeleteButton";
 import DeliveryGroupStatus from "@/components/DeliveryGroupStatus";
 import { OrderReceipt } from "@/components/OrderReceipt";
 import { isDemoVendor, DEMO_ORDER_MESSAGE } from "@/hooks/useDemoStore";
-import { StripePaymentSheet } from "@/components/StripePaymentSheet";
+import { EFTPaymentSheet } from "@/components/EFTPaymentSheet";
 import AnimatedPayButton from "@/components/AnimatedPayButton";
 import AnimatedCheckoutCard from "@/components/AnimatedCheckoutCard";
 import CancelledPaymentCard from "@/components/CancelledPaymentCard";
@@ -86,8 +86,8 @@ const Order = () => {
   const [showDemoDialog, setShowDemoDialog] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card'>('cash');
   const [showPaymentSheet, setShowPaymentSheet] = useState(false);
-  const [paymentClientSecret, setPaymentClientSecret] = useState<string | null>(null);
   const [paymentAmount, setPaymentAmount] = useState<number>(0);
+  const [orderReference, setOrderReference] = useState<string>("");
   const [showCancelledAnimation, setShowCancelledAnimation] = useState(false);
   
   // Check if current vendor is demo store
@@ -420,81 +420,27 @@ const Order = () => {
     setIsPaymentLoading(true);
 
     try {
-      // Force session refresh
-      const { data: refreshData, error: refreshError } = await supabase.auth.refreshSession();
-      let session = refreshData?.session;
+      // Generate a unique order reference for EFT payment
+      const timestamp = Date.now().toString(36).toUpperCase();
+      const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+      const reference = `KK-${timestamp}-${random}`;
       
-      if (refreshError || !session) {
-        const { data: { session: currentSession }, error: sessionError } = await supabase.auth.getSession();
-        session = currentSession;
-        
-        if (sessionError || !session) {
-          navigate("/auth");
-          setIsPaymentLoading(false);
-          return;
-        }
-      }
-
-      // Get delivery group if needed
-      let deliveryGroupId = null;
-      if (customerInfo.deliveryOption === 'delivery') {
-        const { data: groupId, error: groupError } = await supabase
-          .rpc('get_or_create_delivery_group');
-
-        if (groupError) {
-          console.error('Error getting delivery group:', groupError);
-          setIsPaymentLoading(false);
-          return;
-        }
-        deliveryGroupId = groupId;
-      }
-      
-      // Call the create-payment-intent edge function
-      console.log('[Order] Calling create-payment-intent...');
-      const { data, error } = await supabase.functions.invoke('create-payment-intent', {
-        body: {
-          order_items: items,
-          delivery_fee: deliveryFee,
-          customer_name: customerInfo.name,
-          customer_phone: customerInfo.phone,
-          delivery_option: customerInfo.deliveryOption,
-          delivery_address: customerInfo.address || null,
-          delivery_group_id: deliveryGroupId,
-          special_notes: customerInfo.notes || null,
-        },
-      });
-
-      console.log('[Order] create-payment-intent response:', { data, error });
-
-      if (error) {
-        console.error('Payment intent error:', error);
-        setIsPaymentLoading(false);
-        return;
-      }
-
-      if (data?.clientSecret) {
-        console.log('[Order] Got client secret, showing payment sheet');
-        // Show the payment sheet - amount comes in ZAR, convert to cents for display
-        setPaymentClientSecret(data.clientSecret);
-        setPaymentAmount(Math.round(data.amount * 100)); // Convert to cents for display
-        setShowPaymentSheet(true);
-        setIsPaymentLoading(false);
-      } else {
-        console.error('[Order] No clientSecret in response');
-        setIsPaymentLoading(false);
-      }
+      // Set EFT payment details
+      setOrderReference(reference);
+      setPaymentAmount(Math.round(finalTotal * 100)); // Convert to cents for display
+      setShowPaymentSheet(true);
+      setIsPaymentLoading(false);
     } catch (error) {
       console.error('Payment error:', error);
       setIsPaymentLoading(false);
     }
   };
 
-  // Handle successful payment
+  // Handle successful EFT payment confirmation
   const handlePaymentSuccess = async () => {
     setShowPaymentSheet(false);
-    setPaymentClientSecret(null);
     
-    // Submit the order to the database
+    // Submit the order to the database with EFT payment method
     try {
       let deliveryGroupId = null;
       if (customerInfo.deliveryOption === 'delivery') {
@@ -509,10 +455,10 @@ const Order = () => {
           delivery_option: customerInfo.deliveryOption,
           delivery_address: customerInfo.address || null,
           delivery_group_id: deliveryGroupId,
-          special_notes: customerInfo.notes || null,
+          special_notes: `${customerInfo.notes || ''}\n[EFT Payment - Ref: ${orderReference}]`.trim(),
           order_items: items,
-          payment_method: 'card',
-          payment_status: 'paid',
+          payment_method: 'eft',
+          payment_status: 'pending',
         },
       });
 
@@ -534,7 +480,7 @@ const Order = () => {
         order_items: items,
         total_amount: responseData?.calculated_total || finalTotal,
         delivery_fee: customerInfo.deliveryOption === 'delivery' ? deliveryFee : 0,
-        status: 'confirmed',
+        status: 'pending',
         created_at: new Date().toISOString(),
       };
 
@@ -552,8 +498,8 @@ const Order = () => {
         notes: ""
       });
     } catch (error) {
-      console.error('Error creating order after payment:', error);
-      // Payment succeeded, so still clear cart
+      console.error('Error creating order after EFT confirmation:', error);
+      // Still clear cart on error
       clearCart();
     }
   };
@@ -561,15 +507,9 @@ const Order = () => {
   // Handle payment cancellation
   const handlePaymentCancel = () => {
     setShowPaymentSheet(false);
-    setPaymentClientSecret(null);
     setShowCancelledAnimation(true);
   };
 
-  // Handle payment error
-  const handlePaymentError = (error: string) => {
-    console.error('Payment error:', error);
-    // Keep the payment sheet open so user can retry
-  };
 
   // Show loading while checking auth
   if (loading) {
@@ -642,17 +582,14 @@ const Order = () => {
       </DialogContent>
     </Dialog>
 
-    {/* Stripe Payment Sheet - Full Screen Overlay */}
-    {paymentClientSecret && (
-      <StripePaymentSheet
-        clientSecret={paymentClientSecret}
-        amount={paymentAmount}
-        onSuccess={handlePaymentSuccess}
-        onCancel={handlePaymentCancel}
-        onError={handlePaymentError}
-        isOpen={showPaymentSheet}
-      />
-    )}
+    {/* EFT Payment Sheet - Full Screen Overlay */}
+    <EFTPaymentSheet
+      amount={paymentAmount}
+      orderReference={orderReference}
+      onSuccess={handlePaymentSuccess}
+      onCancel={handlePaymentCancel}
+      isOpen={showPaymentSheet}
+    />
 
 
     <div className="min-h-screen bg-background">
