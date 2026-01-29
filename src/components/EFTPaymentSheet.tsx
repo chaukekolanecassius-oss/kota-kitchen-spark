@@ -4,32 +4,46 @@ import { CheckCircle, Copy, X } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 
-interface EFTPaymentSheetProps {
-  amount: number;
-  orderReference: string;
-  onSuccess: () => void;
-  onCancel: () => void;
-  isOpen: boolean;
-}
-
-// EFT Bank Details
-const BANK_DETAILS = {
+// Default EFT Bank Details (fallback)
+const DEFAULT_BANK_DETAILS = {
   bankName: "TymeBank",
   accountName: "Kota Kings SA",
   accountNumber: "51123987067",
   branchCode: "678910",
 };
 
+export interface VendorEFTDetails {
+  bankName: string;
+  accountName: string;
+  accountNumber: string;
+  branchCode: string;
+}
+
+interface EFTPaymentSheetProps {
+  amount: number;
+  orderReference: string;
+  onSuccess: () => void;
+  onCancel: () => void;
+  isOpen: boolean;
+  vendorEFT?: VendorEFTDetails | null;
+}
+
 export function EFTPaymentSheet({ 
   amount,
   orderReference,
   onSuccess, 
   onCancel,
-  isOpen
+  isOpen,
+  vendorEFT
 }: EFTPaymentSheetProps) {
   const [copied, setCopied] = useState<string | null>(null);
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
   const [paymentMade, setPaymentMade] = useState(false);
+
+  // Use vendor-specific EFT details or fall back to default
+  const BANK_DETAILS = vendorEFT && vendorEFT.accountNumber 
+    ? vendorEFT 
+    : DEFAULT_BANK_DETAILS;
 
   if (!isOpen) return null;
 
