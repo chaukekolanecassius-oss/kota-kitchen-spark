@@ -19,7 +19,7 @@ import AnimatedDeleteButton from "@/components/AnimatedDeleteButton";
 import DeliveryGroupStatus from "@/components/DeliveryGroupStatus";
 import { OrderReceipt } from "@/components/OrderReceipt";
 import { isDemoVendor, DEMO_ORDER_MESSAGE } from "@/hooks/useDemoStore";
-import { EFTPaymentSheet } from "@/components/EFTPaymentSheet";
+import { EFTPaymentSheet, VendorEFTDetails } from "@/components/EFTPaymentSheet";
 import AnimatedPayButton from "@/components/AnimatedPayButton";
 import AnimatedCheckoutCard from "@/components/AnimatedCheckoutCard";
 import CancelledPaymentCard from "@/components/CancelledPaymentCard";
@@ -89,6 +89,7 @@ const Order = () => {
   const [paymentAmount, setPaymentAmount] = useState<number>(0);
   const [orderReference, setOrderReference] = useState<string>("");
   const [showCancelledAnimation, setShowCancelledAnimation] = useState(false);
+  const [vendorEFT, setVendorEFT] = useState<VendorEFTDetails | null>(null);
   
   // Check if current vendor is demo store
   const isDemo = isDemoVendor(profile?.nearest_shop);
@@ -104,16 +105,28 @@ const Order = () => {
       }
 
       try {
-        // Fetch vendor delivery settings
+        // Fetch vendor delivery settings and EFT details
         const { data: vendorData, error: vendorError } = await supabase
           .from('vendors')
-          .select('delivery_available, delivery_fee')
+          .select('delivery_available, delivery_fee, eft_bank_name, eft_account_name, eft_account_number, eft_branch_code')
           .eq('id', profile.nearest_shop)
           .maybeSingle();
 
         if (vendorError) throw vendorError;
         setVendorDeliveryAvailable(vendorData?.delivery_available ?? false);
         setVendorDeliveryFee(vendorData?.delivery_fee ?? null);
+        
+        // Set vendor EFT details if configured
+        if (vendorData?.eft_account_number) {
+          setVendorEFT({
+            bankName: vendorData.eft_bank_name || '',
+            accountName: vendorData.eft_account_name || '',
+            accountNumber: vendorData.eft_account_number || '',
+            branchCode: vendorData.eft_branch_code || '',
+          });
+        } else {
+          setVendorEFT(null);
+        }
 
         // Fetch vendor card payment setting
         const { data: settingsData, error: settingsError } = await supabase
@@ -589,6 +602,7 @@ const Order = () => {
       onSuccess={handlePaymentSuccess}
       onCancel={handlePaymentCancel}
       isOpen={showPaymentSheet}
+      vendorEFT={vendorEFT}
     />
 
 
