@@ -637,6 +637,10 @@ export type Database = {
           delivery_available: boolean | null
           delivery_fee: number | null
           description: string | null
+          eft_account_name: string | null
+          eft_account_number: string | null
+          eft_bank_name: string | null
+          eft_branch_code: string | null
           email: string | null
           hero_url: string | null
           id: string
@@ -661,6 +665,10 @@ export type Database = {
           delivery_available?: boolean | null
           delivery_fee?: number | null
           description?: string | null
+          eft_account_name?: string | null
+          eft_account_number?: string | null
+          eft_bank_name?: string | null
+          eft_branch_code?: string | null
           email?: string | null
           hero_url?: string | null
           id?: string
@@ -685,6 +693,10 @@ export type Database = {
           delivery_available?: boolean | null
           delivery_fee?: number | null
           description?: string | null
+          eft_account_name?: string | null
+          eft_account_number?: string | null
+          eft_bank_name?: string | null
+          eft_branch_code?: string | null
           email?: string | null
           hero_url?: string | null
           id?: string

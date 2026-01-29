@@ -12,7 +12,8 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 
-import { Store, Plus, Check, X, Loader2, MapPin, Phone, Clock, Image, Upload, Trash2, UtensilsCrossed, Eye, ExternalLink, Pencil, CreditCard } from 'lucide-react';
+import { Store, Plus, Check, X, Loader2, MapPin, Phone, Clock, Image, Upload, Trash2, UtensilsCrossed, Eye, ExternalLink, Pencil, CreditCard, Banknote } from 'lucide-react';
+import { VendorEFTDialog } from '@/components/VendorEFTDialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 // No-op toast for silent operation
@@ -38,6 +39,10 @@ interface Vendor {
   logo_url: string | null;
   banner_url: string | null;
   hero_url: string | null;
+  eft_bank_name: string | null;
+  eft_account_name: string | null;
+  eft_account_number: string | null;
+  eft_branch_code: string | null;
 }
 
 interface MenuItem {
@@ -99,6 +104,10 @@ const VendorManagement = () => {
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [editItemDialogOpen, setEditItemDialogOpen] = useState(false);
   const [deletingVendorId, setDeletingVendorId] = useState<string | null>(null);
+  
+  // EFT dialog state
+  const [eftDialogOpen, setEftDialogOpen] = useState(false);
+  const [eftVendor, setEftVendor] = useState<Vendor | null>(null);
 
   // Edit vendor state
   const [editVendorDialogOpen, setEditVendorDialogOpen] = useState(false);
@@ -144,7 +153,7 @@ const VendorManagement = () => {
     try {
       const { data, error } = await supabase
         .from('vendors')
-        .select('id, business_name, slug, place, address, owner_name, phone, description, opening_hours_text, delivery_available, delivery_fee, status, created_at, logo_url, banner_url, hero_url')
+        .select('id, business_name, slug, place, address, owner_name, phone, description, opening_hours_text, delivery_available, delivery_fee, status, created_at, logo_url, banner_url, hero_url, eft_bank_name, eft_account_name, eft_account_number, eft_branch_code')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -1006,6 +1015,21 @@ const VendorManagement = () => {
                               >
                                 <Pencil className="h-4 w-4" />
                                 Edit
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setEftVendor(vendor);
+                                  setEftDialogOpen(true);
+                                }}
+                                className="gap-1"
+                              >
+                                <Banknote className="h-4 w-4" />
+                                EFT
+                                {vendor.eft_account_number && (
+                                  <Check className="h-3 w-3 text-green-600" />
+                                )}
                               </Button>
                               <Button
                                 size="sm"
@@ -1922,6 +1946,26 @@ const VendorManagement = () => {
             </form>
           </DialogContent>
         </Dialog>
+
+        {/* EFT Details Dialog */}
+        {eftVendor && (
+          <VendorEFTDialog
+            isOpen={eftDialogOpen}
+            onClose={() => {
+              setEftDialogOpen(false);
+              setEftVendor(null);
+            }}
+            vendorId={eftVendor.id}
+            vendorName={eftVendor.business_name}
+            currentData={{
+              eft_bank_name: eftVendor.eft_bank_name,
+              eft_account_name: eftVendor.eft_account_name,
+              eft_account_number: eftVendor.eft_account_number,
+              eft_branch_code: eftVendor.eft_branch_code,
+            }}
+            onSuccess={fetchVendors}
+          />
+        )}
       </div>
     </div>
   );
