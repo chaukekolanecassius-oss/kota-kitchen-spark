@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Minus, Plus, ShoppingCart, FlaskConical, CreditCard, Loader2 } from "lucide-react";
+import { Minus, Plus, ShoppingCart, FlaskConical, CreditCard, Loader2, Zap, AlertTriangle } from "lucide-react";
 
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -90,6 +90,8 @@ const Order = () => {
   const [orderReference, setOrderReference] = useState<string>("");
   const [showCancelledAnimation, setShowCancelledAnimation] = useState(false);
   const [vendorEFT, setVendorEFT] = useState<VendorEFTDetails | null>(null);
+  const [isLoadShedding, setIsLoadShedding] = useState<boolean>(false);
+  const [vendorName, setVendorName] = useState<string>('');
   
   // Check if current vendor is demo store
   const isDemo = isDemoVendor(profile?.nearest_shop);
@@ -105,16 +107,18 @@ const Order = () => {
       }
 
       try {
-        // Fetch vendor delivery settings and EFT details
+        // Fetch vendor delivery settings, EFT details, and load shedding status
         const { data: vendorData, error: vendorError } = await supabase
           .from('vendors')
-          .select('delivery_available, delivery_fee, eft_bank_name, eft_account_name, eft_account_number, eft_branch_code')
+          .select('delivery_available, delivery_fee, eft_bank_name, eft_account_name, eft_account_number, eft_branch_code, is_load_shedding, business_name')
           .eq('id', profile.nearest_shop)
           .maybeSingle();
 
         if (vendorError) throw vendorError;
         setVendorDeliveryAvailable(vendorData?.delivery_available ?? false);
         setVendorDeliveryFee(vendorData?.delivery_fee ?? null);
+        setIsLoadShedding(vendorData?.is_load_shedding ?? false);
+        setVendorName(vendorData?.business_name ?? '');
         
         // Set vendor EFT details if configured
         if (vendorData?.eft_account_number) {
@@ -148,6 +152,7 @@ const Order = () => {
         setVendorDeliveryAvailable(null);
         setVendorDeliveryFee(null);
         setVendorAcceptsCard(true);
+        setIsLoadShedding(false);
       }
     };
 
@@ -607,6 +612,22 @@ const Order = () => {
 
 
     <div className="min-h-screen bg-background">
+      {/* Load Shedding Warning Banner */}
+      {isLoadShedding && (
+        <div className="bg-yellow-500 text-yellow-950 py-4 px-4">
+          <div className="mx-auto max-w-7xl flex items-center justify-center gap-3">
+            <Zap className="h-6 w-6 flex-shrink-0" />
+            <div className="text-center">
+              <p className="font-bold text-lg">Store Currently Not Operating</p>
+              <p className="text-sm">
+                {vendorName ? `${vendorName} is` : 'This vendor is'} currently not operating due to load shedding in the area.
+              </p>
+            </div>
+            <Zap className="h-6 w-6 flex-shrink-0" />
+          </div>
+        </div>
+      )}
+      
       {/* Header */}
       <div className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
@@ -845,18 +866,34 @@ const Order = () => {
                     />
                   </div>
                   
+                  {/* Load Shedding Block */}
+                  {isLoadShedding && (
+                    <div className="bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-400 rounded-lg p-4 text-center">
+                      <div className="flex items-center justify-center gap-2 mb-2">
+                        <AlertTriangle className="h-5 w-5 text-yellow-600 dark:text-yellow-400" />
+                        <span className="font-semibold text-yellow-700 dark:text-yellow-300">
+                          Ordering Temporarily Unavailable
+                        </span>
+                      </div>
+                      <p className="text-sm text-yellow-600 dark:text-yellow-400">
+                        {vendorName ? `${vendorName} is` : 'This store is'} currently experiencing load shedding. 
+                        Please check back later when power is restored.
+                      </p>
+                    </div>
+                  )}
+                  
                   <div className="flex flex-col sm:flex-row justify-center gap-3 pt-4">
                     {paymentMethod === 'cash' ? (
                       <AnimatedOrderButton
                         onClick={() => handleSubmitOrder({ preventDefault: () => {} } as React.FormEvent)}
-                        disabled={items.length === 0 || isSubmitting || !isFormValid}
+                        disabled={items.length === 0 || isSubmitting || !isFormValid || isLoadShedding}
                       />
                     ) : showCancelledAnimation ? (
                       <CancelledPaymentCard isVisible={true} onRetry={handleCardPayment} />
                     ) : (
                       <AnimatedCheckoutCard
                         onClick={handleCardPayment}
-                        disabled={items.length === 0 || isPaymentLoading || !isFormValid}
+                        disabled={items.length === 0 || isPaymentLoading || !isFormValid || isLoadShedding}
                         isLoading={isPaymentLoading}
                         amount={`R${finalTotal.toFixed(2)}`}
                       />
