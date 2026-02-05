@@ -990,10 +990,16 @@ const VendorManagement = () => {
                                     <span>{vendor.opening_hours_text}</span>
                                   </div>
                                 )}
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-2 flex-wrap">
                                   <Badge variant={vendor.delivery_available ? 'default' : 'outline'} className="text-xs">
                                     {vendor.delivery_available ? 'Delivery Available' : 'No Delivery'}
                                   </Badge>
+                                  {vendor.is_load_shedding && (
+                                    <Badge variant="destructive" className="text-xs bg-yellow-500 hover:bg-yellow-500">
+                                      <Zap className="h-3 w-3 mr-1" />
+                                      Load Shedding Active
+                                    </Badge>
+                                  )}
                                 </div>
                                 <div className="flex items-center gap-2 mt-2">
                                   <CreditCard className="h-4 w-4" />
