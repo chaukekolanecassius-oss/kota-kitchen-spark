@@ -100,6 +100,47 @@ export type Database = {
         }
         Relationships: []
       }
+      load_shedding_schedules: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          end_datetime: string
+          id: string
+          is_active: boolean
+          notes: string | null
+          start_datetime: string
+          vendor_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          end_datetime: string
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          start_datetime: string
+          vendor_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          end_datetime?: string
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          start_datetime?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "load_shedding_schedules_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       menu_items: {
         Row: {
           category: string
@@ -644,6 +685,7 @@ export type Database = {
           email: string | null
           hero_url: string | null
           id: string
+          is_load_shedding: boolean | null
           location: string | null
           logo_url: string | null
           opening_hours_text: string | null
@@ -672,6 +714,7 @@ export type Database = {
           email?: string | null
           hero_url?: string | null
           id?: string
+          is_load_shedding?: boolean | null
           location?: string | null
           logo_url?: string | null
           opening_hours_text?: string | null
@@ -700,6 +743,7 @@ export type Database = {
           email?: string | null
           hero_url?: string | null
           id?: string
+          is_load_shedding?: boolean | null
           location?: string | null
           logo_url?: string | null
           opening_hours_text?: string | null

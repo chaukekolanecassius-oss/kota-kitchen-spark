@@ -12,8 +12,9 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 
-import { Store, Plus, Check, X, Loader2, MapPin, Phone, Clock, Image, Upload, Trash2, UtensilsCrossed, Eye, ExternalLink, Pencil, CreditCard, Banknote } from 'lucide-react';
+import { Store, Plus, Check, X, Loader2, MapPin, Phone, Clock, Image, Upload, Trash2, UtensilsCrossed, Eye, ExternalLink, Pencil, CreditCard, Banknote, Zap } from 'lucide-react';
 import { VendorEFTDialog } from '@/components/VendorEFTDialog';
+import { LoadSheddingDialog } from '@/components/LoadSheddingDialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 // No-op toast for silent operation
@@ -43,6 +44,7 @@ interface Vendor {
   eft_account_name: string | null;
   eft_account_number: string | null;
   eft_branch_code: string | null;
+  is_load_shedding: boolean | null;
 }
 
 interface MenuItem {
@@ -108,6 +110,10 @@ const VendorManagement = () => {
   // EFT dialog state
   const [eftDialogOpen, setEftDialogOpen] = useState(false);
   const [eftVendor, setEftVendor] = useState<Vendor | null>(null);
+  
+  // Load shedding dialog state
+  const [loadSheddingDialogOpen, setLoadSheddingDialogOpen] = useState(false);
+  const [loadSheddingVendor, setLoadSheddingVendor] = useState<Vendor | null>(null);
 
   // Edit vendor state
   const [editVendorDialogOpen, setEditVendorDialogOpen] = useState(false);
@@ -153,7 +159,7 @@ const VendorManagement = () => {
     try {
       const { data, error } = await supabase
         .from('vendors')
-        .select('id, business_name, slug, place, address, owner_name, phone, description, opening_hours_text, delivery_available, delivery_fee, status, created_at, logo_url, banner_url, hero_url, eft_bank_name, eft_account_name, eft_account_number, eft_branch_code')
+        .select('id, business_name, slug, place, address, owner_name, phone, description, opening_hours_text, delivery_available, delivery_fee, status, created_at, logo_url, banner_url, hero_url, eft_bank_name, eft_account_name, eft_account_number, eft_branch_code, is_load_shedding')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -1029,6 +1035,21 @@ const VendorManagement = () => {
                                 EFT
                                 {vendor.eft_account_number && (
                                   <Check className="h-3 w-3 text-green-600" />
+                                )}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setLoadSheddingVendor(vendor);
+                                  setLoadSheddingDialogOpen(true);
+                                }}
+                                className={`gap-1 ${vendor.is_load_shedding ? 'border-yellow-500 bg-yellow-50 dark:bg-yellow-900/20' : ''}`}
+                              >
+                                <Zap className={`h-4 w-4 ${vendor.is_load_shedding ? 'text-yellow-600' : ''}`} />
+                                Load Shedding
+                                {vendor.is_load_shedding && (
+                                  <span className="text-xs text-yellow-600 font-semibold">ON</span>
                                 )}
                               </Button>
                               <Button
@@ -1963,6 +1984,20 @@ const VendorManagement = () => {
               eft_account_number: eftVendor.eft_account_number,
               eft_branch_code: eftVendor.eft_branch_code,
             }}
+            onSuccess={fetchVendors}
+          />
+        )}
+        
+        {/* Load Shedding Dialog */}
+        {loadSheddingVendor && (
+          <LoadSheddingDialog
+            isOpen={loadSheddingDialogOpen}
+            onClose={() => {
+              setLoadSheddingDialogOpen(false);
+              setLoadSheddingVendor(null);
+            }}
+            vendorId={loadSheddingVendor.id}
+            vendorName={loadSheddingVendor.business_name}
             onSuccess={fetchVendors}
           />
         )}

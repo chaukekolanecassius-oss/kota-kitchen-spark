@@ -80,3 +80,6 @@ verify_jwt = true
 
 [functions.auto-reward-top-customer]
 verify_jwt = false
+
+[functions.process-load-shedding]
+verify_jwt = false
