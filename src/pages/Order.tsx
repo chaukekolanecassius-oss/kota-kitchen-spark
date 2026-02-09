@@ -23,6 +23,8 @@ import { EFTPaymentSheet, VendorEFTDetails } from "@/components/EFTPaymentSheet"
 import AnimatedPayButton from "@/components/AnimatedPayButton";
 import AnimatedCheckoutCard from "@/components/AnimatedCheckoutCard";
 import CancelledPaymentCard from "@/components/CancelledPaymentCard";
+import { OrderTypeSelector, type OrderType } from "@/components/OrderTypeSelector";
+import { ChildOrderForm, type ChildOrderInfo } from "@/components/ChildOrderForm";
 
 
 import comingSoonImage from "@/assets/coming-soon-hq.png";
@@ -92,6 +94,17 @@ const Order = () => {
   const [vendorEFT, setVendorEFT] = useState<VendorEFTDetails | null>(null);
   const [isLoadShedding, setIsLoadShedding] = useState<boolean>(false);
   const [vendorName, setVendorName] = useState<string>('');
+  
+  // Order type and child order state
+  const [orderType, setOrderType] = useState<OrderType>('myself');
+  const [childInfo, setChildInfo] = useState<ChildOrderInfo>({
+    schoolName: '',
+    childName: '',
+    grade: '',
+    className: '',
+    teacherName: '',
+    collectTime: '',
+  });
   
   // Check if current vendor is demo store
   const isDemo = isDemoVendor(profile?.nearest_shop);
@@ -217,7 +230,24 @@ const Order = () => {
                      customerInfo.phone.replace(/\D/g, '').length === 9 &&
                      customerInfo.deliveryOption !== '' &&
                      (customerInfo.deliveryOption !== 'delivery' ||
-                      customerInfo.address.trim() !== '');
+                      customerInfo.address.trim() !== '') &&
+                     // Child order validation (only when orderType is 'child')
+                     (orderType !== 'child' || (
+                       childInfo.schoolName.trim() !== '' &&
+                       childInfo.childName.trim() !== '' &&
+                       childInfo.grade !== ''
+                     ));
+
+  // Handle order type change - auto-set delivery and payment method for child orders
+  const handleOrderTypeChange = (newType: OrderType) => {
+    setOrderType(newType);
+    
+    if (newType === 'child') {
+      // Child orders: force delivery and card payment
+      setCustomerInfo(prev => ({ ...prev, deliveryOption: 'delivery' }));
+      setPaymentMethod('card');
+    }
+  };
 
   // Redirect to auth if not logged in
   useEffect(() => {
@@ -335,6 +365,16 @@ const Order = () => {
         total_amount: finalTotal,
       });
 
+      // Prepare child order info if ordering for a child
+      const childOrderPayload = orderType === 'child' ? {
+        school_name: childInfo.schoolName,
+        child_name: childInfo.childName,
+        grade: childInfo.grade,
+        class_name: childInfo.className || null,
+        teacher_name: childInfo.teacherName || null,
+        collect_time: childInfo.collectTime || null,
+      } : null;
+
       // Submit order via secure edge function with server-side validation
       const { data: responseData, error: functionError } = await supabase.functions.invoke('submit-order', {
         body: {
@@ -347,6 +387,7 @@ const Order = () => {
           order_items: items,
           delivery_coordinates: customerInfo.deliveryOption === 'delivery' ? null : null,
           live_location: false,
+          child_order_info: childOrderPayload,
         },
       });
 
@@ -382,6 +423,7 @@ const Order = () => {
         delivery_fee: customerInfo.deliveryOption === 'delivery' ? deliveryFee : 0,
         status: 'pending',
         created_at: new Date().toISOString(),
+        child_order_info: childOrderPayload,
       };
 
       // Show receipt dialog when "Order Placed" success message appears (7 seconds)
@@ -398,6 +440,15 @@ const Order = () => {
         deliveryOption: "", 
         address: "", 
         notes: ""
+      });
+      setOrderType('myself');
+      setChildInfo({
+        schoolName: '',
+        childName: '',
+        grade: '',
+        className: '',
+        teacherName: '',
+        collectTime: '',
       });
       
     } catch (error) {
@@ -466,6 +517,16 @@ const Order = () => {
         deliveryGroupId = groupId;
       }
 
+      // Prepare child order info if ordering for a child
+      const childOrderPayload = orderType === 'child' ? {
+        school_name: childInfo.schoolName,
+        child_name: childInfo.childName,
+        grade: childInfo.grade,
+        class_name: childInfo.className || null,
+        teacher_name: childInfo.teacherName || null,
+        collect_time: childInfo.collectTime || null,
+      } : null;
+
       const { data: responseData, error: functionError } = await supabase.functions.invoke('submit-order', {
         body: {
           customer_name: customerInfo.name,
@@ -477,6 +538,7 @@ const Order = () => {
           order_items: items,
           payment_method: 'eft',
           payment_status: 'pending',
+          child_order_info: childOrderPayload,
         },
       });
 
@@ -500,6 +562,7 @@ const Order = () => {
         delivery_fee: customerInfo.deliveryOption === 'delivery' ? deliveryFee : 0,
         status: 'pending',
         created_at: new Date().toISOString(),
+        child_order_info: childOrderPayload,
       };
 
       // Show receipt dialog
@@ -514,6 +577,15 @@ const Order = () => {
         deliveryOption: "", 
         address: "", 
         notes: ""
+      });
+      setOrderType('myself');
+      setChildInfo({
+        schoolName: '',
+        childName: '',
+        grade: '',
+        className: '',
+        teacherName: '',
+        collectTime: '',
       });
     } catch (error) {
       console.error('Error creating order after EFT confirmation:', error);
@@ -654,6 +726,21 @@ const Order = () => {
           {/* Cart and Order Form */}
           <div className="lg:col-span-1 xl:col-span-2 space-y-6">
             
+            {/* Order Type Selector */}
+            <OrderTypeSelector
+              orderType={orderType}
+              onOrderTypeChange={handleOrderTypeChange}
+              vendorDeliveryAvailable={vendorDeliveryAvailable}
+            />
+
+            {/* Child Order Form - only show when ordering for child */}
+            {orderType === 'child' && (
+              <ChildOrderForm
+                childInfo={childInfo}
+                onChange={setChildInfo}
+              />
+            )}
+            
             {/* Delivery Group Status - Only show if delivery is selected */}
             {customerInfo.deliveryOption === 'delivery' && (
               <DeliveryGroupStatus showForCustomer={true} />
@@ -724,16 +811,19 @@ const Order = () => {
                       </div>
                       <div className="mt-3 pt-3 border-t border-border/50 space-y-3">
                         <Label className="text-sm text-muted-foreground">Payment Method:</Label>
-                        <div className="flex gap-2 items-center">
-                          <Button
-                            type="button"
-                            variant={paymentMethod === 'cash' ? 'default' : 'outline'}
-                            size="sm"
-                            onClick={() => setPaymentMethod('cash')}
-                            className={paymentMethod === 'cash' ? 'bg-kota-red hover:bg-kota-red/90' : ''}
-                          >
-                            Cash on Delivery
-                          </Button>
+                        <div className="flex gap-2 items-center flex-wrap">
+                          {/* Hide Cash on Delivery when ordering for child */}
+                          {orderType !== 'child' && (
+                            <Button
+                              type="button"
+                              variant={paymentMethod === 'cash' ? 'default' : 'outline'}
+                              size="sm"
+                              onClick={() => setPaymentMethod('cash')}
+                              className={paymentMethod === 'cash' ? 'bg-primary hover:bg-primary/90' : ''}
+                            >
+                              Cash on Delivery
+                            </Button>
+                          )}
                           {vendorAcceptsCard && (
                             <AnimatedPayButton 
                               onClick={() => setPaymentMethod('card')}
@@ -741,6 +831,11 @@ const Order = () => {
                             />
                           )}
                         </div>
+                        {orderType === 'child' && (
+                          <p className="text-xs text-muted-foreground">
+                            School orders require card/EFT payment only.
+                          </p>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -807,35 +902,49 @@ const Order = () => {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="delivery">Delivery Option *</Label>
-                    <Select
-                      value={customerInfo.deliveryOption}
-                      onValueChange={(value) => setCustomerInfo({ ...customerInfo, deliveryOption: value })}
-                    >
-                      <SelectTrigger className="min-h-[44px]" id="delivery">
-                        <SelectValue placeholder="Choose pickup or delivery" />
-                      </SelectTrigger>
-                      <SelectContent position="popper" sideOffset={4} className="z-[100]">
-                        <SelectItem value="pickup">
-                          Pickup - Collect from store
-                        </SelectItem>
-                        <SelectItem value="delivery" disabled={vendorDeliveryAvailable === false}>
-                          {vendorDeliveryAvailable === false 
-                            ? "Delivery (Not available)" 
-                            : vendorDeliveryFee && vendorDeliveryFee > 0 
-                              ? `Delivery (+R${vendorDeliveryFee.toFixed(2)})` 
-                              : "Delivery"}
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                    {vendorDeliveryAvailable === false && (
-                      <p className="text-sm text-amber-600 dark:text-amber-400">
-                        This store doesn't offer delivery. Please select Pickup to continue.
-                      </p>
-                    )}
-                    {customerInfo.deliveryOption === 'pickup' && (
-                      <p className="text-sm text-green-600 dark:text-green-400">
-                        ✓ You've selected pickup. Your order will be ready for collection at the store.
-                      </p>
+                    {/* Show as disabled text when ordering for child (delivery forced) */}
+                    {orderType === 'child' ? (
+                      <>
+                        <div className="min-h-[44px] px-3 py-2 border rounded-md bg-muted/50 text-foreground flex items-center">
+                          Delivery to School
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          School orders are delivery only.
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <Select
+                          value={customerInfo.deliveryOption}
+                          onValueChange={(value) => setCustomerInfo({ ...customerInfo, deliveryOption: value })}
+                        >
+                          <SelectTrigger className="min-h-[44px]" id="delivery">
+                            <SelectValue placeholder="Choose pickup or delivery" />
+                          </SelectTrigger>
+                          <SelectContent position="popper" sideOffset={4} className="z-[100]">
+                            <SelectItem value="pickup">
+                              Pickup - Collect from store
+                            </SelectItem>
+                            <SelectItem value="delivery" disabled={vendorDeliveryAvailable === false}>
+                              {vendorDeliveryAvailable === false 
+                                ? "Delivery (Not available)" 
+                                : vendorDeliveryFee && vendorDeliveryFee > 0 
+                                  ? `Delivery (+R${vendorDeliveryFee.toFixed(2)})` 
+                                  : "Delivery"}
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                        {vendorDeliveryAvailable === false && (
+                          <p className="text-sm text-amber-600 dark:text-amber-400">
+                            This store doesn't offer delivery. Please select Pickup to continue.
+                          </p>
+                        )}
+                        {customerInfo.deliveryOption === 'pickup' && (
+                          <p className="text-sm text-green-600 dark:text-green-400">
+                            ✓ You've selected pickup. Your order will be ready for collection at the store.
+                          </p>
+                        )}
+                      </>
                     )}
                   </div>
                   {customerInfo.deliveryOption === "delivery" && (

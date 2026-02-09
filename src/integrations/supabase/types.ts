@@ -193,6 +193,7 @@ export type Database = {
       }
       orders: {
         Row: {
+          child_order_info: Json | null
           created_at: string
           customer_name: string
           customer_phone: string
@@ -212,6 +213,7 @@ export type Database = {
           vendor_id: string | null
         }
         Insert: {
+          child_order_info?: Json | null
           created_at?: string
           customer_name: string
           customer_phone: string
@@ -231,6 +233,7 @@ export type Database = {
           vendor_id?: string | null
         }
         Update: {
+          child_order_info?: Json | null
           created_at?: string
           customer_name?: string
           customer_phone?: string
