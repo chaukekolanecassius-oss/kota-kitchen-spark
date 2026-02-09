@@ -42,6 +42,15 @@ interface OrderItem {
   category: string;
 }
 
+interface ChildOrderInfo {
+  school_name: string;
+  child_name: string;
+  grade: string;
+  class_name?: string | null;
+  teacher_name?: string | null;
+  collect_time?: string | null;
+}
+
 interface OrderRequest {
   customer_name: string;
   customer_phone: string;
@@ -52,7 +61,14 @@ interface OrderRequest {
   delivery_group_id?: string | null;
   delivery_coordinates?: any;
   live_location?: boolean;
+  child_order_info?: ChildOrderInfo | null;
 }
+
+// Valid grades for child orders
+const VALID_GRADES = [
+  'grade-r', 'grade-1', 'grade-2', 'grade-3',
+  'grade-4', 'grade-5', 'grade-6', 'grade-7'
+];
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -113,6 +129,46 @@ serve(async (req) => {
     // Validation: special_notes (max 500 chars if provided)
     if (orderRequest.special_notes && orderRequest.special_notes.length > 500) {
       throw new Error('Special notes must be less than 500 characters');
+    }
+
+    // Validation: child_order_info (if provided)
+    if (orderRequest.child_order_info) {
+      const childInfo = orderRequest.child_order_info;
+      
+      // school_name is required, max 100 chars
+      if (!childInfo.school_name || childInfo.school_name.trim().length === 0) {
+        throw new Error('School name is required for child orders');
+      }
+      if (childInfo.school_name.length > 100) {
+        throw new Error('School name must be less than 100 characters');
+      }
+      
+      // child_name is required, max 100 chars
+      if (!childInfo.child_name || childInfo.child_name.trim().length === 0) {
+        throw new Error('Child name is required for child orders');
+      }
+      if (childInfo.child_name.length > 100) {
+        throw new Error('Child name must be less than 100 characters');
+      }
+      
+      // grade is required, must be valid
+      if (!childInfo.grade || childInfo.grade.trim().length === 0) {
+        throw new Error('Grade is required for child orders');
+      }
+      if (!VALID_GRADES.includes(childInfo.grade)) {
+        throw new Error('Invalid grade selected');
+      }
+      
+      // Optional fields max length validation
+      if (childInfo.class_name && childInfo.class_name.length > 50) {
+        throw new Error('Class name must be less than 50 characters');
+      }
+      if (childInfo.teacher_name && childInfo.teacher_name.length > 100) {
+        throw new Error('Teacher name must be less than 100 characters');
+      }
+      if (childInfo.collect_time && childInfo.collect_time.length > 20) {
+        throw new Error('Collection time must be less than 20 characters');
+      }
     }
 
     // Validation: order_items must exist and be an array
@@ -236,7 +292,17 @@ serve(async (req) => {
     const orderNumber = orderNumberData;
     console.log('Generated order number:', orderNumber);
 
-    // Insert order with server-calculated total, order number, vendor_id, and delivery_fee
+    // Prepare child_order_info for database (sanitize)
+    const sanitizedChildInfo = orderRequest.child_order_info ? {
+      school_name: orderRequest.child_order_info.school_name.trim(),
+      child_name: orderRequest.child_order_info.child_name.trim(),
+      grade: orderRequest.child_order_info.grade,
+      class_name: orderRequest.child_order_info.class_name?.trim() || null,
+      teacher_name: orderRequest.child_order_info.teacher_name?.trim() || null,
+      collect_time: orderRequest.child_order_info.collect_time?.trim() || null,
+    } : null;
+
+    // Insert order with server-calculated total, order number, vendor_id, delivery_fee, and child_order_info
     const { data: orderData, error: insertError } = await supabase
       .from('orders')
       .insert({
@@ -252,6 +318,7 @@ serve(async (req) => {
         delivery_fee: deliveryFee, // Store the vendor's delivery fee
         order_number: orderNumber, // Daily-resetting sequential number
         vendor_id: vendorId, // Link order to user's preferred store
+        child_order_info: sanitizedChildInfo, // School child order details
       })
       .select()
       .single();

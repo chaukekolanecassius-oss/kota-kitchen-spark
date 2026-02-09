@@ -14,6 +14,15 @@ interface OrderItem {
   category: string;
 }
 
+interface ChildOrderInfo {
+  school_name: string;
+  child_name: string;
+  grade: string;
+  class_name?: string | null;
+  teacher_name?: string | null;
+  collect_time?: string | null;
+}
+
 interface Order {
   id: string;
   order_number?: number;
@@ -27,6 +36,7 @@ interface Order {
   delivery_fee?: number;
   status: string;
   created_at: string;
+  child_order_info?: ChildOrderInfo | null;
 }
 
 interface OrderReceiptProps {
@@ -34,6 +44,21 @@ interface OrderReceiptProps {
   isAdmin?: boolean;
   showVisible?: boolean;
 }
+
+// Helper to format grade for display
+const formatGrade = (grade: string): string => {
+  const gradeMap: Record<string, string> = {
+    'grade-r': 'Grade R',
+    'grade-1': 'Grade 1',
+    'grade-2': 'Grade 2',
+    'grade-3': 'Grade 3',
+    'grade-4': 'Grade 4',
+    'grade-5': 'Grade 5',
+    'grade-6': 'Grade 6',
+    'grade-7': 'Grade 7',
+  };
+  return gradeMap[grade] || grade;
+};
 
 export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: OrderReceiptProps) => {
   const receiptRef = useRef<HTMLDivElement>(null);
@@ -391,6 +416,53 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
             </div>
           </div>
 
+          {/* Child/School Order Info - Visible Receipt */}
+          {order.child_order_info && (
+            <div
+              style={{
+                marginBottom: "15px",
+                paddingBottom: "15px",
+                borderBottom: "2px dashed #ccc",
+                backgroundColor: "#f0f9ff",
+                padding: "12px",
+                borderRadius: "4px",
+              }}
+            >
+              <div
+                style={{
+                  fontWeight: "bold",
+                  fontSize: "10px",
+                  textTransform: "uppercase",
+                  letterSpacing: "1px",
+                  marginBottom: "8px",
+                  color: "#0369a1",
+                }}
+              >
+                🎓 School Delivery
+              </div>
+              <div style={{ fontSize: "12px", marginTop: "3px" }}>
+                <strong>School:</strong> {order.child_order_info.school_name}
+              </div>
+              <div style={{ fontSize: "12px", marginTop: "3px" }}>
+                <strong>Child:</strong> {order.child_order_info.child_name}
+              </div>
+              <div style={{ fontSize: "12px", marginTop: "3px" }}>
+                <strong>Grade:</strong> {formatGrade(order.child_order_info.grade)}
+                {order.child_order_info.class_name && ` (${order.child_order_info.class_name})`}
+              </div>
+              {order.child_order_info.teacher_name && (
+                <div style={{ fontSize: "12px", marginTop: "3px" }}>
+                  <strong>Teacher:</strong> {order.child_order_info.teacher_name}
+                </div>
+              )}
+              {order.child_order_info.collect_time && (
+                <div style={{ fontSize: "12px", marginTop: "3px" }}>
+                  <strong>Delivery Time:</strong> {order.child_order_info.collect_time}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Order Items */}
           <div
             style={{
@@ -630,6 +702,53 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
               </div>
             </div>
           </div>
+
+          {/* Child/School Order Info - Hidden/Printable Receipt */}
+          {order.child_order_info && (
+            <div
+              style={{
+                marginBottom: "15px",
+                paddingBottom: "15px",
+                borderBottom: "2px dashed #ccc",
+                backgroundColor: "#f0f9ff",
+                padding: "12px",
+                borderRadius: "4px",
+              }}
+            >
+              <div
+                style={{
+                  fontWeight: "bold",
+                  fontSize: "11px",
+                  textTransform: "uppercase",
+                  letterSpacing: "1px",
+                  marginBottom: "8px",
+                  color: "#0369a1",
+                }}
+              >
+                🎓 School Delivery
+              </div>
+              <div style={{ fontSize: "13px", marginTop: "3px" }}>
+                <strong>School:</strong> {order.child_order_info.school_name}
+              </div>
+              <div style={{ fontSize: "13px", marginTop: "3px" }}>
+                <strong>Child:</strong> {order.child_order_info.child_name}
+              </div>
+              <div style={{ fontSize: "13px", marginTop: "3px" }}>
+                <strong>Grade:</strong> {formatGrade(order.child_order_info.grade)}
+                {order.child_order_info.class_name && ` (${order.child_order_info.class_name})`}
+              </div>
+              {order.child_order_info.teacher_name && (
+                <div style={{ fontSize: "13px", marginTop: "3px" }}>
+                  <strong>Teacher:</strong> {order.child_order_info.teacher_name}
+                </div>
+              )}
+              {order.child_order_info.collect_time && (
+                <div style={{ fontSize: "13px", marginTop: "3px" }}>
+                  <strong>Delivery Time:</strong> {order.child_order_info.collect_time}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Order Items */}
           <div
