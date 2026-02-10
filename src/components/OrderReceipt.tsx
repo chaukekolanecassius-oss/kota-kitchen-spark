@@ -23,6 +23,12 @@ interface ChildOrderInfo {
   collect_time?: string | null;
 }
 
+interface SomeoneOrderInfo {
+  recipient_name: string;
+  recipient_phone: string;
+  delivery_address: string;
+}
+
 interface Order {
   id: string;
   order_number?: number;
@@ -37,6 +43,7 @@ interface Order {
   status: string;
   created_at: string;
   child_order_info?: ChildOrderInfo | null;
+  someone_order_info?: SomeoneOrderInfo | null;
 }
 
 interface OrderReceiptProps {
@@ -428,38 +435,42 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
                 borderRadius: "4px",
               }}
             >
-              <div
-                style={{
-                  fontWeight: "bold",
-                  fontSize: "10px",
-                  textTransform: "uppercase",
-                  letterSpacing: "1px",
-                  marginBottom: "8px",
-                  color: "#0369a1",
-                }}
-              >
+              <div style={{ fontWeight: "bold", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "8px", color: "#0369a1" }}>
                 🎓 School Delivery
               </div>
-              <div style={{ fontSize: "12px", marginTop: "3px" }}>
-                <strong>School:</strong> {order.child_order_info.school_name}
-              </div>
-              <div style={{ fontSize: "12px", marginTop: "3px" }}>
-                <strong>Child:</strong> {order.child_order_info.child_name}
-              </div>
+              <div style={{ fontSize: "12px", marginTop: "3px" }}><strong>School:</strong> {order.child_order_info.school_name}</div>
+              <div style={{ fontSize: "12px", marginTop: "3px" }}><strong>Child:</strong> {order.child_order_info.child_name}</div>
               <div style={{ fontSize: "12px", marginTop: "3px" }}>
                 <strong>Grade:</strong> {formatGrade(order.child_order_info.grade)}
                 {order.child_order_info.class_name && ` (${order.child_order_info.class_name})`}
               </div>
               {order.child_order_info.teacher_name && (
-                <div style={{ fontSize: "12px", marginTop: "3px" }}>
-                  <strong>Teacher:</strong> {order.child_order_info.teacher_name}
-                </div>
+                <div style={{ fontSize: "12px", marginTop: "3px" }}><strong>Teacher:</strong> {order.child_order_info.teacher_name}</div>
               )}
               {order.child_order_info.collect_time && (
-                <div style={{ fontSize: "12px", marginTop: "3px" }}>
-                  <strong>Delivery Time:</strong> {order.child_order_info.collect_time}
-                </div>
+                <div style={{ fontSize: "12px", marginTop: "3px" }}><strong>Delivery Time:</strong> {order.child_order_info.collect_time}</div>
               )}
+            </div>
+          )}
+
+          {/* Someone/Recipient Order Info - Visible Receipt */}
+          {order.someone_order_info && (
+            <div
+              style={{
+                marginBottom: "15px",
+                paddingBottom: "15px",
+                borderBottom: "2px dashed #ccc",
+                backgroundColor: "#f0fdf4",
+                padding: "12px",
+                borderRadius: "4px",
+              }}
+            >
+              <div style={{ fontWeight: "bold", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "8px", color: "#15803d" }}>
+                📦 Recipient Details
+              </div>
+              <div style={{ fontSize: "12px", marginTop: "3px" }}><strong>Name:</strong> {order.someone_order_info.recipient_name}</div>
+              <div style={{ fontSize: "12px", marginTop: "3px" }}><strong>Phone:</strong> {formatPhoneNumber(order.someone_order_info.recipient_phone)}</div>
+              <div style={{ fontSize: "12px", marginTop: "3px" }}><strong>Address:</strong> {order.someone_order_info.delivery_address}</div>
             </div>
           )}
 
@@ -750,7 +761,27 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
             </div>
           )}
 
-          {/* Order Items */}
+          {/* Someone/Recipient Order Info - Hidden/Printable Receipt */}
+          {order.someone_order_info && (
+            <div
+              style={{
+                marginBottom: "15px",
+                paddingBottom: "15px",
+                borderBottom: "2px dashed #ccc",
+                backgroundColor: "#f0fdf4",
+                padding: "12px",
+                borderRadius: "4px",
+              }}
+            >
+              <div style={{ fontWeight: "bold", fontSize: "11px", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "8px", color: "#15803d" }}>
+                📦 Recipient Details
+              </div>
+              <div style={{ fontSize: "13px", marginTop: "3px" }}><strong>Name:</strong> {order.someone_order_info.recipient_name}</div>
+              <div style={{ fontSize: "13px", marginTop: "3px" }}><strong>Phone:</strong> {formatPhoneNumber(order.someone_order_info.recipient_phone)}</div>
+              <div style={{ fontSize: "13px", marginTop: "3px" }}><strong>Address:</strong> {order.someone_order_info.delivery_address}</div>
+            </div>
+          )}
+
           <div
             style={{
               marginBottom: "15px",
