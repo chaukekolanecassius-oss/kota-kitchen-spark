@@ -205,6 +205,7 @@ export type Database = {
           order_items: Json
           order_number: number | null
           player_id: string | null
+          someone_order_info: Json | null
           special_notes: string | null
           status: string
           total_amount: number
@@ -225,6 +226,7 @@ export type Database = {
           order_items?: Json
           order_number?: number | null
           player_id?: string | null
+          someone_order_info?: Json | null
           special_notes?: string | null
           status?: string
           total_amount?: number
@@ -245,6 +247,7 @@ export type Database = {
           order_items?: Json
           order_number?: number | null
           player_id?: string | null
+          someone_order_info?: Json | null
           special_notes?: string | null
           status?: string
           total_amount?: number

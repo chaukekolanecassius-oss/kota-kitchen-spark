@@ -1,0 +1,1 @@
+ALTER TABLE public.orders ADD COLUMN someone_order_info JSONB DEFAULT NULL;

@@ -51,6 +51,12 @@ interface ChildOrderInfo {
   collect_time?: string | null;
 }
 
+interface SomeoneOrderInfo {
+  recipient_name: string;
+  recipient_phone: string;
+  delivery_address: string;
+}
+
 interface OrderRequest {
   customer_name: string;
   customer_phone: string;
@@ -62,6 +68,7 @@ interface OrderRequest {
   delivery_coordinates?: any;
   live_location?: boolean;
   child_order_info?: ChildOrderInfo | null;
+  someone_order_info?: SomeoneOrderInfo | null;
 }
 
 // Valid grades for child orders
@@ -168,6 +175,39 @@ serve(async (req) => {
       }
       if (childInfo.collect_time && childInfo.collect_time.length > 20) {
         throw new Error('Collection time must be less than 20 characters');
+      }
+    }
+
+    // Validation: someone_order_info (if provided)
+    if (orderRequest.someone_order_info) {
+      const someoneInfo = orderRequest.someone_order_info;
+      
+      // recipient_name is required, max 100 chars
+      if (!someoneInfo.recipient_name || someoneInfo.recipient_name.trim().length === 0) {
+        throw new Error('Recipient name is required');
+      }
+      if (someoneInfo.recipient_name.length > 100) {
+        throw new Error('Recipient name must be less than 100 characters');
+      }
+      
+      // recipient_phone is required, validated
+      if (!someoneInfo.recipient_phone || someoneInfo.recipient_phone.trim().length === 0) {
+        throw new Error('Recipient phone is required');
+      }
+      const recipientDigits = someoneInfo.recipient_phone.replace(/\D/g, '');
+      if (recipientDigits.length < 8 || recipientDigits.length > 20) {
+        throw new Error('Recipient phone must be between 8 and 20 digits');
+      }
+      if (!/^[\d\s\+\-\(\)]+$/.test(someoneInfo.recipient_phone)) {
+        throw new Error('Recipient phone contains invalid characters');
+      }
+      
+      // delivery_address is required, max 300 chars
+      if (!someoneInfo.delivery_address || someoneInfo.delivery_address.trim().length === 0) {
+        throw new Error('Recipient delivery address is required');
+      }
+      if (someoneInfo.delivery_address.length > 300) {
+        throw new Error('Recipient delivery address must be less than 300 characters');
       }
     }
 
@@ -302,7 +342,14 @@ serve(async (req) => {
       collect_time: orderRequest.child_order_info.collect_time?.trim() || null,
     } : null;
 
-    // Insert order with server-calculated total, order number, vendor_id, delivery_fee, and child_order_info
+    // Prepare someone_order_info for database (sanitize)
+    const sanitizedSomeoneInfo = orderRequest.someone_order_info ? {
+      recipient_name: orderRequest.someone_order_info.recipient_name.trim(),
+      recipient_phone: orderRequest.someone_order_info.recipient_phone.trim(),
+      delivery_address: orderRequest.someone_order_info.delivery_address.trim(),
+    } : null;
+
+    // Insert order with server-calculated total, order number, vendor_id, delivery_fee, child_order_info, and someone_order_info
     const { data: orderData, error: insertError } = await supabase
       .from('orders')
       .insert({
@@ -319,6 +366,7 @@ serve(async (req) => {
         order_number: orderNumber, // Daily-resetting sequential number
         vendor_id: vendorId, // Link order to user's preferred store
         child_order_info: sanitizedChildInfo, // School child order details
+        someone_order_info: sanitizedSomeoneInfo, // Recipient order details
       })
       .select()
       .single();

@@ -25,6 +25,7 @@ import AnimatedCheckoutCard from "@/components/AnimatedCheckoutCard";
 import CancelledPaymentCard from "@/components/CancelledPaymentCard";
 import { OrderTypeSelector, type OrderType } from "@/components/OrderTypeSelector";
 import { ChildOrderForm, type ChildOrderInfo } from "@/components/ChildOrderForm";
+import { SomeoneOrderForm, type SomeoneOrderInfo } from "@/components/SomeoneOrderForm";
 
 
 import comingSoonImage from "@/assets/coming-soon-hq.png";
@@ -95,7 +96,7 @@ const Order = () => {
   const [isLoadShedding, setIsLoadShedding] = useState<boolean>(false);
   const [vendorName, setVendorName] = useState<string>('');
   
-  // Order type and child order state
+  // Order type, child order, and someone order state
   const [orderType, setOrderType] = useState<OrderType>('myself');
   const [childInfo, setChildInfo] = useState<ChildOrderInfo>({
     schoolName: '',
@@ -104,6 +105,11 @@ const Order = () => {
     className: '',
     teacherName: '',
     collectTime: '',
+  });
+  const [someoneInfo, setSomeoneInfo] = useState<SomeoneOrderInfo>({
+    recipientName: '',
+    recipientPhone: '',
+    deliveryAddress: '',
   });
   
   // Check if current vendor is demo store
@@ -231,11 +237,17 @@ const Order = () => {
                      customerInfo.deliveryOption !== '' &&
                      (customerInfo.deliveryOption !== 'delivery' ||
                       customerInfo.address.trim() !== '') &&
-                     // Child order validation (only when orderType is 'child')
+                     // Child order validation
                      (orderType !== 'child' || (
                        childInfo.schoolName.trim() !== '' &&
                        childInfo.childName.trim() !== '' &&
                        childInfo.grade !== ''
+                     )) &&
+                     // Someone order validation
+                     (orderType !== 'someone' || (
+                       someoneInfo.recipientName.trim() !== '' &&
+                       someoneInfo.recipientPhone.replace(/\D/g, '').length === 9 &&
+                       someoneInfo.deliveryAddress.trim() !== ''
                      ));
 
   // Handle order type change - auto-set delivery and payment method for child orders
@@ -246,6 +258,9 @@ const Order = () => {
       // Child orders: force delivery and card payment
       setCustomerInfo(prev => ({ ...prev, deliveryOption: 'delivery' }));
       setPaymentMethod('card');
+    } else if (newType === 'someone') {
+      // Someone orders: force delivery, keep all payment methods
+      setCustomerInfo(prev => ({ ...prev, deliveryOption: 'delivery' }));
     }
   };
 
@@ -375,6 +390,13 @@ const Order = () => {
         collect_time: childInfo.collectTime || null,
       } : null;
 
+      // Prepare someone order info if ordering for someone else
+      const someoneOrderPayload = orderType === 'someone' ? {
+        recipient_name: someoneInfo.recipientName,
+        recipient_phone: someoneInfo.recipientPhone,
+        delivery_address: someoneInfo.deliveryAddress,
+      } : null;
+
       // Submit order via secure edge function with server-side validation
       const { data: responseData, error: functionError } = await supabase.functions.invoke('submit-order', {
         body: {
@@ -388,6 +410,7 @@ const Order = () => {
           delivery_coordinates: customerInfo.deliveryOption === 'delivery' ? null : null,
           live_location: false,
           child_order_info: childOrderPayload,
+          someone_order_info: someoneOrderPayload,
         },
       });
 
@@ -419,11 +442,12 @@ const Order = () => {
         delivery_address: customerInfo.address || null,
         special_notes: customerInfo.notes || null,
         order_items: items,
-        total_amount: responseData.calculated_total, // Items subtotal from server
+        total_amount: responseData.calculated_total,
         delivery_fee: customerInfo.deliveryOption === 'delivery' ? deliveryFee : 0,
         status: 'pending',
         created_at: new Date().toISOString(),
         child_order_info: childOrderPayload,
+        someone_order_info: someoneOrderPayload,
       };
 
       // Show receipt dialog when "Order Placed" success message appears (7 seconds)
@@ -449,6 +473,11 @@ const Order = () => {
         className: '',
         teacherName: '',
         collectTime: '',
+      });
+      setSomeoneInfo({
+        recipientName: '',
+        recipientPhone: '',
+        deliveryAddress: '',
       });
       
     } catch (error) {
@@ -527,6 +556,13 @@ const Order = () => {
         collect_time: childInfo.collectTime || null,
       } : null;
 
+      // Prepare someone order info if ordering for someone else
+      const someoneOrderPayload = orderType === 'someone' ? {
+        recipient_name: someoneInfo.recipientName,
+        recipient_phone: someoneInfo.recipientPhone,
+        delivery_address: someoneInfo.deliveryAddress,
+      } : null;
+
       const { data: responseData, error: functionError } = await supabase.functions.invoke('submit-order', {
         body: {
           customer_name: customerInfo.name,
@@ -539,6 +575,7 @@ const Order = () => {
           payment_method: 'eft',
           payment_status: 'pending',
           child_order_info: childOrderPayload,
+          someone_order_info: someoneOrderPayload,
         },
       });
 
@@ -563,6 +600,7 @@ const Order = () => {
         status: 'pending',
         created_at: new Date().toISOString(),
         child_order_info: childOrderPayload,
+        someone_order_info: someoneOrderPayload,
       };
 
       // Show receipt dialog
@@ -586,6 +624,11 @@ const Order = () => {
         className: '',
         teacherName: '',
         collectTime: '',
+      });
+      setSomeoneInfo({
+        recipientName: '',
+        recipientPhone: '',
+        deliveryAddress: '',
       });
     } catch (error) {
       console.error('Error creating order after EFT confirmation:', error);
@@ -738,6 +781,14 @@ const Order = () => {
               <ChildOrderForm
                 childInfo={childInfo}
                 onChange={setChildInfo}
+              />
+            )}
+
+            {/* Someone Order Form - only show when ordering for someone */}
+            {orderType === 'someone' && (
+              <SomeoneOrderForm
+                someoneInfo={someoneInfo}
+                onChange={setSomeoneInfo}
               />
             )}
             
@@ -902,7 +953,7 @@ const Order = () => {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="delivery">Delivery Option *</Label>
-                    {/* Show as disabled text when ordering for child (delivery forced) */}
+                    {/* Show as disabled text when ordering for child or someone (delivery forced) */}
                     {orderType === 'child' ? (
                       <>
                         <div className="min-h-[44px] px-3 py-2 border rounded-md bg-muted/50 text-foreground flex items-center">
@@ -910,6 +961,15 @@ const Order = () => {
                         </div>
                         <p className="text-xs text-muted-foreground">
                           School orders are delivery only.
+                        </p>
+                      </>
+                    ) : orderType === 'someone' ? (
+                      <>
+                        <div className="min-h-[44px] px-3 py-2 border rounded-md bg-muted/50 text-foreground flex items-center">
+                          Delivery to Recipient
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          Orders for someone else are delivery only.
                         </p>
                       </>
                     ) : (
