@@ -12,7 +12,7 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 
-import { Store, Plus, Check, X, Loader2, MapPin, Phone, Clock, Image, Upload, Trash2, UtensilsCrossed, Eye, ExternalLink, Pencil, CreditCard, Banknote, Zap } from 'lucide-react';
+import { Store, Plus, Check, X, Loader2, MapPin, Phone, Clock, Image, Upload, Trash2, UtensilsCrossed, Eye, ExternalLink, Pencil, CreditCard, Banknote, Zap, Wrench } from 'lucide-react';
 import { VendorEFTDialog } from '@/components/VendorEFTDialog';
 import { LoadSheddingDialog } from '@/components/LoadSheddingDialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
@@ -132,6 +132,11 @@ const VendorManagement = () => {
   });
   const [updatingVendor, setUpdatingVendor] = useState(false);
 
+  // Maintenance mode state
+  const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [maintenanceMessage, setMaintenanceMessage] = useState('We are currently updating the app. Please check back shortly.');
+  const [togglingMaintenance, setTogglingMaintenance] = useState(false);
+
   const isSuperAdmin = user?.email === SUPER_ADMIN_EMAIL;
 
   useEffect(() => {
@@ -152,8 +157,52 @@ const VendorManagement = () => {
 
     if (isSuperAdmin) {
       fetchVendors();
+      fetchMaintenanceSettings();
     }
   }, [user, authLoading, isSuperAdmin, navigate]);
+
+  const fetchMaintenanceSettings = async () => {
+    const { data } = await supabase
+      .from('app_settings')
+      .select('maintenance_mode, maintenance_message')
+      .limit(1)
+      .single();
+    if (data) {
+      setMaintenanceMode(data.maintenance_mode);
+      setMaintenanceMessage(data.maintenance_message || 'We are currently updating the app. Please check back shortly.');
+    }
+  };
+
+  const toggleMaintenanceMode = async (enabled: boolean) => {
+    setTogglingMaintenance(true);
+    try {
+      const { error } = await supabase
+        .from('app_settings')
+        .update({ maintenance_mode: enabled, maintenance_message: maintenanceMessage, updated_at: new Date().toISOString() })
+        .not('id', 'is', null); // update the single row
+      if (error) throw error;
+      setMaintenanceMode(enabled);
+    } catch (err) {
+      console.error('Error toggling maintenance mode:', err);
+    } finally {
+      setTogglingMaintenance(false);
+    }
+  };
+
+  const saveMaintenanceMessage = async () => {
+    setTogglingMaintenance(true);
+    try {
+      const { error } = await supabase
+        .from('app_settings')
+        .update({ maintenance_message: maintenanceMessage, updated_at: new Date().toISOString() })
+        .not('id', 'is', null);
+      if (error) throw error;
+    } catch (err) {
+      console.error('Error saving maintenance message:', err);
+    } finally {
+      setTogglingMaintenance(false);
+    }
+  };
 
   const fetchVendors = async () => {
     try {
@@ -940,6 +989,41 @@ const VendorManagement = () => {
             <p className="text-muted-foreground">Register and manage vendors</p>
           </div>
         </div>
+
+        {/* Maintenance Mode Card */}
+        <Card className={`mb-6 border-2 ${maintenanceMode ? 'border-destructive/50 bg-destructive/5' : 'border-border'}`}>
+          <CardContent className="py-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Wrench className={`h-5 w-5 ${maintenanceMode ? 'text-destructive' : 'text-muted-foreground'}`} />
+                <div>
+                  <p className="font-semibold text-foreground">Maintenance Mode</p>
+                  <p className="text-sm text-muted-foreground">
+                    {maintenanceMode ? 'App is closed — customers see maintenance screen' : 'App is open for customers'}
+                  </p>
+                </div>
+              </div>
+              <Switch
+                checked={maintenanceMode}
+                onCheckedChange={toggleMaintenanceMode}
+                disabled={togglingMaintenance}
+              />
+            </div>
+            {maintenanceMode && (
+              <div className="flex gap-2">
+                <Input
+                  value={maintenanceMessage}
+                  onChange={(e) => setMaintenanceMessage(e.target.value)}
+                  placeholder="Maintenance message for customers..."
+                  className="flex-1"
+                />
+                <Button size="sm" variant="outline" onClick={saveMaintenanceMessage} disabled={togglingMaintenance}>
+                  Save
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         <Tabs defaultValue="list" className="space-y-6">
           <TabsList className="grid w-full grid-cols-2 max-w-md">

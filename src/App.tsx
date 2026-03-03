@@ -36,12 +36,14 @@ const RedeemReward = lazy(() => import("./pages/RedeemReward"));
 const PWAInstallPrompt = lazy(() => import("./components/PWAInstallPrompt").then(m => ({ default: m.PWAInstallPrompt })));
 const AutoPushNotifications = lazy(() => import("./components/AutoPushNotifications").then(m => ({ default: m.AutoPushNotifications })));
 const OneSignalInit = lazy(() => import("./components/OneSignalInit").then(m => ({ default: m.OneSignalInit })));
+const AppUpdatePrompt = lazy(() => import("./components/AppUpdatePrompt").then(m => ({ default: m.AppUpdatePrompt })));
 // Rufus disabled for now - uncomment when ready to re-enable
 // const RufusVoiceAgent = lazy(() => import("./components/RufusVoiceAgent").then(m => ({ default: m.RufusVoiceAgent })));
 
 import { CartProvider } from "./context/CartContext";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { AuthProvider } from "./hooks/useAuth";
+import { MaintenanceBlocker } from "./components/MaintenanceBlocker";
 import Loader from "./components/Loader";
 
 // Optimized QueryClient with better caching
@@ -75,10 +77,12 @@ const App = () => (
               <PWAInstallPrompt />
               <AutoPushNotifications />
               <OneSignalInit />
+              <AppUpdatePrompt />
             </Suspense>
             <Toaster />
             <Sonner />
             <HashRouter>
+              <MaintenanceBlocker>
               <AccountStatusBlocker>
                 {/* Rufus disabled for now - uncomment when ready to re-enable */}
                 {/* <Suspense fallback={null}>
@@ -118,6 +122,7 @@ const App = () => (
                   </main>
                 </div>
               </AccountStatusBlocker>
+              </MaintenanceBlocker>
             </HashRouter>
           </CartProvider>
         </AuthProvider>
