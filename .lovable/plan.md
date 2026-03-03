@@ -1,57 +1,83 @@
 
-# Add "Order for Someone" Option
 
-This adds a third order type so users can order on behalf of another person by providing the recipient's name, phone number, and delivery address.
+# Secure EFT Payment System
 
-## What Changes
+This plan adds three security layers to the EFT payment flow: proof of payment upload, admin verification, and a time-limited payment window.
 
-### 1. Order Type Selector (3 columns)
+## Overview
 
-The current two-option selector ("For Myself" / "For Child") becomes a 3-column grid:
-- **For Myself** (user icon) -- default, all options available
-- **For Someone** (users icon) -- collects recipient details, all payment/delivery options available
-- **For Child** (graduation cap icon) -- existing school order flow
+Currently, users just tick a checkbox saying "I paid" and the order goes through immediately. The new flow:
 
-### 2. New "Someone Order" Form
+1. User sees bank details and a **30-minute countdown timer**
+2. User **uploads proof of payment** (screenshot/PDF from their banking app)
+3. User confirms and the order is created with status `pending_payment`
+4. An **admin reviews** the proof of payment and either approves or rejects it
+5. If the timer expires without upload, the order is auto-cancelled
 
-When "For Someone" is selected, a card appears asking for:
-- **Recipient Name** (required, max 100 chars)
-- **Recipient Phone** (required, validated like the main phone field)
-- **Delivery Address** (required, max 300 chars) -- delivery is forced since you're sending to someone else
+```text
+Customer Flow:
+  Bank details shown → 30min timer starts → Upload POP → Order created (pending_payment)
 
-Like the child order, selecting "For Someone" will auto-set delivery option to "delivery" (no pickup -- you can't pick up for someone else). All payment methods remain available.
-
-### 3. Database
-
-Add a `someone_order_info` JSONB column to the `orders` table (nullable), storing:
-```json
-{
-  "recipient_name": "Jane Doe",
-  "recipient_phone": "0712345678",
-  "delivery_address": "123 Main St, Johannesburg"
-}
+Admin Flow:
+  See pending_payment orders → View uploaded POP → Approve or Reject
 ```
 
-### 4. Backend Validation
+## Changes Required
 
-Update the `submit-order` edge function to validate `someone_order_info` fields (name max 100 chars, phone format, address max 300 chars) and include it in the order insert.
+### 1. Database
 
-### 5. Receipt
+**New storage bucket**: `payment-proofs` (private) with RLS policies so users can upload their own files and admins can view all.
 
-Add a "Recipient Details" section on the receipt showing the recipient's name, phone, and address when `someone_order_info` is present.
+**Migration**: Add columns to `orders` table:
+- `payment_proof_url` (text, nullable) -- URL to uploaded proof of payment
+- `payment_status` (text, default 'unpaid') -- Values: `unpaid`, `pending_verification`, `verified`, `rejected`
+- `payment_expires_at` (timestamptz, nullable) -- When the 30-min window expires
+
+### 2. EFT Payment Sheet Updates (`EFTPaymentSheet.tsx`)
+
+- Add a **countdown timer** (30 minutes) displayed prominently at the top
+- Replace the simple checkbox with a **file upload area** (camera/gallery for mobile, file picker for desktop)
+- Upload goes to `payment-proofs` storage bucket
+- "Place Order" button only enabled when a file has been uploaded
+- If timer reaches zero, show "Payment window expired" and auto-cancel
+
+### 3. Order Page Updates (`Order.tsx`)
+
+- When submitting via EFT, include `payment_proof_url`, set `payment_status` to `pending_verification`, and set `payment_expires_at` to `now() + 30 minutes`
+- Update the `submit-order` edge function to accept and store these new fields
+
+### 4. Admin Orders Management (`OrdersManagement.tsx`)
+
+- Add a **"Pending Payments"** filter/tab to see orders with `payment_status = 'pending_verification'`
+- For each pending order, show:
+  - A button to **view the uploaded proof of payment** (opens image/PDF in a dialog)
+  - **Approve** button → sets `payment_status` to `verified` and `status` to `confirmed`
+  - **Reject** button → sets `payment_status` to `rejected` and `status` to `cancelled`
+- Highlight pending payment orders with a distinct badge
+
+### 5. Edge Function: Auto-Expire Payments
+
+Create a small database function or edge function (`expire-pending-payments`) that can be called periodically to cancel orders where `payment_expires_at < now()` and `payment_status = 'pending_verification'`. This can be triggered via a cron-like approach or checked on page load.
+
+### 6. Receipt Updates (`OrderReceipt.tsx`)
+
+- Show payment verification status on the receipt (Pending Verification / Verified / Rejected)
 
 ## Files to Change
 
-- **Database migration** -- add `someone_order_info` JSONB column
-- **`src/components/OrderTypeSelector.tsx`** -- add third option, change grid to 3 columns
-- **New: `src/components/SomeoneOrderForm.tsx`** -- recipient details form
-- **`src/pages/Order.tsx`** -- add state, validation, conditional logic for "someone" type
-- **`supabase/functions/submit-order/index.ts`** -- validate and store someone_order_info
-- **`src/components/OrderReceipt.tsx`** -- display recipient details section
+- **Database migration** -- add `payment_proof_url`, `payment_status`, `payment_expires_at` columns; create `payment-proofs` storage bucket with RLS
+- **`src/components/EFTPaymentSheet.tsx`** -- countdown timer, file upload UI, validation
+- **`src/pages/Order.tsx`** -- pass new fields to submit-order
+- **`supabase/functions/submit-order/index.ts`** -- accept and store new payment fields
+- **`src/pages/OrdersManagement.tsx`** -- admin payment verification UI
+- **`src/components/OrderReceipt.tsx`** -- display payment status
+- **New: `supabase/functions/expire-pending-payments/index.ts`** -- auto-cancel expired orders
 
-## Key Behavior
+## Key Behaviors
 
-- "For Someone" forces delivery (no pickup) but allows both cash and card payment
-- "For Child" keeps existing behavior (delivery + card only)
-- "For Myself" keeps all options
-- Switching between types resets the relevant form but retains the main customer info
+- 30-minute timer starts when the EFT payment sheet opens
+- File upload accepts images (jpg, png, webp) and PDFs, max 5MB
+- Orders with `pending_verification` status cannot be prepared until admin approves
+- Expired orders are automatically set to `cancelled` with `payment_status = 'expired'`
+- Admins see a clear visual indicator for orders awaiting payment verification
+
