@@ -170,7 +170,7 @@ export const OneSignalInit = () => {
           await Promise.all(
             registrations.map(async (reg) => {
               try {
-                const sub = await reg.pushManager.getSubscription();
+                const sub = await (reg as any).pushManager?.getSubscription();
                 if (sub) {
                   await sub.unsubscribe();
                 }
