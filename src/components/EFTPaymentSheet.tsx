@@ -340,7 +340,6 @@ export function EFTPaymentSheet({
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept="image/jpeg,image/png,image/webp,application/pdf,*/*"
                     onChange={handleFileSelect}
                     className="hidden"
                   />
