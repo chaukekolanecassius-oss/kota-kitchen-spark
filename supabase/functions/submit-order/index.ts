@@ -69,6 +69,8 @@ interface OrderRequest {
   live_location?: boolean;
   child_order_info?: ChildOrderInfo | null;
   someone_order_info?: SomeoneOrderInfo | null;
+  payment_method?: string | null;
+  payment_proof_url?: string | null;
 }
 
 // Valid grades for child orders
@@ -349,6 +351,11 @@ serve(async (req) => {
       delivery_address: orderRequest.someone_order_info.delivery_address.trim(),
     } : null;
 
+    // Determine payment status for EFT orders
+    const isEFT = orderRequest.payment_method === 'eft';
+    const paymentStatus = isEFT ? 'pending_verification' : 'unpaid';
+    const paymentExpiresAt = isEFT ? new Date(Date.now() + 30 * 60 * 1000).toISOString() : null;
+
     // Insert order with server-calculated total, order number, vendor_id, delivery_fee, child_order_info, and someone_order_info
     const { data: orderData, error: insertError } = await supabase
       .from('orders')
@@ -361,12 +368,15 @@ serve(async (req) => {
         delivery_group_id: orderRequest.delivery_group_id || null,
         special_notes: orderRequest.special_notes?.trim() || null,
         order_items: validatedItems,
-        total_amount: calculatedTotal, // Server-calculated price (items only)
-        delivery_fee: deliveryFee, // Store the vendor's delivery fee
-        order_number: orderNumber, // Daily-resetting sequential number
-        vendor_id: vendorId, // Link order to user's preferred store
-        child_order_info: sanitizedChildInfo, // School child order details
-        someone_order_info: sanitizedSomeoneInfo, // Recipient order details
+        total_amount: calculatedTotal,
+        delivery_fee: deliveryFee,
+        order_number: orderNumber,
+        vendor_id: vendorId,
+        child_order_info: sanitizedChildInfo,
+        someone_order_info: sanitizedSomeoneInfo,
+        payment_proof_url: orderRequest.payment_proof_url || null,
+        payment_status: paymentStatus,
+        payment_expires_at: paymentExpiresAt,
       })
       .select()
       .single();

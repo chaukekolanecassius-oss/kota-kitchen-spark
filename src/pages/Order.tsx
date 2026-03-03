@@ -535,7 +535,7 @@ const Order = () => {
   };
 
   // Handle successful EFT payment confirmation
-  const handlePaymentSuccess = async () => {
+  const handlePaymentSuccess = async (paymentProofUrl?: string) => {
     setShowPaymentSheet(false);
     
     // Submit the order to the database with EFT payment method
@@ -573,7 +573,7 @@ const Order = () => {
           special_notes: `${customerInfo.notes || ''}\n[EFT Payment - Ref: ${orderReference}]`.trim(),
           order_items: items,
           payment_method: 'eft',
-          payment_status: 'pending',
+          payment_proof_url: paymentProofUrl || null,
           child_order_info: childOrderPayload,
           someone_order_info: someoneOrderPayload,
         },
