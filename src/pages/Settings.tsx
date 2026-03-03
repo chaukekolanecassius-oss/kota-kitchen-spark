@@ -52,6 +52,15 @@ const Settings = () => {
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isChecking, setIsChecking] = useState(false);
+
+  const handleCheckForUpdates = async () => {
+    setIsChecking(true);
+    await checkForUpdates();
+    // Give time for SW to detect updates
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    setIsChecking(false);
+  };
   // Rufus disabled for now - uncomment when ready to re-enable
   // const [rufusEnabled, setRufusEnabled] = useState(() => {
   //   const stored = localStorage.getItem("rufus-enabled");
@@ -554,35 +563,6 @@ const Settings = () => {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <RefreshCw className="h-5 w-5" />
-              App Updates
-            </CardTitle>
-            <CardDescription>
-              Check for and install the latest version of the app
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {updateAvailable ? (
-              <div className="flex items-center justify-between">
-                <p className="text-sm text-muted-foreground">A new version is available!</p>
-                <Button onClick={applyUpdate} size="sm">
-                  <RefreshCw className="h-4 w-4 mr-2" />
-                  Update Now
-                </Button>
-              </div>
-            ) : (
-              <div className="flex items-center justify-between">
-                <p className="text-sm text-muted-foreground">You're on the latest version.</p>
-                <Button variant="outline" size="sm" onClick={checkForUpdates}>
-                  Check for Updates
-                </Button>
-              </div>
-            )}
-          </CardContent>
-        </Card>
 
         <Separator className="my-6" />
         
