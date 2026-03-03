@@ -46,7 +46,7 @@ serve(async (req) => {
 
     if (status === 'verified') {
       title = '✅ Payment Approved!';
-      body = `Your EFT payment of R${(order.total_amount / 100).toFixed(2)} has been verified. Your order #${order.order_number || ''} is now confirmed!`;
+      body = `Your EFT payment of R${Number(order.total_amount).toFixed(2)} has been verified. Your order #${order.order_number || ''} is now confirmed!`;
     } else if (status === 'rejected') {
       title = '❌ Payment Rejected';
       body = `Your EFT payment for order #${order.order_number || ''} was not verified. Please contact support or place a new order.`;
