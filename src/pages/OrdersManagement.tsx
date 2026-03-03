@@ -1019,17 +1019,14 @@ const OrdersManagement = () => {
           {selectedProofUrl && (
             <div className="space-y-4">
               {selectedProofFilePath?.toLowerCase().endsWith('.pdf') ? (
-                <div className="space-y-3">
-                  <iframe src={selectedProofUrl} className="w-full h-96 border rounded" title="Payment proof PDF" />
-                  <a
-                    href={selectedProofUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-primary underline block text-center"
-                  >
-                    Open PDF in new tab
-                  </a>
-                </div>
+                <object
+                  data={selectedProofUrl}
+                  type="application/pdf"
+                  className="w-full h-[70vh] border rounded"
+                  title="Payment proof PDF"
+                >
+                  <iframe src={selectedProofUrl} className="w-full h-[70vh] border rounded" title="Payment proof PDF" />
+                </object>
               ) : (
                 <img src={selectedProofUrl} alt="Proof of payment" className="w-full rounded-lg border" />
               )}
