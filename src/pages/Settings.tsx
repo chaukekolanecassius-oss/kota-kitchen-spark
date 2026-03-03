@@ -3,7 +3,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info, User, Trash2, Key, AtSign, MapPin, Receipt, MessageSquare, Gift } from "lucide-react";
+import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info, User, Trash2, Key, AtSign, MapPin, Receipt, MessageSquare, Gift, RefreshCw } from "lucide-react";
 import { UserRewardsBanner } from "@/components/UserRewardsBanner";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useAppUpdate } from "@/hooks/useAppUpdate";
 import { supabase } from "@/integrations/supabase/cloudClient";
 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
@@ -40,6 +41,7 @@ const Settings = () => {
     vendorOptions,
     loading: vendorsLoading
   } = useApprovedVendors();
+  const { updateAvailable, applyUpdate, checkForUpdates } = useAppUpdate();
   const [displayName, setDisplayName] = useState(profile?.full_name || "");
   const [nearestShop, setNearestShop] = useState(profile?.nearest_shop || "");
   const [newEmail, setNewEmail] = useState("");
@@ -549,6 +551,36 @@ const Settings = () => {
                 Contact Us
               </Button>
             </Link>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <RefreshCw className="h-5 w-5" />
+              App Updates
+            </CardTitle>
+            <CardDescription>
+              Check for and install the latest version of the app
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {updateAvailable ? (
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-muted-foreground">A new version is available!</p>
+                <Button onClick={applyUpdate} size="sm">
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Update Now
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-muted-foreground">You're on the latest version.</p>
+                <Button variant="outline" size="sm" onClick={checkForUpdates}>
+                  Check for Updates
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
 
