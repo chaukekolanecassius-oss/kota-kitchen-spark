@@ -104,6 +104,7 @@ const OrdersManagement = () => {
   const [proofDialogOpen, setProofDialogOpen] = useState(false);
   const [selectedProofUrl, setSelectedProofUrl] = useState<string | null>(null);
   const [selectedProofOrderId, setSelectedProofOrderId] = useState<string | null>(null);
+  const [selectedProofFilePath, setSelectedProofFilePath] = useState<string | null>(null);
 
   // Expire pending payments on load
   useEffect(() => {
@@ -432,11 +433,13 @@ const OrdersManagement = () => {
     
     const { data } = await supabase.storage
       .from('payment-proofs')
-      .createSignedUrl(order.payment_proof_url, 300); // 5 min signed URL
+      .createSignedUrl(order.payment_proof_url, 3600); // 1 hour signed URL
     
     if (data?.signedUrl) {
       setSelectedProofUrl(data.signedUrl);
       setSelectedProofOrderId(order.id);
+      // Store original path to detect file type
+      setSelectedProofFilePath(order.payment_proof_url);
       setProofDialogOpen(true);
     }
   };
@@ -1015,8 +1018,18 @@ const OrdersManagement = () => {
           </DialogHeader>
           {selectedProofUrl && (
             <div className="space-y-4">
-              {selectedProofUrl.endsWith('.pdf') ? (
-                <iframe src={selectedProofUrl} className="w-full h-96 border rounded" />
+              {selectedProofFilePath?.toLowerCase().endsWith('.pdf') ? (
+                <div className="space-y-3">
+                  <iframe src={selectedProofUrl} className="w-full h-96 border rounded" title="Payment proof PDF" />
+                  <a
+                    href={selectedProofUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-primary underline block text-center"
+                  >
+                    Open PDF in new tab
+                  </a>
+                </div>
               ) : (
                 <img src={selectedProofUrl} alt="Proof of payment" className="w-full rounded-lg border" />
               )}
