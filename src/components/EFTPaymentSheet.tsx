@@ -30,7 +30,7 @@ interface EFTPaymentSheetProps {
   vendorEFT?: VendorEFTDetails | null;
 }
 
-const PAYMENT_WINDOW_MINUTES = 30;
+const PAYMENT_WINDOW_MINUTES = 10;
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 
@@ -192,7 +192,7 @@ export function EFTPaymentSheet({
   const handleExpiredCancel = () => {
     toast({
       title: "Payment window expired",
-      description: "The 30-minute payment window has closed.",
+      description: "The 10-minute payment window has closed.",
       variant: "destructive",
     });
     onCancel();
@@ -238,7 +238,7 @@ export function EFTPaymentSheet({
             <Clock className="h-12 w-12 text-destructive mx-auto mb-3" />
             <h2 className="text-lg font-bold text-destructive mb-2">Payment Window Expired</h2>
             <p className="text-sm text-muted-foreground mb-4">
-              The 30-minute payment window has closed. Please start a new order.
+              The 10-minute payment window has closed. Please start a new order.
             </p>
             <Button onClick={handleExpiredCancel} variant="destructive">
               Close
@@ -341,7 +341,6 @@ export function EFTPaymentSheet({
                     ref={fileInputRef}
                     type="file"
                     accept="image/jpeg,image/png,image/webp,application/pdf"
-                    capture="environment"
                     onChange={handleFileSelect}
                     className="hidden"
                   />

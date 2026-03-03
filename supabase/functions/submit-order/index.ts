@@ -354,7 +354,7 @@ serve(async (req) => {
     // Determine payment status for EFT orders
     const isEFT = orderRequest.payment_method === 'eft';
     const paymentStatus = isEFT ? 'pending_verification' : 'unpaid';
-    const paymentExpiresAt = isEFT ? new Date(Date.now() + 30 * 60 * 1000).toISOString() : null;
+    const paymentExpiresAt = isEFT ? new Date(Date.now() + 10 * 60 * 1000).toISOString() : null;
 
     // Insert order with server-calculated total, order number, vendor_id, delivery_fee, child_order_info, and someone_order_info
     const { data: orderData, error: insertError } = await supabase
