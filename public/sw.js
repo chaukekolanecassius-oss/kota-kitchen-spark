@@ -59,4 +59,11 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
+// Listen for skip waiting message from the app
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 // Push notifications disabled - using OneSignal for native apps only
