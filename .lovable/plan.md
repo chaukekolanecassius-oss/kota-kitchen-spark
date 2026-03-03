@@ -1,83 +1,46 @@
 
 
-# Secure EFT Payment System
+## What the Plan Does — In Simple Terms
 
-This plan adds three security layers to the EFT payment flow: proof of payment upload, admin verification, and a time-limited payment window.
+The plan has **two features**:
 
-## Overview
+---
 
-Currently, users just tick a checkbox saying "I paid" and the order goes through immediately. The new flow:
+### Feature 1: Maintenance Mode (Close All Stores for Updates)
 
-1. User sees bank details and a **30-minute countdown timer**
-2. User **uploads proof of payment** (screenshot/PDF from their banking app)
-3. User confirms and the order is created with status `pending_payment`
-4. An **admin reviews** the proof of payment and either approves or rejects it
-5. If the timer expires without upload, the order is auto-cancelled
+Think of it like putting a "Closed for Renovations" sign on your shop door.
 
-```text
-Customer Flow:
-  Bank details shown → 30min timer starts → Upload POP → Order created (pending_payment)
+**How it works:**
+- On your Vendor Management page, you get a **toggle switch** (on/off button)
+- When you turn it **ON**, every customer who opens the app sees a full-screen message like: *"We are currently updating the app. Please check back shortly."*
+- You can customise that message to say whatever you want
+- You (as the admin) can still use the app normally — only customers are blocked
+- When you're done with your updates, you turn the toggle **OFF** and customers can use the app again
 
-Admin Flow:
-  See pending_payment orders → View uploaded POP → Approve or Reject
-```
+**Behind the scenes:** A small database table stores whether maintenance mode is on or off. Every time a customer opens the app, it checks that table. If it says "on", the customer sees the maintenance screen instead of the app.
 
-## Changes Required
+---
 
-### 1. Database
+### Feature 2: In-App Updates (No Play Store Needed)
 
-**New storage bucket**: `payment-proofs` (private) with RLS policies so users can upload their own files and admins can view all.
+Since your app is a **PWA** (installed from the browser, not the Play Store), updates work differently:
 
-**Migration**: Add columns to `orders` table:
-- `payment_proof_url` (text, nullable) -- URL to uploaded proof of payment
-- `payment_status` (text, default 'unpaid') -- Values: `unpaid`, `pending_verification`, `verified`, `rejected`
-- `payment_expires_at` (timestamptz, nullable) -- When the 30-min window expires
+- When you make changes in Lovable and publish, the app automatically detects the new version
+- Customers see a small popup/toast saying **"A new version is available"** with an **"Update Now"** button
+- They tap the button, the app refreshes, and they have the latest version — no Play Store visit needed
 
-### 2. EFT Payment Sheet Updates (`EFTPaymentSheet.tsx`)
+This already happens naturally with PWAs, but this plan adds a **clear notification** so users know to tap "Update Now" instead of using a stale cached version.
 
-- Add a **countdown timer** (30 minutes) displayed prominently at the top
-- Replace the simple checkbox with a **file upload area** (camera/gallery for mobile, file picker for desktop)
-- Upload goes to `payment-proofs` storage bucket
-- "Place Order" button only enabled when a file has been uploaded
-- If timer reaches zero, show "Payment window expired" and auto-cancel
+---
 
-### 3. Order Page Updates (`Order.tsx`)
+### Summary
 
-- When submitting via EFT, include `payment_proof_url`, set `payment_status` to `pending_verification`, and set `payment_expires_at` to `now() + 30 minutes`
-- Update the `submit-order` edge function to accept and store these new fields
+| What | For Who | Result |
+|------|---------|--------|
+| Maintenance toggle ON | Customers | See "App under maintenance" screen |
+| Maintenance toggle OFF | Customers | Use app normally |
+| Maintenance toggle (any) | You (admin) | Always have full access |
+| App update published | Customers | See "Update Now" popup, tap to refresh |
 
-### 4. Admin Orders Management (`OrdersManagement.tsx`)
-
-- Add a **"Pending Payments"** filter/tab to see orders with `payment_status = 'pending_verification'`
-- For each pending order, show:
-  - A button to **view the uploaded proof of payment** (opens image/PDF in a dialog)
-  - **Approve** button → sets `payment_status` to `verified` and `status` to `confirmed`
-  - **Reject** button → sets `payment_status` to `rejected` and `status` to `cancelled`
-- Highlight pending payment orders with a distinct badge
-
-### 5. Edge Function: Auto-Expire Payments
-
-Create a small database function or edge function (`expire-pending-payments`) that can be called periodically to cancel orders where `payment_expires_at < now()` and `payment_status = 'pending_verification'`. This can be triggered via a cron-like approach or checked on page load.
-
-### 6. Receipt Updates (`OrderReceipt.tsx`)
-
-- Show payment verification status on the receipt (Pending Verification / Verified / Rejected)
-
-## Files to Change
-
-- **Database migration** -- add `payment_proof_url`, `payment_status`, `payment_expires_at` columns; create `payment-proofs` storage bucket with RLS
-- **`src/components/EFTPaymentSheet.tsx`** -- countdown timer, file upload UI, validation
-- **`src/pages/Order.tsx`** -- pass new fields to submit-order
-- **`supabase/functions/submit-order/index.ts`** -- accept and store new payment fields
-- **`src/pages/OrdersManagement.tsx`** -- admin payment verification UI
-- **`src/components/OrderReceipt.tsx`** -- display payment status
-- **New: `supabase/functions/expire-pending-payments/index.ts`** -- auto-cancel expired orders
-
-## Key Behaviors
-
-- 30-minute timer starts when the EFT payment sheet opens
-- File upload accepts images (jpg, png, webp) and PDFs, max 5MB
-- Orders with `pending_verification` status cannot be prepared until admin approves
-- Expired orders are automatically set to `cancelled` with `payment_status = 'expired'`
-- Admins see a clear visual indicator for orders awaiting payment verification
+No Play Store involvement at all — everything happens inside the app.
 
