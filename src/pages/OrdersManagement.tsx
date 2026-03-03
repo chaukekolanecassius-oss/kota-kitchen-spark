@@ -453,6 +453,11 @@ const OrdersManagement = () => {
         .eq('id', orderId);
       if (error) throw error;
       setProofDialogOpen(false);
+      
+      // Send push notification to customer
+      supabase.functions.invoke('notify-payment-status', {
+        body: { orderId, status: 'verified' }
+      }).catch(err => console.error('Error sending payment approval notification:', err));
     } catch (error) {
       console.error('Error approving payment:', error);
     }
@@ -470,6 +475,11 @@ const OrdersManagement = () => {
         .eq('id', orderId);
       if (error) throw error;
       setProofDialogOpen(false);
+      
+      // Send push notification to customer
+      supabase.functions.invoke('notify-payment-status', {
+        body: { orderId, status: 'rejected' }
+      }).catch(err => console.error('Error sending payment rejection notification:', err));
     } catch (error) {
       console.error('Error rejecting payment:', error);
     }
