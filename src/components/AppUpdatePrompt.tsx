@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { RefreshCw, X } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 
 export function AppUpdatePrompt() {
   const [showUpdate, setShowUpdate] = useState(false);
@@ -59,7 +59,7 @@ export function AppUpdatePrompt() {
 
   return (
     <div className="fixed bottom-4 left-4 right-4 z-[9999] flex justify-center pointer-events-none">
-      <div className="bg-primary text-primary-foreground rounded-lg shadow-lg px-4 py-3 flex items-center gap-3 max-w-md w-full pointer-events-auto">
+      <div className="bg-primary text-primary-foreground rounded-lg shadow-lg px-4 py-3 flex items-center gap-3 max-w-md w-full pointer-events-auto animate-bounce">
         <RefreshCw className="h-5 w-5 shrink-0" />
         <p className="text-sm flex-1">A new version is available!</p>
         <Button
@@ -70,12 +70,6 @@ export function AppUpdatePrompt() {
         >
           Update Now
         </Button>
-        <button
-          onClick={() => setShowUpdate(false)}
-          className="text-primary-foreground/70 hover:text-primary-foreground"
-        >
-          <X className="h-4 w-4" />
-        </button>
       </div>
     </div>
   );
