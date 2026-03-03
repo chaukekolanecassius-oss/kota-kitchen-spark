@@ -9,6 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,7 +31,10 @@ import {
   User,
   MapPin,
   Navigation,
-  Trash2
+  Trash2,
+  Eye,
+  ShieldCheck,
+  ShieldX
 } from 'lucide-react';
 
 import WazeNavigation from '@/components/WazeNavigation';
@@ -65,6 +69,9 @@ interface Order {
   updated_at: string;
   order_number?: number;
   vendor_id?: string;
+  payment_status?: string;
+  payment_proof_url?: string;
+  payment_expires_at?: string;
 }
 
 const statusConfig = {
@@ -94,6 +101,18 @@ const OrdersManagement = () => {
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [resettingOrders, setResettingOrders] = useState(false);
+  const [proofDialogOpen, setProofDialogOpen] = useState(false);
+  const [selectedProofUrl, setSelectedProofUrl] = useState<string | null>(null);
+  const [selectedProofOrderId, setSelectedProofOrderId] = useState<string | null>(null);
+
+  // Expire pending payments on load
+  useEffect(() => {
+    if (!authLoading && user && isAdmin) {
+      supabase.rpc('expire_pending_payments' as any).then(({ error }: any) => {
+        if (error) console.error('Error expiring payments:', error);
+      });
+    }
+  }, [user, isAdmin, authLoading]);
 
   // ALL useEffect hooks must also be at the top
   useEffect(() => {
@@ -372,7 +391,9 @@ const OrdersManagement = () => {
 
   const filteredOrders = selectedStatus === 'all' 
     ? orders 
-    : orders.filter(order => order.status === selectedStatus);
+    : selectedStatus === 'pending_payment'
+      ? orders.filter(order => order.payment_status === 'pending_verification')
+      : orders.filter(order => order.status === selectedStatus);
 
   const resetAllOrders = async () => {
     setResetConfirmOpen(false);
@@ -401,8 +422,57 @@ const OrdersManagement = () => {
       preparing: orders.filter(o => o.status === 'preparing').length,
       ready: orders.filter(o => o.status === 'ready').length,
       completed: orders.filter(o => o.status === 'completed').length,
+      pendingPayment: orders.filter(o => o.payment_status === 'pending_verification').length,
     };
     return stats;
+  };
+
+  const viewPaymentProof = async (order: Order) => {
+    if (!order.payment_proof_url) return;
+    
+    const { data } = await supabase.storage
+      .from('payment-proofs')
+      .createSignedUrl(order.payment_proof_url, 300); // 5 min signed URL
+    
+    if (data?.signedUrl) {
+      setSelectedProofUrl(data.signedUrl);
+      setSelectedProofOrderId(order.id);
+      setProofDialogOpen(true);
+    }
+  };
+
+  const approvePayment = async (orderId: string) => {
+    try {
+      const { error } = await supabase
+        .from('orders')
+        .update({ 
+          payment_status: 'verified', 
+          status: 'confirmed',
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', orderId);
+      if (error) throw error;
+      setProofDialogOpen(false);
+    } catch (error) {
+      console.error('Error approving payment:', error);
+    }
+  };
+
+  const rejectPayment = async (orderId: string) => {
+    try {
+      const { error } = await supabase
+        .from('orders')
+        .update({ 
+          payment_status: 'rejected', 
+          status: 'cancelled',
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', orderId);
+      if (error) throw error;
+      setProofDialogOpen(false);
+    } catch (error) {
+      console.error('Error rejecting payment:', error);
+    }
   };
 
   const stats = getOrderStats();
@@ -614,6 +684,11 @@ const OrdersManagement = () => {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Orders</SelectItem>
+                  {isAdmin && stats.pendingPayment > 0 && (
+                    <SelectItem value="pending_payment">
+                      ⏳ Pending Payment ({stats.pendingPayment})
+                    </SelectItem>
+                  )}
                   <SelectItem value="pending">Pending</SelectItem>
                   <SelectItem value="confirmed">Confirmed</SelectItem>
                   <SelectItem value="preparing">Preparing</SelectItem>
@@ -657,6 +732,24 @@ const OrdersManagement = () => {
                             <StatusIcon className="h-3 w-3 mr-1" />
                             {statusConfig[order.status].label}
                           </Badge>
+                          {order.payment_status === 'pending_verification' && (
+                            <Badge variant="outline" className="bg-amber-100 text-amber-800 border-amber-200 border">
+                              <Clock className="h-3 w-3 mr-1" />
+                              Awaiting Payment
+                            </Badge>
+                          )}
+                          {order.payment_status === 'verified' && (
+                            <Badge variant="outline" className="bg-emerald-100 text-emerald-800 border-emerald-200 border">
+                              <ShieldCheck className="h-3 w-3 mr-1" />
+                              Payment Verified
+                            </Badge>
+                          )}
+                          {order.payment_status === 'rejected' && (
+                            <Badge variant="outline" className="bg-red-100 text-red-800 border-red-200 border">
+                              <ShieldX className="h-3 w-3 mr-1" />
+                              Payment Rejected
+                            </Badge>
+                          )}
                         </div>
                         <p className="text-sm text-muted-foreground">
                           Placed on {new Date(order.created_at).toLocaleDateString()} at {new Date(order.created_at).toLocaleTimeString()}
@@ -781,12 +874,44 @@ const OrdersManagement = () => {
                             <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                           )}
                         </div>
-                         
+                          
                           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
                             <p className="text-xs text-muted-foreground">
                               Last updated: {new Date(order.updated_at).toLocaleString()}
                             </p>
-                            <div className="flex gap-2">
+                            <div className="flex gap-2 flex-wrap">
+                              {/* Payment proof verification buttons */}
+                              {order.payment_status === 'pending_verification' && order.payment_proof_url && (
+                                <>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => viewPaymentProof(order)}
+                                    className="h-8"
+                                  >
+                                    <Eye className="h-3 w-3 mr-1" />
+                                    View Proof
+                                  </Button>
+                                  <Button
+                                    variant="default"
+                                    size="sm"
+                                    onClick={() => approvePayment(order.id)}
+                                    className="h-8 bg-emerald-600 hover:bg-emerald-700"
+                                  >
+                                    <ShieldCheck className="h-3 w-3 mr-1" />
+                                    Approve
+                                  </Button>
+                                  <Button
+                                    variant="destructive"
+                                    size="sm"
+                                    onClick={() => rejectPayment(order.id)}
+                                    className="h-8"
+                                  >
+                                    <ShieldX className="h-3 w-3 mr-1" />
+                                    Reject
+                                  </Button>
+                                </>
+                              )}
                               <OrderReceipt order={order} isAdmin={isAdmin} />
                               <Button
                                variant="destructive"
@@ -870,6 +995,42 @@ const OrdersManagement = () => {
           )}
         </div>
       </div>
+
+      {/* Payment Proof Dialog */}
+      <Dialog open={proofDialogOpen} onOpenChange={setProofDialogOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Proof of Payment</DialogTitle>
+            <DialogDescription>Review the uploaded proof of payment</DialogDescription>
+          </DialogHeader>
+          {selectedProofUrl && (
+            <div className="space-y-4">
+              {selectedProofUrl.endsWith('.pdf') ? (
+                <iframe src={selectedProofUrl} className="w-full h-96 border rounded" />
+              ) : (
+                <img src={selectedProofUrl} alt="Proof of payment" className="w-full rounded-lg border" />
+              )}
+              <div className="flex gap-3">
+                <Button
+                  onClick={() => selectedProofOrderId && approvePayment(selectedProofOrderId)}
+                  className="flex-1 bg-emerald-600 hover:bg-emerald-700"
+                >
+                  <ShieldCheck className="h-4 w-4 mr-2" />
+                  Approve Payment
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={() => selectedProofOrderId && rejectPayment(selectedProofOrderId)}
+                  className="flex-1"
+                >
+                  <ShieldX className="h-4 w-4 mr-2" />
+                  Reject Payment
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>

@@ -204,6 +204,9 @@ export type Database = {
           id: string
           order_items: Json
           order_number: number | null
+          payment_expires_at: string | null
+          payment_proof_url: string | null
+          payment_status: string
           player_id: string | null
           someone_order_info: Json | null
           special_notes: string | null
@@ -225,6 +228,9 @@ export type Database = {
           id?: string
           order_items?: Json
           order_number?: number | null
+          payment_expires_at?: string | null
+          payment_proof_url?: string | null
+          payment_status?: string
           player_id?: string | null
           someone_order_info?: Json | null
           special_notes?: string | null
@@ -246,6 +252,9 @@ export type Database = {
           id?: string
           order_items?: Json
           order_number?: number | null
+          payment_expires_at?: string | null
+          payment_proof_url?: string | null
+          payment_status?: string
           player_id?: string | null
           someone_order_info?: Json | null
           special_notes?: string | null
@@ -808,6 +817,7 @@ export type Database = {
       }
       cleanup_expired_verification_codes: { Args: never; Returns: undefined }
       close_expired_delivery_groups: { Args: never; Returns: undefined }
+      expire_pending_payments: { Args: never; Returns: undefined }
       get_next_order_number: { Args: never; Returns: number }
       get_or_create_delivery_group: { Args: never; Returns: string }
       get_user_vendor_ids: { Args: { _user_id: string }; Returns: string[] }

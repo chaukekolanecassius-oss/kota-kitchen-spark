@@ -44,6 +44,7 @@ interface Order {
   created_at: string;
   child_order_info?: ChildOrderInfo | null;
   someone_order_info?: SomeoneOrderInfo | null;
+  payment_status?: string;
 }
 
 interface OrderReceiptProps {
@@ -471,6 +472,30 @@ export const OrderReceipt = ({ order, isAdmin = false, showVisible = false }: Or
               <div style={{ fontSize: "12px", marginTop: "3px" }}><strong>Name:</strong> {order.someone_order_info.recipient_name}</div>
               <div style={{ fontSize: "12px", marginTop: "3px" }}><strong>Phone:</strong> {formatPhoneNumber(order.someone_order_info.recipient_phone)}</div>
               <div style={{ fontSize: "12px", marginTop: "3px" }}><strong>Address:</strong> {order.someone_order_info.delivery_address}</div>
+            </div>
+          )}
+
+          {/* Payment Status - Visible Receipt */}
+          {order.payment_status && order.payment_status !== 'unpaid' && (
+            <div
+              style={{
+                marginBottom: "15px",
+                paddingBottom: "15px",
+                borderBottom: "2px dashed #ccc",
+                backgroundColor: order.payment_status === 'verified' ? '#f0fdf4' : order.payment_status === 'rejected' ? '#fef2f2' : '#fffbeb',
+                padding: "12px",
+                borderRadius: "4px",
+              }}
+            >
+              <div style={{ fontWeight: "bold", fontSize: "10px", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "8px", color: order.payment_status === 'verified' ? '#15803d' : order.payment_status === 'rejected' ? '#dc2626' : '#d97706' }}>
+                {order.payment_status === 'verified' ? '✅ Payment Verified' : order.payment_status === 'rejected' ? '❌ Payment Rejected' : '⏳ Pending Verification'}
+              </div>
+              <div style={{ fontSize: "12px" }}>
+                {order.payment_status === 'pending_verification' && 'Your proof of payment is being reviewed by the store.'}
+                {order.payment_status === 'verified' && 'Payment has been confirmed. Your order is being processed.'}
+                {order.payment_status === 'rejected' && 'Payment verification failed. Please contact the store.'}
+                {order.payment_status === 'expired' && 'Payment window expired. Order has been cancelled.'}
+              </div>
             </div>
           )}
 
