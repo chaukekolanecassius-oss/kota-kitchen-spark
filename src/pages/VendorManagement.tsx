@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 
 import { Store, Plus, Check, X, Loader2, MapPin, Phone, Clock, Image, Upload, Trash2, UtensilsCrossed, Eye, ExternalLink, Pencil, CreditCard, Banknote, Zap, Wrench } from 'lucide-react';
+import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel';
 import { VendorEFTDialog } from '@/components/VendorEFTDialog';
 import { LoadSheddingDialog } from '@/components/LoadSheddingDialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
@@ -553,38 +554,32 @@ const VendorManagement = () => {
     }
   };
 
-  const uploadMenuImage = async (file: File) => {
+  const uploadMenuImages = async (files: FileList) => {
     if (!selectedVendor) return;
 
     setUploadingImage(true);
     try {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Date.now()}.${fileExt}`;
-      const filePath = `${selectedVendor.id}/menu/${fileName}`;
+      const newUrls: string[] = [];
+      for (const file of Array.from(files)) {
+        const fileExt = file.name.split('.').pop();
+        const fileName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`;
+        const filePath = `${selectedVendor.id}/menu/${fileName}`;
 
-      const { error: uploadError } = await supabase.storage
-        .from('vendor-images')
-        .upload(filePath, file);
+        const { error: uploadError } = await supabase.storage
+          .from('vendor-images')
+          .upload(filePath, file);
 
-      if (uploadError) throw uploadError;
+        if (uploadError) throw uploadError;
 
-      const { data } = supabase.storage
-        .from('vendor-images')
-        .getPublicUrl(filePath);
+        const { data } = supabase.storage
+          .from('vendor-images')
+          .getPublicUrl(filePath);
 
-      setMenuImages(prev => [...prev, data.publicUrl]);
-
-      toast({
-        title: 'Success',
-        description: 'Menu image uploaded successfully.',
-      });
+        newUrls.push(data.publicUrl);
+      }
+      setMenuImages(prev => [...prev, ...newUrls]);
     } catch (error: any) {
-      console.error('Error uploading image:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Failed to upload image.',
-      });
+      console.error('Error uploading images:', error);
     } finally {
       setUploadingImage(false);
     }
@@ -1571,10 +1566,11 @@ const VendorManagement = () => {
                       ref={menuImageInputRef}
                       type="file"
                       accept="image/*"
+                      multiple
                       className="hidden"
                       onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) uploadMenuImage(file);
+                        const files = e.target.files;
+                        if (files && files.length > 0) uploadMenuImages(files);
                       }}
                     />
                   </div>
@@ -1582,24 +1578,37 @@ const VendorManagement = () => {
                   {menuImages.length === 0 ? (
                     <p className="text-sm text-muted-foreground">No menu photos uploaded yet.</p>
                   ) : (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                      {menuImages.map((url, index) => (
-                        <div key={index} className="relative group">
-                          <img
-                            src={url}
-                            alt={`Menu ${index + 1}`}
-                            className="w-full h-32 object-cover rounded-lg"
-                          />
-                          <Button
-                            variant="destructive"
-                            size="icon"
-                            className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
-                            onClick={() => deleteMenuImage(url)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      ))}
+                    <div className="space-y-3">
+                      {/* Slideshow / Carousel */}
+                      <Carousel className="w-full">
+                        <CarouselContent>
+                          {menuImages.map((url, index) => (
+                            <CarouselItem key={index}>
+                              <div className="relative group">
+                                <img
+                                  src={url}
+                                  alt={`Menu ${index + 1}`}
+                                  className="w-full h-48 sm:h-64 object-cover rounded-lg"
+                                />
+                                <Button
+                                  variant="destructive"
+                                  size="icon"
+                                  className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
+                                  onClick={() => deleteMenuImage(url)}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                                <span className="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded">
+                                  {index + 1} / {menuImages.length}
+                                </span>
+                              </div>
+                            </CarouselItem>
+                          ))}
+                        </CarouselContent>
+                        <CarouselPrevious className="left-2" />
+                        <CarouselNext className="right-2" />
+                      </Carousel>
+                      <p className="text-xs text-muted-foreground text-center">{menuImages.length} photo{menuImages.length !== 1 ? 's' : ''} uploaded</p>
                     </div>
                   )}
                 </div>
