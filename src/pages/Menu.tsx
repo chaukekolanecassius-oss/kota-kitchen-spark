@@ -13,6 +13,16 @@ import { isDemoVendor } from "@/hooks/useDemoStore";
 import comingSoonImage from "@/assets/coming-soon-hq.png";
 import storeIcon from "@/assets/store-icon.jpg";
 
+// Parse image_url which may be a JSON array or single URL
+const getFirstImage = (imageUrl: string | null): string | null => {
+  if (!imageUrl) return null;
+  try {
+    const parsed = JSON.parse(imageUrl);
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed[0];
+  } catch {}
+  return imageUrl;
+};
+
 interface MenuItem {
   id: string;
   name: string;
@@ -89,7 +99,7 @@ const Menu = () => {
       name: item.name,
       description: item.description || '',
       price: item.price,
-      image: item.image_url || comingSoonImage,
+      image: getFirstImage(item.image_url) || comingSoonImage,
       category: item.category,
     });
   };
@@ -202,7 +212,7 @@ const Menu = () => {
                 <CardHeader className="p-0">
                   <div className="aspect-square overflow-hidden bg-muted/30 flex items-center justify-center">
                     <img 
-                      src={item.image_url || comingSoonImage} 
+                      src={getFirstImage(item.image_url) || comingSoonImage} 
                       alt={item.name} 
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
                     />
