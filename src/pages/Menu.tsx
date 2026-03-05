@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Loader2, Store, FlaskConical } from "lucide-react";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from "@/components/ui/carousel";
+import Autoplay from "embla-carousel-autoplay";
 import { Link } from "react-router-dom";
 import AnimatedCartButton from "@/components/AnimatedCartButton";
 import AnimatedSignInButton from "@/components/AnimatedSignInButton";
@@ -228,7 +229,7 @@ const Menu = () => {
                       );
                     }
                     return (
-                      <Carousel className="w-full" opts={{ loop: true }}>
+                      <Carousel className="w-full" opts={{ loop: true }} plugins={[Autoplay({ delay: 3000, stopOnInteraction: false })]}>
                         <CarouselContent>
                           {images.map((url, i) => (
                             <CarouselItem key={i}>
