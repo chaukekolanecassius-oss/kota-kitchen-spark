@@ -3,6 +3,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Loader2, Store, FlaskConical } from "lucide-react";
+import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from "@/components/ui/carousel";
 import { Link } from "react-router-dom";
 import AnimatedCartButton from "@/components/AnimatedCartButton";
 import AnimatedSignInButton from "@/components/AnimatedSignInButton";
@@ -14,13 +15,13 @@ import comingSoonImage from "@/assets/coming-soon-hq.png";
 import storeIcon from "@/assets/store-icon.jpg";
 
 // Parse image_url which may be a JSON array or single URL
-const getFirstImage = (imageUrl: string | null): string | null => {
-  if (!imageUrl) return null;
+const parseItemImages = (imageUrl: string | null): string[] => {
+  if (!imageUrl) return [];
   try {
     const parsed = JSON.parse(imageUrl);
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed[0];
+    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
   } catch {}
-  return imageUrl;
+  return [imageUrl];
 };
 
 interface MenuItem {
@@ -99,7 +100,7 @@ const Menu = () => {
       name: item.name,
       description: item.description || '',
       price: item.price,
-      image: getFirstImage(item.image_url) || comingSoonImage,
+      image: parseItemImages(item.image_url)[0] || comingSoonImage,
       category: item.category,
     });
   };
@@ -210,13 +211,38 @@ const Menu = () => {
                 className="overflow-hidden hover:shadow-xl transition-all duration-300 group bg-card/95 backdrop-blur-sm border-2 border-border/50"
               >
                 <CardHeader className="p-0">
-                  <div className="aspect-square overflow-hidden bg-muted/30 flex items-center justify-center">
-                    <img 
-                      src={getFirstImage(item.image_url) || comingSoonImage} 
-                      alt={item.name} 
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
-                    />
-                  </div>
+                  {(() => {
+                    const images = parseItemImages(item.image_url);
+                    if (images.length === 0) {
+                      return (
+                        <div className="aspect-square overflow-hidden bg-muted/30 flex items-center justify-center">
+                          <img src={comingSoonImage} alt={item.name} className="w-full h-full object-cover" />
+                        </div>
+                      );
+                    }
+                    if (images.length === 1) {
+                      return (
+                        <div className="aspect-square overflow-hidden bg-muted/30 flex items-center justify-center">
+                          <img src={images[0]} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                        </div>
+                      );
+                    }
+                    return (
+                      <Carousel className="w-full" opts={{ loop: true }}>
+                        <CarouselContent>
+                          {images.map((url, i) => (
+                            <CarouselItem key={i}>
+                              <div className="aspect-square overflow-hidden bg-muted/30">
+                                <img src={url} alt={`${item.name} ${i + 1}`} className="w-full h-full object-cover" />
+                              </div>
+                            </CarouselItem>
+                          ))}
+                        </CarouselContent>
+                        <CarouselPrevious className="left-2 h-7 w-7" />
+                        <CarouselNext className="right-2 h-7 w-7" />
+                      </Carousel>
+                    );
+                  })()}
                 </CardHeader>
                 <CardContent className="p-4 md:p-6 bg-background/95">
                   <div className="flex items-start justify-between mb-3 gap-2">
