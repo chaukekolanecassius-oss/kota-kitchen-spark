@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/cloudClient';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel';
 import { Loader2, Phone, MapPin, Clock, ChevronLeft, UtensilsCrossed } from 'lucide-react';
 
 interface Vendor {
@@ -248,13 +249,26 @@ const VendorMenu = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredItems.map(item => (
                 <Card key={item.id} className="overflow-hidden">
-                  {item.image_url && (
-                    <img 
-                      src={item.image_url} 
-                      alt={item.name}
-                      className="w-full h-40 object-cover"
-                    />
-                  )}
+                  {item.image_url && (() => {
+                    let images: string[] = [];
+                    try { const p = JSON.parse(item.image_url); if (Array.isArray(p)) images = p; } catch {}
+                    if (images.length === 0) images = [item.image_url];
+                    return images.length > 1 ? (
+                      <Carousel className="w-full">
+                        <CarouselContent>
+                          {images.map((url, i) => (
+                            <CarouselItem key={i}>
+                              <img src={url} alt={`${item.name} ${i+1}`} className="w-full h-40 object-cover" />
+                            </CarouselItem>
+                          ))}
+                        </CarouselContent>
+                        <CarouselPrevious className="left-1 h-7 w-7" />
+                        <CarouselNext className="right-1 h-7 w-7" />
+                      </Carousel>
+                    ) : (
+                      <img src={images[0]} alt={item.name} className="w-full h-40 object-cover" />
+                    );
+                  })()}
                   <CardContent className="p-4">
                     <div className="flex justify-between items-start mb-2">
                       <h3 className="font-semibold">{item.name}</h3>

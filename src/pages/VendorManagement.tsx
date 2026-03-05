@@ -59,6 +59,22 @@ interface MenuItem {
   is_available: boolean;
 }
 
+// Helper: parse image_url field which may be a JSON array or single URL
+const parseItemImages = (imageUrl: string | null): string[] => {
+  if (!imageUrl) return [];
+  try {
+    const parsed = JSON.parse(imageUrl);
+    if (Array.isArray(parsed)) return parsed;
+  } catch {}
+  return [imageUrl];
+};
+
+const serializeItemImages = (urls: string[]): string | null => {
+  if (urls.length === 0) return null;
+  if (urls.length === 1) return urls[0];
+  return JSON.stringify(urls);
+};
+
 const VendorManagement = () => {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
@@ -100,7 +116,7 @@ const VendorManagement = () => {
     price: '',
     category: '',
     is_available: true,
-    image_url: '',
+    image_urls: [] as string[],
   });
   const [uploadingItemImage, setUploadingItemImage] = useState(false);
   const menuItemImageInputRef = useRef<HTMLInputElement>(null);
@@ -678,7 +694,7 @@ const VendorManagement = () => {
     setUploadingItemImage(true);
     try {
       const fileExt = file.name.split('.').pop();
-      const fileName = `item-${Date.now()}.${fileExt}`;
+      const fileName = `item-${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`;
       const filePath = `${selectedVendor.id}/menu-items/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
@@ -691,19 +707,29 @@ const VendorManagement = () => {
         .from('vendor-images')
         .getPublicUrl(filePath);
 
-      setMenuItemForm(prev => ({ ...prev, image_url: data.publicUrl }));
-
-      toast({
-        title: 'Success',
-        description: 'Item image uploaded successfully.',
-      });
+      setMenuItemForm(prev => ({ ...prev, image_urls: [...prev.image_urls, data.publicUrl] }));
     } catch (error: any) {
       console.error('Error uploading image:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Failed to upload image.',
-      });
+    } finally {
+      setUploadingItemImage(false);
+    }
+  };
+
+  const uploadMultipleItemImages = async (files: FileList) => {
+    if (!selectedVendor) return;
+    setUploadingItemImage(true);
+    try {
+      for (const file of Array.from(files)) {
+        const fileExt = file.name.split('.').pop();
+        const fileName = `item-${Date.now()}-${Math.random().toString(36).slice(2)}.${fileExt}`;
+        const filePath = `${selectedVendor.id}/menu-items/${fileName}`;
+        const { error: uploadError } = await supabase.storage.from('vendor-images').upload(filePath, file);
+        if (uploadError) throw uploadError;
+        const { data } = supabase.storage.from('vendor-images').getPublicUrl(filePath);
+        setMenuItemForm(prev => ({ ...prev, image_urls: [...prev.image_urls, data.publicUrl] }));
+      }
+    } catch (error: any) {
+      console.error('Error uploading images:', error);
     } finally {
       setUploadingItemImage(false);
     }
@@ -763,7 +789,7 @@ const VendorManagement = () => {
           price: parseFloat(menuItemForm.price),
           category: menuItemForm.category.trim(),
           is_available: menuItemForm.is_available,
-          image_url: menuItemForm.image_url || null,
+          image_url: serializeItemImages(menuItemForm.image_urls),
         })
         .select()
         .single();
@@ -777,7 +803,7 @@ const VendorManagement = () => {
         price: '',
         category: '',
         is_available: true,
-        image_url: '',
+        image_urls: [],
       });
       setAddItemDialogOpen(false);
 
@@ -888,7 +914,7 @@ const VendorManagement = () => {
       price: item.price.toString(),
       category: item.category,
       is_available: item.is_available,
-      image_url: item.image_url || '',
+      image_urls: parseItemImages(item.image_url),
     });
     setEditItemDialogOpen(true);
   };
@@ -915,7 +941,7 @@ const VendorManagement = () => {
           price: parseFloat(menuItemForm.price),
           category: menuItemForm.category.trim(),
           is_available: menuItemForm.is_available,
-          image_url: menuItemForm.image_url || null,
+          image_url: serializeItemImages(menuItemForm.image_urls),
         })
         .eq('id', editingItem.id);
 
@@ -929,13 +955,13 @@ const VendorManagement = () => {
           price: parseFloat(menuItemForm.price),
           category: menuItemForm.category.trim(),
           is_available: menuItemForm.is_available,
-          image_url: menuItemForm.image_url || null,
+          image_url: serializeItemImages(menuItemForm.image_urls),
         } : item
       ));
 
       setEditItemDialogOpen(false);
       setEditingItem(null);
-      setMenuItemForm({ name: '', description: '', price: '', category: '', is_available: true, image_url: '' });
+      setMenuItemForm({ name: '', description: '', price: '', category: '', is_available: true, image_urls: [] });
 
       toast({
         title: 'Success',
@@ -1675,51 +1701,49 @@ const VendorManagement = () => {
                             />
                           </div>
                           <div className="space-y-2">
-                            <Label>Item Image</Label>
-                            <div className="flex items-center gap-3">
-                              {menuItemForm.image_url ? (
-                                <div className="relative">
-                                  <img 
-                                    src={menuItemForm.image_url} 
-                                    alt="Item preview" 
-                                    className="w-20 h-20 object-cover rounded-lg"
-                                  />
-                                  <Button
-                                    type="button"
-                                    variant="destructive"
-                                    size="icon"
-                                    className="absolute -top-2 -right-2 h-6 w-6"
-                                    onClick={() => setMenuItemForm(prev => ({ ...prev, image_url: '' }))}
-                                  >
-                                    <Trash2 className="h-3 w-3" />
-                                  </Button>
-                                </div>
+                            <Label>Item Images</Label>
+                            {menuItemForm.image_urls.length > 0 && (
+                              <div className="flex gap-2 flex-wrap">
+                                {menuItemForm.image_urls.map((url, i) => (
+                                  <div key={i} className="relative">
+                                    <img src={url} alt={`Preview ${i+1}`} className="w-16 h-16 object-cover rounded-lg" />
+                                    <Button
+                                      type="button"
+                                      variant="destructive"
+                                      size="icon"
+                                      className="absolute -top-2 -right-2 h-5 w-5"
+                                      onClick={() => setMenuItemForm(prev => ({ ...prev, image_urls: prev.image_urls.filter((_, idx) => idx !== i) }))}
+                                    >
+                                      <Trash2 className="h-3 w-3" />
+                                    </Button>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={() => menuItemImageInputRef.current?.click()}
+                              disabled={uploadingItemImage}
+                            >
+                              {uploadingItemImage ? (
+                                <Loader2 className="h-4 w-4 animate-spin mr-2" />
                               ) : (
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  onClick={() => menuItemImageInputRef.current?.click()}
-                                  disabled={uploadingItemImage}
-                                >
-                                  {uploadingItemImage ? (
-                                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                                  ) : (
-                                    <Upload className="h-4 w-4 mr-2" />
-                                  )}
-                                  Upload Image
-                                </Button>
+                                <Upload className="h-4 w-4 mr-2" />
                               )}
-                              <input
-                                ref={menuItemImageInputRef}
-                                type="file"
-                                accept="image/*"
-                                className="hidden"
-                                onChange={(e) => {
-                                  const file = e.target.files?.[0];
-                                  if (file) uploadMenuItemImage(file);
-                                }}
-                              />
-                            </div>
+                              Upload Images
+                            </Button>
+                            <input
+                              ref={menuItemImageInputRef}
+                              type="file"
+                              accept="image/*"
+                              multiple
+                              className="hidden"
+                              onChange={(e) => {
+                                const files = e.target.files;
+                                if (files && files.length > 0) uploadMultipleItemImages(files);
+                              }}
+                            />
                           </div>
                           <div className="flex items-center gap-2">
                             <Switch
@@ -1744,28 +1768,41 @@ const VendorManagement = () => {
                       {menuItems.map(item => (
                         <div key={item.id} className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
                           {/* Image thumbnail or upload button */}
-                          <div className="relative shrink-0">
-                            {item.image_url ? (
-                              <img 
-                                src={item.image_url} 
-                                alt={item.name}
-                                className="w-12 h-12 object-cover rounded-lg"
-                              />
-                            ) : (
-                              <label className="w-12 h-12 flex items-center justify-center bg-muted rounded-lg cursor-pointer hover:bg-muted/80 transition-colors">
-                                <Upload className="h-4 w-4 text-muted-foreground" />
-                                <input
-                                  type="file"
-                                  accept="image/*"
-                                  className="hidden"
-                                  onChange={(e) => {
-                                    const file = e.target.files?.[0];
-                                    if (file) updateMenuItemImage(item.id, file);
-                                  }}
-                                />
-                              </label>
-                            )}
-                          </div>
+                          {(() => {
+                            const itemImages = parseItemImages(item.image_url);
+                            return (
+                              <div className="relative shrink-0">
+                                {itemImages.length > 0 ? (
+                                  <>
+                                    <img 
+                                      src={itemImages[0]} 
+                                      alt={item.name}
+                                      className="w-12 h-12 object-cover rounded-lg"
+                                    />
+                                    {itemImages.length > 1 && (
+                                      <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-[10px] rounded-full w-4 h-4 flex items-center justify-center">
+                                        {itemImages.length}
+                                      </span>
+                                    )}
+                                  </>
+                                ) : (
+                                  <label className="w-12 h-12 flex items-center justify-center bg-muted rounded-lg cursor-pointer hover:bg-muted/80 transition-colors">
+                                    <Upload className="h-4 w-4 text-muted-foreground" />
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      multiple
+                                      className="hidden"
+                                      onChange={(e) => {
+                                        const file = e.target.files?.[0];
+                                        if (file) updateMenuItemImage(item.id, file);
+                                      }}
+                                    />
+                                  </label>
+                                )}
+                              </div>
+                            );
+                          })()}
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-medium truncate">{item.name}</span>
@@ -1816,7 +1853,7 @@ const VendorManagement = () => {
           setEditItemDialogOpen(open);
           if (!open) {
             setEditingItem(null);
-            setMenuItemForm({ name: '', description: '', price: '', category: '', is_available: true, image_url: '' });
+            setMenuItemForm({ name: '', description: '', price: '', category: '', is_available: true, image_urls: [] });
           }
         }}>
           <DialogContent>
@@ -1868,45 +1905,47 @@ const VendorManagement = () => {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Item Image</Label>
-                <div className="flex items-center gap-4">
-                  {menuItemForm.image_url ? (
-                    <div className="relative">
-                      <img 
-                        src={menuItemForm.image_url} 
-                        alt="Item preview" 
-                        className="w-20 h-20 object-cover rounded-lg"
-                      />
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="icon"
-                        className="absolute -top-2 -right-2 h-6 w-6"
-                        onClick={() => setMenuItemForm(prev => ({ ...prev, image_url: '' }))}
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  ) : (
-                    <label className="cursor-pointer">
-                      <Button type="button" variant="outline" asChild>
-                        <span>
-                          <Upload className="h-4 w-4 mr-2" />
-                          Upload Image
-                        </span>
-                      </Button>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) uploadMenuItemImage(file);
-                        }}
-                      />
-                    </label>
-                  )}
-                </div>
+                <Label>Item Images</Label>
+                {menuItemForm.image_urls.length > 0 && (
+                  <div className="flex gap-2 flex-wrap">
+                    {menuItemForm.image_urls.map((url, i) => (
+                      <div key={i} className="relative">
+                        <img src={url} alt={`Preview ${i+1}`} className="w-16 h-16 object-cover rounded-lg" />
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="icon"
+                          className="absolute -top-2 -right-2 h-5 w-5"
+                          onClick={() => setMenuItemForm(prev => ({ ...prev, image_urls: prev.image_urls.filter((_, idx) => idx !== i) }))}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <label className="cursor-pointer">
+                  <Button type="button" variant="outline" asChild>
+                    <span>
+                      {uploadingItemImage ? (
+                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                      ) : (
+                        <Upload className="h-4 w-4 mr-2" />
+                      )}
+                      Upload Images
+                    </span>
+                  </Button>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => {
+                      const files = e.target.files;
+                      if (files && files.length > 0) uploadMultipleItemImages(files);
+                    }}
+                  />
+                </label>
               </div>
               <div className="flex items-center gap-2">
                 <Switch
