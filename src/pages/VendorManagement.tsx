@@ -442,6 +442,20 @@ const VendorManagement = () => {
 
       if (error) throw error;
 
+      // Notify the business owner about the decision via push + email
+      if (newStatus === 'approved' || newStatus === 'disabled' || newStatus === 'declined') {
+        try {
+          await supabase.functions.invoke('notify-business-decision', {
+            body: {
+              vendorId,
+              decision: newStatus === 'approved' ? 'approved' : 'declined',
+            },
+          });
+        } catch (notifyErr) {
+          console.error('Failed to notify business owner:', notifyErr);
+        }
+      }
+
       toast({
         title: 'Success',
         description: `Vendor ${newStatus === 'approved' ? 'approved' : 'disabled'} successfully.`,
