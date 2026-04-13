@@ -25,6 +25,11 @@ const VerifyEmail = () => {
   const fullName = location.state?.fullName || '';
   const password = location.state?.password || '';
   const selectedStore = location.state?.selectedStore || '';
+  const isBusinessSignup = location.state?.isBusinessSignup || false;
+  const businessName = location.state?.businessName || '';
+  const businessAddress = location.state?.businessAddress || '';
+  const businessPhone = location.state?.businessPhone || '';
+  const businessDescription = location.state?.businessDescription || '';
 
   useEffect(() => {
     // If no email in state, redirect back to auth
@@ -139,8 +144,26 @@ const VerifyEmail = () => {
       // Sign in the user automatically
       await signIn(email, password);
       
-      // Navigate to home
-      navigate('/');
+      // If business signup, invoke the registration function and redirect to pending page
+      if (isBusinessSignup && businessName) {
+        try {
+          await supabase.functions.invoke('notify-business-registration', {
+            body: {
+              businessName,
+              businessAddress,
+              businessPhone,
+              businessDescription,
+              ownerEmail: email,
+              ownerName: fullName,
+            },
+          });
+        } catch (bizErr) {
+          console.error('Business registration notification error:', bizErr);
+        }
+        navigate('/business-pending');
+      } else {
+        navigate('/');
+      }
     } catch (err: any) {
       console.error('Verification error:', err);
       const msg = await getFunctionErrorMessage(err, 'Verification failed');
