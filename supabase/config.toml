@@ -92,3 +92,6 @@ verify_jwt = false
 
 [functions.notify-business-registration]
 verify_jwt = false
+
+[functions.notify-business-decision]
+verify_jwt = false
