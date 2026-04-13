@@ -1,46 +1,28 @@
 
 
-## What the Plan Does — In Simple Terms
+## Plan: Business Registration with Review Message
 
-The plan has **two features**:
+### What changes
 
----
+1. **Auth.tsx** — Add a "Register Your Business" toggle on the signup form. When enabled, show extra fields: business name, business address, business phone, and business description. Pass this data through to the verify-email page via route state.
 
-### Feature 1: Maintenance Mode (Close All Stores for Updates)
+2. **VerifyEmail.tsx** — After successful verification:
+   - If it's a business signup, invoke the `notify-business-registration` edge function with business details
+   - Instead of navigating to home, navigate to a new "under review" page
 
-Think of it like putting a "Closed for Renovations" sign on your shop door.
+3. **New page: `BusinessPending.tsx`** — A styled page (matching auth glassmorphism) showing a message: "Your business registration request is under review. Kota Kings SA will send you an email for approval or decline." with a button to go back to sign in.
 
-**How it works:**
-- On your Vendor Management page, you get a **toggle switch** (on/off button)
-- When you turn it **ON**, every customer who opens the app sees a full-screen message like: *"We are currently updating the app. Please check back shortly."*
-- You can customise that message to say whatever you want
-- You (as the admin) can still use the app normally — only customers are blocked
-- When you're done with your updates, you turn the toggle **OFF** and customers can use the app again
+4. **New edge function: `notify-business-registration/index.ts`** — Receives business data, inserts a vendor record with `status: 'pending'` into the `vendors` table (using service role), then looks up the admin profile (`chaukekolanecassius@gmail.com`) and sends a push notification via the existing `send-push-notification` function.
 
-**Behind the scenes:** A small database table stores whether maintenance mode is on or off. Every time a customer opens the app, it checks that table. If it says "on", the customer sees the maintenance screen instead of the app.
+5. **App.tsx** — Add route `/business-pending` for the new page.
 
----
+### Flow
+- User toggles "Register Your Business" on signup → fills business fields → verifies email code → edge function creates pending vendor + notifies admin → user sees "under review" message page
 
-### Feature 2: In-App Updates (No Play Store Needed)
-
-Since your app is a **PWA** (installed from the browser, not the Play Store), updates work differently:
-
-- When you make changes in Lovable and publish, the app automatically detects the new version
-- Customers see a small popup/toast saying **"A new version is available"** with an **"Update Now"** button
-- They tap the button, the app refreshes, and they have the latest version — no Play Store visit needed
-
-This already happens naturally with PWAs, but this plan adds a **clear notification** so users know to tap "Update Now" instead of using a stale cached version.
-
----
-
-### Summary
-
-| What | For Who | Result |
-|------|---------|--------|
-| Maintenance toggle ON | Customers | See "App under maintenance" screen |
-| Maintenance toggle OFF | Customers | Use app normally |
-| Maintenance toggle (any) | You (admin) | Always have full access |
-| App update published | Customers | See "Update Now" popup, tap to refresh |
-
-No Play Store involvement at all — everything happens inside the app.
+### Files to create/modify
+- `src/pages/Auth.tsx` — Add business toggle and fields
+- `src/pages/VerifyEmail.tsx` — Handle business flow after verification
+- `src/pages/BusinessPending.tsx` — New "under review" page
+- `src/App.tsx` — Add route
+- `supabase/functions/notify-business-registration/index.ts` — New edge function
 
