@@ -1,28 +1,29 @@
 
 
-## Plan: Business Registration with Review Message
+## Plan: Simplify Business Signup to Essential Fields Only
 
 ### What changes
 
-1. **Auth.tsx** — Add a "Register Your Business" toggle on the signup form. When enabled, show extra fields: business name, business address, business phone, and business description. Pass this data through to the verify-email page via route state.
+The business signup form on the Auth page currently collects business name, address, phone, and description. The user wants to simplify this to only collect essential info during signup. Once the admin approves the business, the vendor owner will complete the remaining details through the existing Vendor Management page (which already has full vendor editing capabilities).
 
-2. **VerifyEmail.tsx** — After successful verification:
-   - If it's a business signup, invoke the `notify-business-registration` edge function with business details
-   - Instead of navigating to home, navigate to a new "under review" page
+### Changes
 
-3. **New page: `BusinessPending.tsx`** — A styled page (matching auth glassmorphism) showing a message: "Your business registration request is under review. Kota Kings SA will send you an email for approval or decline." with a button to go back to sign in.
+1. **Auth.tsx** — Reduce business signup fields to only **Business Name** and **Business Phone** (essential for admin to review). Remove address and description fields from the signup form. Remove the `businessAddress` and `businessDescription` state variables and their references in the navigation state.
 
-4. **New edge function: `notify-business-registration/index.ts`** — Receives business data, inserts a vendor record with `status: 'pending'` into the `vendors` table (using service role), then looks up the admin profile (`chaukekolanecassius@gmail.com`) and sends a push notification via the existing `send-push-notification` function.
+2. **VerifyEmail.tsx** — Remove `businessAddress` and `businessDescription` from the navigation state destructuring (keep only businessName and businessPhone).
 
-5. **App.tsx** — Add route `/business-pending` for the new page.
+3. **notify-business-registration edge function** — Keep working as-is but address/description will be null (already handled with `|| null` fallbacks).
 
-### Flow
-- User toggles "Register Your Business" on signup → fills business fields → verifies email code → edge function creates pending vendor + notifies admin → user sees "under review" message page
+4. **BusinessPending.tsx** — Update the message to tell the user that once approved, they'll need to complete their vendor profile with full details (logo, address, menu, etc.) through the platform.
 
-### Files to create/modify
-- `src/pages/Auth.tsx` — Add business toggle and fields
-- `src/pages/VerifyEmail.tsx` — Handle business flow after verification
-- `src/pages/BusinessPending.tsx` — New "under review" page
-- `src/App.tsx` — Add route
-- `supabase/functions/notify-business-registration/index.ts` — New edge function
+### Flow after this change
+1. User signs up with "Register Your Business" → enters only business name + phone
+2. Verifies email → vendor record created with `pending` status → admin notified
+3. User sees "Under Review" page explaining they'll complete full details after approval
+4. Admin approves → vendor owner logs in → goes to Vendor Management to fill in address, description, logo, operating hours, menu items, etc. (all existing functionality)
+
+### Files to modify
+- `src/pages/Auth.tsx` — Remove address/description fields, keep only business name + phone
+- `src/pages/VerifyEmail.tsx` — Clean up unused business state
+- `src/pages/BusinessPending.tsx` — Update message to mention completing profile after approval
 
