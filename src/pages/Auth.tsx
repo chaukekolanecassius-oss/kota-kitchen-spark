@@ -8,8 +8,7 @@ import { PasswordStrengthIndicator, getPasswordStrength } from '@/components/ui/
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
-import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Mail, Lock, User, MapPin, Store, Building2, Phone, FileText } from 'lucide-react';
+import { Loader2, Mail, Lock, User, Store, Building2, Phone } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/cloudClient';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
