@@ -26,8 +26,12 @@ const BusinessPending = () => {
             <span className="text-white font-semibold">Kota Kings SA</span> will send you an email for approval or decline.
           </p>
 
-          <p className="text-white/50 text-xs mb-8">
+          <p className="text-white/50 text-xs mb-6">
             This process may take up to 24–48 hours. Thank you for your patience.
+          </p>
+
+          <p className="text-white/70 text-xs mb-8 bg-white/5 rounded-xl p-3 border border-white/10">
+            Once approved, you'll be able to complete your full business profile — including your address, logo, description, operating hours, and menu items.
           </p>
 
           <Button

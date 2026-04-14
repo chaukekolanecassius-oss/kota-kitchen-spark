@@ -8,8 +8,7 @@ import { PasswordStrengthIndicator, getPasswordStrength } from '@/components/ui/
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
-import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Mail, Lock, User, MapPin, Store, Building2, Phone, FileText } from 'lucide-react';
+import { Loader2, Mail, Lock, User, MapPin, Store, Building2, Phone } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/cloudClient';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -40,9 +39,7 @@ const Auth = () => {
   const [shakeForm, setShakeForm] = useState(false);
   const [isBusinessSignup, setIsBusinessSignup] = useState(false);
   const [businessName, setBusinessName] = useState('');
-  const [businessAddress, setBusinessAddress] = useState('');
   const [businessPhone, setBusinessPhone] = useState('');
-  const [businessDescription, setBusinessDescription] = useState('');
 
   const triggerShake = () => {
     setShakeForm(true);
@@ -169,9 +166,7 @@ const Auth = () => {
           isBusinessSignup,
           ...(isBusinessSignup && {
             businessName,
-            businessAddress,
             businessPhone,
-            businessDescription,
           }),
         },
       });
@@ -325,17 +320,6 @@ const Auth = () => {
                   />
                 </div>
                 <div className="relative">
-                  <MapPin className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5" />
-                  <Input
-                    placeholder="Business Address"
-                    required
-                    disabled={isLoading}
-                    value={businessAddress}
-                    onChange={(e) => setBusinessAddress(e.target.value)}
-                    className="bg-white/10 border-white/20 text-white placeholder:text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all"
-                  />
-                </div>
-                <div className="relative">
                   <Phone className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5" />
                   <Input
                     placeholder="Business Phone"
@@ -344,16 +328,6 @@ const Auth = () => {
                     value={businessPhone}
                     onChange={(e) => setBusinessPhone(e.target.value)}
                     className="bg-white/10 border-white/20 text-white placeholder:text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all"
-                  />
-                </div>
-                <div className="relative">
-                  <FileText className="absolute left-4 top-3 text-white/70 w-5 h-5" />
-                  <Textarea
-                    placeholder="Brief description of your business"
-                    disabled={isLoading}
-                    value={businessDescription}
-                    onChange={(e) => setBusinessDescription(e.target.value)}
-                    className="bg-white/10 border-white/20 text-white placeholder:text-white/50 pl-12 min-h-[80px] rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all resize-none"
                   />
                 </div>
               </div>
