@@ -27,9 +27,7 @@ const VerifyEmail = () => {
   const selectedStore = location.state?.selectedStore || '';
   const isBusinessSignup = location.state?.isBusinessSignup || false;
   const businessName = location.state?.businessName || '';
-  const businessAddress = location.state?.businessAddress || '';
   const businessPhone = location.state?.businessPhone || '';
-  const businessDescription = location.state?.businessDescription || '';
 
   useEffect(() => {
     // If no email in state, redirect back to auth
@@ -150,9 +148,7 @@ const VerifyEmail = () => {
           await supabase.functions.invoke('notify-business-registration', {
             body: {
               businessName,
-              businessAddress,
               businessPhone,
-              businessDescription,
               ownerEmail: email,
               ownerName: fullName,
             },
