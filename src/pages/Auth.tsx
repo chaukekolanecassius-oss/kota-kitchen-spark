@@ -330,7 +330,7 @@ const Auth = () => {
                     className="bg-white/10 border-white/20 text-white placeholder:text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all"
                   />
                 </div>
-                <p className="text-white/70 text-xs leading-relaxed mt-1">
+                <p className="text-white/90 text-xs leading-relaxed mt-1">
                   Your request will be reviewed by Kota Kings SA. Once approved, you'll receive an email and can then set up your full business profile, menu, and start receiving orders.
                 </p>
               </div>
