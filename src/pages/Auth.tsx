@@ -21,7 +21,9 @@ const Auth = () => {
     signIn,
     signUp,
     user,
-    loading: authLoading
+    loading: authLoading,
+    isVendorOwner,
+    vendorProfileComplete,
   } = useAuth();
   const { vendorOptions, loading: vendorsLoading } = useApprovedVendors();
   const [isLoading, setIsLoading] = useState(false);
@@ -89,6 +91,9 @@ const Auth = () => {
 
   // Redirect if already authenticated
   if (user && !authLoading) {
+    if (isVendorOwner && vendorProfileComplete === false) {
+      return <Navigate to="/vendor/setup" replace />;
+    }
     return <Navigate to="/" replace />;
   }
   const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
