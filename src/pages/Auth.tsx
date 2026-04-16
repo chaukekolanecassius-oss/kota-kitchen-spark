@@ -22,7 +22,7 @@ const Auth = () => {
     signUp,
     user,
     loading: authLoading,
-    isVendorOwner,
+    isVendorOwner: isAuthVendorOwner,
     vendorProfileComplete,
   } = useAuth();
   const { vendorOptions, loading: vendorsLoading } = useApprovedVendors();
@@ -91,7 +91,7 @@ const Auth = () => {
 
   // Redirect if already authenticated
   if (user && !authLoading) {
-    if (isVendorOwner && vendorProfileComplete === false) {
+    if (isAuthVendorOwner && vendorProfileComplete === false) {
       return <Navigate to="/vendor/setup" replace />;
     }
     return <Navigate to="/" replace />;
