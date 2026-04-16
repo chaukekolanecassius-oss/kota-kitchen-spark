@@ -26,6 +26,7 @@ interface AuthContextType {
   isSuperAdmin: boolean;
   isVendorOwner: boolean;
   vendorIds: string[];
+  vendorProfileComplete: boolean | null;
   updateNearestShop: (shopId: string) => Promise<void>;
 }
 
@@ -40,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [isVendorOwner, setIsVendorOwner] = useState(false);
   const [vendorIds, setVendorIds] = useState<string[]>([]);
+  const [vendorProfileComplete, setVendorProfileComplete] = useState<boolean | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -163,10 +165,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (ids.length > 0) {
         setIsAdmin(true); // Grant admin UI access for vendor staff
       }
+
+      // Check vendor profile completeness for owners
+      if (hasOwnerRole && ids.length > 0) {
+        const { data: vendorData } = await supabase
+          .from('vendors')
+          .select('place')
+          .eq('id', ids[0])
+          .single();
+        setVendorProfileComplete(!!vendorData?.place);
+      } else {
+        setVendorProfileComplete(null);
+      }
     } catch (error) {
       console.error('Error fetching vendor roles:', error);
       setVendorIds([]);
       setIsVendorOwner(false);
+      setVendorProfileComplete(null);
     }
   };
 
@@ -339,6 +354,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isSuperAdmin,
     isVendorOwner,
     vendorIds,
+    vendorProfileComplete,
     updateNearestShop,
   };
 
