@@ -40,6 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [isVendorOwner, setIsVendorOwner] = useState(false);
   const [vendorIds, setVendorIds] = useState<string[]>([]);
+  const [vendorProfileComplete, setVendorProfileComplete] = useState<boolean | null>(null);
 
   useEffect(() => {
     let isMounted = true;
