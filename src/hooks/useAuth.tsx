@@ -187,17 +187,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = async (email: string, password: string) => {
     try {
+      // Normalize email (trim + lowercase) — passwords are kept as-is
+      const normalizedEmail = email.trim().toLowerCase();
+
       const { error } = await supabase.auth.signInWithPassword({
-        email,
+        email: normalizedEmail,
         password,
       });
-      
+
       if (error) {
+        // Map Supabase's generic "Invalid login credentials" to a clearer message
+        const friendly = error.message?.toLowerCase().includes('invalid login credentials')
+          ? "Email or password is incorrect. If you just signed up, please verify your email first."
+          : error.message;
+
         sonnerToast.error("Sign in failed", {
-          description: error.message,
+          description: friendly,
         });
       }
-      
+
       return { error };
     } catch (error) {
       const message = 'An unexpected error occurred during sign in';
