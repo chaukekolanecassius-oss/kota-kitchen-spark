@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HashRouter, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import { AccountStatusBlocker } from "./components/AccountStatusBlocker";
+import { VendorSetupGuard } from "./components/VendorSetupGuard";
 
 // Lazy load pages for code splitting
 const Index = lazy(() => import("./pages/Index"));
@@ -85,6 +86,7 @@ const App = () => (
             <HashRouter>
               <MaintenanceBlocker>
               <AccountStatusBlocker>
+                <VendorSetupGuard>
                 {/* Rufus disabled for now - uncomment when ready to re-enable */}
                 {/* <Suspense fallback={null}>
                   <RufusVoiceAgent />
@@ -124,6 +126,7 @@ const App = () => (
                     </Suspense>
                   </main>
                 </div>
+                </VendorSetupGuard>
               </AccountStatusBlocker>
               </MaintenanceBlocker>
             </HashRouter>
