@@ -141,8 +141,9 @@ const VerifyEmail = () => {
 
       // Sign in the user automatically
       await signIn(email, password);
-      
-      // If business signup, invoke the registration function and redirect to pending page
+
+      // If business signup, also create the pending vendor record so admins can review.
+      // The user keeps using their normal account in the meantime.
       if (isBusinessSignup && businessName) {
         try {
           await supabase.functions.invoke('notify-business-registration', {
@@ -153,13 +154,16 @@ const VerifyEmail = () => {
               ownerName: fullName,
             },
           });
+          toast.success(
+            "Your business is under review. You can keep using your account — we'll notify you once it's approved."
+          );
         } catch (bizErr) {
           console.error('Business registration notification error:', bizErr);
         }
-        navigate('/business-pending');
-      } else {
-        navigate('/');
       }
+
+      // Always land on the homepage. Approved vendors will be guided from there.
+      navigate('/');
     } catch (err: any) {
       console.error('Verification error:', err);
       const msg = await getFunctionErrorMessage(err, 'Verification failed');

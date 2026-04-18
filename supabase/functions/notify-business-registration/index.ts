@@ -12,7 +12,15 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { businessName, businessAddress, businessPhone, businessDescription, ownerEmail, ownerName, userId } = await req.json();
+    const {
+      businessName,
+      businessAddress,
+      businessPhone,
+      businessDescription,
+      ownerEmail,
+      ownerName,
+      userId,
+    } = await req.json();
 
     if (!businessName || !ownerEmail) {
       return new Response(
@@ -21,9 +29,37 @@ Deno.serve(async (req) => {
       );
     }
 
+    const normalizedEmail = String(ownerEmail).trim().toLowerCase();
+
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, serviceRoleKey);
+
+    // If userId wasn't provided, try to look it up by email so we can link the vendor.
+    let resolvedUserId: string | null = userId || null;
+    if (!resolvedUserId) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("user_id")
+        .ilike("email", normalizedEmail)
+        .maybeSingle();
+      if (profile?.user_id) resolvedUserId = profile.user_id;
+    }
+
+    // Avoid creating duplicate pending vendors for the same email
+    const { data: existingVendor } = await supabase
+      .from("vendors")
+      .select("id, status")
+      .ilike("email", normalizedEmail)
+      .maybeSingle();
+
+    if (existingVendor) {
+      console.log("Vendor already exists for email", normalizedEmail, existingVendor);
+      return new Response(
+        JSON.stringify({ success: true, alreadyExists: true }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
 
     // Create slug from business name
     const slug = businessName
@@ -37,11 +73,12 @@ Deno.serve(async (req) => {
       address: businessAddress || null,
       phone: businessPhone || null,
       description: businessDescription || null,
-      email: ownerEmail,
+      email: normalizedEmail,
       owner_name: ownerName || null,
-      owner_id: userId || null,
+      owner_id: resolvedUserId,
       slug: slug + "-" + Date.now(),
       status: "pending",
+      business_credentials_claimed: false,
     });
 
     if (vendorError) {
@@ -61,18 +98,16 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (adminProfile?.user_id) {
-      // Send push notification to admin
       try {
         await supabase.functions.invoke("send-push-notification", {
           body: {
             userId: adminProfile.user_id,
             title: "📋 New Business Registration",
-            body: `${businessName} (${ownerEmail}) wants to join the platform. Review their application.`,
+            body: `${businessName} (${normalizedEmail}) wants to join the platform. Review their application.`,
           },
         });
       } catch (pushErr) {
         console.error("Failed to send push notification:", pushErr);
-        // Don't fail the whole request if push fails
       }
     }
 
