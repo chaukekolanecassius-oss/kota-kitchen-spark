@@ -102,7 +102,42 @@ const Auth = () => {
     const formData = new FormData(e.currentTarget);
     const email = (formData.get('email') as string).trim().toLowerCase();
     const password = formData.get('password') as string;
-    await signIn(email, password);
+    const { error } = await signIn(email, password);
+
+    // If sign-in failed with invalid credentials, check whether the user
+    // started signing up but never completed email verification. If so,
+    // resume the verification flow so they can finish creating their account.
+    if (error) {
+      const msg = (error.message || '').toLowerCase();
+      const looksInvalid =
+        msg.includes('invalid login credentials') ||
+        msg.includes('email or password is incorrect');
+
+      if (looksInvalid) {
+        try {
+          const { data } = await supabase.functions.invoke('resume-pending-signup', {
+            body: { email, password },
+          });
+
+          if (data?.pending) {
+            toast.success('We sent a fresh verification code to your email. Enter it to finish setting up your account.');
+            navigate('/verify-email', {
+              state: {
+                email,
+                password,
+                fullName: data.fullName || '',
+                selectedStore: data.selectedStore || '',
+              },
+            });
+            setIsLoading(false);
+            return;
+          }
+        } catch (resumeErr) {
+          console.error('Resume signup check failed:', resumeErr);
+        }
+      }
+    }
+
     setIsLoading(false);
   };
   const handleSignUp = async (e: React.FormEvent<HTMLFormElement>) => {
