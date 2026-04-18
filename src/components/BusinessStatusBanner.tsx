@@ -52,11 +52,11 @@ export const BusinessStatusBanner = () => {
   if (status === 'pending') {
     return (
       <div className="container mx-auto px-4 mt-4">
-        <div className="rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-4 flex items-start gap-3">
-          <Clock className="w-5 h-5 text-yellow-500 mt-0.5 shrink-0" />
+        <div className="rounded-xl border border-kota-yellow/40 bg-kota-yellow/10 p-4 flex items-start gap-3">
+          <Clock className="w-5 h-5 text-kota-yellow mt-0.5 shrink-0" />
           <div className="text-sm">
             <p className="font-semibold text-foreground">
-              Your business <span className="text-yellow-600 dark:text-yellow-400">"{businessName}"</span> is under review.
+              Your business <span className="text-kota-red">"{businessName}"</span> is under review.
             </p>
             <p className="text-muted-foreground mt-1">
               You can keep using your account as a normal customer in the meantime.
@@ -70,18 +70,18 @@ export const BusinessStatusBanner = () => {
 
   return (
     <div className="container mx-auto px-4 mt-4">
-      <div className="rounded-xl border border-green-500/30 bg-green-500/10 p-4 flex items-start gap-3">
-        <PartyPopper className="w-5 h-5 text-green-500 mt-0.5 shrink-0" />
+      <div className="rounded-xl border border-primary/40 bg-primary/10 p-4 flex items-start gap-3">
+        <PartyPopper className="w-5 h-5 text-primary mt-0.5 shrink-0" />
         <div className="text-sm flex-1">
           <p className="font-semibold text-foreground">
-            🎉 Your business <span className="text-green-600 dark:text-green-400">"{businessName}"</span> has been approved!
+            🎉 Your business <span className="text-primary">"{businessName}"</span> has been approved!
           </p>
           <p className="text-muted-foreground mt-1">
             Set new login credentials for your business account to continue.
           </p>
           <Link
             to="/business-claim"
-            className="inline-block mt-3 px-4 py-2 rounded-lg bg-gradient-to-r from-kota-red to-kota-yellow text-white font-medium text-sm hover:opacity-90 transition"
+            className="inline-block mt-3 px-4 py-2 rounded-lg bg-gradient-to-r from-kota-red to-kota-yellow text-primary-foreground font-medium text-sm hover:opacity-90 transition"
           >
             Set business credentials
           </Link>
