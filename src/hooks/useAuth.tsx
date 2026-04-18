@@ -28,6 +28,7 @@ interface AuthContextType {
   vendorIds: string[];
   vendorProfileComplete: boolean | null;
   updateNearestShop: (shopId: string) => Promise<void>;
+  refreshAuth: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -350,6 +351,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const refreshAuth = async () => {
+    if (!user) return;
+    await Promise.all([
+      checkAdminStatus(user.id),
+      fetchProfile(user.id),
+      fetchVendorRoles(user.id),
+    ]);
+  };
+
   const value = {
     user,
     session,
@@ -364,6 +374,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     vendorIds,
     vendorProfileComplete,
     updateNearestShop,
+    refreshAuth,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

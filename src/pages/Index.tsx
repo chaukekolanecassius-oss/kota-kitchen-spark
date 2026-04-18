@@ -10,6 +10,7 @@ import heroImage from "@/assets/hero-kota-final.jpg";
 import TypewriterText from "@/components/TypewriterText";
 import AnimatedOrderStartButton from "@/components/AnimatedOrderStartButton";
 import { supabase } from "@/integrations/supabase/cloudClient";
+import { BusinessStatusBanner } from "@/components/BusinessStatusBanner";
 
 const Index = () => {
   const {
@@ -62,6 +63,7 @@ const Index = () => {
     description: "Proudly serving our township community with authentic flavors"
   }];
   return <div className="min-h-screen bg-background">
+      <BusinessStatusBanner />
       {/* Hero Section */}
       <section className="relative min-h-screen bg-gradient-to-br from-kota-cream via-background to-kota-cream hero-container">
         <div className="relative h-full w-full min-h-screen">
