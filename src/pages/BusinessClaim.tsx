@@ -114,10 +114,13 @@ const BusinessClaim = () => {
           .eq('user_id', user.id);
       }
 
-      // Mark the business credentials as claimed
+      // Mark the business credentials as claimed + link owner_id
       const { error: claimError } = await supabase
         .from('vendors')
-        .update({ business_credentials_claimed: true })
+        .update({
+          business_credentials_claimed: true,
+          owner_id: user!.id,
+        })
         .eq('id', vendorId);
 
       if (claimError) {
@@ -125,6 +128,17 @@ const BusinessClaim = () => {
         toast.error('Could not finalise setup. Please try again.');
         setSubmitting(false);
         return;
+      }
+
+      // Ensure the user has the 'owner' vendor_role so the setup guard
+      // recognises them and the VendorProfileSetup page lets them in.
+      const { error: roleError } = await supabase
+        .from('vendor_roles')
+        .insert({ user_id: user!.id, vendor_id: vendorId, role: 'owner' });
+
+      // Ignore duplicate-key errors (role might already exist)
+      if (roleError && !roleError.message?.toLowerCase().includes('duplicate')) {
+        console.error('Failed to assign owner role:', roleError);
       }
 
       if (emailChanged) {
