@@ -707,9 +707,11 @@ export type Database = {
       vendors: {
         Row: {
           address: string | null
+          admin_notes: string | null
           banner_url: string | null
           business_credentials_claimed: boolean
           business_name: string
+          category: string | null
           commission_rate: number | null
           created_at: string
           delivery_available: boolean | null
@@ -720,26 +722,37 @@ export type Database = {
           eft_bank_name: string | null
           eft_branch_code: string | null
           email: string | null
+          facebook_url: string | null
           hero_url: string | null
           id: string
+          instagram_url: string | null
           is_load_shedding: boolean | null
+          landmark: string | null
           location: string | null
           logo_url: string | null
+          min_order: number | null
           opening_hours_text: string | null
           operating_hours: Json | null
           owner_id: string | null
           owner_name: string | null
           phone: string | null
+          photo_urls: string[] | null
           place: string | null
+          province: string | null
           slug: string
           status: string
+          tiktok_url: string | null
+          town: string | null
           updated_at: string
+          whatsapp_number: string | null
         }
         Insert: {
           address?: string | null
+          admin_notes?: string | null
           banner_url?: string | null
           business_credentials_claimed?: boolean
           business_name: string
+          category?: string | null
           commission_rate?: number | null
           created_at?: string
           delivery_available?: boolean | null
@@ -750,26 +763,37 @@ export type Database = {
           eft_bank_name?: string | null
           eft_branch_code?: string | null
           email?: string | null
+          facebook_url?: string | null
           hero_url?: string | null
           id?: string
+          instagram_url?: string | null
           is_load_shedding?: boolean | null
+          landmark?: string | null
           location?: string | null
           logo_url?: string | null
+          min_order?: number | null
           opening_hours_text?: string | null
           operating_hours?: Json | null
           owner_id?: string | null
           owner_name?: string | null
           phone?: string | null
+          photo_urls?: string[] | null
           place?: string | null
+          province?: string | null
           slug: string
           status?: string
+          tiktok_url?: string | null
+          town?: string | null
           updated_at?: string
+          whatsapp_number?: string | null
         }
         Update: {
           address?: string | null
+          admin_notes?: string | null
           banner_url?: string | null
           business_credentials_claimed?: boolean
           business_name?: string
+          category?: string | null
           commission_rate?: number | null
           created_at?: string
           delivery_available?: boolean | null
@@ -780,20 +804,29 @@ export type Database = {
           eft_bank_name?: string | null
           eft_branch_code?: string | null
           email?: string | null
+          facebook_url?: string | null
           hero_url?: string | null
           id?: string
+          instagram_url?: string | null
           is_load_shedding?: boolean | null
+          landmark?: string | null
           location?: string | null
           logo_url?: string | null
+          min_order?: number | null
           opening_hours_text?: string | null
           operating_hours?: Json | null
           owner_id?: string | null
           owner_name?: string | null
           phone?: string | null
+          photo_urls?: string[] | null
           place?: string | null
+          province?: string | null
           slug?: string
           status?: string
+          tiktok_url?: string | null
+          town?: string | null
           updated_at?: string
+          whatsapp_number?: string | null
         }
         Relationships: []
       }
