@@ -508,7 +508,7 @@ const RegisterBusiness = () => {
 
           {/* Nav buttons */}
           <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t mt-2">
-            <Button variant="outline" onClick={back} disabled={step === 0 || submitting} className="sm:w-auto">
+            <Button variant="outline" onClick={back} disabled={step === 0 || submitting} className="sm:w-auto border-kota-brown/30">
               <ChevronLeft className="w-4 h-4 mr-1" />Back
             </Button>
             <div className="flex-1 hidden sm:block" />
@@ -516,7 +516,7 @@ const RegisterBusiness = () => {
               <Save className="w-3 h-3" /> Draft auto-saved
             </div>
             {step < STEPS.length - 1 ? (
-              <Button onClick={next} disabled={submitting} className="sm:w-auto">
+              <Button onClick={next} disabled={submitting} className="sm:w-auto bg-gradient-to-r from-kota-red to-kota-yellow text-white hover:opacity-90">
                 Next<ChevronRight className="w-4 h-4 ml-1" />
               </Button>
             ) : (
