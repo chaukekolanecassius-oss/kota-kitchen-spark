@@ -105,6 +105,15 @@ const Navbar = () => {
                             </DropdownMenuItem>
                           </>
                         )}
+                        {/* Vendor Dashboard for store owners */}
+                        {isVendorOwner && (
+                          <DropdownMenuItem asChild>
+                            <Link to="/vendor-dashboard" className="flex items-center gap-2">
+                              <Store className="h-4 w-4" />
+                              Vendor Dashboard
+                            </Link>
+                          </DropdownMenuItem>
+                        )}
                         {/* Redeem Reward for store owners */}
                         {isVendorOwner && (
                           <DropdownMenuItem asChild>
@@ -227,6 +236,15 @@ const Navbar = () => {
                         </Link>
                       </DropdownMenuItem>
                     </>
+                  )}
+                  {/* Vendor Dashboard for store owners - mobile */}
+                  {isVendorOwner && (
+                    <DropdownMenuItem asChild>
+                      <Link to="/vendor-dashboard" className="flex items-center gap-2">
+                        <Store className="h-4 w-4" />
+                        Vendor Dashboard
+                      </Link>
+                    </DropdownMenuItem>
                   )}
                   {/* Redeem Reward for store owners - mobile dropdown */}
                   {isVendorOwner && (
