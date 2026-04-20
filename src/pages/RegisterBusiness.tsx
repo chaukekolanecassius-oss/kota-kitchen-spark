@@ -468,7 +468,7 @@ const RegisterBusiness = () => {
               <div className="space-y-3">
                 <Label className="text-base">Business Photos (up to 8)</Label>
                 <input ref={photosInputRef} type="file" accept="image/*" multiple onChange={onPhotosPick} className="hidden" />
-                <Button type="button" variant="outline" onClick={() => photosInputRef.current?.click()} className="w-full">
+                <Button type="button" variant="outline" onClick={() => photosInputRef.current?.click()} className="w-full border-kota-red/40 text-kota-red hover:bg-kota-red/10">
                   <Upload className="w-4 h-4 mr-2" />Add photos
                 </Button>
                 {photoFiles.length > 0 && (
