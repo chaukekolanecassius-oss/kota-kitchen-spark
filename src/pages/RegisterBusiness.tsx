@@ -112,12 +112,8 @@ const RegisterBusiness = () => {
   const { user, loading: authLoading } = useAuth();
   const [step, setStep] = useState(0);
   const [data, setData] = useState<FormData>(emptyForm);
-  const [logoFile, setLogoFile] = useState<File | null>(null);
-  const [photoFiles, setPhotoFiles] = useState<File[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const logoInputRef = useRef<HTMLInputElement>(null);
-  const photosInputRef = useRef<HTMLInputElement>(null);
 
   // Load draft
   useEffect(() => {
