@@ -11,6 +11,8 @@ const optionalText = z.string().trim().max(1000).optional().nullable();
 
 const ApplicationSchema = z.object({
   userId: z.string().uuid().optional().nullable(),
+  // password is provided when caller wants the function to ensure auth user exists
+  password: z.string().min(8).max(72).optional().nullable(),
   ownerName: z.string().trim().min(1).max(100),
   email: z.string().trim().email().max(255),
   phone: z.string().trim().min(3).max(20).optional().nullable(),
@@ -83,16 +85,52 @@ serve(async (req) => {
     const app = parsed.data.application;
     const normalizedEmail = app.email.trim().toLowerCase();
 
+    // ============ ENSURE AUTH USER EXISTS (submit mode only) ============
+    let resolvedUserId: string | null = app.userId ?? null;
+    if (parsed.data.mode === "submit" && app.password) {
+      // Look up by email first
+      try {
+        const { data: list } = await supabase.auth.admin.listUsers();
+        const existing = list?.users?.find(
+          (u) => (u.email || "").toLowerCase() === normalizedEmail,
+        );
+        if (existing) {
+          resolvedUserId = existing.id;
+          // Update password so signup credentials always work for sign-in
+          await supabase.auth.admin.updateUserById(existing.id, {
+            password: app.password,
+            email_confirm: true,
+            user_metadata: { full_name: app.ownerName },
+          });
+        } else {
+          const { data: created, error: createErr } = await supabase.auth.admin.createUser({
+            email: normalizedEmail,
+            password: app.password,
+            email_confirm: true,
+            user_metadata: { full_name: app.ownerName },
+          });
+          if (createErr) throw createErr;
+          resolvedUserId = created.user?.id ?? null;
+        }
+      } catch (e: any) {
+        console.error("Auth user provisioning failed:", e);
+        return new Response(JSON.stringify({ error: e.message || "Failed to create account" }), {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     const { data: existingApplication } = await supabase
       .from("business_applications")
       .select("id, vendor_id, status")
-      .or(`email.eq.${normalizedEmail}${app.userId ? `,user_id.eq.${app.userId}` : ""}`)
+      .or(`email.eq.${normalizedEmail}${resolvedUserId ? `,user_id.eq.${resolvedUserId}` : ""}`)
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
 
     const baseApplication = {
-      user_id: app.userId ?? null,
+      user_id: resolvedUserId ?? null,
       owner_name: toNull(app.ownerName) ?? "Business Owner",
       email: normalizedEmail,
       phone: toNull(app.phone),
@@ -205,7 +243,7 @@ serve(async (req) => {
       logo_url: app.logoUrl ?? null,
       photo_urls: app.photoUrls ?? [],
       status: "pending",
-      owner_id: app.userId ?? null,
+      owner_id: resolvedUserId ?? null,
       updated_at: new Date().toISOString(),
     };
 
@@ -242,18 +280,16 @@ serve(async (req) => {
       applicationId = insertedApplication.id;
     }
 
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("user_id")
-      .ilike("email", normalizedEmail)
-      .maybeSingle();
-
-    if (profile?.user_id && vendorId) {
-      await supabase.from("vendor_roles").upsert({
-        user_id: profile.user_id,
-        vendor_id: vendorId,
-        role: "owner",
-      }, { onConflict: "user_id,vendor_id,role" });
+    // Link vendor owner role using resolvedUserId (no need to wait for profile)
+    if (resolvedUserId && vendorId) {
+      await supabase.from("vendor_roles").upsert(
+        {
+          user_id: resolvedUserId,
+          vendor_id: vendorId,
+          role: "owner",
+        },
+        { onConflict: "user_id,vendor_id,role" },
+      );
     }
 
     if (vendorId) {
@@ -262,7 +298,7 @@ serve(async (req) => {
       });
     }
 
-    return new Response(JSON.stringify({ success: true, vendorId, applicationId }), {
+    return new Response(JSON.stringify({ success: true, vendorId, applicationId, userId: resolvedUserId }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

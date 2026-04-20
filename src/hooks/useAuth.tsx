@@ -93,9 +93,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     });
 
+    // Listen for vendor_roles changes so newly-approved owners get instant access
+    const rolesChannel = supabase
+      .channel('user-vendor-roles')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'vendor_roles' }, (payload: any) => {
+        const row = (payload.new || payload.old) as { user_id?: string } | null;
+        const currentUserId = row?.user_id;
+        if (currentUserId && currentUserId === (user?.id || session?.user?.id)) {
+          fetchVendorRoles(currentUserId);
+        }
+      })
+      .subscribe();
+
     return () => {
       isMounted = false;
       subscription.unsubscribe();
+      supabase.removeChannel(rolesChannel);
     };
   }, []);
 
