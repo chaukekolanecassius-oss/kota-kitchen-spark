@@ -12,7 +12,7 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 
-import { Store, Plus, Check, X, Loader2, MapPin, Phone, Clock, Image, Upload, Trash2, UtensilsCrossed, Eye, ExternalLink, Pencil, CreditCard, Banknote, Zap, Wrench } from 'lucide-react';
+import { Store, Plus, Check, X, Loader2, MapPin, Phone, Clock, Image, Upload, Trash2, UtensilsCrossed, Eye, ExternalLink, Pencil, CreditCard, Banknote, Zap } from 'lucide-react';
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel';
 import { VendorEFTDialog } from '@/components/VendorEFTDialog';
 import { LoadSheddingDialog } from '@/components/LoadSheddingDialog';
@@ -149,11 +149,6 @@ const VendorManagement = () => {
   });
   const [updatingVendor, setUpdatingVendor] = useState(false);
 
-  // Maintenance mode state
-  const [maintenanceMode, setMaintenanceMode] = useState(false);
-  const [maintenanceMessage, setMaintenanceMessage] = useState('We are currently updating the app. Please check back shortly.');
-  const [togglingMaintenance, setTogglingMaintenance] = useState(false);
-
   const isSuperAdmin = user?.email === SUPER_ADMIN_EMAIL;
 
   useEffect(() => {
@@ -174,52 +169,8 @@ const VendorManagement = () => {
 
     if (isSuperAdmin) {
       fetchVendors();
-      fetchMaintenanceSettings();
     }
   }, [user, authLoading, isSuperAdmin, navigate]);
-
-  const fetchMaintenanceSettings = async () => {
-    const { data } = await supabase
-      .from('app_settings')
-      .select('maintenance_mode, maintenance_message')
-      .limit(1)
-      .single();
-    if (data) {
-      setMaintenanceMode(data.maintenance_mode);
-      setMaintenanceMessage(data.maintenance_message || 'We are currently updating the app. Please check back shortly.');
-    }
-  };
-
-  const toggleMaintenanceMode = async (enabled: boolean) => {
-    setTogglingMaintenance(true);
-    try {
-      const { error } = await supabase
-        .from('app_settings')
-        .update({ maintenance_mode: enabled, maintenance_message: maintenanceMessage, updated_at: new Date().toISOString() })
-        .not('id', 'is', null); // update the single row
-      if (error) throw error;
-      setMaintenanceMode(enabled);
-    } catch (err) {
-      console.error('Error toggling maintenance mode:', err);
-    } finally {
-      setTogglingMaintenance(false);
-    }
-  };
-
-  const saveMaintenanceMessage = async () => {
-    setTogglingMaintenance(true);
-    try {
-      const { error } = await supabase
-        .from('app_settings')
-        .update({ maintenance_message: maintenanceMessage, updated_at: new Date().toISOString() })
-        .not('id', 'is', null);
-      if (error) throw error;
-    } catch (err) {
-      console.error('Error saving maintenance message:', err);
-    } finally {
-      setTogglingMaintenance(false);
-    }
-  };
 
   const fetchVendors = async () => {
     try {

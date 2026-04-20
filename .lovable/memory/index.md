@@ -1,0 +1,57 @@
+# Project Memory
+
+## Core
+- **Super Admin:** chaukekolanecassius@gmail.com (exclusive access to /admin, Vendor Mgmt, Rewards).
+- **Emails:** noreply@gsv-kotahub.online (sender), kotakingsza@gmail.com (support/blockers).
+- **Theme/UI:** kota-red & kota-yellow gradients. Solid auth toasts. No glassmorphism on auth.
+- **Currency:** ZAR stored/processed as direct decimals (e.g., R8.00), NOT cents.
+- **DB/Auth:** RLS email matching requires LOWER(). Edge functions use verify_jwt = false with manual auth.
+- **Order Flow:** "Start Your Order" navigates to /menu. Order numbers start at 1, reset daily.
+- **Delivery Fee:** R8.00 per person default.
+- **Vendor Constraints:** Owners are restricted to their assigned store via vendor_roles and cannot access the main Admin Panel.
+- **Splash Screen:** Capacitor native splash disabled (launchShowDuration: 0), controlled via Median dashboard.
+
+## Memories
+- [Order Numbering](mem://features/order-numbering) — Order numbers start from 1 and increment indefinitely but reset daily
+- [OneSignal Push Notifications](mem://features/push-notifications-onesignal) — Automated push for orders/status via OneSignal REST API
+- [Delivery Fee](mem://business-rules/delivery-fee) — Default delivery fee per person is set to R8.00
+- [Native Mobile Push](mem://features/native-mobile-push-notifications) — Android OneSignal Capacitor plugin running alongside web setup
+- [Dynamic Menu Pages](mem://features/vendor-dynamic-menu-contact-pages) — Vendor-aware image carousels and backward compatible image serialization
+- [Super Admin Revenue](mem://features/super-admin-revenue-reporting) — Revenue by store aggregation including unassigned orders
+- [Admin Order Visibility](mem://business-rules/admin-order-visibility) — Visibility scoped by vendor_roles; Super admin sees all
+- [Vendor Store Isolation](mem://features/vendor-owner-store-isolation) — Owners restricted to managing their auto-assigned store only
+- [Order Vendor Routing](mem://features/order-vendor-routing) — Orders link to vendor_id via nearest_shop preferred store
+- [Send Notification Removal](mem://features/send-notification-removal) — Custom UI for send notification removed; rely on API/automation
+- [Admin Panel Exclusion](mem://access-control/admin-panel-vendor-owner-exclusion) — 'owner' roles are explicitly blocked from the Admin Panel
+- [Password Visibility Toggle](mem://features/password-visibility-toggle) — Reusable PasswordInput component with eye icon toggle
+- [Password Confirmation](mem://features/password-confirmation-field) — Confirm password field with real-time text/color match indicator
+- [Homepage Order Flow](mem://navigation/homepage-order-flow) — Start order button links to /menu, not /order
+- [Order Receipt Timing](mem://features/order-receipt-display-timing) — Receipts show in modal ~8s after checkout animation completes
+- [Homepage Typewriter](mem://features/homepage-typewriter-animation) — Tagline typewriter effect with yellow highlight and drop-shadow
+- [Vendor Owner Access](mem://features/vendor-owner-order-management-access) — Owners see 'Store Orders' view, never customer 'My Orders'
+- [Store Selection Flow](mem://features/store-selection-signup-flow) — Save vendor_id on preferred store select and auto-navigate to menu
+- [Toast Styling](mem://ui/toast-message-styling) — kota-red/yellow gradients for toasts, solid backgrounds for auth
+- [Receipt Printing Access](mem://business-rules/receipt-printing-access) — Print restricted to owners/admins; customers download only
+- [Demo Store](mem://features/demo-store-functionality) — Demo vendor c3a4b316 skips payments/db saving, acts as testing ground
+- [Animated Checkout](mem://ui/animated-checkout-button) — Custom drone delivery checkout button taking ~7.5s
+- [Native Splash Screen](mem://constraints/native-splash-screen) — Capacitor splash disabled; Median.co handles native splash
+- [Support Contact Info](mem://support/contact-info) — kotakingsza@gmail.com for restricted user statuses
+- [Loyalty System](mem://features/loyalty-reward-system) — Unique SHA-256 codes, specific admin, rate-limited vendor redemption
+- [Super Admin Privileges](mem://access-control/super-admin-privileges) — chaukekolanecassius@gmail.com exclusive access bounds
+- [Account Status Blocking](mem://access-control/account-status-blocking) — AccountStatusBlocker stops suspended/banned/blocked users
+- [Top Customer Tracking](mem://features/loyalty-top-customer-tracking) — >6 orders = Top Customer via DB trigger check_top_customer_on_order
+- [Email Sender Config](mem://auth/email-sender-configuration) — noreply@gsv-kotahub.online is verified system sender
+- [Owner Redemption Access](mem://navigation/vendor-owner-redemption-access) — 'Redeem Reward' links explicitly for isVendorOwner
+- [Auto Load Shedding](mem://features/automatic-load-shedding-system) — pg_cron & edge function auto-toggle store operations on schedule
+- [Receipt System Rules](mem://features/receipt-system-rules) — Specialized receipt sections for School, Gifts and delivery exclusions
+- [Rufus Assistant](mem://features/rufus-assistant-status) — ElevenLabs voice assistant disabled and hidden via localStorage
+- [Checkout Animation Timing](mem://ui/checkout-animation-timing) — 1500ms post-slide effect timing before payment screen
+- [Notification Constraints](mem://style/notification-design-constraints) — Reward emails require clean table-based HTML, no logos/personal messages
+- [Order Type System](mem://features/order-type-system) — 'For Myself', 'For Someone', 'For Child' ordering modes & metadata fields
+- [EFT Payment System](mem://features/secure-eft-payment-system) — 10-min window, POP upload generic file picker, admin verification flow
+- [Customer Reward Visibility](mem://features/customer-reward-visibility) — Active rewards listed in 'My Orders' and 'Settings', auto-removed upon expiry
+- [Edge Function Auth](mem://architecture/edge-function-auth) — manual verify via authSupabase.auth.getClaims to avoid auth errors
+- [RLS Email Matching](mem://database/rls-email-matching) — Use LOWER() comparisons on email for DB RLS
+- [Currency Format](mem://business-rules/currency-format) — Rands (ZAR) are decimals, never converted to cents
+- [Vendor Management UI](mem://features/vendor-management-ui) — Store-specific EFT settings and load shedding status indicators
+- [Business Registration Flow](mem://features/business-registration-flow) — Pending status signup with super-admin review triggering Resend email

@@ -40,14 +40,12 @@ const BusinessClaim = lazy(() => import("./pages/BusinessClaim"));
 const PWAInstallPrompt = lazy(() => import("./components/PWAInstallPrompt").then(m => ({ default: m.PWAInstallPrompt })));
 const AutoPushNotifications = lazy(() => import("./components/AutoPushNotifications").then(m => ({ default: m.AutoPushNotifications })));
 const OneSignalInit = lazy(() => import("./components/OneSignalInit").then(m => ({ default: m.OneSignalInit })));
-// AppUpdatePrompt moved to Settings page
 // Rufus disabled for now - uncomment when ready to re-enable
 // const RufusVoiceAgent = lazy(() => import("./components/RufusVoiceAgent").then(m => ({ default: m.RufusVoiceAgent })));
 
 import { CartProvider } from "./context/CartContext";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { AuthProvider } from "./hooks/useAuth";
-import { MaintenanceBlocker } from "./components/MaintenanceBlocker";
 import Loader from "./components/Loader";
 
 // Optimized QueryClient with better caching
@@ -85,7 +83,6 @@ const App = () => (
             <Toaster />
             <Sonner />
             <HashRouter>
-              <MaintenanceBlocker>
               <AccountStatusBlocker>
                 <VendorSetupGuard>
                 {/* Rufus disabled for now - uncomment when ready to re-enable */}
@@ -130,7 +127,6 @@ const App = () => (
                 </div>
                 </VendorSetupGuard>
               </AccountStatusBlocker>
-              </MaintenanceBlocker>
             </HashRouter>
           </CartProvider>
         </AuthProvider>

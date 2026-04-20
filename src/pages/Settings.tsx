@@ -3,7 +3,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info, User, Trash2, Key, AtSign, MapPin, Receipt, MessageSquare, Gift, RefreshCw } from "lucide-react";
+import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info, User, Trash2, Key, AtSign, MapPin, Receipt, MessageSquare, Gift } from "lucide-react";
 import { UserRewardsBanner } from "@/components/UserRewardsBanner";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,6 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
-import { useAppUpdate } from "@/hooks/useAppUpdate";
 import { supabase } from "@/integrations/supabase/cloudClient";
 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
@@ -41,7 +40,6 @@ const Settings = () => {
     vendorOptions,
     loading: vendorsLoading
   } = useApprovedVendors();
-  const { updateAvailable, applyUpdate, checkForUpdates } = useAppUpdate();
   const [displayName, setDisplayName] = useState(profile?.full_name || "");
   const [nearestShop, setNearestShop] = useState(profile?.nearest_shop || "");
   const [newEmail, setNewEmail] = useState("");
@@ -52,15 +50,6 @@ const Settings = () => {
   const [isEmailDialogOpen, setIsEmailDialogOpen] = useState(false);
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [isChecking, setIsChecking] = useState(false);
-
-  const handleCheckForUpdates = async () => {
-    setIsChecking(true);
-    await checkForUpdates();
-    // Give time for SW to detect updates
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    setIsChecking(false);
-  };
   // Rufus disabled for now - uncomment when ready to re-enable
   // const [rufusEnabled, setRufusEnabled] = useState(() => {
   //   const stored = localStorage.getItem("rufus-enabled");
