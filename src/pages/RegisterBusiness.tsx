@@ -344,29 +344,31 @@ const RegisterBusiness = () => {
   const StepIcon = STEPS[step].icon;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-kota-cream via-background to-secondary/30 py-6 sm:py-10 px-4">
-      <div className="container max-w-3xl mx-auto">
-      <div className="mb-6 text-center sm:text-left">
-        <div className="inline-flex items-center gap-2 mb-2 px-3 py-1 rounded-full bg-gradient-to-r from-kota-red/10 to-kota-yellow/10 border border-kota-yellow/30">
-          <Store className="w-4 h-4 text-kota-red" />
-          <span className="text-xs font-semibold text-kota-brown">Vendor Onboarding</span>
+    <div className="min-h-screen bg-auth-gradient relative overflow-hidden py-6 sm:py-10 px-4">
+      <div className="absolute inset-0 bg-black/20 pointer-events-none"></div>
+      <div className="container max-w-3xl mx-auto relative z-10">
+      <div className="mb-6 text-center">
+        <div className="inline-flex items-center gap-2 mb-3 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/30">
+          <Store className="w-4 h-4 text-white" />
+          <span className="text-xs font-semibold text-white">Vendor Onboarding</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-bold mb-1 bg-gradient-to-r from-kota-red to-kota-yellow bg-clip-text text-transparent">Register Your Business</h1>
-        <p className="text-sm text-muted-foreground">Join Kota Kings SA — reach more customers across South Africa.</p>
+        <h1 className="text-3xl sm:text-4xl font-bold mb-1 text-white drop-shadow-lg">Register Your Business</h1>
+        <p className="text-sm text-white/80">Join Kota Kings SA — reach more customers across South Africa.</p>
       </div>
 
       {/* Progress */}
       <div className="mb-6">
         <div className="flex items-center justify-between mb-2 text-xs sm:text-sm">
-          <span className="font-medium flex items-center gap-2 text-kota-brown">
-            <StepIcon className="w-4 h-4 text-kota-red" /> Step {step + 1} of {STEPS.length}: {STEPS[step].title}
+          <span className="font-medium flex items-center gap-2 text-white">
+            <StepIcon className="w-4 h-4 text-white" /> Step {step + 1} of {STEPS.length}: {STEPS[step].title}
           </span>
-          <span className="text-muted-foreground">{Math.round(progress)}%</span>
+          <span className="text-white/70">{Math.round(progress)}%</span>
         </div>
-        <Progress value={progress} className="h-2 [&>div]:bg-gradient-to-r [&>div]:from-kota-red [&>div]:to-kota-yellow" />
+        <Progress value={progress} className="h-2 bg-white/20 [&>div]:bg-white" />
       </div>
 
-      <Card className="border-2 border-kota-yellow/30 shadow-lg">
+      <div className={`backdrop-blur-glass bg-glass-gradient border border-white/20 rounded-3xl shadow-glass [&_label]:text-white [&_input]:bg-white/10 [&_input]:border-white/20 [&_input]:text-white [&_input]:placeholder:text-white/50 [&_input]:backdrop-blur-sm [&_textarea]:bg-white/10 [&_textarea]:border-white/20 [&_textarea]:text-white [&_textarea]:placeholder:text-white/50 [&_textarea]:backdrop-blur-sm [&_button[role=combobox]]:bg-white/10 [&_button[role=combobox]]:border-white/20 [&_button[role=combobox]]:text-white`}>
+        <div className="pt-6 px-6 pb-6 space-y-4">
         <CardContent className="pt-6 space-y-4">
           {step === 0 && (
             <>
