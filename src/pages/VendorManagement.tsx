@@ -1212,7 +1212,19 @@ const VendorManagement = () => {
                                   Approve
                                 </Button>
                               )}
-                              {vendor.status !== 'disabled' && (
+                              {vendor.status === 'pending' && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => { setRejectingVendor(vendor); setRejectNotes(''); }}
+                                  disabled={updatingId === vendor.id}
+                                  className="gap-1 text-destructive border-destructive/40 hover:bg-destructive/10"
+                                >
+                                  <X className="h-4 w-4" />
+                                  Reject
+                                </Button>
+                              )}
+                              {vendor.status !== 'disabled' && vendor.status !== 'pending' && (
                                 <Button
                                   size="sm"
                                   variant="destructive"
