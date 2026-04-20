@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 
 interface VendorApplication {
   id: string;
+  vendor_id: string | null;
   business_name: string;
   owner_name: string | null;
   email: string | null;
@@ -37,8 +38,8 @@ export const PendingApplicationsCard = () => {
   const load = async () => {
     setLoading(true);
     const { data, error } = await supabase
-      .from('vendors')
-      .select('id,business_name,owner_name,email,phone,category,description,province,town,address,landmark,logo_url,photo_urls,created_at,status')
+      .from('business_applications')
+      .select('id,vendor_id,business_name,owner_name,email,phone,category,description,province,town,address,landmark,logo_url,photo_urls,created_at,status')
       .eq('status', 'pending')
       .order('created_at', { ascending: false });
     if (error) {
@@ -54,7 +55,7 @@ export const PendingApplicationsCard = () => {
 
     const channel = supabase
       .channel('vendor-applications')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'vendors' }, () => load())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'business_applications' }, () => load())
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, []);
@@ -68,12 +69,17 @@ export const PendingApplicationsCard = () => {
   };
 
   const approve = async (app: VendorApplication) => {
+    if (!app.vendor_id) {
+      toast.error('This application is missing its linked vendor record');
+      return;
+    }
+
     setActingFor(app.id, true);
     try {
-      const { error } = await supabase.from('vendors').update({ status: 'approved' }).eq('id', app.id);
+      const { error } = await supabase.from('vendors').update({ status: 'approved' }).eq('id', app.vendor_id);
       if (error) throw error;
-      await supabase.from('business_applications').update({ status: 'approved' }).eq('vendor_id', app.id);
-      supabase.functions.invoke('notify-business-application', { body: { event: 'approved', vendorId: app.id } }).catch(console.error);
+      await supabase.from('business_applications').update({ status: 'approved' }).eq('id', app.id);
+      supabase.functions.invoke('notify-business-application', { body: { event: 'approved', vendorId: app.vendor_id } }).catch(console.error);
       toast.success(`${app.business_name} approved`);
       setApps(prev => prev.filter(a => a.id !== app.id));
     } catch (e: any) {
@@ -85,12 +91,17 @@ export const PendingApplicationsCard = () => {
 
   const reject = async () => {
     if (!rejecting) return;
+    if (!rejecting.vendor_id) {
+      toast.error('This application is missing its linked vendor record');
+      return;
+    }
+
     setActingFor(rejecting.id, true);
     try {
-      const { error } = await supabase.from('vendors').update({ status: 'rejected', admin_notes: rejectNotes || null }).eq('id', rejecting.id);
+      const { error } = await supabase.from('vendors').update({ status: 'rejected', admin_notes: rejectNotes || null }).eq('id', rejecting.vendor_id);
       if (error) throw error;
-      await supabase.from('business_applications').update({ status: 'rejected', admin_notes: rejectNotes || null }).eq('vendor_id', rejecting.id);
-      supabase.functions.invoke('notify-business-application', { body: { event: 'rejected', vendorId: rejecting.id, adminNotes: rejectNotes } }).catch(console.error);
+      await supabase.from('business_applications').update({ status: 'rejected', admin_notes: rejectNotes || null }).eq('id', rejecting.id);
+      supabase.functions.invoke('notify-business-application', { body: { event: 'rejected', vendorId: rejecting.vendor_id, adminNotes: rejectNotes } }).catch(console.error);
       toast.success(`${rejecting.business_name} rejected`);
       setApps(prev => prev.filter(a => a.id !== rejecting.id));
       setRejecting(null);
