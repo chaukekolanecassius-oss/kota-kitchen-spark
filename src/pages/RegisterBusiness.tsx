@@ -529,8 +529,9 @@ const RegisterBusiness = () => {
       </Card>
 
       <p className="text-xs text-center text-muted-foreground mt-4">
-        Already have an account? <button className="underline" onClick={() => navigate('/auth')}>Sign in</button>
+        Already have an account? <button className="underline text-kota-red hover:text-kota-yellow transition-colors" onClick={() => navigate('/auth')}>Sign in</button>
       </p>
+      </div>
     </div>
   );
 };
