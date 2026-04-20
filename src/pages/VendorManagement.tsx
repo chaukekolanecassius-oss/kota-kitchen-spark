@@ -82,6 +82,8 @@ const VendorManagement = () => {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [rejectingVendor, setRejectingVendor] = useState<Vendor | null>(null);
+  const [rejectNotes, setRejectNotes] = useState('');
   const [selectedVendor, setSelectedVendor] = useState<Vendor | null>(null);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [menuImages, setMenuImages] = useState<string[]>([]);
@@ -464,8 +466,6 @@ const VendorManagement = () => {
     }
   };
 
-  const [rejectingVendor, setRejectingVendor] = useState<Vendor | null>(null);
-  const [rejectNotes, setRejectNotes] = useState('');
   const submitReject = async () => {
     if (!rejectingVendor) return;
     if (rejectNotes.trim().length < 5) {
