@@ -41,7 +41,6 @@ import WazeNavigation from '@/components/WazeNavigation';
 import WazeMapDisplay from '@/components/WazeMapDisplay';
 import { DebugAuthInfo } from '@/components/DebugAuthInfo';
 import AdminDeliveryGroups from '@/components/AdminDeliveryGroups';
-import { PendingApplicationsCard } from '@/components/PendingApplicationsCard';
 import DeliveryGroupStatus from '@/components/DeliveryGroupStatus';
 import { OrderReceipt } from '@/components/OrderReceipt';
 
@@ -656,9 +655,6 @@ const OrdersManagement = () => {
             </CardContent>
           </Card>
         )}
-
-        {/* Pending Business Applications - Super Admin Only */}
-        {isSuperAdmin && <PendingApplicationsCard />}
 
         {/* Admin Delivery Groups Management */}
         {isAdmin && (
