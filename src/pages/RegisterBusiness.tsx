@@ -317,23 +317,25 @@ const RegisterBusiness = () => {
 
   if (submitted) {
     return (
-      <div className="container max-w-2xl mx-auto px-4 py-12">
-        <Card className="text-center">
-          <CardHeader>
-            <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-              <CheckCircle2 className="w-10 h-10 text-primary" />
-            </div>
-            <CardTitle className="text-2xl">Application submitted!</CardTitle>
-            <CardDescription className="text-base mt-2">
-              Your business application is under review. We'll notify you by email once it's approved.
-              You can sign in any time to check the status.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            <Button onClick={() => navigate('/auth')} className="w-full">Go to Sign In</Button>
-            <Button variant="outline" onClick={() => navigate('/')} className="w-full">Back to Home</Button>
-          </CardContent>
-        </Card>
+      <div className="min-h-screen bg-gradient-to-br from-kota-cream via-background to-secondary/30 py-12 px-4">
+        <div className="container max-w-2xl mx-auto">
+          <Card className="text-center border-2 border-kota-yellow/40 shadow-glow">
+            <CardHeader>
+              <div className="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-kota-red to-kota-yellow flex items-center justify-center mb-4 shadow-lg">
+                <CheckCircle2 className="w-10 h-10 text-white" />
+              </div>
+              <CardTitle className="text-2xl bg-gradient-to-r from-kota-red to-kota-yellow bg-clip-text text-transparent">Application submitted!</CardTitle>
+              <CardDescription className="text-base mt-2">
+                Your business application is under review. We'll notify you by email once it's approved.
+                You can sign in any time to check the status.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
+              <Button onClick={() => navigate('/auth')} className="w-full bg-gradient-to-r from-kota-red to-kota-yellow text-white hover:opacity-90">Go to Sign In</Button>
+              <Button variant="outline" onClick={() => navigate('/')} className="w-full border-kota-red/40 text-kota-red hover:bg-kota-red/10">Back to Home</Button>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     );
   }
@@ -342,24 +344,29 @@ const RegisterBusiness = () => {
   const StepIcon = STEPS[step].icon;
 
   return (
-    <div className="container max-w-3xl mx-auto px-4 py-6 sm:py-10">
-      <div className="mb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold mb-1">Register Your Business</h1>
+    <div className="min-h-screen bg-gradient-to-br from-kota-cream via-background to-secondary/30 py-6 sm:py-10 px-4">
+      <div className="container max-w-3xl mx-auto">
+      <div className="mb-6 text-center sm:text-left">
+        <div className="inline-flex items-center gap-2 mb-2 px-3 py-1 rounded-full bg-gradient-to-r from-kota-red/10 to-kota-yellow/10 border border-kota-yellow/30">
+          <Store className="w-4 h-4 text-kota-red" />
+          <span className="text-xs font-semibold text-kota-brown">Vendor Onboarding</span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-bold mb-1 bg-gradient-to-r from-kota-red to-kota-yellow bg-clip-text text-transparent">Register Your Business</h1>
         <p className="text-sm text-muted-foreground">Join Kota Kings SA — reach more customers across South Africa.</p>
       </div>
 
       {/* Progress */}
       <div className="mb-6">
         <div className="flex items-center justify-between mb-2 text-xs sm:text-sm">
-          <span className="font-medium flex items-center gap-2">
-            <StepIcon className="w-4 h-4" /> Step {step + 1} of {STEPS.length}: {STEPS[step].title}
+          <span className="font-medium flex items-center gap-2 text-kota-brown">
+            <StepIcon className="w-4 h-4 text-kota-red" /> Step {step + 1} of {STEPS.length}: {STEPS[step].title}
           </span>
           <span className="text-muted-foreground">{Math.round(progress)}%</span>
         </div>
-        <Progress value={progress} className="h-2" />
+        <Progress value={progress} className="h-2 [&>div]:bg-gradient-to-r [&>div]:from-kota-red [&>div]:to-kota-yellow" />
       </div>
 
-      <Card>
+      <Card className="border-2 border-kota-yellow/30 shadow-lg">
         <CardContent className="pt-6 space-y-4">
           {step === 0 && (
             <>
@@ -430,7 +437,7 @@ const RegisterBusiness = () => {
           {step === 3 && (
             <>
               <div className="space-y-3">
-                <div className="flex items-center justify-between rounded-lg border p-3">
+                <div className="flex items-center justify-between rounded-lg border-2 border-kota-yellow/30 bg-kota-cream/30 p-3">
                   <div>
                     <Label className="text-base">Delivery Available</Label>
                     <p className="text-xs text-muted-foreground">Do you offer delivery?</p>
@@ -452,7 +459,7 @@ const RegisterBusiness = () => {
               <div className="space-y-3 pt-2">
                 <Label className="text-base">Business Logo</Label>
                 <input ref={logoInputRef} type="file" accept="image/*" onChange={onLogoPick} className="hidden" />
-                <Button type="button" variant="outline" onClick={() => logoInputRef.current?.click()} className="w-full">
+                <Button type="button" variant="outline" onClick={() => logoInputRef.current?.click()} className="w-full border-kota-red/40 text-kota-red hover:bg-kota-red/10">
                   <Upload className="w-4 h-4 mr-2" />
                   {logoFile ? `Selected: ${logoFile.name}` : 'Upload logo'}
                 </Button>
@@ -461,7 +468,7 @@ const RegisterBusiness = () => {
               <div className="space-y-3">
                 <Label className="text-base">Business Photos (up to 8)</Label>
                 <input ref={photosInputRef} type="file" accept="image/*" multiple onChange={onPhotosPick} className="hidden" />
-                <Button type="button" variant="outline" onClick={() => photosInputRef.current?.click()} className="w-full">
+                <Button type="button" variant="outline" onClick={() => photosInputRef.current?.click()} className="w-full border-kota-red/40 text-kota-red hover:bg-kota-red/10">
                   <Upload className="w-4 h-4 mr-2" />Add photos
                 </Button>
                 {photoFiles.length > 0 && (
@@ -501,7 +508,7 @@ const RegisterBusiness = () => {
 
           {/* Nav buttons */}
           <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t mt-2">
-            <Button variant="outline" onClick={back} disabled={step === 0 || submitting} className="sm:w-auto">
+            <Button variant="outline" onClick={back} disabled={step === 0 || submitting} className="sm:w-auto border-kota-brown/30">
               <ChevronLeft className="w-4 h-4 mr-1" />Back
             </Button>
             <div className="flex-1 hidden sm:block" />
@@ -509,7 +516,7 @@ const RegisterBusiness = () => {
               <Save className="w-3 h-3" /> Draft auto-saved
             </div>
             {step < STEPS.length - 1 ? (
-              <Button onClick={next} disabled={submitting} className="sm:w-auto">
+              <Button onClick={next} disabled={submitting} className="sm:w-auto bg-gradient-to-r from-kota-red to-kota-yellow text-white hover:opacity-90">
                 Next<ChevronRight className="w-4 h-4 ml-1" />
               </Button>
             ) : (
@@ -522,8 +529,9 @@ const RegisterBusiness = () => {
       </Card>
 
       <p className="text-xs text-center text-muted-foreground mt-4">
-        Already have an account? <button className="underline" onClick={() => navigate('/auth')}>Sign in</button>
+        Already have an account? <button className="underline text-kota-red hover:text-kota-yellow transition-colors" onClick={() => navigate('/auth')}>Sign in</button>
       </p>
+      </div>
     </div>
   );
 };
