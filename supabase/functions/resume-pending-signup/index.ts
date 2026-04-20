@@ -42,26 +42,47 @@ const handler = async (req: Request): Promise<Response> => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Confirm there is no auth user yet for this email.
-    // Use the profiles table (reliable + indexed) instead of listUsers (paginated, only returns first 50).
-    const { data: existingProfile } = await supabase
+    // Check profiles table first (reliable + indexed).
+    const { data: existingProfile, error: profileError } = await supabase
       .from("profiles")
       .select("user_id")
       .ilike("email", normalizedEmail)
       .maybeSingle();
 
     if (existingProfile) {
+      console.log("Profile exists for", normalizedEmail, "- not pending");
       return new Response(
         JSON.stringify({ pending: false, error: "Account already exists" }),
         { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
 
-    // Double-check via auth.admin in case the profile row is missing
-    const { data: usersList } = await supabase.auth.admin.listUsers({ perPage: 1000 });
-    const userExists = usersList?.users?.some(
-      (u) => u.email?.toLowerCase() === normalizedEmail
-    );
-    if (userExists) {
+    // Also check auth.users by paging through all users (defensive).
+    // If ANY error occurs or we find the user, fail safe and DO NOT send a verification code.
+    let foundInAuth = false;
+    let authCheckFailed = false;
+    try {
+      let page = 1;
+      const perPage = 1000;
+      // Cap at 10 pages (10k users) to avoid runaway loops.
+      for (let i = 0; i < 10; i++) {
+        const { data: usersList, error: listErr } = await supabase.auth.admin.listUsers({ page, perPage });
+        if (listErr) { authCheckFailed = true; break; }
+        const users = usersList?.users || [];
+        if (users.some((u) => u.email?.toLowerCase() === normalizedEmail)) {
+          foundInAuth = true;
+          break;
+        }
+        if (users.length < perPage) break;
+        page++;
+      }
+    } catch (e) {
+      console.error("auth.admin.listUsers failed:", e);
+      authCheckFailed = true;
+    }
+
+    if (foundInAuth || authCheckFailed || profileError) {
+      console.log("User exists in auth OR check failed - not pending. foundInAuth=", foundInAuth, "authCheckFailed=", authCheckFailed, "profileError=", profileError);
       return new Response(
         JSON.stringify({ pending: false, error: "Account already exists" }),
         { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
