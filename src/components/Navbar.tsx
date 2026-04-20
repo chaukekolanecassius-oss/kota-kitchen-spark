@@ -110,7 +110,16 @@ const Navbar = () => {
                           <DropdownMenuItem asChild>
                             <Link to="/vendor-dashboard" className="flex items-center gap-2">
                               <Store className="h-4 w-4" />
-                              Vendor Dashboard
+                              My Store
+                            </Link>
+                          </DropdownMenuItem>
+                        )}
+                        {/* Loyalty Rewards for store owners */}
+                        {isVendorOwner && !canAccessVendorManagement && (
+                          <DropdownMenuItem asChild>
+                            <Link to="/admin/rewards" className="flex items-center gap-2">
+                              <Gift className="h-4 w-4" />
+                              Loyalty Rewards
                             </Link>
                           </DropdownMenuItem>
                         )}
