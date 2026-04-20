@@ -431,20 +431,24 @@ const VendorManagement = () => {
     }
   };
 
-  const updateVendorStatus = async (vendorId: string, newStatus: string) => {
+  const updateVendorStatus = async (vendorId: string, newStatus: string, adminNotes?: string) => {
     setUpdatingId(vendorId);
 
     try {
+      const updates: any = { status: newStatus };
+      if (adminNotes !== undefined) updates.admin_notes = adminNotes;
+
       const { error } = await supabase
         .from('vendors')
-        .update({ status: newStatus })
+        .update(updates)
         .eq('id', vendorId);
 
       if (error) throw error;
 
+      const label = newStatus === 'approved' ? 'approved' : newStatus === 'rejected' ? 'rejected' : 'updated';
       toast({
         title: 'Success',
-        description: `Vendor ${newStatus === 'approved' ? 'approved' : 'disabled'} successfully.`,
+        description: `Vendor ${label} successfully.`,
       });
 
       fetchVendors();
@@ -458,6 +462,19 @@ const VendorManagement = () => {
     } finally {
       setUpdatingId(null);
     }
+  };
+
+  const [rejectingVendor, setRejectingVendor] = useState<Vendor | null>(null);
+  const [rejectNotes, setRejectNotes] = useState('');
+  const submitReject = async () => {
+    if (!rejectingVendor) return;
+    if (rejectNotes.trim().length < 5) {
+      toast({ variant: 'destructive', title: 'Notes required', description: 'Please give the applicant a reason (min 5 chars).' });
+      return;
+    }
+    await updateVendorStatus(rejectingVendor.id, 'rejected', rejectNotes.trim());
+    setRejectingVendor(null);
+    setRejectNotes('');
   };
 
   const openEditVendorDialog = (vendor: Vendor) => {
