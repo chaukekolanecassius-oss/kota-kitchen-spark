@@ -89,12 +89,3 @@ verify_jwt = false
 
 [functions.notify-payment-status]
 verify_jwt = false
-
-[functions.notify-business-registration]
-verify_jwt = false
-
-[functions.notify-business-decision]
-verify_jwt = false
-
-[functions.resume-pending-signup]
-verify_jwt = false

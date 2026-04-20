@@ -26,9 +26,7 @@ interface AuthContextType {
   isSuperAdmin: boolean;
   isVendorOwner: boolean;
   vendorIds: string[];
-  vendorProfileComplete: boolean | null;
   updateNearestShop: (shopId: string) => Promise<void>;
-  refreshAuth: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -42,7 +40,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [isVendorOwner, setIsVendorOwner] = useState(false);
   const [vendorIds, setVendorIds] = useState<string[]>([]);
-  const [vendorProfileComplete, setVendorProfileComplete] = useState<boolean | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -166,47 +163,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (ids.length > 0) {
         setIsAdmin(true); // Grant admin UI access for vendor staff
       }
-
-      // Check vendor profile completeness for owners
-      if (hasOwnerRole && ids.length > 0) {
-        const { data: vendorData } = await supabase
-          .from('vendors')
-          .select('place')
-          .eq('id', ids[0])
-          .single();
-        setVendorProfileComplete(!!vendorData?.place);
-      } else {
-        setVendorProfileComplete(null);
-      }
     } catch (error) {
       console.error('Error fetching vendor roles:', error);
       setVendorIds([]);
       setIsVendorOwner(false);
-      setVendorProfileComplete(null);
     }
   };
 
   const signIn = async (email: string, password: string) => {
     try {
-      // Normalize email (trim + lowercase) — passwords are kept as-is
-      const normalizedEmail = email.trim().toLowerCase();
-
       const { error } = await supabase.auth.signInWithPassword({
-        email: normalizedEmail,
+        email,
         password,
       });
-
+      
       if (error) {
-        // Map Supabase's generic "Invalid login credentials" to a clearer message
-        const friendly = error.message?.toLowerCase().includes('invalid login credentials')
-          ? "Email or password is incorrect. If you just signed up, please verify your email first."
-          : error.message;
-
         sonnerToast.error("Sign in failed", {
-          description: friendly,
+          description: error.message,
         });
       }
-
+      
       return { error };
     } catch (error) {
       const message = 'An unexpected error occurred during sign in';
@@ -351,15 +327,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const refreshAuth = async () => {
-    if (!user) return;
-    await Promise.all([
-      checkAdminStatus(user.id),
-      fetchProfile(user.id),
-      fetchVendorRoles(user.id),
-    ]);
-  };
-
   const value = {
     user,
     session,
@@ -372,9 +339,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isSuperAdmin,
     isVendorOwner,
     vendorIds,
-    vendorProfileComplete,
     updateNearestShop,
-    refreshAuth,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

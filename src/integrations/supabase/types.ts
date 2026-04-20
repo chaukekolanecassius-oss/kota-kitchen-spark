@@ -708,7 +708,6 @@ export type Database = {
         Row: {
           address: string | null
           banner_url: string | null
-          business_credentials_claimed: boolean
           business_name: string
           commission_rate: number | null
           created_at: string
@@ -738,7 +737,6 @@ export type Database = {
         Insert: {
           address?: string | null
           banner_url?: string | null
-          business_credentials_claimed?: boolean
           business_name: string
           commission_rate?: number | null
           created_at?: string
@@ -768,7 +766,6 @@ export type Database = {
         Update: {
           address?: string | null
           banner_url?: string | null
-          business_credentials_claimed?: boolean
           business_name?: string
           commission_rate?: number | null
           created_at?: string

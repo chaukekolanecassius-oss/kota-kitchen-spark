@@ -7,8 +7,7 @@ import { PasswordInput } from '@/components/ui/password-input';
 import { PasswordStrengthIndicator, getPasswordStrength } from '@/components/ui/password-strength-indicator';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Switch } from '@/components/ui/switch';
-import { Loader2, Mail, Lock, User, MapPin, Store, Building2, Phone } from 'lucide-react';
+import { Loader2, Mail, Lock, User, MapPin, Store } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/cloudClient';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -21,9 +20,7 @@ const Auth = () => {
     signIn,
     signUp,
     user,
-    loading: authLoading,
-    isVendorOwner: isAuthVendorOwner,
-    vendorProfileComplete,
+    loading: authLoading
   } = useAuth();
   const { vendorOptions, loading: vendorsLoading } = useApprovedVendors();
   const [isLoading, setIsLoading] = useState(false);
@@ -39,9 +36,6 @@ const Auth = () => {
   const [vendorStoreName, setVendorStoreName] = useState<string>('');
   const [checkingVendor, setCheckingVendor] = useState(false);
   const [shakeForm, setShakeForm] = useState(false);
-  const [isBusinessSignup, setIsBusinessSignup] = useState(false);
-  const [businessName, setBusinessName] = useState('');
-  const [businessPhone, setBusinessPhone] = useState('');
 
   const triggerShake = () => {
     setShakeForm(true);
@@ -91,60 +85,15 @@ const Auth = () => {
 
   // Redirect if already authenticated
   if (user && !authLoading) {
-    if (isAuthVendorOwner && vendorProfileComplete === false) {
-      return <Navigate to="/vendor/setup" replace />;
-    }
     return <Navigate to="/" replace />;
   }
   const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
     const formData = new FormData(e.currentTarget);
-    const email = (formData.get('email') as string).trim().toLowerCase();
+    const email = formData.get('email') as string;
     const password = formData.get('password') as string;
-    const { error } = await signIn(email, password);
-
-    // If sign-in failed with invalid credentials, check whether the user
-    // started signing up but never completed email verification. If so,
-    // resume the verification flow so they can finish creating their account.
-    if (error) {
-      const msg = (error.message || '').toLowerCase();
-      const looksInvalid =
-        msg.includes('invalid login credentials') ||
-        msg.includes('email or password is incorrect');
-
-      if (looksInvalid) {
-        try {
-          const { data } = await supabase.functions.invoke('resume-pending-signup', {
-            body: { email, password },
-          });
-
-          if (data?.pending) {
-            toast.success('We sent a fresh verification code to your email. Enter it to finish setting up your account.');
-            navigate('/verify-email', {
-              state: {
-                email,
-                password,
-                fullName: data.fullName || '',
-                selectedStore: data.selectedStore || '',
-              },
-            });
-            setIsLoading(false);
-            return;
-          }
-
-          // Account exists — they just typed the wrong password
-          if (data && data.pending === false) {
-            toast.error('Incorrect password. Please try again or use "Forgot password?" to reset it.');
-            setIsLoading(false);
-            return;
-          }
-        } catch (resumeErr) {
-          console.error('Resume signup check failed:', resumeErr);
-        }
-      }
-    }
-
+    await signIn(email, password);
     setIsLoading(false);
   };
   const handleSignUp = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -210,11 +159,6 @@ const Auth = () => {
           password: passwordInput,
           fullName: fullNameInput,
           selectedStore: storeToSave,
-          isBusinessSignup,
-          ...(isBusinessSignup && {
-            businessName,
-            businessPhone,
-          }),
         },
       });
     } catch (err: any) {
@@ -333,57 +277,7 @@ const Auth = () => {
                 )}
               </div>}
 
-            {/* Business Registration Toggle */}
-            {!isForgotPassword && isSignUp && (
-              <div className="flex items-center justify-between bg-white/10 border border-white/20 rounded-xl p-3">
-                <div className="flex items-center gap-2">
-                  <Building2 className="w-5 h-5 text-white/70" />
-                  <Label htmlFor="business-toggle" className="text-white/90 text-sm font-medium cursor-pointer">
-                    Register Your Business
-                  </Label>
-                </div>
-                <Switch
-                  id="business-toggle"
-                  checked={isBusinessSignup}
-                  onCheckedChange={setIsBusinessSignup}
-                  disabled={isLoading}
-                />
-              </div>
-            )}
-
-            {/* Business Fields */}
-            {!isForgotPassword && isSignUp && isBusinessSignup && (
-              <div className="space-y-4 border border-white/20 rounded-xl p-4 bg-white/5">
-                <p className="text-white/60 text-xs">Fill in your business details below</p>
-                <div className="relative">
-                  <Building2 className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5" />
-                  <Input
-                    placeholder="Business Name"
-                    required
-                    disabled={isLoading}
-                    value={businessName}
-                    onChange={(e) => setBusinessName(e.target.value)}
-                    className="bg-white/10 border-white/20 text-white placeholder:text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all"
-                  />
-                </div>
-                <div className="relative">
-                  <Phone className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/70 w-5 h-5" />
-                  <Input
-                    placeholder="Business Phone"
-                    required
-                    disabled={isLoading}
-                    value={businessPhone}
-                    onChange={(e) => setBusinessPhone(e.target.value)}
-                    className="bg-white/10 border-white/20 text-white placeholder:text-white/50 pl-12 h-12 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/40 transition-all"
-                  />
-                </div>
-                <p className="text-white/90 text-xs leading-relaxed mt-1">
-                  Your request will be reviewed by Kota Kings SA. Once approved, you'll receive an email and can then set up your full business profile, menu, and start receiving orders.
-                </p>
-              </div>
-            )}
-
-            {!isForgotPassword && isSignUp && !isBusinessSignup && <div className="space-y-2">
+            {!isForgotPassword && isSignUp && <div className="space-y-2">
                 <Label htmlFor="store" className="text-white/90 text-sm font-medium">
                   {isVendorOwner ? 'Your Store' : 'Available Nearby Shops'}
                 </Label>

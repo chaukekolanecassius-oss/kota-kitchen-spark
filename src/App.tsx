@@ -6,7 +6,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HashRouter, Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import { AccountStatusBlocker } from "./components/AccountStatusBlocker";
-import { VendorSetupGuard } from "./components/VendorSetupGuard";
 
 // Lazy load pages for code splitting
 const Index = lazy(() => import("./pages/Index"));
@@ -32,20 +31,19 @@ const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
 const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const AdminRewards = lazy(() => import("./pages/AdminRewards"));
 const RedeemReward = lazy(() => import("./pages/RedeemReward"));
-const BusinessPending = lazy(() => import("./pages/BusinessPending"));
-const VendorProfileSetup = lazy(() => import("./pages/VendorProfileSetup"));
-const BusinessClaim = lazy(() => import("./pages/BusinessClaim"));
 
 // Lazy load non-critical components
 const PWAInstallPrompt = lazy(() => import("./components/PWAInstallPrompt").then(m => ({ default: m.PWAInstallPrompt })));
 const AutoPushNotifications = lazy(() => import("./components/AutoPushNotifications").then(m => ({ default: m.AutoPushNotifications })));
 const OneSignalInit = lazy(() => import("./components/OneSignalInit").then(m => ({ default: m.OneSignalInit })));
+// AppUpdatePrompt moved to Settings page
 // Rufus disabled for now - uncomment when ready to re-enable
 // const RufusVoiceAgent = lazy(() => import("./components/RufusVoiceAgent").then(m => ({ default: m.RufusVoiceAgent })));
 
 import { CartProvider } from "./context/CartContext";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { AuthProvider } from "./hooks/useAuth";
+import { MaintenanceBlocker } from "./components/MaintenanceBlocker";
 import Loader from "./components/Loader";
 
 // Optimized QueryClient with better caching
@@ -83,8 +81,8 @@ const App = () => (
             <Toaster />
             <Sonner />
             <HashRouter>
+              <MaintenanceBlocker>
               <AccountStatusBlocker>
-                <VendorSetupGuard>
                 {/* Rufus disabled for now - uncomment when ready to re-enable */}
                 {/* <Suspense fallback={null}>
                   <RufusVoiceAgent />
@@ -115,9 +113,6 @@ const App = () => (
                         <Route path="/vendor/messages" element={<VendorMessages />} />
                         <Route path="/payment-success" element={<PaymentSuccess />} />
                         <Route path="/admin/rewards" element={<AdminRewards />} />
-                        <Route path="/business-pending" element={<BusinessPending />} />
-                        <Route path="/business-claim" element={<BusinessClaim />} />
-                        <Route path="/vendor/setup" element={<VendorProfileSetup />} />
                         <Route path="/redeem-reward" element={<RedeemReward />} />
                         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                         <Route path="*" element={<NotFound />} />
@@ -125,8 +120,8 @@ const App = () => (
                     </Suspense>
                   </main>
                 </div>
-                </VendorSetupGuard>
               </AccountStatusBlocker>
+              </MaintenanceBlocker>
             </HashRouter>
           </CartProvider>
         </AuthProvider>

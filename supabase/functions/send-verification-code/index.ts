@@ -109,7 +109,7 @@ const handler = async (req: Request): Promise<Response> => {
             <div style="background: white; padding: 40px 30px; text-align: center;">
               <h2 style="color: #333; margin: 0 0 20px 0; font-size: 22px;">Hi ${fullName}! 👋</h2>
               <p style="color: #666; font-size: 16px; line-height: 1.6; margin: 0 0 30px 0;">
-                Welcome to Kota Kings SA! Use the verification code below to complete your sign up:
+                Welcome to Kota Kings SA! Use the verification code below to complete your registration:
               </p>
               <div style="background: linear-gradient(135deg, #e85d04, #f7b32b); border-radius: 15px; padding: 25px; margin: 0 0 30px 0;">
                 <span style="font-size: 36px; font-weight: bold; color: white; letter-spacing: 8px; text-shadow: 0 2px 4px rgba(0,0,0,0.2);">${code}</span>

@@ -25,9 +25,6 @@ const VerifyEmail = () => {
   const fullName = location.state?.fullName || '';
   const password = location.state?.password || '';
   const selectedStore = location.state?.selectedStore || '';
-  const isBusinessSignup = location.state?.isBusinessSignup || false;
-  const businessName = location.state?.businessName || '';
-  const businessPhone = location.state?.businessPhone || '';
 
   useEffect(() => {
     // If no email in state, redirect back to auth
@@ -141,28 +138,8 @@ const VerifyEmail = () => {
 
       // Sign in the user automatically
       await signIn(email, password);
-
-      // If business signup, also create the pending vendor record so admins can review.
-      // The user keeps using their normal account in the meantime.
-      if (isBusinessSignup && businessName) {
-        try {
-          await supabase.functions.invoke('notify-business-registration', {
-            body: {
-              businessName,
-              businessPhone,
-              ownerEmail: email,
-              ownerName: fullName,
-            },
-          });
-          toast.success(
-            "Your business is under review. You can keep using your account — we'll notify you once it's approved."
-          );
-        } catch (bizErr) {
-          console.error('Business registration notification error:', bizErr);
-        }
-      }
-
-      // Always land on the homepage. Approved vendors will be guided from there.
+      
+      // Navigate to home
       navigate('/');
     } catch (err: any) {
       console.error('Verification error:', err);
