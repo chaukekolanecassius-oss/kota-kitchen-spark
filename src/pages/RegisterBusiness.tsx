@@ -509,29 +509,29 @@ const RegisterBusiness = () => {
           )}
 
           {/* Nav buttons */}
-          <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t mt-2">
-            <Button variant="outline" onClick={back} disabled={step === 0 || submitting} className="sm:w-auto border-kota-brown/30">
+          <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-white/20 mt-2">
+            <Button variant="outline" onClick={back} disabled={step === 0 || submitting} className="sm:w-auto bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white">
               <ChevronLeft className="w-4 h-4 mr-1" />Back
             </Button>
             <div className="flex-1 hidden sm:block" />
-            <div className="flex items-center gap-1 text-xs text-muted-foreground sm:mr-2">
+            <div className="flex items-center gap-1 text-xs text-white/70 sm:mr-2">
               <Save className="w-3 h-3" /> Draft auto-saved
             </div>
             {step < STEPS.length - 1 ? (
-              <Button onClick={next} disabled={submitting} className="sm:w-auto bg-gradient-to-r from-kota-red to-kota-yellow text-white hover:opacity-90">
+              <Button onClick={next} disabled={submitting} className="sm:w-auto bg-white text-kota-red hover:bg-white/90 font-semibold">
                 Next<ChevronRight className="w-4 h-4 ml-1" />
               </Button>
             ) : (
-              <Button onClick={submit} disabled={submitting} className="sm:w-auto bg-gradient-to-r from-kota-red to-kota-yellow text-white">
+              <Button onClick={submit} disabled={submitting} className="sm:w-auto bg-white text-kota-red hover:bg-white/90 font-semibold shadow-glow">
                 {submitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Submitting...</> : 'Submit Application'}
               </Button>
             )}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      <p className="text-xs text-center text-muted-foreground mt-4">
-        Already have an account? <button className="underline text-kota-red hover:text-kota-yellow transition-colors" onClick={() => navigate('/auth')}>Sign in</button>
+      <p className="text-xs text-center text-white/80 mt-4">
+        Already have an account? <button className="underline text-white hover:text-white/90 transition-colors font-semibold" onClick={() => navigate('/auth')}>Sign in</button>
       </p>
       </div>
     </div>
