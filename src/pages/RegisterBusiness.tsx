@@ -224,27 +224,15 @@ const RegisterBusiness = () => {
 
     setSubmitting(true);
     try {
-      // Upload media (best-effort) before invoking the edge function
-      const baseSlug = slugify(data.businessName);
-      const ts = Date.now();
-      let logoUrl: string | null = null;
-      const photoUrls: string[] = [];
+      const normalizedEmail = data.email.trim().toLowerCase();
 
-      if (logoFile) {
-        logoUrl = await uploadFile(logoFile, `${baseSlug}-${ts}/logo-${logoFile.name}`);
-      }
-      for (let i = 0; i < photoFiles.length; i++) {
-        const url = await uploadFile(photoFiles[i], `${baseSlug}-${ts}/photo-${i}-${photoFiles[i].name}`);
-        if (url) photoUrls.push(url);
-      }
-
+      // 1) Save the business application + vendor (no auth user yet)
       const { data: submissionResult, error: submissionError } = await supabase.functions.invoke('submit-business-application', {
         body: {
           mode: 'submit',
           application: {
-            password: data.password,
             ownerName: data.ownerName.trim(),
-            email: data.email.trim().toLowerCase(),
+            email: normalizedEmail,
             phone: data.phone.trim(),
             businessName: data.businessName.trim(),
             category: data.category,
@@ -261,29 +249,51 @@ const RegisterBusiness = () => {
             instagram: data.instagram.trim() || null,
             facebook: data.facebook.trim() || null,
             tiktok: data.tiktok.trim() || null,
-            logoUrl,
-            photoUrls,
           },
         },
       });
 
       if (submissionError) {
         console.error('Business application submit error', submissionError);
-        toast.error('Account created, but failed to save business details: ' + submissionError.message);
+        toast.error('Failed to save business details: ' + submissionError.message);
         setSubmitting(false);
         return;
       }
 
       if (!submissionResult?.success) {
-        toast.error('Account created, but your business application could not be completed.');
+        toast.error('Your business application could not be completed.');
+        setSubmitting(false);
+        return;
+      }
+
+      // 2) Send the 6-digit verification code so the user verifies their email
+      const { error: codeError } = await supabase.functions.invoke('send-verification-code', {
+        body: {
+          email: normalizedEmail,
+          fullName: data.ownerName.trim(),
+          password: data.password,
+        },
+      });
+
+      if (codeError) {
+        console.error('Verification code error', codeError);
+        toast.error('Application saved, but we could not send the verification email. Please try signing in to resend.');
         setSubmitting(false);
         return;
       }
 
       // Clear draft
       localStorage.removeItem(DRAFT_KEY);
-      setSubmitted(true);
-      toast.success('Application submitted!');
+      toast.success('Application submitted! Check your email for a verification code.');
+
+      // 3) Navigate to the email verification page
+      navigate('/verify-email', {
+        state: {
+          email: normalizedEmail,
+          fullName: data.ownerName.trim(),
+          password: data.password,
+        },
+      });
     } catch (err: any) {
       console.error(err);
       toast.error(err.message || 'Something went wrong');
