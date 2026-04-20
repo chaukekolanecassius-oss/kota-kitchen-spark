@@ -69,17 +69,20 @@ export const PendingApplicationsCard = () => {
   };
 
   const approve = async (app: VendorApplication) => {
-    if (!app.vendor_id) {
-      toast.error('This application is missing its linked vendor record');
-      return;
-    }
-
     setActingFor(app.id, true);
     try {
-      const { error } = await supabase.from('vendors').update({ status: 'approved' }).eq('id', app.vendor_id);
-      if (error) throw error;
-      await supabase.from('business_applications').update({ status: 'approved' }).eq('id', app.id);
-      supabase.functions.invoke('notify-business-application', { body: { event: 'approved', vendorId: app.vendor_id } }).catch(console.error);
+      if (app.vendor_id) {
+        const { error } = await supabase.from('vendors').update({ status: 'approved' }).eq('id', app.vendor_id);
+        if (error) throw error;
+      }
+      const { error: appErr } = await supabase
+        .from('business_applications')
+        .update({ status: 'approved', reviewed_at: new Date().toISOString() })
+        .eq('id', app.id);
+      if (appErr) throw appErr;
+      if (app.vendor_id) {
+        supabase.functions.invoke('notify-business-application', { body: { event: 'approved', vendorId: app.vendor_id } }).catch(console.error);
+      }
       toast.success(`${app.business_name} approved`);
       setApps(prev => prev.filter(a => a.id !== app.id));
     } catch (e: any) {
@@ -91,25 +94,41 @@ export const PendingApplicationsCard = () => {
 
   const reject = async () => {
     if (!rejecting) return;
-    if (!rejecting.vendor_id) {
-      toast.error('This application is missing its linked vendor record');
-      return;
-    }
-
-    setActingFor(rejecting.id, true);
+    const target = rejecting;
+    setActingFor(target.id, true);
     try {
-      const { error } = await supabase.from('vendors').update({ status: 'rejected', admin_notes: rejectNotes || null }).eq('id', rejecting.vendor_id);
-      if (error) throw error;
-      await supabase.from('business_applications').update({ status: 'rejected', admin_notes: rejectNotes || null }).eq('id', rejecting.id);
-      supabase.functions.invoke('notify-business-application', { body: { event: 'rejected', vendorId: rejecting.vendor_id, adminNotes: rejectNotes } }).catch(console.error);
-      toast.success(`${rejecting.business_name} rejected`);
-      setApps(prev => prev.filter(a => a.id !== rejecting.id));
+      // Update the application status (always works for admins)
+      const { error: appErr } = await supabase
+        .from('business_applications')
+        .update({
+          status: 'rejected',
+          admin_notes: rejectNotes || null,
+          reviewed_at: new Date().toISOString(),
+        })
+        .eq('id', target.id);
+      if (appErr) throw appErr;
+
+      // Best-effort: update linked vendor if present (don't block rejection on this)
+      if (target.vendor_id) {
+        const { error: vErr } = await supabase
+          .from('vendors')
+          .update({ status: 'rejected', admin_notes: rejectNotes || null })
+          .eq('id', target.vendor_id);
+        if (vErr) console.warn('Vendor update skipped:', vErr.message);
+
+        supabase.functions
+          .invoke('notify-business-application', { body: { event: 'rejected', vendorId: target.vendor_id, adminNotes: rejectNotes } })
+          .catch(console.error);
+      }
+
+      toast.success(`${target.business_name} rejected`);
+      setApps(prev => prev.filter(a => a.id !== target.id));
       setRejecting(null);
       setRejectNotes('');
     } catch (e: any) {
       toast.error(e.message || 'Rejection failed');
     } finally {
-      setActingFor(rejecting.id, false);
+      setActingFor(target.id, false);
     }
   };
 
