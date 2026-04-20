@@ -85,39 +85,21 @@ serve(async (req) => {
     const app = parsed.data.application;
     const normalizedEmail = app.email.trim().toLowerCase();
 
-    // ============ ENSURE AUTH USER EXISTS (submit mode only) ============
+    // Auth user is NOT created here on submit — the user must verify their
+    // email via the 6-digit code flow (send-verification-code → verify-code).
+    // Once verified, handle_new_user trigger auto-links them to vendor_roles
+    // because the vendor email matches.
     let resolvedUserId: string | null = app.userId ?? null;
-    if (parsed.data.mode === "submit" && app.password) {
-      // Look up by email first
+    if (parsed.data.mode === "submit") {
+      // If an auth user already exists for this email, link it now
       try {
         const { data: list } = await supabase.auth.admin.listUsers();
         const existing = list?.users?.find(
           (u) => (u.email || "").toLowerCase() === normalizedEmail,
         );
-        if (existing) {
-          resolvedUserId = existing.id;
-          // Update password so signup credentials always work for sign-in
-          await supabase.auth.admin.updateUserById(existing.id, {
-            password: app.password,
-            email_confirm: true,
-            user_metadata: { full_name: app.ownerName },
-          });
-        } else {
-          const { data: created, error: createErr } = await supabase.auth.admin.createUser({
-            email: normalizedEmail,
-            password: app.password,
-            email_confirm: true,
-            user_metadata: { full_name: app.ownerName },
-          });
-          if (createErr) throw createErr;
-          resolvedUserId = created.user?.id ?? null;
-        }
-      } catch (e: any) {
-        console.error("Auth user provisioning failed:", e);
-        return new Response(JSON.stringify({ error: e.message || "Failed to create account" }), {
-          status: 500,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+        if (existing) resolvedUserId = existing.id;
+      } catch (e) {
+        console.warn("Could not look up existing auth user:", e);
       }
     }
 

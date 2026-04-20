@@ -14,8 +14,8 @@ import { Progress } from '@/components/ui/progress';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
-  Store, User, MapPin, Image as ImageIcon, ChevronLeft, ChevronRight,
-  Loader2, CheckCircle2, Upload, X, Save
+  Store, User, MapPin, Truck, ChevronLeft, ChevronRight,
+  Loader2, CheckCircle2, Save
 } from 'lucide-react';
 
 const DRAFT_KEY = 'kota-business-draft-v1';
@@ -104,7 +104,7 @@ const STEPS = [
   { title: 'Owner Details', icon: User },
   { title: 'Business Details', icon: Store },
   { title: 'Location', icon: MapPin },
-  { title: 'Media & Extras', icon: ImageIcon },
+  { title: 'Delivery & Socials', icon: Truck },
 ];
 
 const RegisterBusiness = () => {
@@ -112,12 +112,8 @@ const RegisterBusiness = () => {
   const { user, loading: authLoading } = useAuth();
   const [step, setStep] = useState(0);
   const [data, setData] = useState<FormData>(emptyForm);
-  const [logoFile, setLogoFile] = useState<File | null>(null);
-  const [photoFiles, setPhotoFiles] = useState<File[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const logoInputRef = useRef<HTMLInputElement>(null);
-  const photosInputRef = useRef<HTMLInputElement>(null);
 
   // Load draft
   useEffect(() => {
@@ -175,43 +171,9 @@ const RegisterBusiness = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const onLogoPick = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    if (f.size > 5 * 1024 * 1024) {
-      toast.error('Logo must be under 5MB');
-      return;
-    }
-    setLogoFile(f);
-  };
-
-  const onPhotosPick = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    const valid = files.filter(f => f.size <= 5 * 1024 * 1024);
-    if (valid.length !== files.length) toast.error('Some photos exceeded 5MB and were skipped');
-    setPhotoFiles(prev => [...prev, ...valid].slice(0, 8));
-  };
-
-  const removePhoto = (i: number) => {
-    setPhotoFiles(prev => prev.filter((_, idx) => idx !== i));
-  };
-
   const slugify = (s: string) =>
     s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 60) ||
     `vendor-${Date.now()}`;
-
-  const uploadFile = async (file: File, path: string): Promise<string | null> => {
-    const { error } = await supabase.storage.from('vendor-images').upload(path, file, {
-      cacheControl: '3600', upsert: true,
-    });
-    if (error) {
-      console.error('Upload error', error);
-      return null;
-    }
-    const { data: pub } = supabase.storage.from('vendor-images').getPublicUrl(path);
-    return pub.publicUrl;
-  };
 
   const saveDraftReminder = async () => {
     if (!data.email.trim()) return;
@@ -262,27 +224,15 @@ const RegisterBusiness = () => {
 
     setSubmitting(true);
     try {
-      // Upload media (best-effort) before invoking the edge function
-      const baseSlug = slugify(data.businessName);
-      const ts = Date.now();
-      let logoUrl: string | null = null;
-      const photoUrls: string[] = [];
+      const normalizedEmail = data.email.trim().toLowerCase();
 
-      if (logoFile) {
-        logoUrl = await uploadFile(logoFile, `${baseSlug}-${ts}/logo-${logoFile.name}`);
-      }
-      for (let i = 0; i < photoFiles.length; i++) {
-        const url = await uploadFile(photoFiles[i], `${baseSlug}-${ts}/photo-${i}-${photoFiles[i].name}`);
-        if (url) photoUrls.push(url);
-      }
-
+      // 1) Save the business application + vendor (no auth user yet)
       const { data: submissionResult, error: submissionError } = await supabase.functions.invoke('submit-business-application', {
         body: {
           mode: 'submit',
           application: {
-            password: data.password,
             ownerName: data.ownerName.trim(),
-            email: data.email.trim().toLowerCase(),
+            email: normalizedEmail,
             phone: data.phone.trim(),
             businessName: data.businessName.trim(),
             category: data.category,
@@ -299,29 +249,51 @@ const RegisterBusiness = () => {
             instagram: data.instagram.trim() || null,
             facebook: data.facebook.trim() || null,
             tiktok: data.tiktok.trim() || null,
-            logoUrl,
-            photoUrls,
           },
         },
       });
 
       if (submissionError) {
         console.error('Business application submit error', submissionError);
-        toast.error('Account created, but failed to save business details: ' + submissionError.message);
+        toast.error('Failed to save business details: ' + submissionError.message);
         setSubmitting(false);
         return;
       }
 
       if (!submissionResult?.success) {
-        toast.error('Account created, but your business application could not be completed.');
+        toast.error('Your business application could not be completed.');
+        setSubmitting(false);
+        return;
+      }
+
+      // 2) Send the 6-digit verification code so the user verifies their email
+      const { error: codeError } = await supabase.functions.invoke('send-verification-code', {
+        body: {
+          email: normalizedEmail,
+          fullName: data.ownerName.trim(),
+          password: data.password,
+        },
+      });
+
+      if (codeError) {
+        console.error('Verification code error', codeError);
+        toast.error('Application saved, but we could not send the verification email. Please try signing in to resend.');
         setSubmitting(false);
         return;
       }
 
       // Clear draft
       localStorage.removeItem(DRAFT_KEY);
-      setSubmitted(true);
-      toast.success('Application submitted!');
+      toast.success('Application submitted! Check your email for a verification code.');
+
+      // 3) Navigate to the email verification page
+      navigate('/verify-email', {
+        state: {
+          email: normalizedEmail,
+          fullName: data.ownerName.trim(),
+          password: data.password,
+        },
+      });
     } catch (err: any) {
       console.error(err);
       toast.error(err.message || 'Something went wrong');
@@ -479,35 +451,6 @@ const RegisterBusiness = () => {
                 )}
               </div>
 
-              <div className="space-y-3 pt-2">
-                <Label className="text-base">Business Logo</Label>
-                <input ref={logoInputRef} type="file" accept="image/*" onChange={onLogoPick} className="hidden" />
-                <Button type="button" variant="outline" onClick={() => logoInputRef.current?.click()} className="w-full border-kota-red/40 text-kota-red hover:bg-kota-red/10">
-                  <Upload className="w-4 h-4 mr-2" />
-                  {logoFile ? `Selected: ${logoFile.name}` : 'Upload logo'}
-                </Button>
-              </div>
-
-              <div className="space-y-3">
-                <Label className="text-base">Business Photos (up to 8)</Label>
-                <input ref={photosInputRef} type="file" accept="image/*" multiple onChange={onPhotosPick} className="hidden" />
-                <Button type="button" variant="outline" onClick={() => photosInputRef.current?.click()} className="w-full border-kota-red/40 text-kota-red hover:bg-kota-red/10">
-                  <Upload className="w-4 h-4 mr-2" />Add photos
-                </Button>
-                {photoFiles.length > 0 && (
-                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                    {photoFiles.map((f, i) => (
-                      <div key={i} className="relative aspect-square rounded-md overflow-hidden border">
-                        <img src={URL.createObjectURL(f)} alt="" className="w-full h-full object-cover" />
-                        <button type="button" onClick={() => removePhoto(i)}
-                          className="absolute top-1 right-1 bg-black/60 text-white rounded-full p-0.5">
-                          <X className="w-3 h-3" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
 
               <div className="pt-2 space-y-3">
                 <Label className="text-base text-muted-foreground">Optional contact / socials</Label>
