@@ -1090,7 +1090,7 @@ const VendorManagement = () => {
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold truncate">{v.business_name}</p>
                       <p className="text-xs text-muted-foreground truncate">
-                        {v.owner_name || '—'} · {v.email || 'no email'} · {v.town || v.location || '—'}
+                        {v.owner_name || '—'} · {v.phone || 'no phone'} · {v.place || v.address || '—'}
                       </p>
                       <p className="text-xs text-muted-foreground">Submitted {new Date(v.created_at).toLocaleString()}</p>
                     </div>
