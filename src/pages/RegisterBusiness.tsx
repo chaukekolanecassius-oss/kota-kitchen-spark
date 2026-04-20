@@ -14,8 +14,8 @@ import { Progress } from '@/components/ui/progress';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
-  Store, User, MapPin, Image as ImageIcon, ChevronLeft, ChevronRight,
-  Loader2, CheckCircle2, Upload, X, Save
+  Store, User, MapPin, Truck, ChevronLeft, ChevronRight,
+  Loader2, CheckCircle2, Save
 } from 'lucide-react';
 
 const DRAFT_KEY = 'kota-business-draft-v1';
