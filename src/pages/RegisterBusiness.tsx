@@ -317,23 +317,25 @@ const RegisterBusiness = () => {
 
   if (submitted) {
     return (
-      <div className="container max-w-2xl mx-auto px-4 py-12">
-        <Card className="text-center">
-          <CardHeader>
-            <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-              <CheckCircle2 className="w-10 h-10 text-primary" />
-            </div>
-            <CardTitle className="text-2xl">Application submitted!</CardTitle>
-            <CardDescription className="text-base mt-2">
-              Your business application is under review. We'll notify you by email once it's approved.
-              You can sign in any time to check the status.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            <Button onClick={() => navigate('/auth')} className="w-full">Go to Sign In</Button>
-            <Button variant="outline" onClick={() => navigate('/')} className="w-full">Back to Home</Button>
-          </CardContent>
-        </Card>
+      <div className="min-h-screen bg-gradient-to-br from-kota-cream via-background to-secondary/30 py-12 px-4">
+        <div className="container max-w-2xl mx-auto">
+          <Card className="text-center border-2 border-kota-yellow/40 shadow-glow">
+            <CardHeader>
+              <div className="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-kota-red to-kota-yellow flex items-center justify-center mb-4 shadow-lg">
+                <CheckCircle2 className="w-10 h-10 text-white" />
+              </div>
+              <CardTitle className="text-2xl bg-gradient-to-r from-kota-red to-kota-yellow bg-clip-text text-transparent">Application submitted!</CardTitle>
+              <CardDescription className="text-base mt-2">
+                Your business application is under review. We'll notify you by email once it's approved.
+                You can sign in any time to check the status.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
+              <Button onClick={() => navigate('/auth')} className="w-full bg-gradient-to-r from-kota-red to-kota-yellow text-white hover:opacity-90">Go to Sign In</Button>
+              <Button variant="outline" onClick={() => navigate('/')} className="w-full border-kota-red/40 text-kota-red hover:bg-kota-red/10">Back to Home</Button>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     );
   }
@@ -342,9 +344,14 @@ const RegisterBusiness = () => {
   const StepIcon = STEPS[step].icon;
 
   return (
-    <div className="container max-w-3xl mx-auto px-4 py-6 sm:py-10">
-      <div className="mb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold mb-1">Register Your Business</h1>
+    <div className="min-h-screen bg-gradient-to-br from-kota-cream via-background to-secondary/30 py-6 sm:py-10 px-4">
+      <div className="container max-w-3xl mx-auto">
+      <div className="mb-6 text-center sm:text-left">
+        <div className="inline-flex items-center gap-2 mb-2 px-3 py-1 rounded-full bg-gradient-to-r from-kota-red/10 to-kota-yellow/10 border border-kota-yellow/30">
+          <Store className="w-4 h-4 text-kota-red" />
+          <span className="text-xs font-semibold text-kota-brown">Vendor Onboarding</span>
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-bold mb-1 bg-gradient-to-r from-kota-red to-kota-yellow bg-clip-text text-transparent">Register Your Business</h1>
         <p className="text-sm text-muted-foreground">Join Kota Kings SA — reach more customers across South Africa.</p>
       </div>
 
