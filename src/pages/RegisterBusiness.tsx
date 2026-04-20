@@ -317,24 +317,23 @@ const RegisterBusiness = () => {
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-kota-cream via-background to-secondary/30 py-12 px-4">
-        <div className="container max-w-2xl mx-auto">
-          <Card className="text-center border-2 border-kota-yellow/40 shadow-glow">
-            <CardHeader>
-              <div className="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-kota-red to-kota-yellow flex items-center justify-center mb-4 shadow-lg">
-                <CheckCircle2 className="w-10 h-10 text-white" />
-              </div>
-              <CardTitle className="text-2xl bg-gradient-to-r from-kota-red to-kota-yellow bg-clip-text text-transparent">Application submitted!</CardTitle>
-              <CardDescription className="text-base mt-2">
-                Your business application is under review. We'll notify you by email once it's approved.
-                You can sign in any time to check the status.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3">
-              <Button onClick={() => navigate('/auth')} className="w-full bg-gradient-to-r from-kota-red to-kota-yellow text-white hover:opacity-90">Go to Sign In</Button>
-              <Button variant="outline" onClick={() => navigate('/')} className="w-full border-kota-red/40 text-kota-red hover:bg-kota-red/10">Back to Home</Button>
-            </CardContent>
-          </Card>
+      <div className="min-h-screen bg-auth-gradient relative overflow-hidden flex items-center justify-center py-12 px-4">
+        <div className="absolute inset-0 bg-black/20 pointer-events-none"></div>
+        <div className="relative z-10 w-full max-w-md">
+          <div className="backdrop-blur-glass bg-glass-gradient border border-white/20 rounded-3xl p-8 shadow-glass text-center">
+            <div className="mx-auto w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center mb-4">
+              <CheckCircle2 className="w-10 h-10 text-white" />
+            </div>
+            <h2 className="text-2xl font-bold text-white mb-2">Application submitted!</h2>
+            <p className="text-sm text-white/80 mb-6">
+              Your business application is under review. We'll notify you by email once it's approved.
+              You can sign in any time to check the status.
+            </p>
+            <div className="flex flex-col gap-3">
+              <Button onClick={() => navigate('/auth')} className="w-full bg-white text-kota-red hover:bg-white/90 font-semibold">Go to Sign In</Button>
+              <Button variant="outline" onClick={() => navigate('/')} className="w-full bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white">Back to Home</Button>
+            </div>
+          </div>
         </div>
       </div>
     );
