@@ -296,6 +296,37 @@ const RegisterBusiness = () => {
         return;
       }
 
+      // Mirror submission into business_applications log (separate audit trail)
+      try {
+        await supabase.from('business_applications').insert({
+          user_id: newUserId ?? null,
+          owner_name: data.ownerName.trim(),
+          email: data.email.trim().toLowerCase(),
+          phone: data.phone.trim(),
+          business_name: data.businessName.trim(),
+          category: data.category,
+          description: data.description.trim(),
+          province: data.province,
+          town: data.town.trim(),
+          address: data.address.trim(),
+          landmark: data.landmark.trim() || null,
+          operating_hours: data.operatingHours.trim(),
+          delivery_available: data.deliveryAvailable,
+          min_order: data.minOrder ? parseFloat(data.minOrder) : 0,
+          delivery_fee: data.deliveryFee ? parseFloat(data.deliveryFee) : 0,
+          whatsapp_number: data.whatsapp.trim() || null,
+          instagram_url: data.instagram.trim() || null,
+          facebook_url: data.facebook.trim() || null,
+          tiktok_url: data.tiktok.trim() || null,
+          logo_url: logoUrl,
+          photo_urls: photoUrls,
+          status: 'pending',
+          vendor_id: insertedVendor?.id ?? null,
+        });
+      } catch (e) {
+        console.error('business_applications mirror insert failed', e);
+      }
+
       // Fire-and-forget notifications (email applicant + super admin, push admin)
       if (insertedVendor?.id) {
         supabase.functions.invoke('notify-business-application', {

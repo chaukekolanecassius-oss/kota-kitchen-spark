@@ -35,6 +35,102 @@ export type Database = {
         }
         Relationships: []
       }
+      business_applications: {
+        Row: {
+          address: string | null
+          admin_notes: string | null
+          business_name: string
+          category: string | null
+          created_at: string
+          delivery_available: boolean | null
+          delivery_fee: number | null
+          description: string | null
+          email: string
+          facebook_url: string | null
+          id: string
+          instagram_url: string | null
+          landmark: string | null
+          logo_url: string | null
+          min_order: number | null
+          operating_hours: string | null
+          owner_name: string
+          phone: string | null
+          photo_urls: string[] | null
+          province: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          tiktok_url: string | null
+          town: string | null
+          updated_at: string
+          user_id: string | null
+          vendor_id: string | null
+          whatsapp_number: string | null
+        }
+        Insert: {
+          address?: string | null
+          admin_notes?: string | null
+          business_name: string
+          category?: string | null
+          created_at?: string
+          delivery_available?: boolean | null
+          delivery_fee?: number | null
+          description?: string | null
+          email: string
+          facebook_url?: string | null
+          id?: string
+          instagram_url?: string | null
+          landmark?: string | null
+          logo_url?: string | null
+          min_order?: number | null
+          operating_hours?: string | null
+          owner_name: string
+          phone?: string | null
+          photo_urls?: string[] | null
+          province?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          tiktok_url?: string | null
+          town?: string | null
+          updated_at?: string
+          user_id?: string | null
+          vendor_id?: string | null
+          whatsapp_number?: string | null
+        }
+        Update: {
+          address?: string | null
+          admin_notes?: string | null
+          business_name?: string
+          category?: string | null
+          created_at?: string
+          delivery_available?: boolean | null
+          delivery_fee?: number | null
+          description?: string | null
+          email?: string
+          facebook_url?: string | null
+          id?: string
+          instagram_url?: string | null
+          landmark?: string | null
+          logo_url?: string | null
+          min_order?: number | null
+          operating_hours?: string | null
+          owner_name?: string
+          phone?: string | null
+          photo_urls?: string[] | null
+          province?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          tiktok_url?: string | null
+          town?: string | null
+          updated_at?: string
+          user_id?: string | null
+          vendor_id?: string | null
+          whatsapp_number?: string | null
+        }
+        Relationships: []
+      }
       contact_messages: {
         Row: {
           created_at: string
