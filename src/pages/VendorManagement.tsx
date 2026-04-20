@@ -82,6 +82,8 @@ const VendorManagement = () => {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [rejectingVendor, setRejectingVendor] = useState<Vendor | null>(null);
+  const [rejectNotes, setRejectNotes] = useState('');
   const [selectedVendor, setSelectedVendor] = useState<Vendor | null>(null);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [menuImages, setMenuImages] = useState<string[]>([]);
@@ -431,20 +433,24 @@ const VendorManagement = () => {
     }
   };
 
-  const updateVendorStatus = async (vendorId: string, newStatus: string) => {
+  const updateVendorStatus = async (vendorId: string, newStatus: string, adminNotes?: string) => {
     setUpdatingId(vendorId);
 
     try {
+      const updates: any = { status: newStatus };
+      if (adminNotes !== undefined) updates.admin_notes = adminNotes;
+
       const { error } = await supabase
         .from('vendors')
-        .update({ status: newStatus })
+        .update(updates)
         .eq('id', vendorId);
 
       if (error) throw error;
 
+      const label = newStatus === 'approved' ? 'approved' : newStatus === 'rejected' ? 'rejected' : 'updated';
       toast({
         title: 'Success',
-        description: `Vendor ${newStatus === 'approved' ? 'approved' : 'disabled'} successfully.`,
+        description: `Vendor ${label} successfully.`,
       });
 
       fetchVendors();
@@ -458,6 +464,17 @@ const VendorManagement = () => {
     } finally {
       setUpdatingId(null);
     }
+  };
+
+  const submitReject = async () => {
+    if (!rejectingVendor) return;
+    if (rejectNotes.trim().length < 5) {
+      toast({ variant: 'destructive', title: 'Notes required', description: 'Please give the applicant a reason (min 5 chars).' });
+      return;
+    }
+    await updateVendorStatus(rejectingVendor.id, 'rejected', rejectNotes.trim());
+    setRejectingVendor(null);
+    setRejectNotes('');
   };
 
   const openEditVendorDialog = (vendor: Vendor) => {
@@ -1195,7 +1212,19 @@ const VendorManagement = () => {
                                   Approve
                                 </Button>
                               )}
-                              {vendor.status !== 'disabled' && (
+                              {vendor.status === 'pending' && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => { setRejectingVendor(vendor); setRejectNotes(''); }}
+                                  disabled={updatingId === vendor.id}
+                                  className="gap-1 text-destructive border-destructive/40 hover:bg-destructive/10"
+                                >
+                                  <X className="h-4 w-4" />
+                                  Reject
+                                </Button>
+                              )}
+                              {vendor.status !== 'disabled' && vendor.status !== 'pending' && (
                                 <Button
                                   size="sm"
                                   variant="destructive"
@@ -2139,6 +2168,33 @@ const VendorManagement = () => {
             onSuccess={fetchVendors}
           />
         )}
+
+        {/* Reject application dialog */}
+        <Dialog open={!!rejectingVendor} onOpenChange={(o) => { if (!o) { setRejectingVendor(null); setRejectNotes(''); } }}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Reject Application</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">
+                Tell <span className="font-semibold">{rejectingVendor?.business_name}</span> why their application was not approved. They'll see this message on their status page.
+              </p>
+              <Textarea
+                rows={5}
+                value={rejectNotes}
+                onChange={(e) => setRejectNotes(e.target.value)}
+                placeholder="e.g. Please provide a clearer logo and full street address..."
+                maxLength={1000}
+              />
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => { setRejectingVendor(null); setRejectNotes(''); }}>Cancel</Button>
+              <Button variant="destructive" onClick={submitReject} disabled={updatingId === rejectingVendor?.id}>
+                {updatingId === rejectingVendor?.id ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Rejecting...</> : 'Reject Application'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );
