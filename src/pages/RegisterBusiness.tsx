@@ -317,24 +317,23 @@ const RegisterBusiness = () => {
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-kota-cream via-background to-secondary/30 py-12 px-4">
-        <div className="container max-w-2xl mx-auto">
-          <Card className="text-center border-2 border-kota-yellow/40 shadow-glow">
-            <CardHeader>
-              <div className="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-kota-red to-kota-yellow flex items-center justify-center mb-4 shadow-lg">
-                <CheckCircle2 className="w-10 h-10 text-white" />
-              </div>
-              <CardTitle className="text-2xl bg-gradient-to-r from-kota-red to-kota-yellow bg-clip-text text-transparent">Application submitted!</CardTitle>
-              <CardDescription className="text-base mt-2">
-                Your business application is under review. We'll notify you by email once it's approved.
-                You can sign in any time to check the status.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3">
-              <Button onClick={() => navigate('/auth')} className="w-full bg-gradient-to-r from-kota-red to-kota-yellow text-white hover:opacity-90">Go to Sign In</Button>
-              <Button variant="outline" onClick={() => navigate('/')} className="w-full border-kota-red/40 text-kota-red hover:bg-kota-red/10">Back to Home</Button>
-            </CardContent>
-          </Card>
+      <div className="min-h-screen bg-auth-gradient relative overflow-hidden flex items-center justify-center py-12 px-4">
+        <div className="absolute inset-0 bg-black/20 pointer-events-none"></div>
+        <div className="relative z-10 w-full max-w-md">
+          <div className="backdrop-blur-glass bg-glass-gradient border border-white/20 rounded-3xl p-8 shadow-glass text-center">
+            <div className="mx-auto w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center mb-4">
+              <CheckCircle2 className="w-10 h-10 text-white" />
+            </div>
+            <h2 className="text-2xl font-bold text-white mb-2">Application submitted!</h2>
+            <p className="text-sm text-white/80 mb-6">
+              Your business application is under review. We'll notify you by email once it's approved.
+              You can sign in any time to check the status.
+            </p>
+            <div className="flex flex-col gap-3">
+              <Button onClick={() => navigate('/auth')} className="w-full bg-white text-kota-red hover:bg-white/90 font-semibold">Go to Sign In</Button>
+              <Button variant="outline" onClick={() => navigate('/')} className="w-full bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white">Back to Home</Button>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -344,30 +343,31 @@ const RegisterBusiness = () => {
   const StepIcon = STEPS[step].icon;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-kota-cream via-background to-secondary/30 py-6 sm:py-10 px-4">
-      <div className="container max-w-3xl mx-auto">
-      <div className="mb-6 text-center sm:text-left">
-        <div className="inline-flex items-center gap-2 mb-2 px-3 py-1 rounded-full bg-gradient-to-r from-kota-red/10 to-kota-yellow/10 border border-kota-yellow/30">
-          <Store className="w-4 h-4 text-kota-red" />
-          <span className="text-xs font-semibold text-kota-brown">Vendor Onboarding</span>
+    <div className="min-h-screen bg-auth-gradient relative overflow-hidden py-6 sm:py-10 px-4">
+      <div className="absolute inset-0 bg-black/20 pointer-events-none"></div>
+      <div className="container max-w-3xl mx-auto relative z-10">
+      <div className="mb-6 text-center">
+        <div className="inline-flex items-center gap-2 mb-3 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/30">
+          <Store className="w-4 h-4 text-white" />
+          <span className="text-xs font-semibold text-white">Vendor Onboarding</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-bold mb-1 bg-gradient-to-r from-kota-red to-kota-yellow bg-clip-text text-transparent">Register Your Business</h1>
-        <p className="text-sm text-muted-foreground">Join Kota Kings SA — reach more customers across South Africa.</p>
+        <h1 className="text-3xl sm:text-4xl font-bold mb-1 text-white drop-shadow-lg">Register Your Business</h1>
+        <p className="text-sm text-white/80">Join Kota Kings SA — reach more customers across South Africa.</p>
       </div>
 
       {/* Progress */}
       <div className="mb-6">
         <div className="flex items-center justify-between mb-2 text-xs sm:text-sm">
-          <span className="font-medium flex items-center gap-2 text-kota-brown">
-            <StepIcon className="w-4 h-4 text-kota-red" /> Step {step + 1} of {STEPS.length}: {STEPS[step].title}
+          <span className="font-medium flex items-center gap-2 text-white">
+            <StepIcon className="w-4 h-4 text-white" /> Step {step + 1} of {STEPS.length}: {STEPS[step].title}
           </span>
-          <span className="text-muted-foreground">{Math.round(progress)}%</span>
+          <span className="text-white/70">{Math.round(progress)}%</span>
         </div>
-        <Progress value={progress} className="h-2 [&>div]:bg-gradient-to-r [&>div]:from-kota-red [&>div]:to-kota-yellow" />
+        <Progress value={progress} className="h-2 bg-white/20 [&>div]:bg-white" />
       </div>
 
-      <Card className="border-2 border-kota-yellow/30 shadow-lg">
-        <CardContent className="pt-6 space-y-4">
+      <div className={`backdrop-blur-glass bg-glass-gradient border border-white/20 rounded-3xl shadow-glass [&_label]:text-white [&_input]:bg-white/10 [&_input]:border-white/20 [&_input]:text-white [&_input]:placeholder:text-white/50 [&_input]:backdrop-blur-sm [&_textarea]:bg-white/10 [&_textarea]:border-white/20 [&_textarea]:text-white [&_textarea]:placeholder:text-white/50 [&_textarea]:backdrop-blur-sm [&_button[role=combobox]]:bg-white/10 [&_button[role=combobox]]:border-white/20 [&_button[role=combobox]]:text-white`}>
+        <div className="pt-6 px-6 pb-6 space-y-4">
           {step === 0 && (
             <>
               <Field label="Full Name *" id="ownerName">
@@ -507,29 +507,29 @@ const RegisterBusiness = () => {
           )}
 
           {/* Nav buttons */}
-          <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t mt-2">
-            <Button variant="outline" onClick={back} disabled={step === 0 || submitting} className="sm:w-auto border-kota-brown/30">
+          <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-white/20 mt-2">
+            <Button variant="outline" onClick={back} disabled={step === 0 || submitting} className="sm:w-auto bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white">
               <ChevronLeft className="w-4 h-4 mr-1" />Back
             </Button>
             <div className="flex-1 hidden sm:block" />
-            <div className="flex items-center gap-1 text-xs text-muted-foreground sm:mr-2">
+            <div className="flex items-center gap-1 text-xs text-white/70 sm:mr-2">
               <Save className="w-3 h-3" /> Draft auto-saved
             </div>
             {step < STEPS.length - 1 ? (
-              <Button onClick={next} disabled={submitting} className="sm:w-auto bg-gradient-to-r from-kota-red to-kota-yellow text-white hover:opacity-90">
+              <Button onClick={next} disabled={submitting} className="sm:w-auto bg-white text-kota-red hover:bg-white/90 font-semibold">
                 Next<ChevronRight className="w-4 h-4 ml-1" />
               </Button>
             ) : (
-              <Button onClick={submit} disabled={submitting} className="sm:w-auto bg-gradient-to-r from-kota-red to-kota-yellow text-white">
+              <Button onClick={submit} disabled={submitting} className="sm:w-auto bg-white text-kota-red hover:bg-white/90 font-semibold shadow-glow">
                 {submitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Submitting...</> : 'Submit Application'}
               </Button>
             )}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      <p className="text-xs text-center text-muted-foreground mt-4">
-        Already have an account? <button className="underline text-kota-red hover:text-kota-yellow transition-colors" onClick={() => navigate('/auth')}>Sign in</button>
+      <p className="text-xs text-center text-white/80 mt-4">
+        Already have an account? <button className="underline text-white hover:text-white/90 transition-colors font-semibold" onClick={() => navigate('/auth')}>Sign in</button>
       </p>
       </div>
     </div>
