@@ -358,15 +358,15 @@ const RegisterBusiness = () => {
       {/* Progress */}
       <div className="mb-6">
         <div className="flex items-center justify-between mb-2 text-xs sm:text-sm">
-          <span className="font-medium flex items-center gap-2">
-            <StepIcon className="w-4 h-4" /> Step {step + 1} of {STEPS.length}: {STEPS[step].title}
+          <span className="font-medium flex items-center gap-2 text-kota-brown">
+            <StepIcon className="w-4 h-4 text-kota-red" /> Step {step + 1} of {STEPS.length}: {STEPS[step].title}
           </span>
           <span className="text-muted-foreground">{Math.round(progress)}%</span>
         </div>
-        <Progress value={progress} className="h-2" />
+        <Progress value={progress} className="h-2 [&>div]:bg-gradient-to-r [&>div]:from-kota-red [&>div]:to-kota-yellow" />
       </div>
 
-      <Card>
+      <Card className="border-2 border-kota-yellow/30 shadow-lg">
         <CardContent className="pt-6 space-y-4">
           {step === 0 && (
             <>
