@@ -363,6 +363,20 @@ const Auth = () => {
                 {isSignUp ? "Already have an account? Sign In" : "Don't have an account? Sign Up"}
               </button>}
           </div>
+
+          {/* Register a business CTA */}
+          {!isForgotPassword && (
+            <div className="mt-4 pt-4 border-t border-white/20 text-center">
+              <p className="text-white/70 text-xs mb-2">Are you a business owner?</p>
+              <button
+                type="button"
+                onClick={() => navigate('/register-business')}
+                className="inline-flex items-center gap-2 text-white text-sm font-semibold underline-offset-4 hover:underline"
+              >
+                <Store className="w-4 h-4" /> Register your business
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>;
