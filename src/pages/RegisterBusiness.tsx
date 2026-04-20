@@ -213,6 +213,44 @@ const RegisterBusiness = () => {
     return pub.publicUrl;
   };
 
+  const saveDraftReminder = async () => {
+    if (!data.email.trim()) return;
+
+    try {
+      await supabase.functions.invoke('submit-business-application', {
+        body: {
+          mode: 'draft',
+          sendReminder: true,
+          application: {
+            userId: user?.id ?? null,
+            email: data.email.trim().toLowerCase(),
+            ownerName: data.ownerName.trim() || undefined,
+            phone: data.phone.trim() || undefined,
+            businessName: data.businessName.trim() || undefined,
+            category: data.category || undefined,
+            description: data.description.trim() || undefined,
+            operatingHours: data.operatingHours.trim() || undefined,
+            province: data.province || undefined,
+            town: data.town.trim() || undefined,
+            address: data.address.trim() || undefined,
+            landmark: data.landmark.trim() || undefined,
+            deliveryAvailable: data.deliveryAvailable,
+            minOrder: data.minOrder ? parseFloat(data.minOrder) : 0,
+            deliveryFee: data.deliveryFee ? parseFloat(data.deliveryFee) : 0,
+            whatsapp: data.whatsapp.trim() || undefined,
+            instagram: data.instagram.trim() || undefined,
+            facebook: data.facebook.trim() || undefined,
+            tiktok: data.tiktok.trim() || undefined,
+          },
+        },
+      });
+      toast.success('Draft saved. We’ll remind you to finish your application.');
+    } catch (error) {
+      console.error('Draft reminder error', error);
+      toast.error('Could not save your draft reminder');
+    }
+  };
+
   const submit = async () => {
     // Validate all steps
     for (let i = 0; i < stepSchemas.length; i++) {
@@ -256,82 +294,46 @@ const RegisterBusiness = () => {
         if (url) photoUrls.push(url);
       }
 
-      // 3. Insert vendor row (status pending). Email column is what links to user once they sign in.
-      const insertPayload: any = {
-        business_name: data.businessName.trim(),
-        slug: `${baseSlug}-${ts}`,
-        email: data.email.trim().toLowerCase(),
-        phone: data.phone.trim(),
-        owner_name: data.ownerName.trim(),
-        description: data.description.trim(),
-        category: data.category,
-        opening_hours_text: data.operatingHours.trim(),
-        province: data.province,
-        town: data.town.trim(),
-        address: data.address.trim(),
-        landmark: data.landmark.trim() || null,
-        location: `${data.town.trim()}, ${data.province}`,
-        delivery_available: data.deliveryAvailable,
-        min_order: data.minOrder ? parseFloat(data.minOrder) : 0,
-        delivery_fee: data.deliveryFee ? parseFloat(data.deliveryFee) : 0,
-        whatsapp_number: data.whatsapp.trim() || null,
-        instagram_url: data.instagram.trim() || null,
-        facebook_url: data.facebook.trim() || null,
-        tiktok_url: data.tiktok.trim() || null,
-        logo_url: logoUrl,
-        photo_urls: photoUrls,
-        status: 'pending',
-        owner_id: newUserId ?? null,
-      };
+      const { data: submissionResult, error: submissionError } = await supabase.functions.invoke('submit-business-application', {
+        body: {
+          mode: 'submit',
+          application: {
+            userId: newUserId ?? null,
+            ownerName: data.ownerName.trim(),
+            email: data.email.trim().toLowerCase(),
+            phone: data.phone.trim(),
+            businessName: data.businessName.trim(),
+            category: data.category,
+            description: data.description.trim(),
+            operatingHours: data.operatingHours.trim(),
+            province: data.province,
+            town: data.town.trim(),
+            address: data.address.trim(),
+            landmark: data.landmark.trim() || null,
+            deliveryAvailable: data.deliveryAvailable,
+            minOrder: data.minOrder ? parseFloat(data.minOrder) : 0,
+            deliveryFee: data.deliveryFee ? parseFloat(data.deliveryFee) : 0,
+            whatsapp: data.whatsapp.trim() || null,
+            instagram: data.instagram.trim() || null,
+            facebook: data.facebook.trim() || null,
+            tiktok: data.tiktok.trim() || null,
+            logoUrl,
+            photoUrls,
+          },
+        },
+      });
 
-      const { data: insertedVendor, error: vendorError } = await supabase
-        .from('vendors')
-        .insert(insertPayload)
-        .select('id')
-        .maybeSingle();
-      if (vendorError) {
-        console.error('Vendor insert error', vendorError);
-        toast.error('Account created, but failed to save business details: ' + vendorError.message);
+      if (submissionError) {
+        console.error('Business application submit error', submissionError);
+        toast.error('Account created, but failed to save business details: ' + submissionError.message);
         setSubmitting(false);
         return;
       }
 
-      // Mirror submission into business_applications log (separate audit trail)
-      try {
-        await supabase.from('business_applications').insert({
-          user_id: newUserId ?? null,
-          owner_name: data.ownerName.trim(),
-          email: data.email.trim().toLowerCase(),
-          phone: data.phone.trim(),
-          business_name: data.businessName.trim(),
-          category: data.category,
-          description: data.description.trim(),
-          province: data.province,
-          town: data.town.trim(),
-          address: data.address.trim(),
-          landmark: data.landmark.trim() || null,
-          operating_hours: data.operatingHours.trim(),
-          delivery_available: data.deliveryAvailable,
-          min_order: data.minOrder ? parseFloat(data.minOrder) : 0,
-          delivery_fee: data.deliveryFee ? parseFloat(data.deliveryFee) : 0,
-          whatsapp_number: data.whatsapp.trim() || null,
-          instagram_url: data.instagram.trim() || null,
-          facebook_url: data.facebook.trim() || null,
-          tiktok_url: data.tiktok.trim() || null,
-          logo_url: logoUrl,
-          photo_urls: photoUrls,
-          status: 'pending',
-          vendor_id: insertedVendor?.id ?? null,
-        });
-      } catch (e) {
-        console.error('business_applications mirror insert failed', e);
-      }
-
-      // Fire-and-forget notifications (email applicant + super admin, push admin)
-      if (insertedVendor?.id) {
-        supabase.functions.invoke('notify-business-application', {
-          body: { event: 'submitted', vendorId: insertedVendor.id },
-        }).catch((e) => console.error('notify submitted failed', e));
+      if (!submissionResult?.success) {
+        toast.error('Account created, but your business application could not be completed.');
+        setSubmitting(false);
+        return;
       }
 
       // Clear draft
@@ -554,6 +556,9 @@ const RegisterBusiness = () => {
             <div className="flex items-center gap-1 text-xs text-white/70 sm:mr-2">
               <Save className="w-3 h-3" /> Draft auto-saved
             </div>
+            <Button type="button" variant="outline" onClick={saveDraftReminder} disabled={submitting || !data.email.trim()} className="sm:w-auto bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white">
+              Save & finish later
+            </Button>
             {step < STEPS.length - 1 ? (
               <Button onClick={next} disabled={submitting} className="sm:w-auto bg-white text-kota-red hover:bg-white/90 font-semibold">
                 Next<ChevronRight className="w-4 h-4 ml-1" />
