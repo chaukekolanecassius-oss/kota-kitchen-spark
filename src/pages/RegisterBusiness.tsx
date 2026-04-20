@@ -280,7 +280,7 @@ const RegisterBusiness = () => {
         body: {
           mode: 'submit',
           application: {
-            userId: newUserId ?? null,
+            password: data.password,
             ownerName: data.ownerName.trim(),
             email: data.email.trim().toLowerCase(),
             phone: data.phone.trim(),
