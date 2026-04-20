@@ -309,8 +309,8 @@ const RegisterBusiness = () => {
       <div className="container max-w-2xl mx-auto px-4 py-12">
         <Card className="text-center">
           <CardHeader>
-            <div className="mx-auto w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-4">
-              <CheckCircle2 className="w-10 h-10 text-green-600" />
+            <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+              <CheckCircle2 className="w-10 h-10 text-primary" />
             </div>
             <CardTitle className="text-2xl">Application submitted!</CardTitle>
             <CardDescription className="text-base mt-2">
