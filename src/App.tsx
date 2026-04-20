@@ -33,6 +33,7 @@ const AdminRewards = lazy(() => import("./pages/AdminRewards"));
 const RedeemReward = lazy(() => import("./pages/RedeemReward"));
 const RegisterBusiness = lazy(() => import("./pages/RegisterBusiness"));
 const ApplicationStatus = lazy(() => import("./pages/ApplicationStatus"));
+const VendorDashboard = lazy(() => import("./pages/VendorDashboard"));
 
 // Lazy load non-critical components
 const PWAInstallPrompt = lazy(() => import("./components/PWAInstallPrompt").then(m => ({ default: m.PWAInstallPrompt })));
@@ -118,6 +119,7 @@ const App = () => (
                         <Route path="/redeem-reward" element={<RedeemReward />} />
                         <Route path="/register-business" element={<RegisterBusiness />} />
                         <Route path="/application-status" element={<ApplicationStatus />} />
+                        <Route path="/vendor-dashboard" element={<VendorDashboard />} />
                         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                         <Route path="*" element={<NotFound />} />
                       </Routes>
