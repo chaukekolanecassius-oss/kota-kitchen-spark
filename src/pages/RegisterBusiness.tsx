@@ -324,14 +324,22 @@ const RegisterBusiness = () => {
             <div className="mx-auto w-20 h-20 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center mb-4">
               <CheckCircle2 className="w-10 h-10 text-white" />
             </div>
-            <h2 className="text-2xl font-bold text-white mb-2">Application submitted!</h2>
-            <p className="text-sm text-white/80 mb-6">
-              Your business application is under review. We'll notify you by email once it's approved.
-              You can sign in any time to check the status.
+            <h2 className="text-2xl font-bold text-white mb-2">🎉 Application Submitted!</h2>
+            <p className="text-sm text-white/90 mb-4">
+              Thank you for registering <span className="font-semibold">{data.businessName}</span> with Kota Kings SA.
             </p>
+            <div className="text-left bg-white/10 border border-white/20 rounded-xl p-4 mb-6 space-y-2">
+              <p className="text-sm font-semibold text-white">What happens next?</p>
+              <ul className="text-xs text-white/85 space-y-1.5 list-disc list-inside">
+                <li>Our team will review your application within 24–48 hours.</li>
+                <li>You'll receive an email at <span className="font-semibold">{data.email}</span> once a decision is made.</li>
+                <li>Sign in any time to check your application status.</li>
+                <li>Once approved, you can start managing your store and accepting orders.</li>
+              </ul>
+            </div>
             <div className="flex flex-col gap-3">
               <Button onClick={() => navigate('/auth')} className="w-full bg-white text-kota-red hover:bg-white/90 font-semibold">Go to Sign In</Button>
-              <Button variant="outline" onClick={() => navigate('/')} className="w-full bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white">Back to Home</Button>
+              <Button variant="outline" onClick={() => navigate('/')} className="w-full bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white">Dismiss & Back to Home</Button>
             </div>
           </div>
         </div>
