@@ -2195,5 +2195,9 @@ const VendorManagement = () => {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+      </div>
+    </div>
+  );
+};
 
 export default VendorManagement;
