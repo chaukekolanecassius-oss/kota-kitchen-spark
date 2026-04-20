@@ -262,25 +262,7 @@ const RegisterBusiness = () => {
 
     setSubmitting(true);
     try {
-      // 1. Create the auth user (signs them in immediately if confirm-email is off)
-      const redirectUrl = `${window.location.origin}/`;
-      const { data: authData, error: signUpError } = await supabase.auth.signUp({
-        email: data.email.trim().toLowerCase(),
-        password: data.password,
-        options: {
-          emailRedirectTo: redirectUrl,
-          data: { full_name: data.ownerName.trim() },
-        },
-      });
-      if (signUpError) {
-        toast.error(signUpError.message);
-        setSubmitting(false);
-        return;
-      }
-
-      const newUserId = authData.user?.id;
-
-      // 2. Upload media (best-effort)
+      // Upload media (best-effort) before invoking the edge function
       const baseSlug = slugify(data.businessName);
       const ts = Date.now();
       let logoUrl: string | null = null;
