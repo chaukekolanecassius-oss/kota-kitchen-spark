@@ -2168,9 +2168,32 @@ const VendorManagement = () => {
             onSuccess={fetchVendors}
           />
         )}
-      </div>
-    </div>
-  );
-};
+
+        {/* Reject application dialog */}
+        <Dialog open={!!rejectingVendor} onOpenChange={(o) => { if (!o) { setRejectingVendor(null); setRejectNotes(''); } }}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Reject Application</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">
+                Tell <span className="font-semibold">{rejectingVendor?.business_name}</span> why their application was not approved. They'll see this message on their status page.
+              </p>
+              <Textarea
+                rows={5}
+                value={rejectNotes}
+                onChange={(e) => setRejectNotes(e.target.value)}
+                placeholder="e.g. Please provide a clearer logo and full street address..."
+                maxLength={1000}
+              />
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => { setRejectingVendor(null); setRejectNotes(''); }}>Cancel</Button>
+              <Button variant="destructive" onClick={submitReject} disabled={updatingId === rejectingVendor?.id}>
+                {updatingId === rejectingVendor?.id ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Rejecting...</> : 'Reject Application'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
 export default VendorManagement;
