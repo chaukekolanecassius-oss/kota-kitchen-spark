@@ -41,8 +41,23 @@ const handler = async (req: Request): Promise<Response> => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Confirm there is no auth user yet for this email
-    const { data: usersList } = await supabase.auth.admin.listUsers();
+    // Confirm there is no auth user yet for this email.
+    // Use the profiles table (reliable + indexed) instead of listUsers (paginated, only returns first 50).
+    const { data: existingProfile } = await supabase
+      .from("profiles")
+      .select("user_id")
+      .ilike("email", normalizedEmail)
+      .maybeSingle();
+
+    if (existingProfile) {
+      return new Response(
+        JSON.stringify({ pending: false, error: "Account already exists" }),
+        { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    // Double-check via auth.admin in case the profile row is missing
+    const { data: usersList } = await supabase.auth.admin.listUsers({ perPage: 1000 });
     const userExists = usersList?.users?.some(
       (u) => u.email?.toLowerCase() === normalizedEmail
     );
