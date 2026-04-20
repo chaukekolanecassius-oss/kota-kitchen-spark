@@ -16,6 +16,7 @@ import { Store, Plus, Check, X, Loader2, MapPin, Phone, Clock, Image, Upload, Tr
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel';
 import { VendorEFTDialog } from '@/components/VendorEFTDialog';
 import { LoadSheddingDialog } from '@/components/LoadSheddingDialog';
+import { PendingApplicationsCard } from '@/components/PendingApplicationsCard';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
 // No-op toast for silent operation
@@ -1070,41 +1071,7 @@ const VendorManagement = () => {
           </CardContent>
         </Card>
 
-        {/* Pending Business Applications */}
-        {(() => {
-          const pending = vendors.filter(v => v.status === 'pending');
-          if (pending.length === 0) return null;
-          return (
-            <Card className="mb-6 border-2 border-kota-yellow/60 bg-kota-yellow/5">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Store className="h-5 w-5 text-kota-red" />
-                  Pending Business Applications
-                  <Badge className="bg-kota-red text-white ml-2">{pending.length}</Badge>
-                </CardTitle>
-                <CardDescription>New business registrations awaiting your review</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                {pending.map(v => (
-                  <div key={v.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg bg-background border">
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold truncate">{v.business_name}</p>
-                      <p className="text-xs text-muted-foreground truncate">
-                        {v.owner_name || '—'} · {v.phone || 'no phone'} · {v.place || v.address || '—'}
-                      </p>
-                      <p className="text-xs text-muted-foreground">Submitted {new Date(v.created_at).toLocaleString()}</p>
-                    </div>
-                    <div className="flex gap-2 flex-shrink-0">
-                      <Button size="sm" onClick={() => updateVendorStatus(v.id, 'approved')} className="bg-green-600 hover:bg-green-700 text-white">Approve</Button>
-                      <Button size="sm" variant="destructive" onClick={() => { setRejectingVendor(v); setRejectNotes(''); }}>Reject</Button>
-                      <Button size="sm" variant="outline" onClick={() => setEditingVendor(v)}>View</Button>
-                    </div>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          );
-        })()}
+        <PendingApplicationsCard />
 
         <Tabs defaultValue="list" className="space-y-6">
           <TabsList className="grid w-full grid-cols-2 max-w-md">
