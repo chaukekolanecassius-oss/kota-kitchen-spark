@@ -437,7 +437,7 @@ const RegisterBusiness = () => {
           {step === 3 && (
             <>
               <div className="space-y-3">
-                <div className="flex items-center justify-between rounded-lg border p-3">
+                <div className="flex items-center justify-between rounded-lg border-2 border-kota-yellow/30 bg-kota-cream/30 p-3">
                   <div>
                     <Label className="text-base">Delivery Available</Label>
                     <p className="text-xs text-muted-foreground">Do you offer delivery?</p>
