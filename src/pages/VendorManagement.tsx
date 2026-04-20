@@ -976,41 +976,6 @@ const VendorManagement = () => {
           </div>
         </div>
 
-        {/* Maintenance Mode Card */}
-        <Card className={`mb-6 border-2 ${maintenanceMode ? 'border-destructive/50 bg-destructive/5' : 'border-border'}`}>
-          <CardContent className="py-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Wrench className={`h-5 w-5 ${maintenanceMode ? 'text-destructive' : 'text-muted-foreground'}`} />
-                <div>
-                  <p className="font-semibold text-foreground">Maintenance Mode</p>
-                  <p className="text-sm text-muted-foreground">
-                    {maintenanceMode ? 'App is closed — customers see maintenance screen' : 'App is open for customers'}
-                  </p>
-                </div>
-              </div>
-              <Switch
-                checked={maintenanceMode}
-                onCheckedChange={toggleMaintenanceMode}
-                disabled={togglingMaintenance}
-              />
-            </div>
-            {maintenanceMode && (
-              <div className="flex gap-2">
-                <Input
-                  value={maintenanceMessage}
-                  onChange={(e) => setMaintenanceMessage(e.target.value)}
-                  placeholder="Maintenance message for customers..."
-                  className="flex-1"
-                />
-                <Button size="sm" variant="outline" onClick={saveMaintenanceMessage} disabled={togglingMaintenance}>
-                  Save
-                </Button>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
         <Tabs defaultValue="list" className="space-y-6">
           <TabsList className="grid w-full grid-cols-2 max-w-md">
             <TabsTrigger value="list">Vendor List</TabsTrigger>
