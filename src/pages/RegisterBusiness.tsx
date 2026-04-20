@@ -171,43 +171,9 @@ const RegisterBusiness = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const onLogoPick = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    if (f.size > 5 * 1024 * 1024) {
-      toast.error('Logo must be under 5MB');
-      return;
-    }
-    setLogoFile(f);
-  };
-
-  const onPhotosPick = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-    const valid = files.filter(f => f.size <= 5 * 1024 * 1024);
-    if (valid.length !== files.length) toast.error('Some photos exceeded 5MB and were skipped');
-    setPhotoFiles(prev => [...prev, ...valid].slice(0, 8));
-  };
-
-  const removePhoto = (i: number) => {
-    setPhotoFiles(prev => prev.filter((_, idx) => idx !== i));
-  };
-
   const slugify = (s: string) =>
     s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 60) ||
     `vendor-${Date.now()}`;
-
-  const uploadFile = async (file: File, path: string): Promise<string | null> => {
-    const { error } = await supabase.storage.from('vendor-images').upload(path, file, {
-      cacheControl: '3600', upsert: true,
-    });
-    if (error) {
-      console.error('Upload error', error);
-      return null;
-    }
-    const { data: pub } = supabase.storage.from('vendor-images').getPublicUrl(path);
-    return pub.publicUrl;
-  };
 
   const saveDraftReminder = async () => {
     if (!data.email.trim()) return;
