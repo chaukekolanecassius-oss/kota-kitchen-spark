@@ -225,7 +225,7 @@ const VendorDashboard = () => {
             {/* Open / Closed toggle */}
             {isApproved && (
               <div className="flex items-center gap-3 bg-background/70 rounded-lg px-4 py-3 border">
-                <Zap className={`w-5 h-5 ${vendor.is_load_shedding ? 'text-destructive' : 'text-green-600'}`} />
+                <Zap className={`w-5 h-5 ${vendor.is_load_shedding ? 'text-destructive' : 'text-primary'}`} />
                 <div className="flex-1">
                   <div className="text-sm font-semibold">
                     {vendor.is_load_shedding ? 'Store offline' : 'Store online'}
