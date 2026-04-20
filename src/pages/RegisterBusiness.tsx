@@ -369,7 +369,6 @@ const RegisterBusiness = () => {
 
       <div className={`backdrop-blur-glass bg-glass-gradient border border-white/20 rounded-3xl shadow-glass [&_label]:text-white [&_input]:bg-white/10 [&_input]:border-white/20 [&_input]:text-white [&_input]:placeholder:text-white/50 [&_input]:backdrop-blur-sm [&_textarea]:bg-white/10 [&_textarea]:border-white/20 [&_textarea]:text-white [&_textarea]:placeholder:text-white/50 [&_textarea]:backdrop-blur-sm [&_button[role=combobox]]:bg-white/10 [&_button[role=combobox]]:border-white/20 [&_button[role=combobox]]:text-white`}>
         <div className="pt-6 px-6 pb-6 space-y-4">
-        <CardContent className="pt-6 space-y-4">
           {step === 0 && (
             <>
               <Field label="Full Name *" id="ownerName">
