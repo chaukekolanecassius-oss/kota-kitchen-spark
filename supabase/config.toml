@@ -89,3 +89,6 @@ verify_jwt = false
 
 [functions.notify-payment-status]
 verify_jwt = false
+
+[functions.notify-business-application]
+verify_jwt = false
