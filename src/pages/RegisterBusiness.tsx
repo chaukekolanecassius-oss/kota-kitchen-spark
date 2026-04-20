@@ -451,35 +451,6 @@ const RegisterBusiness = () => {
                 )}
               </div>
 
-              <div className="space-y-3 pt-2">
-                <Label className="text-base">Business Logo</Label>
-                <input ref={logoInputRef} type="file" accept="image/*" onChange={onLogoPick} className="hidden" />
-                <Button type="button" variant="outline" onClick={() => logoInputRef.current?.click()} className="w-full border-kota-red/40 text-kota-red hover:bg-kota-red/10">
-                  <Upload className="w-4 h-4 mr-2" />
-                  {logoFile ? `Selected: ${logoFile.name}` : 'Upload logo'}
-                </Button>
-              </div>
-
-              <div className="space-y-3">
-                <Label className="text-base">Business Photos (up to 8)</Label>
-                <input ref={photosInputRef} type="file" accept="image/*" multiple onChange={onPhotosPick} className="hidden" />
-                <Button type="button" variant="outline" onClick={() => photosInputRef.current?.click()} className="w-full border-kota-red/40 text-kota-red hover:bg-kota-red/10">
-                  <Upload className="w-4 h-4 mr-2" />Add photos
-                </Button>
-                {photoFiles.length > 0 && (
-                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                    {photoFiles.map((f, i) => (
-                      <div key={i} className="relative aspect-square rounded-md overflow-hidden border">
-                        <img src={URL.createObjectURL(f)} alt="" className="w-full h-full object-cover" />
-                        <button type="button" onClick={() => removePhoto(i)}
-                          className="absolute top-1 right-1 bg-black/60 text-white rounded-full p-0.5">
-                          <X className="w-3 h-3" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
 
               <div className="pt-2 space-y-3">
                 <Label className="text-base text-muted-foreground">Optional contact / socials</Label>
