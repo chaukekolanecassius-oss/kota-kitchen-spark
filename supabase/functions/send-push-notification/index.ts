@@ -228,14 +228,14 @@ serve(async (req) => {
                 .eq('user_id', userId);
               
               console.log('Cleared invalid player ID, falling back to legacy push');
-            } else if (result.id && result.recipients > 0) {
+            } else if (result.id && !result.errors?.length) {
               oneSignalSuccess = true;
               return new Response(
                 JSON.stringify({ 
                   message: 'OneSignal notification sent successfully',
                   provider: 'onesignal',
                   method: 'player_id',
-                  successful: result.recipients
+                  successful: result.recipients ?? 1
                 }),
                 { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 }
               );
