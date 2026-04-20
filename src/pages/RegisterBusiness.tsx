@@ -459,7 +459,7 @@ const RegisterBusiness = () => {
               <div className="space-y-3 pt-2">
                 <Label className="text-base">Business Logo</Label>
                 <input ref={logoInputRef} type="file" accept="image/*" onChange={onLogoPick} className="hidden" />
-                <Button type="button" variant="outline" onClick={() => logoInputRef.current?.click()} className="w-full">
+                <Button type="button" variant="outline" onClick={() => logoInputRef.current?.click()} className="w-full border-kota-red/40 text-kota-red hover:bg-kota-red/10">
                   <Upload className="w-4 h-4 mr-2" />
                   {logoFile ? `Selected: ${logoFile.name}` : 'Upload logo'}
                 </Button>
