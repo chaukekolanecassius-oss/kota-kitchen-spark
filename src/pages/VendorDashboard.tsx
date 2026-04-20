@@ -248,7 +248,7 @@ const VendorDashboard = () => {
 
       {/* Pending status banner */}
       {!isApproved && (
-        <Card className="border-yellow-500/40 bg-yellow-500/5">
+        <Card className="border-warning/40 bg-warning/5">
           <CardContent className="pt-6">
             <p className="text-sm">
               Your store is currently <strong>{vendor.status}</strong>. Some features will unlock once
