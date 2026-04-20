@@ -132,6 +132,13 @@ const Auth = () => {
             setIsLoading(false);
             return;
           }
+
+          // Account exists — they just typed the wrong password
+          if (data && data.pending === false) {
+            toast.error('Incorrect password. Please try again or use "Forgot password?" to reset it.');
+            setIsLoading(false);
+            return;
+          }
         } catch (resumeErr) {
           console.error('Resume signup check failed:', resumeErr);
         }
