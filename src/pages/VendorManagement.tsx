@@ -447,6 +447,13 @@ const VendorManagement = () => {
 
       if (error) throw error;
 
+      // Notify applicant via email + push (fire-and-forget)
+      if (newStatus === 'approved' || newStatus === 'rejected') {
+        supabase.functions.invoke('notify-business-application', {
+          body: { event: newStatus, vendorId, adminNotes },
+        }).catch((e) => console.error('notify status failed', e));
+      }
+
       const label = newStatus === 'approved' ? 'approved' : newStatus === 'rejected' ? 'rejected' : 'updated';
       toast({
         title: 'Success',

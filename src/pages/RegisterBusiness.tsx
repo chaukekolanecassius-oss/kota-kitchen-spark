@@ -284,12 +284,23 @@ const RegisterBusiness = () => {
         owner_id: newUserId ?? null,
       };
 
-      const { error: vendorError } = await supabase.from('vendors').insert(insertPayload);
+      const { data: insertedVendor, error: vendorError } = await supabase
+        .from('vendors')
+        .insert(insertPayload)
+        .select('id')
+        .maybeSingle();
       if (vendorError) {
         console.error('Vendor insert error', vendorError);
         toast.error('Account created, but failed to save business details: ' + vendorError.message);
         setSubmitting(false);
         return;
+      }
+
+      // Fire-and-forget notifications (email applicant + super admin, push admin)
+      if (insertedVendor?.id) {
+        supabase.functions.invoke('notify-business-application', {
+          body: { event: 'submitted', vendorId: insertedVendor.id },
+        }).catch((e) => console.error('notify submitted failed', e));
       }
 
       // Clear draft
