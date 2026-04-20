@@ -104,7 +104,7 @@ const STEPS = [
   { title: 'Owner Details', icon: User },
   { title: 'Business Details', icon: Store },
   { title: 'Location', icon: MapPin },
-  { title: 'Media & Extras', icon: ImageIcon },
+  { title: 'Delivery & Socials', icon: Truck },
 ];
 
 const RegisterBusiness = () => {
