@@ -360,16 +360,36 @@ const Navbar = () => {
                         </Link>
                       </>
                     )}
-                    {/* Redeem Reward for store owners - mobile menu */}
+                    {/* My Store + Loyalty + Redeem for store owners - mobile menu */}
                     {isVendorOwner && (
-                      <Link
-                        to="/redeem-reward"
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
-                      >
-                        <Ticket className="h-4 w-4" />
-                        Redeem Reward
-                      </Link>
+                      <>
+                        <Link
+                          to="/vendor-dashboard"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
+                        >
+                          <Store className="h-4 w-4" />
+                          My Store
+                        </Link>
+                        {!canAccessVendorManagement && (
+                          <Link
+                            to="/admin/rewards"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
+                          >
+                            <Gift className="h-4 w-4" />
+                            Loyalty Rewards
+                          </Link>
+                        )}
+                        <Link
+                          to="/redeem-reward"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
+                        >
+                          <Ticket className="h-4 w-4" />
+                          Redeem Reward
+                        </Link>
+                      </>
                     )}
                     <button
                       onClick={() => {
