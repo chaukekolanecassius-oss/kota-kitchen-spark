@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState, ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/cloudClient';
 import { toast as sonnerToast } from 'sonner';
@@ -13,6 +13,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [isVendorOwner, setIsVendorOwner] = useState(false);
   const [vendorIds, setVendorIds] = useState<string[]>([]);
+  const userRef = useRef<User | null>(null);
+  const sessionRef = useRef<Session | null>(null);
+
+  useEffect(() => {
+    userRef.current = user;
+    sessionRef.current = session;
+  }, [user, session]);
 
   useEffect(() => {
     let isMounted = true;
@@ -36,6 +43,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         
         setSession(session);
         setUser(session?.user ?? null);
+        sessionRef.current = session;
+        userRef.current = session?.user ?? null;
         
         if (session?.user) {
           // Use queueMicrotask for better performance than setTimeout
@@ -72,6 +81,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       
       setSession(session);
       setUser(session?.user ?? null);
+      sessionRef.current = session;
+      userRef.current = session?.user ?? null;
       
       if (session?.user) {
         fetchUserData(session.user.id);
@@ -86,7 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'vendor_roles' }, (payload: any) => {
         const row = (payload.new || payload.old) as { user_id?: string } | null;
         const currentUserId = row?.user_id;
-        if (currentUserId && currentUserId === (user?.id || session?.user?.id)) {
+        if (currentUserId && currentUserId === (userRef.current?.id || sessionRef.current?.user?.id)) {
           fetchVendorRoles(currentUserId);
         }
       })
@@ -98,7 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'business_applications' }, async (payload: any) => {
         const newRow = payload.new as { status?: string; user_id?: string; email?: string; business_name?: string } | null;
         if (!newRow || newRow.status !== 'approved') return;
-        const currentUser = user || session?.user;
+        const currentUser = userRef.current || sessionRef.current?.user;
         if (!currentUser) return;
         const matchesUser = newRow.user_id && newRow.user_id === currentUser.id;
         const matchesEmail = newRow.email && currentUser.email && newRow.email.toLowerCase() === currentUser.email.toLowerCase();
