@@ -472,6 +472,16 @@ const RegisterBusiness = () => {
             </>
           )}
 
+          {/* 14-day inactivity notice */}
+          {step === STEPS.length - 1 && (
+            <div className="mt-4 rounded-lg border border-yellow-300/60 bg-gradient-to-r from-yellow-500/20 to-kota-red/20 p-3 text-sm text-white">
+              <p className="font-semibold mb-1">⚠️ Important: 14-Day Activity Policy</p>
+              <p className="text-white/90 leading-relaxed">
+                Stores that remain inactive for more than <strong>14 days</strong> after registration will be automatically unregistered and removed from the Kota Kings SA platform. Please start managing your menu, orders, or store profile within this period to keep your store active.
+              </p>
+            </div>
+          )}
+
           {/* Nav buttons */}
           <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-white/20 mt-2">
             <Button variant="outline" onClick={back} disabled={step === 0 || submitting} className="sm:w-auto bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white">
