@@ -105,10 +105,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .subscribe();
 
+    // Listen for business_application approval to prompt the applicant to sign out & back in
+    const appsChannel = supabase
+      .channel('user-business-apps')
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'business_applications' }, (payload: any) => {
+        const newRow = payload.new as { status?: string; user_id?: string; email?: string; business_name?: string } | null;
+        if (!newRow || newRow.status !== 'approved') return;
+        const currentUser = user || session?.user;
+        if (!currentUser) return;
+        const matchesUser = newRow.user_id && newRow.user_id === currentUser.id;
+        const matchesEmail = newRow.email && currentUser.email && newRow.email.toLowerCase() === currentUser.email.toLowerCase();
+        if (matchesUser || matchesEmail) {
+          sonnerToast.success('🎉 Your business has been approved!', {
+            description: `${newRow.business_name || 'Your store'} is approved. Please sign out and sign back in with the same email and password to access My Store, Order Management, Loyalty Rewards and Redeem Reward.`,
+            duration: 20000,
+          });
+        }
+      })
+      .subscribe();
+
     return () => {
       isMounted = false;
       subscription.unsubscribe();
       supabase.removeChannel(rolesChannel);
+      supabase.removeChannel(appsChannel);
     };
   }, []);
 
