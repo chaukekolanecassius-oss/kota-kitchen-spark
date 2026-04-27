@@ -47,31 +47,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         userRef.current = session?.user ?? null;
         
         if (session?.user) {
-          // Use queueMicrotask for better performance than setTimeout
-          queueMicrotask(() => fetchUserData(session.user.id));
+          setLoading(true);
 
-          // On sign-in, defensively sync vendor owner roles (handles edge cases
-          // where the approval-time trigger could not find the auth user).
-          if (event === 'SIGNED_IN') {
-            queueMicrotask(async () => {
-              try {
+          queueMicrotask(async () => {
+            try {
+              if (event === 'SIGNED_IN') {
                 await supabase.functions.invoke('sync-vendor-owner');
-                // Re-fetch roles so the navbar reflects new owner status immediately
-                await fetchVendorRoles(session.user.id);
-              } catch (e) {
-                console.error('sync-vendor-owner failed', e);
               }
-            });
-          }
+              await fetchUserData(session.user.id);
+            } catch (e) {
+              console.error('Auth user data refresh failed', e);
+            } finally {
+              if (isMounted) setLoading(false);
+            }
+          });
         } else {
           setIsAdmin(false);
           setIsSuperAdmin(false);
           setIsVendorOwner(false);
           setVendorIds([]);
           setProfile(null);
+          setLoading(false);
         }
-        
-        setLoading(false);
       }
     );
 
@@ -85,10 +82,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       userRef.current = session?.user ?? null;
       
       if (session?.user) {
-        fetchUserData(session.user.id);
+        setLoading(true);
+        fetchUserData(session.user.id).finally(() => {
+          if (isMounted) setLoading(false);
+        });
+      } else {
+        setLoading(false);
       }
-      
-      setLoading(false);
     });
 
     // Listen for vendor_roles changes so newly-approved owners get instant access
