@@ -92,13 +92,16 @@ serve(async (req) => {
         <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#111">
           <h2 style="color:#16a34a;margin:0 0 12px">Congratulations, ${vendor.owner_name || "there"}!</h2>
           <p><strong>${vendor.business_name}</strong> has been approved on Kota Kings SA.</p>
-          <p>You can now sign in and start managing your store, menu items, and incoming orders.</p>
-          <p style="margin-top:20px"><a href="https://kota-kings.lovable.app/#/orders" style="background:#16a34a;color:#fff;padding:10px 16px;text-decoration:none;border-radius:6px;display:inline-block">Go to Store Dashboard</a></p>
+          <div style="background:#fef9c3;border-left:3px solid #ca8a04;padding:12px;margin:16px 0;border-radius:4px">
+            <strong>⚠️ Important — please sign out and sign back in</strong><br/>
+            Use the same email and password you registered with. Once you sign back in, you'll see your <strong>My Store</strong>, <strong>Order Management</strong>, <strong>Loyalty Rewards</strong>, and <strong>Redeem Reward</strong> pages in your account.
+          </div>
+          <p style="margin-top:20px"><a href="https://kota-kings.lovable.app/#/auth" style="background:#16a34a;color:#fff;padding:10px 16px;text-decoration:none;border-radius:6px;display:inline-block">Sign in to your store</a></p>
           <p style="color:#666;font-size:12px;margin-top:24px">Kota Kings SA</p>
         </div>`;
       pushTitle = "🎉 Business approved!";
-      pushBody = `${vendor.business_name} is now live. Tap to manage your store.`;
-      pushUrl = "/orders";
+      pushBody = `${vendor.business_name} is approved. Please sign out and sign back in to access your store.`;
+      pushUrl = "/auth";
     } else if (event === "rejected") {
       subject = `Update on your ${vendor.business_name} application`;
       const notesHtml = adminNotes
