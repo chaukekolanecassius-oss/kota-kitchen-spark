@@ -1050,7 +1050,16 @@ const VendorManagement = () => {
           </div>
         </div>
 
-        {/* Maintenance Mode Card */}
+        {/* 14-Day inactivity policy notice (visible to store owners) */}
+        {!isSuperAdmin && isVendorOwner && (
+          <div className="mb-6 rounded-lg border border-yellow-300 bg-yellow-50 p-4 text-sm text-yellow-900">
+            <p className="font-semibold mb-1">⚠️ 14-Day Activity Policy</p>
+            <p>
+              Stores that remain inactive for more than <strong>14 days</strong> after registration will be automatically unregistered and removed from the Kota Kings SA platform. Keep your store active by managing your menu, orders, or store profile regularly.
+            </p>
+          </div>
+        )}
+
         {isSuperAdmin && <Card className={`mb-6 border-2 ${maintenanceMode ? 'border-destructive/50 bg-destructive/5' : 'border-border'}`}>
           <CardContent className="py-4 space-y-3">
             <div className="flex items-center justify-between">

@@ -113,7 +113,15 @@ const ApplicationStatus = () => {
                 </div>
               )}
               {vendor.status === 'approved' && (
-                <Button className="mt-3" onClick={() => navigate('/orders')}>Go to Store Dashboard</Button>
+                <>
+                  <div className="mt-3 rounded-md border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-900">
+                    <p className="font-semibold mb-1">⚠️ 14-Day Activity Policy</p>
+                    <p>
+                      Stores inactive for more than <strong>14 days</strong> after registration are automatically unregistered and removed from the Kota Kings SA platform. Start managing your menu, orders, or store profile within this period to keep your store active.
+                    </p>
+                  </div>
+                  <Button className="mt-3" onClick={() => navigate('/orders')}>Go to Store Dashboard</Button>
+                </>
               )}
             </div>
           </div>

@@ -122,6 +122,10 @@ serve(async (req) => {
             <strong>⚠️ Important — please sign out and sign back in</strong><br/>
             Use the same email and password you registered with. Once you sign back in, you'll see your <strong>My Store</strong>, <strong>Order Management</strong>, <strong>Loyalty Rewards</strong>, and <strong>Redeem Reward</strong> pages in your account.
           </div>
+          <div style="background:#fff7ed;border-left:3px solid #ea580c;padding:12px;margin:16px 0;border-radius:4px">
+            <strong>⚠️ 14-Day Activity Policy</strong><br/>
+            Stores that remain inactive for more than <strong>14 days</strong> after registration will be automatically unregistered and removed from the Kota Kings SA platform. Please start managing your menu, orders, or store profile within this period to keep your store active.
+          </div>
           <p style="margin-top:20px"><a href="https://kota-kings.lovable.app/#/auth" style="background:#16a34a;color:#fff;padding:10px 16px;text-decoration:none;border-radius:6px;display:inline-block">Sign in to your store</a></p>
           <p style="color:#666;font-size:12px;margin-top:24px">Kota Kings SA</p>
         </div>`;
