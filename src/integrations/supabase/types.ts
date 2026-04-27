@@ -821,9 +821,11 @@ export type Database = {
           facebook_url: string | null
           hero_url: string | null
           id: string
+          inactivity_warning_sent_at: string | null
           instagram_url: string | null
           is_load_shedding: boolean | null
           landmark: string | null
+          last_activity_at: string
           location: string | null
           logo_url: string | null
           min_order: number | null
@@ -862,9 +864,11 @@ export type Database = {
           facebook_url?: string | null
           hero_url?: string | null
           id?: string
+          inactivity_warning_sent_at?: string | null
           instagram_url?: string | null
           is_load_shedding?: boolean | null
           landmark?: string | null
+          last_activity_at?: string
           location?: string | null
           logo_url?: string | null
           min_order?: number | null
@@ -903,9 +907,11 @@ export type Database = {
           facebook_url?: string | null
           hero_url?: string | null
           id?: string
+          inactivity_warning_sent_at?: string | null
           instagram_url?: string | null
           is_load_shedding?: boolean | null
           landmark?: string | null
+          last_activity_at?: string
           location?: string | null
           logo_url?: string | null
           min_order?: number | null
