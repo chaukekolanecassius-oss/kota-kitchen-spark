@@ -1035,7 +1035,7 @@ const VendorManagement = () => {
     );
   }
 
-  if (!isSuperAdmin) {
+  if (!canManageStores) {
     return null;
   }
 
@@ -1045,13 +1045,13 @@ const VendorManagement = () => {
         <div className="flex items-center gap-3 mb-8">
           <Store className="h-8 w-8 text-primary" />
           <div>
-            <h1 className="text-3xl font-bold text-foreground">Vendor Management</h1>
-            <p className="text-muted-foreground">Register and manage vendors</p>
+            <h1 className="text-3xl font-bold text-foreground">{isSuperAdmin ? 'Vendor Management' : 'My Store'}</h1>
+            <p className="text-muted-foreground">{isSuperAdmin ? 'Register and manage vendors' : 'Manage your store profile, menu, orders and rewards'}</p>
           </div>
         </div>
 
         {/* Maintenance Mode Card */}
-        <Card className={`mb-6 border-2 ${maintenanceMode ? 'border-destructive/50 bg-destructive/5' : 'border-border'}`}>
+        {isSuperAdmin && <Card className={`mb-6 border-2 ${maintenanceMode ? 'border-destructive/50 bg-destructive/5' : 'border-border'}`}>
           <CardContent className="py-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -1083,15 +1083,15 @@ const VendorManagement = () => {
               </div>
             )}
           </CardContent>
-        </Card>
+        </Card>}
 
-        <PendingApplicationsCard />
+        {isSuperAdmin && <PendingApplicationsCard />}
 
         <Tabs defaultValue="list" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 max-w-md">
+          {isSuperAdmin && <TabsList className="grid w-full grid-cols-2 max-w-md">
             <TabsTrigger value="list">Vendor List</TabsTrigger>
             <TabsTrigger value="register">Register Vendor</TabsTrigger>
-          </TabsList>
+          </TabsList>}
 
           {/* Vendor List Tab */}
           <TabsContent value="list" className="space-y-4">
