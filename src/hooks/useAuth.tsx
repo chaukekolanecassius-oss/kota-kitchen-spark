@@ -40,6 +40,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (session?.user) {
           // Use queueMicrotask for better performance than setTimeout
           queueMicrotask(() => fetchUserData(session.user.id));
+
+          // On sign-in, defensively sync vendor owner roles (handles edge cases
+          // where the approval-time trigger could not find the auth user).
+          if (event === 'SIGNED_IN') {
+            queueMicrotask(async () => {
+              try {
+                await supabase.functions.invoke('sync-vendor-owner');
+                // Re-fetch roles so the navbar reflects new owner status immediately
+                await fetchVendorRoles(session.user.id);
+              } catch (e) {
+                console.error('sync-vendor-owner failed', e);
+              }
+            });
+          }
         } else {
           setIsAdmin(false);
           setIsSuperAdmin(false);
