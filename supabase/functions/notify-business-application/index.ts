@@ -39,15 +39,32 @@ serve(async (req) => {
       });
     }
 
-    // Fetch the vendor
-    const { data: vendor, error: vErr } = await supabase
+    // Fetch the vendor. If the stored vendor row was deleted, fall back to the
+    // approved application so the applicant still gets email/push notifications.
+    let { data: vendor, error: vErr } = await supabase
       .from("vendors")
       .select("id, business_name, email, owner_name, town, province")
       .eq("id", vendorId)
       .maybeSingle();
 
-    if (vErr || !vendor) {
-      console.error("Vendor not found", vErr);
+    if (vErr) console.error("Vendor lookup error", vErr);
+
+    if (!vendor) {
+      const { data: appFallback, error: appErr } = await supabase
+        .from("business_applications")
+        .select("vendor_id, business_name, email, owner_name, town, province")
+        .eq("vendor_id", vendorId)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (!appErr && appFallback) {
+        vendor = { id: vendorId, ...appFallback } as any;
+      }
+    }
+
+    if (!vendor) {
+      console.error("Vendor/application not found", vErr);
       return new Response(JSON.stringify({ error: "Vendor not found" }), {
         status: 404,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -65,6 +82,15 @@ serve(async (req) => {
         .ilike("email", ownerEmail)
         .maybeSingle();
       applicantUserId = profile?.user_id ?? null;
+
+      if (!applicantUserId) {
+        try {
+          const { data: usersList } = await supabase.auth.admin.listUsers();
+          applicantUserId = usersList?.users?.find((u) => (u.email || "").toLowerCase() === ownerEmail)?.id ?? null;
+        } catch (e) {
+          console.warn("Could not look up applicant auth user", e);
+        }
+      }
     }
 
     // Build messages per event
