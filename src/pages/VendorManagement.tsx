@@ -1110,6 +1110,28 @@ const VendorManagement = () => {
                   </div>
                 ) : (
                   <div className="space-y-4">
+                    {!isSuperAdmin && (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <Button asChild className="gap-2">
+                          <Link to="/orders">
+                            <ExternalLink className="h-4 w-4" />
+                            Orders Management
+                          </Link>
+                        </Button>
+                        <Button asChild variant="outline" className="gap-2">
+                          <Link to="/admin/rewards">
+                            <ExternalLink className="h-4 w-4" />
+                            Loyalty Rewards
+                          </Link>
+                        </Button>
+                        <Button asChild variant="outline" className="gap-2">
+                          <Link to="/redeem-reward">
+                            <ExternalLink className="h-4 w-4" />
+                            Redeem Reward
+                          </Link>
+                        </Button>
+                      </div>
+                    )}
                     {vendors.map(vendor => (
                       <Card key={vendor.id} className="border">
                         <CardContent className="p-4">
@@ -1221,7 +1243,7 @@ const VendorManagement = () => {
                                   </Button>
                                 </Link>
                               )}
-                              {vendor.status !== 'approved' && (
+                              {isSuperAdmin && vendor.status !== 'approved' && (
                                 <Button
                                   size="sm"
                                   onClick={() => updateVendorStatus(vendor.id, 'approved')}
@@ -1236,7 +1258,7 @@ const VendorManagement = () => {
                                   Approve
                                 </Button>
                               )}
-                              {vendor.status === 'pending' && (
+                              {isSuperAdmin && vendor.status === 'pending' && (
                                 <Button
                                   size="sm"
                                   variant="outline"
@@ -1248,7 +1270,7 @@ const VendorManagement = () => {
                                   Reject
                                 </Button>
                               )}
-                              {vendor.status !== 'disabled' && vendor.status !== 'pending' && (
+                              {isSuperAdmin && vendor.status !== 'disabled' && vendor.status !== 'pending' && (
                                 <Button
                                   size="sm"
                                   variant="destructive"
@@ -1264,7 +1286,7 @@ const VendorManagement = () => {
                                   Disable
                                 </Button>
                               )}
-                              <AlertDialog>
+                              {isSuperAdmin && <AlertDialog>
                                 <AlertDialogTrigger asChild>
                                   <Button
                                     size="sm"
@@ -1294,7 +1316,7 @@ const VendorManagement = () => {
                                     </AlertDialogAction>
                                   </AlertDialogFooter>
                                 </AlertDialogContent>
-                              </AlertDialog>
+                              </AlertDialog>}
                             </div>
                           </div>
                         </CardContent>
