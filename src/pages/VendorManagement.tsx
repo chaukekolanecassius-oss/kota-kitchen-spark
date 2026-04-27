@@ -77,7 +77,7 @@ const serializeItemImages = (urls: string[]): string | null => {
 };
 
 const VendorManagement = () => {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, isVendorOwner, vendorIds } = useAuth();
   const navigate = useNavigate();
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [loading, setLoading] = useState(true);
@@ -158,6 +158,7 @@ const VendorManagement = () => {
   const [togglingMaintenance, setTogglingMaintenance] = useState(false);
 
   const isSuperAdmin = user?.email === SUPER_ADMIN_EMAIL;
+  const canManageStores = isSuperAdmin || isVendorOwner;
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -165,7 +166,7 @@ const VendorManagement = () => {
       return;
     }
 
-    if (!authLoading && user && !isSuperAdmin) {
+    if (!authLoading && user && !canManageStores) {
       toast({
         variant: 'destructive',
         title: 'Access Denied',
@@ -178,8 +179,10 @@ const VendorManagement = () => {
     if (isSuperAdmin) {
       fetchVendors();
       fetchMaintenanceSettings();
+    } else if (isVendorOwner) {
+      fetchVendors();
     }
-  }, [user, authLoading, isSuperAdmin, navigate]);
+  }, [user, authLoading, canManageStores, isSuperAdmin, isVendorOwner, vendorIds, navigate]);
 
   const fetchMaintenanceSettings = async () => {
     const { data } = await supabase
@@ -226,10 +229,21 @@ const VendorManagement = () => {
 
   const fetchVendors = async () => {
     try {
-      const { data, error } = await supabase
+      if (!isSuperAdmin && vendorIds.length === 0) {
+        setVendors([]);
+        return;
+      }
+
+      let query = supabase
         .from('vendors')
         .select('id, business_name, slug, place, address, owner_name, phone, description, opening_hours_text, delivery_available, delivery_fee, status, created_at, logo_url, banner_url, hero_url, eft_bank_name, eft_account_name, eft_account_number, eft_branch_code, is_load_shedding')
         .order('created_at', { ascending: false });
+
+      if (!isSuperAdmin) {
+        query = query.in('id', vendorIds);
+      }
+
+      const { data, error } = await query;
 
       if (error) throw error;
       setVendors(data || []);
