@@ -77,7 +77,7 @@ const serializeItemImages = (urls: string[]): string | null => {
 };
 
 const VendorManagement = () => {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, isVendorOwner, vendorIds } = useAuth();
   const navigate = useNavigate();
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [loading, setLoading] = useState(true);
@@ -158,6 +158,7 @@ const VendorManagement = () => {
   const [togglingMaintenance, setTogglingMaintenance] = useState(false);
 
   const isSuperAdmin = user?.email === SUPER_ADMIN_EMAIL;
+  const canManageStores = isSuperAdmin || isVendorOwner;
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -165,7 +166,7 @@ const VendorManagement = () => {
       return;
     }
 
-    if (!authLoading && user && !isSuperAdmin) {
+    if (!authLoading && user && !canManageStores) {
       toast({
         variant: 'destructive',
         title: 'Access Denied',
@@ -178,8 +179,10 @@ const VendorManagement = () => {
     if (isSuperAdmin) {
       fetchVendors();
       fetchMaintenanceSettings();
+    } else if (isVendorOwner) {
+      fetchVendors();
     }
-  }, [user, authLoading, isSuperAdmin, navigate]);
+  }, [user, authLoading, canManageStores, isSuperAdmin, isVendorOwner, vendorIds, navigate]);
 
   const fetchMaintenanceSettings = async () => {
     const { data } = await supabase
@@ -226,10 +229,21 @@ const VendorManagement = () => {
 
   const fetchVendors = async () => {
     try {
-      const { data, error } = await supabase
+      if (!isSuperAdmin && vendorIds.length === 0) {
+        setVendors([]);
+        return;
+      }
+
+      let query = supabase
         .from('vendors')
         .select('id, business_name, slug, place, address, owner_name, phone, description, opening_hours_text, delivery_available, delivery_fee, status, created_at, logo_url, banner_url, hero_url, eft_bank_name, eft_account_name, eft_account_number, eft_branch_code, is_load_shedding')
         .order('created_at', { ascending: false });
+
+      if (!isSuperAdmin) {
+        query = query.in('id', vendorIds);
+      }
+
+      const { data, error } = await query;
 
       if (error) throw error;
       setVendors(data || []);
@@ -1021,7 +1035,7 @@ const VendorManagement = () => {
     );
   }
 
-  if (!isSuperAdmin) {
+  if (!canManageStores) {
     return null;
   }
 
@@ -1031,13 +1045,13 @@ const VendorManagement = () => {
         <div className="flex items-center gap-3 mb-8">
           <Store className="h-8 w-8 text-primary" />
           <div>
-            <h1 className="text-3xl font-bold text-foreground">Vendor Management</h1>
-            <p className="text-muted-foreground">Register and manage vendors</p>
+            <h1 className="text-3xl font-bold text-foreground">{isSuperAdmin ? 'Vendor Management' : 'My Store'}</h1>
+            <p className="text-muted-foreground">{isSuperAdmin ? 'Register and manage vendors' : 'Manage your store profile, menu, orders and rewards'}</p>
           </div>
         </div>
 
         {/* Maintenance Mode Card */}
-        <Card className={`mb-6 border-2 ${maintenanceMode ? 'border-destructive/50 bg-destructive/5' : 'border-border'}`}>
+        {isSuperAdmin && <Card className={`mb-6 border-2 ${maintenanceMode ? 'border-destructive/50 bg-destructive/5' : 'border-border'}`}>
           <CardContent className="py-4 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -1069,15 +1083,15 @@ const VendorManagement = () => {
               </div>
             )}
           </CardContent>
-        </Card>
+        </Card>}
 
-        <PendingApplicationsCard />
+        {isSuperAdmin && <PendingApplicationsCard />}
 
         <Tabs defaultValue="list" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 max-w-md">
+          {isSuperAdmin && <TabsList className="grid w-full grid-cols-2 max-w-md">
             <TabsTrigger value="list">Vendor List</TabsTrigger>
             <TabsTrigger value="register">Register Vendor</TabsTrigger>
-          </TabsList>
+          </TabsList>}
 
           {/* Vendor List Tab */}
           <TabsContent value="list" className="space-y-4">
@@ -1096,6 +1110,28 @@ const VendorManagement = () => {
                   </div>
                 ) : (
                   <div className="space-y-4">
+                    {!isSuperAdmin && (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <Button asChild className="gap-2">
+                          <Link to="/orders">
+                            <ExternalLink className="h-4 w-4" />
+                            Orders Management
+                          </Link>
+                        </Button>
+                        <Button asChild variant="outline" className="gap-2">
+                          <Link to="/admin/rewards">
+                            <ExternalLink className="h-4 w-4" />
+                            Loyalty Rewards
+                          </Link>
+                        </Button>
+                        <Button asChild variant="outline" className="gap-2">
+                          <Link to="/redeem-reward">
+                            <ExternalLink className="h-4 w-4" />
+                            Redeem Reward
+                          </Link>
+                        </Button>
+                      </div>
+                    )}
                     {vendors.map(vendor => (
                       <Card key={vendor.id} className="border">
                         <CardContent className="p-4">
@@ -1207,7 +1243,7 @@ const VendorManagement = () => {
                                   </Button>
                                 </Link>
                               )}
-                              {vendor.status !== 'approved' && (
+                              {isSuperAdmin && vendor.status !== 'approved' && (
                                 <Button
                                   size="sm"
                                   onClick={() => updateVendorStatus(vendor.id, 'approved')}
@@ -1222,7 +1258,7 @@ const VendorManagement = () => {
                                   Approve
                                 </Button>
                               )}
-                              {vendor.status === 'pending' && (
+                              {isSuperAdmin && vendor.status === 'pending' && (
                                 <Button
                                   size="sm"
                                   variant="outline"
@@ -1234,7 +1270,7 @@ const VendorManagement = () => {
                                   Reject
                                 </Button>
                               )}
-                              {vendor.status !== 'disabled' && vendor.status !== 'pending' && (
+                              {isSuperAdmin && vendor.status !== 'disabled' && vendor.status !== 'pending' && (
                                 <Button
                                   size="sm"
                                   variant="destructive"
@@ -1250,7 +1286,7 @@ const VendorManagement = () => {
                                   Disable
                                 </Button>
                               )}
-                              <AlertDialog>
+                              {isSuperAdmin && <AlertDialog>
                                 <AlertDialogTrigger asChild>
                                   <Button
                                     size="sm"
@@ -1280,7 +1316,7 @@ const VendorManagement = () => {
                                     </AlertDialogAction>
                                   </AlertDialogFooter>
                                 </AlertDialogContent>
-                              </AlertDialog>
+                              </AlertDialog>}
                             </div>
                           </div>
                         </CardContent>
