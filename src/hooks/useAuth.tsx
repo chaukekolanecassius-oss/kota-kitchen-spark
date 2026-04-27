@@ -105,10 +105,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .subscribe();
 
-    // Listen for business_application approval to prompt the applicant to sign out & back in
+    // Listen for business_application approval — auto sign-out so vendor roles refresh
     const appsChannel = supabase
       .channel('user-business-apps')
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'business_applications' }, (payload: any) => {
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'business_applications' }, async (payload: any) => {
         const newRow = payload.new as { status?: string; user_id?: string; email?: string; business_name?: string } | null;
         if (!newRow || newRow.status !== 'approved') return;
         const currentUser = user || session?.user;
@@ -117,9 +117,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const matchesEmail = newRow.email && currentUser.email && newRow.email.toLowerCase() === currentUser.email.toLowerCase();
         if (matchesUser || matchesEmail) {
           sonnerToast.success('🎉 Your business has been approved!', {
-            description: `${newRow.business_name || 'Your store'} is approved. Please sign out and sign back in with the same email and password to access My Store, Order Management, Loyalty Rewards and Redeem Reward.`,
-            duration: 20000,
+            description: `${newRow.business_name || 'Your store'} is approved. Signing you out — please sign back in with the same email and password to unlock My Store, Order Management, Loyalty Rewards and Redeem Reward.`,
+            duration: 12000,
           });
+          // Auto sign-out after a short delay so the toast is visible, then redirect to /auth
+          setTimeout(async () => {
+            try { await supabase.auth.signOut(); } catch (e) { console.error(e); }
+            window.location.hash = '#/auth';
+            window.location.reload();
+          }, 4000);
         }
       })
       .subscribe();
