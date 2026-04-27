@@ -375,6 +375,9 @@ const Auth = () => {
               >
                 <Store className="w-4 h-4" /> Register your business
               </button>
+              <p className="mt-2 text-[11px] text-white/70 leading-snug px-2">
+                ⚠️ Note: Stores inactive for more than <strong>14 days</strong> after registration will be automatically removed from the Kota Kings SA platform.
+              </p>
             </div>
           )}
         </div>
