@@ -71,17 +71,12 @@ export const PendingApplicationsCard = () => {
   const approve = async (app: VendorApplication) => {
     setActingFor(app.id, true);
     try {
-      if (app.vendor_id) {
-        const { error } = await supabase.from('vendors').update({ status: 'approved' }).eq('id', app.vendor_id);
-        if (error) throw error;
-      }
-      const { error: appErr } = await supabase
-        .from('business_applications')
-        .update({ status: 'approved', reviewed_at: new Date().toISOString() })
-        .eq('id', app.id);
-      if (appErr) throw appErr;
-      if (app.vendor_id) {
-        supabase.functions.invoke('notify-business-application', { body: { event: 'approved', vendorId: app.vendor_id } }).catch(console.error);
+      const { data, error } = await supabase.functions.invoke('approve-business-application', {
+        body: { applicationId: app.id },
+      });
+      if (error) throw error;
+      if (data?.error) {
+        throw new Error(data.error);
       }
       toast.success(`${app.business_name} approved`);
       setApps(prev => prev.filter(a => a.id !== app.id));

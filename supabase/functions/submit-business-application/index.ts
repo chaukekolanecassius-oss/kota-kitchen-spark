@@ -270,7 +270,7 @@ serve(async (req) => {
           vendor_id: vendorId,
           role: "owner",
         },
-        { onConflict: "user_id,vendor_id,role" },
+        { onConflict: "user_id,vendor_id" },
       );
     }
 
