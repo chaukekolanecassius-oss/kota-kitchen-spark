@@ -1,4 +1,5 @@
 import { useContext, useEffect, useState, ReactNode } from 'react';
+import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/cloudClient';
 import { toast as sonnerToast } from 'sonner';
 import { AuthContext, type UserProfile } from './auth-context';
