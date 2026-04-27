@@ -964,6 +964,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_manage_vendor_image_path: {
+        Args: { _name: string }
+        Returns: boolean
+      }
       check_reward_rate_limit: {
         Args: { _user_id: string; _vendor_id: string }
         Returns: boolean
