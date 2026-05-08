@@ -34,6 +34,9 @@ const RedeemReward = lazy(() => import("./pages/RedeemReward"));
 const RegisterBusiness = lazy(() => import("./pages/RegisterBusiness"));
 const ApplicationStatus = lazy(() => import("./pages/ApplicationStatus"));
 const VendorDashboard = lazy(() => import("./pages/VendorDashboard"));
+const Search = lazy(() => import("./pages/Search"));
+
+import MobileBottomNav from "./components/MobileBottomNav";
 
 // Lazy load non-critical components
 const PWAInstallPrompt = lazy(() => import("./components/PWAInstallPrompt").then(m => ({ default: m.PWAInstallPrompt })));
@@ -91,10 +94,13 @@ const App = () => (
                   <RufusVoiceAgent />
                 </Suspense> */}
                 <div className="flex flex-col min-h-screen">
-                  <Navbar />
-                  <main className="flex-1">
+                  <div className="hidden md:block">
+                    <Navbar />
+                  </div>
+                  <main className="flex-1 pb-[calc(64px+env(safe-area-inset-bottom))] md:pb-0">
                     <Suspense fallback={<PageLoader />}>
                       <Routes>
+                        <Route path="/search" element={<Search />} />
                         <Route path="/" element={<Index />} />
                         <Route path="/menu" element={<Menu />} />
                         <Route path="/order" element={<Order />} />
@@ -125,6 +131,7 @@ const App = () => (
                       </Routes>
                     </Suspense>
                   </main>
+                  <MobileBottomNav />
                 </div>
               </AccountStatusBlocker>
               </MaintenanceBlocker>
