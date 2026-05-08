@@ -148,6 +148,7 @@ const Index = () => {
 
       {/* Testimonials/Social Proof */}
       
+      </div>
     </div>;
 };
 export default Index;
