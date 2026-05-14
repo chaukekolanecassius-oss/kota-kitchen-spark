@@ -64,6 +64,23 @@ const Index = () => {
     description: "Proudly serving our township community with authentic flavors"
   }];
   return <div className="min-h-screen bg-background">
+      <SEO
+        title="Kota Kings — Order Authentic Township Kotas Online"
+        description="Kota Kings is South Africa's mobile-first kota ordering and delivery platform. Browse local vendors, order kotas, loaded chips, drinks and combos with fast township delivery."
+        path="/"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Kota Kings",
+          url: "https://kota-kings.lovable.app/",
+          potentialAction: {
+            "@type": "SearchAction",
+            target: "https://kota-kings.lovable.app/#/search?q={search_term_string}",
+            "query-input": "required name=search_term_string",
+          },
+        }}
+      />
+      <h1 className="sr-only">Kota Kings — order authentic South African kotas online for fast township delivery</h1>
       {/* Mobile redesigned home */}
       <div className="md:hidden">
         <MobileHome />
