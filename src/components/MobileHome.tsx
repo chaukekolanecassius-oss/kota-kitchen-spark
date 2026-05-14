@@ -90,10 +90,10 @@ const MobileHome = () => {
           </Link>
         </div>
 
-        <h1 className="text-2xl font-bold leading-tight mt-2">
+        <p className="text-2xl font-bold leading-tight mt-2">
           {greeting},<br />
           <span className="font-extrabold">{firstName} 👋</span>
-        </h1>
+        </p>
         <p className="text-sm opacity-90 mt-1">What are you craving today?</p>
 
         {/* Search */}
