@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import SEO from '@/components/SEO';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { z } from 'zod';
 import { toast } from 'sonner';

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -176,6 +177,11 @@ const Contact = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO
+        title="Contact Kota Kings — Get in Touch with Our Stores"
+        description="Contact Kota Kings stores directly. Find store hours, phone numbers, addresses and send us a message about your order."
+        path="/contact"
+      />
       {/* Header */}
       <div 
         className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16"

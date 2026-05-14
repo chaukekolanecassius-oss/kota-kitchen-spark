@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import SEO from "@/components/SEO";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -663,6 +664,11 @@ const Order = () => {
 
   return (
     <>
+    <SEO
+      title="Place an Order | Kota Kings"
+      description="Order kotas, loaded chips, drinks and combos from your nearest Kota Kings vendor for fast township delivery."
+      path="/order"
+    />
     {/* Demo Order Dialog */}
     <Dialog open={showDemoDialog} onOpenChange={setShowDemoDialog}>
       <DialogContent className="max-w-md border-0 overflow-hidden p-0">
