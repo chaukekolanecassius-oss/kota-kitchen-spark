@@ -152,6 +152,18 @@ const Menu = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEO
+        title={vendor?.business_name ? `${vendor.business_name} Menu | Kota Kings` : "Kota Menu — Kotas, Loaded Chips & Combos | Kota Kings"}
+        description="Browse the full Kota Kings menu — authentic kotas, loaded chips, drinks and combos from approved township vendors, ready for fast delivery."
+        path="/menu"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "Restaurant",
+          name: vendor?.business_name || "Kota Kings",
+          servesCuisine: "South African, Township, Street Food",
+          url: "https://kota-kings.lovable.app/menu",
+        }}
+      />
       {/* Header with vendor info */}
       <div 
         className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16 relative"
