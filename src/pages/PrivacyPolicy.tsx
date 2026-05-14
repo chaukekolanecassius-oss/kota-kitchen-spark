@@ -1,9 +1,15 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import SEO from "@/components/SEO";
 
 const PrivacyPolicy = () => {
   return (
     <div className="container max-w-4xl mx-auto px-4 py-8">
+      <SEO
+        title="Privacy Policy | Kota Kings"
+        description="How Kota Kings collects, uses and protects your personal information when you order food on our platform."
+        path="/privacy"
+      />
       <h1 className="text-4xl font-bold mb-2">Privacy Policy</h1>
       <p className="text-muted-foreground mb-8">Last updated: October 15, 2025</p>
 

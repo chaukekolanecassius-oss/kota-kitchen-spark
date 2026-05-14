@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Utensils, Heart, Award, Users } from "lucide-react";
+import SEO from "@/components/SEO";
 
 const About = () => {
   const values = [
@@ -28,6 +29,11 @@ const About = () => {
 
   return (
     <div className="container max-w-4xl mx-auto px-4 py-8">
+      <SEO
+        title="About Kota Kings — Authentic Township Street Food"
+        description="Learn about Kota Kings, our mission to bring authentic South African kotas and township street food to every doorstep."
+        path="/about"
+      />
       <h1 className="text-4xl font-bold mb-2">About Kota Kings</h1>
       <p className="text-muted-foreground mb-8">Bringing authentic street food to your doorstep</p>
 

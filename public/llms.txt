@@ -1,0 +1,21 @@
+# Kota Kings
+
+> Order authentic South African kotas, loaded chips, drinks, and combos online for fast delivery from local township vendors.
+
+Kota Kings is a mobile-first food ordering and delivery platform connecting customers with vetted kota stores across South Africa. Customers browse menus from multiple vendors, place orders for themselves or others, pay via EFT or cash, and track delivery in real time.
+
+## Pages
+
+- [Home](/): Featured stores, popular meals, and quick ordering.
+- [Menu](/menu): Full kota and combo menu across approved vendors.
+- [Order](/order): Place a new delivery or pickup order.
+- [Search](/search): Search stores and menu items.
+- [About](/about): About Kota Kings and our township food mission.
+- [Contact](/contact): Customer support and store contact details.
+- [Register a business](/register-business): Vendors apply to join the platform.
+- [Download](/download): Get the Kota Kings mobile app.
+
+## Optional
+
+- [Terms](/terms): Terms and conditions of service.
+- [Privacy](/privacy): Privacy policy.

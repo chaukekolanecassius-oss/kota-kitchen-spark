@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import SEO from '@/components/SEO';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { z } from 'zod';
 import { toast } from 'sonner';
@@ -339,6 +340,11 @@ const RegisterBusiness = () => {
 
   return (
     <div className="min-h-screen bg-auth-gradient relative overflow-hidden py-6 sm:py-10 px-4">
+      <SEO
+        title="Register Your Business with Kota Kings"
+        description="Join Kota Kings as a vendor. Apply to list your kota store on the platform and start receiving online orders for fast delivery."
+        path="/register-business"
+      />
       <div className="absolute inset-0 bg-black/20 pointer-events-none"></div>
       <div className="container max-w-3xl mx-auto relative z-10">
       <div className="mb-6 text-center">

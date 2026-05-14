@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/cloudClient";
 import Loader from "@/components/Loader";
+import SEO from "@/components/SEO";
 
 interface VendorRow {
   id: string;
@@ -95,6 +96,12 @@ const Search = () => {
 
   return (
     <div className="min-h-screen bg-background pb-24">
+      <SEO
+        title="Search kotas, stores & meals | Kota Kings"
+        description="Search Kota Kings stores, kotas, loaded chips, drinks and combos. Find your favourite township meal and order for fast delivery."
+        path="/search"
+      />
+      <h1 className="sr-only">Search Kota Kings stores and menu items</h1>
       {/* Sticky search header */}
       <div
         className="sticky top-0 z-50 bg-background/95 backdrop-blur-lg border-b border-border"
@@ -109,9 +116,13 @@ const Search = () => {
             <ArrowLeft className="h-5 w-5" />
           </Link>
           <div className="relative flex-1">
-            <SearchIcon className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <label htmlFor="global-search" className="sr-only">Search stores and menu items</label>
+            <SearchIcon className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <Input
+              id="global-search"
               autoFocus
+              type="search"
+              aria-label="Search stores and menu items"
               placeholder="Search stores, kotas, drinks..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
