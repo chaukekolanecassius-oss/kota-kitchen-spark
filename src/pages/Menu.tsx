@@ -130,7 +130,7 @@ const Menu = () => {
         </div>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 md:py-16">
           <Card className="max-w-md mx-auto text-center p-8">
-            <img src={storeIcon} alt="Store" className="h-20 w-20 mx-auto mb-4" />
+            <img src={storeIcon} alt="Kota Kings store icon" className="h-20 w-20 mx-auto mb-4" />
             <h2 className="text-xl font-semibold mb-2">No Store Selected</h2>
             <p className="text-muted-foreground mb-6">
               {user ? "Go to settings to select your preferred store and view their delicious menu!" : "Sign in and select a store to see their menu."}
