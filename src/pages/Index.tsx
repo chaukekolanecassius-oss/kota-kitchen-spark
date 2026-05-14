@@ -11,6 +11,7 @@ import TypewriterText from "@/components/TypewriterText";
 import AnimatedOrderStartButton from "@/components/AnimatedOrderStartButton";
 import { supabase } from "@/integrations/supabase/cloudClient";
 import MobileHome from "@/components/MobileHome";
+import SEO from "@/components/SEO";
 
 const Index = () => {
   const {
