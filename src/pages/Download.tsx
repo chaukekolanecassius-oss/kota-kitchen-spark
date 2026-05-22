@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Smartphone, Chrome, Store } from 'lucide-react';
@@ -68,11 +67,6 @@ const Download = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/50 flex items-center justify-center p-4">
-      <SEO
-        title="Download the Kota Kings App"
-        description="Install the Kota Kings mobile app for the fastest way to order kotas, track delivery and get exclusive customer rewards."
-        path="/download"
-      />
       <Card className="max-w-md w-full">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 w-20 h-20 bg-primary rounded-full flex items-center justify-center">

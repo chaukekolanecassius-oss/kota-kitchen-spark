@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import SEO from '@/components/SEO';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import AnimatedAuthButton from '@/components/AnimatedAuthButton';
@@ -195,12 +194,6 @@ const Auth = () => {
       </div>;
   }
   return <div className="min-h-screen flex items-center justify-center bg-auth-gradient relative overflow-hidden">
-      <SEO
-        title="Sign In or Create Account | Kota Kings"
-        description="Sign in to Kota Kings or create a free account to order kotas, track deliveries and earn rewards."
-        path="/auth"
-        noindex
-      />
       {/* Background overlay */}
       <div className="absolute inset-0 bg-black/20"></div>
       

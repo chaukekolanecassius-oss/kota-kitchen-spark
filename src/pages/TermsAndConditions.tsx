@@ -1,16 +1,10 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import SEO from "@/components/SEO";
 
 const TermsAndConditions = () => {
   return (
     <div className="container max-w-4xl mx-auto px-4 py-8">
-      <SEO
-        title="Terms & Conditions | Kota Kings"
-        description="Read the Kota Kings terms and conditions for using our food ordering and delivery service."
-        path="/terms"
-      />
       <h1 className="text-4xl font-bold mb-2">Terms and Conditions</h1>
       <p className="text-muted-foreground mb-8">Last updated: October 15, 2025</p>
 

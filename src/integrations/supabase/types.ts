@@ -269,8 +269,6 @@ export type Database = {
           name: string
           preparation_time: number | null
           price: number
-          rating: number
-          rating_count: number
           updated_at: string
           vendor_id: string
         }
@@ -284,8 +282,6 @@ export type Database = {
           name: string
           preparation_time?: number | null
           price: number
-          rating?: number
-          rating_count?: number
           updated_at?: string
           vendor_id: string
         }
@@ -299,8 +295,6 @@ export type Database = {
           name?: string
           preparation_time?: number | null
           price?: number
-          rating?: number
-          rating_count?: number
           updated_at?: string
           vendor_id?: string
         }
@@ -843,8 +837,6 @@ export type Database = {
           photo_urls: string[] | null
           place: string | null
           province: string | null
-          rating: number
-          rating_count: number
           slug: string
           status: string
           tiktok_url: string | null
@@ -888,8 +880,6 @@ export type Database = {
           photo_urls?: string[] | null
           place?: string | null
           province?: string | null
-          rating?: number
-          rating_count?: number
           slug: string
           status?: string
           tiktok_url?: string | null
@@ -933,8 +923,6 @@ export type Database = {
           photo_urls?: string[] | null
           place?: string | null
           province?: string | null
-          rating?: number
-          rating_count?: number
           slug?: string
           status?: string
           tiktok_url?: string | null

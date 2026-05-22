@@ -14,7 +14,6 @@ import { supabase } from "@/integrations/supabase/cloudClient";
 import { isDemoVendor } from "@/hooks/useDemoStore";
 import comingSoonImage from "@/assets/coming-soon-hq.png";
 import storeIcon from "@/assets/store-icon.jpg";
-import SEO from "@/components/SEO";
 
 // Parse image_url which may be a JSON array or single URL
 const parseItemImages = (imageUrl: string | null): string[] => {
@@ -131,7 +130,7 @@ const Menu = () => {
         </div>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 md:py-16">
           <Card className="max-w-md mx-auto text-center p-8">
-            <img src={storeIcon} alt="Kota Kings store icon" className="h-20 w-20 mx-auto mb-4" />
+            <img src={storeIcon} alt="Store" className="h-20 w-20 mx-auto mb-4" />
             <h2 className="text-xl font-semibold mb-2">No Store Selected</h2>
             <p className="text-muted-foreground mb-6">
               {user ? "Go to settings to select your preferred store and view their delicious menu!" : "Sign in and select a store to see their menu."}
@@ -153,18 +152,6 @@ const Menu = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEO
-        title={vendor?.business_name ? `${vendor.business_name} Menu | Kota Kings` : "Kota Menu — Kotas, Loaded Chips & Combos | Kota Kings"}
-        description="Browse the full Kota Kings menu — authentic kotas, loaded chips, drinks and combos from approved township vendors, ready for fast delivery."
-        path="/menu"
-        jsonLd={{
-          "@context": "https://schema.org",
-          "@type": "Restaurant",
-          name: vendor?.business_name || "Kota Kings",
-          servesCuisine: "South African, Township, Street Food",
-          url: "https://kota-kings.lovable.app/menu",
-        }}
-      />
       {/* Header with vendor info */}
       <div 
         className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16 relative"

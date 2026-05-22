@@ -325,10 +325,8 @@ const RedeemReward = () => {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="code" className="sr-only">Reward code</Label>
                   <Input
                     id="code"
-                    aria-label="Reward code"
                     placeholder="KOTAKINGS-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
                     value={rewardCode}
                     onChange={(e) => {

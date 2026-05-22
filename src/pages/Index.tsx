@@ -10,8 +10,6 @@ import heroImage from "@/assets/hero-kota-final.jpg";
 import TypewriterText from "@/components/TypewriterText";
 import AnimatedOrderStartButton from "@/components/AnimatedOrderStartButton";
 import { supabase } from "@/integrations/supabase/cloudClient";
-import MobileHome from "@/components/MobileHome";
-import SEO from "@/components/SEO";
 
 const Index = () => {
   const {
@@ -64,30 +62,6 @@ const Index = () => {
     description: "Proudly serving our township community with authentic flavors"
   }];
   return <div className="min-h-screen bg-background">
-      <SEO
-        title="Kota Kings — Order Authentic Township Kotas Online"
-        description="Kota Kings is South Africa's mobile-first kota ordering and delivery platform. Browse local vendors, order kotas, loaded chips, drinks and combos with fast township delivery."
-        path="/"
-        jsonLd={{
-          "@context": "https://schema.org",
-          "@type": "WebSite",
-          name: "Kota Kings",
-          url: "https://kota-kings.lovable.app/",
-          potentialAction: {
-            "@type": "SearchAction",
-            target: "https://kota-kings.lovable.app/#/search?q={search_term_string}",
-            "query-input": "required name=search_term_string",
-          },
-        }}
-      />
-      <h1 className="sr-only">Kota Kings — order authentic South African kotas online for fast township delivery</h1>
-      {/* Mobile redesigned home */}
-      <div className="md:hidden">
-        <MobileHome />
-      </div>
-
-      {/* Desktop / tablet — original layout preserved */}
-      <div className="hidden md:block">
       {/* Hero Section */}
       <section className="relative min-h-screen bg-gradient-to-br from-kota-cream via-background to-kota-cream hero-container">
         <div className="relative h-full w-full min-h-screen">
@@ -100,9 +74,9 @@ const Index = () => {
           {/* Centered Content */}
           <div className="relative z-10 flex items-center justify-center min-h-screen px-4 py-20">
             <div className="text-center max-w-4xl mx-auto">
-              <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
+              <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
                 <TypewriterText />
-              </h2>
+              </h1>
               <div className="flex flex-col sm:flex-row gap-4 md:gap-6 justify-center items-center">
                 <Link to="/order">
                   <AnimatedGlowButton variant="primary">
@@ -166,7 +140,6 @@ const Index = () => {
 
       {/* Testimonials/Social Proof */}
       
-      </div>
     </div>;
 };
 export default Index;
