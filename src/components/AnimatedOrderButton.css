@@ -288,15 +288,15 @@
 
 /* Animation States */
 .order-button.animate .default {
-    animation: text-out 10s linear forwards;
+    animation: text-out 5s linear forwards;
 }
 
 .order-button.animate .success {
-    animation: text-in 10s linear forwards;
+    animation: text-in 5s linear forwards;
 }
 
 .order-button.animate .success svg {
-    animation: check 10s linear forwards;
+    animation: check 5s linear forwards;
 }
 
 @keyframes text-out {
@@ -316,27 +316,27 @@
 
 
 .order-button.animate .truck {
-    animation: truck 10s ease forwards;
+    animation: truck 5s ease forwards;
 }
 
 .order-button.animate .truck:before {
-    animation: door1 2.4s ease forwards 0.3s;
+    animation: door1 1.2s ease forwards 0.15s;
 }
 
 .order-button.animate .truck:after {
-    animation: door2 2.4s ease forwards 0.6s;
+    animation: door2 1.2s ease forwards 0.3s;
 }
 
 .order-button.animate .truck .light:before {
-    animation: light 10s ease forwards;
+    animation: light 5s ease forwards;
 }
 
 .order-button.animate .box {
-    animation: box 10s ease forwards;
+    animation: box 5s ease forwards;
 }
 
 .order-button.animate .lines {
-    animation: lines 10s ease forwards;
+    animation: lines 5s ease forwards;
 }
 
 /* Keyframes */
