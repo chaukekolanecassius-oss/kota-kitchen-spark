@@ -1,7 +1,10 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Home, UtensilsCrossed, ReceiptText, User, Crown } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { Home, UtensilsCrossed, ReceiptText, User, ShoppingCart } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import CartDrawer from "./CartDrawer";
+import { useCart } from "@/context/CartContext";
 
 const leftTabs = [
   { to: "/", label: "Home", icon: Home },
