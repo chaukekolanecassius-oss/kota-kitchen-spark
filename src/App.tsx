@@ -132,7 +132,6 @@ const App = () => (
                       </Routes>
                     </Suspense>
                   </main>
-                  <MobileCartFab />
                   <MobileTabBar />
                 </div>
 
