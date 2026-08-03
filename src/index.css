@@ -183,9 +183,10 @@ All colors MUST be HSL.
     html,
     body,
     #root {
-      background-color: hsl(var(--kota-green));
+      background-color: hsl(var(--background));
     }
   }
+
 
   /* Ensure anchor targets scroll to visible area below sticky header */
   [id] {

@@ -9,7 +9,10 @@ if (Capacitor.isNativePlatform()) {
   void StatusBar.setOverlaysWebView({ overlay: true });
   void StatusBar.setBackgroundColor({ color: "#0f9b63" });
   void StatusBar.setStyle({ style: Style.Dark });
+  // Fully immersive: hide the clock/battery/signal indicators
+  void StatusBar.hide();
 }
+
 
 // Register service worker for push notifications
 if ('serviceWorker' in navigator) {
