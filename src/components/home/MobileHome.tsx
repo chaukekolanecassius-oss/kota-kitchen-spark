@@ -189,34 +189,17 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
           <Link
             to="/menu"
             aria-label="Filter menu"
-            className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-kota-green text-primary-foreground shadow-[0_10px_20px_-10px_hsl(var(--kota-green)/0.9)] transition-transform active:scale-95"
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-card text-kota-green shadow-[0_10px_20px_-12px_hsl(var(--foreground)/0.6)] transition-transform active:scale-95"
           >
             <SlidersHorizontal className="h-5 w-5" />
           </Link>
         </div>
 
-        {/* Category chips */}
-        <div className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {(categories.length ? categories : FALLBACK_CATEGORIES).map((cat, i) => (
-            <Link
-              key={cat}
-              to="/menu"
-              className={
-                i === 0
-                  ? "shrink-0 rounded-full bg-kota-green px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_8px_18px_-10px_hsl(var(--kota-green)/0.9)] transition-transform active:scale-95"
-                  : "shrink-0 rounded-full bg-card px-5 py-2.5 text-sm font-medium text-foreground shadow-[0_4px_12px_-8px_hsl(var(--foreground)/0.4)] transition-transform active:scale-95"
-              }
-            >
-              {cat}
-            </Link>
-          ))}
-        </div>
-
         {/* Circular food categories */}
-        <div className="-mx-4 mt-5 flex gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {(categories.length ? categories : FALLBACK_CATEGORIES).map((cat, i) => (
+        <div className="-mx-4 mt-6 flex gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {(categories.length ? categories : FALLBACK_CATEGORIES).map((cat) => (
             <Link key={`img-${cat}`} to="/menu" className="w-[68px] shrink-0 text-center">
-              <span className="block overflow-hidden rounded-full border-2 border-background bg-card shadow-[0_8px_18px_-10px_hsl(var(--foreground)/0.5)] transition-transform active:scale-95">
+              <span className="block overflow-hidden rounded-full border-2 border-primary-foreground/70 bg-card shadow-[0_8px_18px_-10px_hsl(var(--foreground)/0.5)] transition-transform active:scale-95">
                 <img
                   src={tileImage(cat)}
                   alt={cat}
@@ -224,10 +207,11 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
                   loading="lazy"
                 />
               </span>
-              <span className="mt-1.5 block truncate text-xs font-medium text-foreground">{cat}</span>
+              <span className="mt-1.5 block truncate text-xs font-semibold text-primary-foreground">{cat}</span>
             </Link>
           ))}
         </div>
+
       </header>
 
       <ResumeCard />
