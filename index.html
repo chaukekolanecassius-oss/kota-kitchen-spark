@@ -134,6 +134,72 @@
 </head>
 
   <body>
+    <!-- Instant brand splash (rendered before React boots so only one splash is ever seen) -->
+    <div id="app-splash" aria-hidden="true">
+      <div class="ks-rings">
+        <span class="ks-ring"></span>
+        <span class="ks-ring ks-ring-2"></span>
+        <span class="ks-ring ks-ring-3"></span>
+      </div>
+      <div class="ks-lockup">
+        <svg class="ks-crown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 18h20l-2-9-5 4-3-7-3 7-5-4z" fill="currentColor" />
+        </svg>
+        <div class="ks-word">
+          <span class="ks-kota">KOTA</span>
+          <span class="ks-kings">KINGS</span>
+        </div>
+        <div class="ks-bar"><i></i></div>
+      </div>
+    </div>
+    <style>
+      #app-splash {
+        position: fixed; inset: 0; z-index: 99999;
+        display: flex; align-items: center; justify-content: center;
+        background: #ffffff; overflow: hidden;
+        transition: opacity .55s ease, transform .55s ease;
+      }
+      #app-splash.ks-leaving { opacity: 0; transform: scale(1.06); pointer-events: none; }
+      .ks-rings { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+      .ks-ring {
+        position: absolute; width: 17rem; height: 17rem; border-radius: 9999px;
+        border: 1.5px solid rgba(234, 88, 12, .28);
+        animation: ks-ripple 2.8s cubic-bezier(.2,.6,.2,1) infinite;
+      }
+      .ks-ring-2 { animation-delay: .6s; }
+      .ks-ring-3 { animation-delay: 1.2s; }
+      .ks-lockup { position: relative; display: flex; flex-direction: column; align-items: center; }
+      .ks-crown {
+        width: 46px; height: 46px; color: #ea580c; margin-bottom: 6px;
+        filter: drop-shadow(0 6px 16px rgba(234,88,12,.35));
+        animation: ks-crown 1s cubic-bezier(.2,1.25,.35,1) both, ks-float 3s ease-in-out 1s infinite;
+      }
+      .ks-word { display: flex; flex-direction: column; align-items: center; line-height: .92; }
+      .ks-word span {
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        font-size: 3rem; font-weight: 800; letter-spacing: -.01em;
+      }
+      .ks-kota { color: #ea580c; animation: ks-rise .8s cubic-bezier(.2,.8,.2,1) .18s both; }
+      .ks-kings { color: #111827; animation: ks-rise .8s cubic-bezier(.2,.8,.2,1) .34s both; }
+      .ks-bar {
+        position: relative; margin-top: 22px; height: 4px; width: 108px; border-radius: 9999px;
+        background: rgba(234,88,12,.15); overflow: hidden;
+        animation: ks-rise .8s cubic-bezier(.2,.8,.2,1) .5s both;
+      }
+      .ks-bar i {
+        position: absolute; inset: 0 auto 0 0; width: 38%; border-radius: 9999px;
+        background: linear-gradient(90deg, #f59e0b, #ea580c);
+        animation: ks-sweep 1.25s cubic-bezier(.65,0,.35,1) infinite;
+      }
+      @keyframes ks-ripple { 0% { transform: scale(.32); opacity: .65; } 100% { transform: scale(2.7); opacity: 0; } }
+      @keyframes ks-crown { 0% { transform: translateY(18px) scale(.5) rotate(-14deg); opacity: 0; } 100% { transform: translateY(0) scale(1) rotate(0); opacity: 1; } }
+      @keyframes ks-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      @keyframes ks-rise { 0% { transform: translateY(18px); opacity: 0; letter-spacing: .18em; } 100% { transform: translateY(0); opacity: 1; letter-spacing: -.01em; } }
+      @keyframes ks-sweep { 0% { transform: translateX(-110%); } 100% { transform: translateX(300%); } }
+      @media (prefers-reduced-motion: reduce) {
+        #app-splash *, #app-splash { animation: none !important; transition: opacity .3s ease !important; }
+      }
+    </style>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
