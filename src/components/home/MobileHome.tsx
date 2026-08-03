@@ -1,11 +1,34 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, Star, MapPin, Bike, Heart, Clock, ChevronRight, Zap } from "lucide-react";
+import { Search, Star, MapPin, Bike, Heart, Clock, ChevronRight, Zap, Bell, SlidersHorizontal } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useApprovedVendors } from "@/hooks/useApprovedVendors";
 import { supabase } from "@/integrations/supabase/cloudClient";
 import AnimatedOrderStartButton from "@/components/AnimatedOrderStartButton";
 import { Badge } from "@/components/ui/badge";
+import kotaImg from "@/assets/menu-kota.jpg";
+import burgerImg from "@/assets/gourmet-burgers.jpg";
+import sandwichImg from "@/assets/club-sandwich-combo.jpg";
+import chipsImg from "@/assets/menu-chips.jpg";
+import drinksImg from "@/assets/menu-coke.jpg";
+import vetkoekImg from "@/assets/menu-vetkoek.jpg";
+import spatloImg from "@/assets/spatlo-special.jpg";
+import extrasImg from "@/assets/loaded-chips-combo.jpg";
+
+const CATEGORY_IMAGES: { match: string[]; image: string }[] = [
+  { match: ["kota", "spatlo", "sphatlo"], image: kotaImg },
+  { match: ["burger"], image: burgerImg },
+  { match: ["sandwich", "toast"], image: sandwichImg },
+  { match: ["chip", "fries"], image: chipsImg },
+  { match: ["drink", "cold", "juice", "soda"], image: drinksImg },
+  { match: ["vetkoek", "traditional", "breakfast"], image: vetkoekImg },
+  { match: ["combo", "meal", "special"], image: spatloImg },
+];
+
+const categoryImage = (name: string) => {
+  const n = name.toLowerCase();
+  return CATEGORY_IMAGES.find((c) => c.match.some((m) => n.includes(m)))?.image ?? extrasImg;
+};
 
 const FALLBACK_CATEGORIES = ["Kotas", "Burgers", "Chips", "Drinks", "Extras"];
 
@@ -61,68 +84,101 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
 
   return (
     <div className="md:hidden bg-background pb-28">
-      {/* Header */}
-      <header className="px-4 pt-4 pb-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-sm text-muted-foreground">
-              {firstName ? `Hi ${firstName}` : "Hi there"}
-            </p>
-            <div className="flex items-center gap-1 text-base font-semibold text-foreground truncate">
-              <MapPin className="h-4 w-4 shrink-0 text-kota-green" />
-              <span className="truncate">
-                {selectedStore
-                  ? `${selectedStore.business_name}${selectedStore.place ? ` · ${selectedStore.place}` : ""}`
-                  : "Choose your store"}
-              </span>
-            </div>
-          </div>
-          {user ? (
+      {/* Green header */}
+      <header className="rounded-b-[32px] bg-[linear-gradient(180deg,hsl(var(--kota-green)/0.18),hsl(var(--kota-green)/0.04))] px-4 pb-6 pt-5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <Link
-              to="/settings"
-              className="h-10 w-10 shrink-0 rounded-full bg-kota-green/10 text-kota-green grid place-items-center font-semibold"
+              to={user ? "/settings" : "/auth"}
               aria-label="Account"
+              className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-kota-green text-lg font-bold text-primary-foreground ring-2 ring-background"
             >
               {(firstName || "K").charAt(0).toUpperCase()}
             </Link>
-          ) : (
+            <div className="min-w-0">
+              <p className="truncate text-lg font-bold text-foreground">
+                {firstName ? `Hello ${firstName}` : "Hello there"}
+              </p>
+              <p className="truncate text-sm text-muted-foreground">
+                {selectedStore
+                  ? `${selectedStore.business_name}${selectedStore.place ? ` · ${selectedStore.place}` : ""}`
+                  : "Choose your store"}
+              </p>
+            </div>
+          </div>
+          <Link
+            to={user ? "/receipts" : "/auth"}
+            aria-label="Notifications"
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-card shadow-[0_6px_16px_-8px_hsl(var(--foreground)/0.35)]"
+          >
+            <Bell className="h-5 w-5 text-kota-green" />
+          </Link>
+        </div>
+
+        {/* Search + filter */}
+        <div className="mt-5 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate("/menu")}
+            className="flex flex-1 items-center gap-2 rounded-full bg-card px-4 py-3.5 text-left text-sm text-muted-foreground shadow-[0_6px_16px_-10px_hsl(var(--foreground)/0.4)]"
+          >
+            <Search className="h-4 w-4" />
+            Search food...
+          </button>
+          <Link
+            to="/menu"
+            aria-label="Filter menu"
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-kota-green text-primary-foreground shadow-[0_10px_20px_-10px_hsl(var(--kota-green)/0.9)] transition-transform active:scale-95"
+          >
+            <SlidersHorizontal className="h-5 w-5" />
+          </Link>
+        </div>
+
+        {/* Category chips */}
+        <div className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {(categories.length ? categories : FALLBACK_CATEGORIES).map((cat, i) => (
             <Link
-              to="/auth"
-              className="shrink-0 rounded-full bg-kota-green px-4 py-2 text-sm font-semibold text-primary-foreground"
+              key={cat}
+              to="/menu"
+              className={
+                i === 0
+                  ? "shrink-0 rounded-full bg-kota-green px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_8px_18px_-10px_hsl(var(--kota-green)/0.9)] transition-transform active:scale-95"
+                  : "shrink-0 rounded-full bg-card px-5 py-2.5 text-sm font-medium text-foreground shadow-[0_4px_12px_-8px_hsl(var(--foreground)/0.4)] transition-transform active:scale-95"
+              }
             >
-              Sign in
+              {cat}
             </Link>
-          )}
+          ))}
+        </div>
+
+        {/* Circular food categories */}
+        <div className="-mx-4 mt-5 flex gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {(categories.length ? categories : FALLBACK_CATEGORIES).map((cat) => (
+            <Link key={`img-${cat}`} to="/menu" className="w-[68px] shrink-0 text-center">
+              <span className="block overflow-hidden rounded-full border-2 border-background bg-card shadow-[0_8px_18px_-10px_hsl(var(--foreground)/0.5)] transition-transform active:scale-95">
+                <img
+                  src={categoryImage(cat)}
+                  alt={cat}
+                  className="h-[68px] w-[68px] object-cover"
+                  loading="lazy"
+                />
+              </span>
+              <span className="mt-1.5 block truncate text-xs font-medium text-foreground">{cat}</span>
+            </Link>
+          ))}
         </div>
       </header>
 
-      {/* Search */}
-      <div className="px-4">
-        <button
-          type="button"
-          onClick={() => navigate("/menu")}
-          className="flex w-full items-center gap-2 rounded-2xl border border-border bg-muted/60 px-4 py-3 text-left text-sm text-muted-foreground"
-        >
-          <Search className="h-4 w-4" />
-          Search kotas, chips, drinks...
-        </button>
-      </div>
-
-      {/* Promo banner */}
-      <section className="px-4 pt-4">
+      {/* Today's special */}
+      <section className="px-4 pt-5">
         <div className="relative overflow-hidden rounded-3xl shadow-[var(--shadow-food)]">
-          <img
-            src={heroSrc}
-            alt="Freshly made kota"
-            className="h-44 w-full object-cover"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent" />
+          <img src={heroSrc} alt="Freshly made kota" className="h-44 w-full object-cover" loading="eager" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-4">
-            <Badge className="mb-2 bg-kota-green-light text-kota-brown hover:bg-kota-green-light">
+            <Badge className="mb-2 bg-kota-green text-primary-foreground hover:bg-kota-green">
               Today's special
             </Badge>
-            <h1 className="text-xl font-bold leading-snug text-primary-foreground">
+            <h1 className="text-xl font-bold leading-snug text-white">
               Township's tastiest kotas, delivered hot
             </h1>
             <Link
@@ -132,27 +188,6 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
               Order now <ChevronRight className="h-4 w-4" />
             </Link>
           </div>
-        </div>
-      </section>
-
-      {/* Categories */}
-      <section className="pt-6">
-        <div className="flex items-center justify-between px-4 pb-3">
-          <h2 className="text-base font-semibold text-foreground">Categories</h2>
-          <Link to="/menu" className="text-sm font-medium text-kota-green">
-            See all
-          </Link>
-        </div>
-        <div className="flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {(categories.length ? categories : FALLBACK_CATEGORIES).map((cat) => (
-            <Link
-              key={cat}
-              to="/menu"
-              className="shrink-0 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground shadow-sm active:scale-95 transition-transform"
-            >
-              {cat}
-            </Link>
-          ))}
         </div>
       </section>
 
