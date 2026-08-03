@@ -48,6 +48,8 @@ import { ThemeProvider } from "./components/ThemeProvider";
 import { AuthProvider } from "./hooks/useAuth";
 import { MaintenanceBlocker } from "./components/MaintenanceBlocker";
 import Loader from "./components/Loader";
+import AppSplashScreen from "./components/AppSplashScreen";
+
 
 // Optimized QueryClient with better caching
 const queryClient = new QueryClient({
