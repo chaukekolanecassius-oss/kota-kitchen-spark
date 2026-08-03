@@ -301,13 +301,16 @@ const Order = () => {
 
     // Validate required fields
     if (!customerInfo.name || !customerInfo.phone || !customerInfo.deliveryOption) {
+      toast.error("Please fill in your name, phone number and collection/delivery option.");
       return;
     }
 
     // Validate delivery address if delivery is selected
     if (customerInfo.deliveryOption === 'delivery' && !customerInfo.address) {
+      toast.error("Please enter your delivery address.");
       return;
     }
+
     
     setIsSubmitting(true);
     
