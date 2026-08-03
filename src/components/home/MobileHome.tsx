@@ -66,7 +66,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-sm text-muted-foreground">
-              {firstName ? `Hi ${firstName} 👋` : "Hi there 👋"}
+              {firstName ? `Hi ${firstName}` : "Hi there"}
             </p>
             <div className="flex items-center gap-1 text-base font-semibold text-foreground truncate">
               <MapPin className="h-4 w-4 shrink-0 text-kota-red" />
@@ -116,7 +116,6 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
             alt="Freshly made kota"
             className="h-44 w-full object-cover"
             loading="eager"
-            fetchPriority="high"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-4">
