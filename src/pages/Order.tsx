@@ -23,6 +23,7 @@ import { EFTPaymentSheet, VendorEFTDetails } from "@/components/EFTPaymentSheet"
 import AnimatedPayButton from "@/components/AnimatedPayButton";
 import AnimatedCheckoutCard from "@/components/AnimatedCheckoutCard";
 import CancelledPaymentCard from "@/components/CancelledPaymentCard";
+import { toast } from "sonner";
 import { OrderTypeSelector, type OrderType } from "@/components/OrderTypeSelector";
 import { ChildOrderForm, type ChildOrderInfo } from "@/components/ChildOrderForm";
 import { SomeoneOrderForm, type SomeoneOrderInfo } from "@/components/SomeoneOrderForm";
@@ -300,13 +301,16 @@ const Order = () => {
 
     // Validate required fields
     if (!customerInfo.name || !customerInfo.phone || !customerInfo.deliveryOption) {
+      toast.error("Please fill in your name, phone number and collection/delivery option.");
       return;
     }
 
     // Validate delivery address if delivery is selected
     if (customerInfo.deliveryOption === 'delivery' && !customerInfo.address) {
+      toast.error("Please enter your delivery address.");
       return;
     }
+
     
     setIsSubmitting(true);
     
@@ -361,6 +365,7 @@ const Order = () => {
 
         if (groupError) {
           console.error('Error getting delivery group:', groupError);
+          toast.error("Could not join a delivery group. Please try again.");
           setIsSubmitting(false);
           return;
         }
@@ -422,12 +427,15 @@ const Order = () => {
       // Handle fetch errors
       if (functionError) {
         console.error('Function invocation error:', functionError);
+        toast.error(responseData?.error || "Could not place your order. Please try again.");
         setIsSubmitting(false);
         return;
       }
 
       if (!responseData?.success) {
         console.error('Order submission error:', responseData);
+        toast.error(responseData?.error || "Could not place your order. Please try again.");
+        setIsSubmitting(false);
         return;
       }
 
@@ -487,6 +495,7 @@ const Order = () => {
       
     } catch (error) {
       console.error('Unexpected error:', error);
+      toast.error(error instanceof Error ? error.message : "Something went wrong placing your order.");
     } finally {
       setIsSubmitting(false);
     }
@@ -586,6 +595,7 @@ const Order = () => {
 
       if (functionError || !responseData?.success) {
         console.error('Order submission error:', functionError || responseData);
+        toast.error(responseData?.error || "Payment received but the order could not be saved. Please contact support.");
       }
 
       const orderData = responseData?.order;
