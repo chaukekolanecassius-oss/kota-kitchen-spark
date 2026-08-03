@@ -20,10 +20,9 @@ const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 const MobileTabBar = () => {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
+  const { itemCount } = useCart();
 
   const isActive = (to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
-  const centerActive = pathname.startsWith("/order");
 
   const barRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
