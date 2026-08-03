@@ -84,6 +84,20 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
 
   const selectedStore = vendors.find((v) => v.id === storeId);
 
+  // Mixed-up pool of real store images from approved vendors
+  const storeImages = vendors
+    .map((v) => v.logo_url)
+    .filter((url): url is string => !!url)
+    .sort((a, b) => hashString(a) - hashString(b));
+
+  const tileImage = (cat: string, index: number) =>
+    storeImages.length ? storeImages[(hashString(cat) + index) % storeImages.length] : categoryImage(cat);
+
+  const heroImage = storeImages.length
+    ? storeImages[hashString(selectedStore?.id ?? "kota") % storeImages.length]
+    : heroSrc;
+
+
   const perks = [
     { icon: Heart, title: "Made with love", text: "Fresh quality ingredients" },
     { icon: Clock, title: "Fresh & fast", text: "Ready in minutes" },
