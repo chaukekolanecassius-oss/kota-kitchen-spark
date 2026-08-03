@@ -1,3 +1,4 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Home, UtensilsCrossed, ReceiptText, User, Crown } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -21,24 +22,42 @@ const MobileTabBar = () => {
   const isActive = (to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
   const centerActive = pathname.startsWith("/order");
 
+  const barRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
+
+  const activeKey = [...leftTabs, ...rightTabs].find((t) => isActive(t.to))?.to ?? null;
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const bar = barRef.current;
+      const el = activeKey ? tabRefs.current[activeKey] : null;
+      if (!bar || !el) {
+        setIndicator(null);
+        return;
+      }
+      const b = bar.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      setIndicator({ left: r.left - b.left + 8, width: r.width - 16 });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [activeKey]);
+
   const Tab = ({ to, label, icon: Icon }: { to: string; label: string; icon: typeof Home }) => {
     const active = isActive(to);
     return (
       <Link
+        ref={(el) => {
+          tabRefs.current[to] = el;
+        }}
         to={to}
         aria-label={label}
         aria-current={active ? "page" : undefined}
         className="group relative flex flex-1 flex-col items-center justify-center gap-1 py-3.5"
         style={{ transitionTimingFunction: EASE }}
       >
-        {/* Active pill background */}
-        <span
-          className={cn(
-            "absolute inset-x-2 inset-y-1.5 rounded-2xl bg-primary/10 transition-all duration-500",
-            active ? "scale-100 opacity-100" : "scale-90 opacity-0"
-          )}
-          style={{ transitionTimingFunction: EASE }}
-        />
         <Icon
           className={cn(
             "relative h-6 w-6 transition-all duration-500 will-change-transform",
@@ -70,7 +89,23 @@ const MobileTabBar = () => {
     >
       <div className="pointer-events-auto relative mx-3">
         {/* Bar */}
-        <div className="relative flex min-h-[74px] items-stretch rounded-[32px] border border-border/60 bg-background/95 shadow-[0_16px_40px_-12px_hsl(var(--foreground)/0.4)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/85">
+        <div ref={barRef} className="relative flex min-h-[74px] items-stretch rounded-[32px] border border-border/60 bg-background/95 shadow-[0_16px_40px_-12px_hsl(var(--foreground)/0.4)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/85">
+          {/* Sliding active indicator */}
+          <span
+            aria-hidden
+            className={cn(
+              "pointer-events-none absolute inset-y-2 z-0 rounded-[22px] bg-primary/10 ring-1 ring-primary/15",
+              "transition-[transform,width,opacity] duration-500 will-change-transform",
+              indicator ? "opacity-100" : "opacity-0"
+            )}
+            style={{
+              width: indicator?.width ?? 0,
+              transform: `translateX(${indicator?.left ?? 0}px)`,
+              left: 0,
+              transitionTimingFunction: EASE,
+            }}
+          />
+
           {leftTabs.map((t) => (
             <Tab key={t.to} {...t} />
           ))}
@@ -100,8 +135,8 @@ const MobileTabBar = () => {
           aria-current={centerActive ? "page" : undefined}
           className={cn(
             "absolute left-1/2 top-0 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full",
-            "bg-gradient-to-br from-kota-green to-kota-green text-primary-foreground",
-            "shadow-[0_12px_28px_-6px_hsl(var(--kota-green)/0.6)] ring-4 ring-background",
+            "bg-gradient-to-br from-kota-green-dark via-kota-green to-kota-green-light text-primary-foreground",
+            "shadow-[0_12px_28px_-6px_hsl(var(--kota-green)/0.55)] ring-4 ring-background",
             "transition-all duration-500 hover:scale-105 active:scale-95",
             centerActive && "scale-105"
           )}
