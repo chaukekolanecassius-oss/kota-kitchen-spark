@@ -7,6 +7,12 @@ interface ApprovedVendor {
   business_name: string;
   slug: string;
   place: string | null;
+  town: string | null;
+  logo_url: string | null;
+  rating: number | null;
+  rating_count: number | null;
+  delivery_fee: number | null;
+  is_load_shedding: boolean | null;
 }
 
 export const useApprovedVendors = () => {
@@ -21,12 +27,12 @@ export const useApprovedVendors = () => {
     try {
       const { data, error } = await supabase
         .from('vendors')
-        .select('id, business_name, slug, place')
+        .select('id, business_name, slug, place, town, logo_url, rating, rating_count, delivery_fee, is_load_shedding')
         .eq('status', 'approved')
         .order('business_name', { ascending: true });
 
       if (error) throw error;
-      setVendors(data || []);
+      setVendors((data as ApprovedVendor[]) || []);
     } catch (error) {
       console.error('Error fetching approved vendors:', error);
     } finally {
@@ -42,8 +48,10 @@ export const useApprovedVendors = () => {
       label: `${vendor.business_name}${vendor.place ? ` – ${vendor.place}` : ''}${demoLabel}`,
       slug: vendor.slug,
       isDemo,
+      vendor,
     };
   });
+
 
   return { vendors, vendorOptions, loading, refetch: fetchApprovedVendors };
 };

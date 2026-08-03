@@ -20,6 +20,8 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useApprovedVendors } from "@/hooks/useApprovedVendors";
+import PreferredStorePicker from "@/components/PreferredStorePicker";
+
 const Settings = () => {
   const {
     permission,
@@ -38,9 +40,11 @@ const Settings = () => {
   } = useAuth();
   const navigate = useNavigate();
   const {
+    vendors,
     vendorOptions,
     loading: vendorsLoading
   } = useApprovedVendors();
+
   const { updateAvailable, applyUpdate, checkForUpdates } = useAppUpdate();
   const [displayName, setDisplayName] = useState(profile?.full_name || "");
   const [nearestShop, setNearestShop] = useState(profile?.nearest_shop || "");
@@ -396,22 +400,16 @@ const Settings = () => {
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              <Label htmlFor="store-select">Select Your Nearest Store</Label>
-              <div className="relative">
-                <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4 z-10" />
-                {vendorsLoading ? <Input value="Loading stores..." disabled className="pl-10 cursor-not-allowed" /> : vendorOptions.length === 0 ? <Input value="No stores available yet" disabled className="pl-10 cursor-not-allowed" /> : <Select value={nearestShop} onValueChange={handleStoreChange}>
-                    <SelectTrigger className="pl-10">
-                      <SelectValue placeholder="Select your nearest store" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {vendorOptions.map(option => <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>)}
-                    </SelectContent>
-                  </Select>}
-              </div>
+              <Label>Select Your Nearest Store</Label>
+              <PreferredStorePicker
+                vendors={vendors}
+                loading={vendorsLoading}
+                selectedId={nearestShop}
+                onSelect={handleStoreChange}
+              />
             </div>
           </CardContent>
+
         </Card>
 
         {/* Rufus disabled for now - uncomment when ready to re-enable */}
