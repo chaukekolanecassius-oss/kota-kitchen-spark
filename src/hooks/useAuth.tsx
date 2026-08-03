@@ -103,30 +103,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .subscribe();
 
-    // Listen for business_application approval — auto sign-out so vendor roles refresh
+    // Listen for business_application approval — refresh roles in place (no forced sign-out)
     const appsChannel = supabase
       .channel('user-business-apps')
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'business_applications' }, async (payload: any) => {
         const newRow = payload.new as { status?: string; user_id?: string; email?: string; business_name?: string } | null;
+        const oldRow = payload.old as { status?: string } | null;
         if (!newRow || newRow.status !== 'approved') return;
+        // Only react to an actual transition into "approved"
+        if (oldRow?.status === 'approved') return;
         const currentUser = userRef.current || sessionRef.current?.user;
         if (!currentUser) return;
         const matchesUser = newRow.user_id && newRow.user_id === currentUser.id;
         const matchesEmail = newRow.email && currentUser.email && newRow.email.toLowerCase() === currentUser.email.toLowerCase();
         if (matchesUser || matchesEmail) {
           sonnerToast.success('🎉 Your business has been approved!', {
-            description: `${newRow.business_name || 'Your store'} is approved. Signing you out — please sign back in with the same email and password to unlock My Store, Order Management, Loyalty Rewards and Redeem Reward.`,
-            duration: 12000,
+            description: `${newRow.business_name || 'Your store'} is approved. My Store, Order Management, Loyalty Rewards and Redeem Reward are now available.`,
+            duration: 10000,
           });
-          // Auto sign-out after a short delay so the toast is visible, then redirect to /auth
-          setTimeout(async () => {
-            try { await supabase.auth.signOut(); } catch (e) { console.error(e); }
-            window.location.hash = '#/auth';
-            window.location.reload();
-          }, 4000);
+          try {
+            await supabase.functions.invoke('sync-vendor-owner');
+          } catch (e) {
+            console.error('sync-vendor-owner failed', e);
+          }
+          await fetchVendorRoles(currentUser.id);
+          await checkAdminStatus(currentUser.id);
         }
       })
       .subscribe();
+
 
     return () => {
       isMounted = false;
