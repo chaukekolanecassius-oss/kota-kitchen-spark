@@ -2,7 +2,7 @@
   display: inline-block;
   width: 140px;
   height: 48px;
-  border-radius: 8px;
+  border-radius: 9999px;
   border: 2px solid hsl(var(--primary));
   position: relative;
   overflow: hidden;
@@ -17,7 +17,7 @@
   .glow-button {
     width: 150px;
     height: 50px;
-    border-radius: 10px;
+    border-radius: 9999px;
     border-width: 3px;
   }
 }

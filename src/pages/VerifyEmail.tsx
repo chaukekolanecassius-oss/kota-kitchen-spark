@@ -252,7 +252,7 @@ const VerifyEmail = () => {
           <Button
             onClick={handleVerify}
             disabled={isLoading || code.join('').length !== 6}
-            className="w-full h-12 bg-button-gradient hover:shadow-glow border-0 text-white font-medium rounded-xl transition-all duration-300 hover:scale-[1.02] mb-4"
+            className="w-full h-12 bg-button-gradient hover:shadow-glow border-0 text-white font-medium rounded-full transition-all duration-300 hover:scale-[1.02] mb-4"
           >
             {isLoading ? (
               <>
