@@ -115,6 +115,30 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
     loadCategories();
   }, [storeId]);
 
+  // Pull real photos from every store's menu (used for store cards & category tiles)
+  useEffect(() => {
+    const loadStorePhotos = async () => {
+      const { data } = await supabase
+        .from("menu_items")
+        .select("vendor_id,category,image_url")
+        .eq("is_available", true)
+        .not("image_url", "is", null)
+        .limit(500);
+      const byVendor: Record<string, string> = {};
+      const byCategory: Record<string, string> = {};
+      (data || []).forEach((row: { vendor_id: string; category: string | null; image_url: string | null }) => {
+        const img = firstImage(row.image_url);
+        if (!img) return;
+        if (row.vendor_id && !byVendor[row.vendor_id]) byVendor[row.vendor_id] = img;
+        const cat = (row.category || "").toLowerCase();
+        if (cat && !byCategory[cat]) byCategory[cat] = img;
+      });
+      setVendorImages(byVendor);
+      setCategoryPhotos(byCategory);
+    };
+    loadStorePhotos();
+  }, []);
+
   const firstName =
     (user?.user_metadata?.full_name as string | undefined)?.split(" ")[0] ||
     user?.email?.split("@")[0] ||
@@ -129,13 +153,21 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
     );
 
   const tileImage = (cat: string) =>
-    firstImage(itemsByCategory(cat)?.image_url ?? null) || categoryImage(cat);
+    firstImage(itemsByCategory(cat)?.image_url ?? null) ||
+    categoryPhotos[(cat || "").toLowerCase()] ||
+    categoryImage(cat);
+
+  // Store card photo: the store's own logo, else a real dish photo from its menu
+  const vendorImage = (v: { id: string; logo_url: string | null; business_name: string }) =>
+    v.logo_url || vendorImages[v.id] || categoryImage(v.business_name);
 
   const heroImage =
     firstImage(items.find((it) => firstImage(it.image_url))?.image_url ?? null) || heroSrc;
 
   const itemImage = (item: MenuItem) =>
-    firstImage(item.image_url) || categoryImage(`${item.name} ${item.category}`);
+    firstImage(item.image_url) ||
+    categoryPhotos[(item.category || "").toLowerCase()] ||
+    categoryImage(`${item.name} ${item.category}`);
 
 
   const popularItems = items.slice(0, 8);
