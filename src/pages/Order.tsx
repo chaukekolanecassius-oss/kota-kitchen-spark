@@ -126,10 +126,10 @@ const Order = () => {
       }
 
       try {
-        // Fetch vendor delivery settings, EFT details, and load shedding status
+        // Fetch vendor delivery settings and load shedding status
         const { data: vendorData, error: vendorError } = await supabase
           .from('vendors')
-          .select('delivery_available, delivery_fee, eft_bank_name, eft_account_name, eft_account_number, eft_branch_code, is_load_shedding, business_name')
+          .select('delivery_available, delivery_fee, is_load_shedding, business_name')
           .eq('id', profile.nearest_shop)
           .maybeSingle();
 
@@ -138,18 +138,23 @@ const Order = () => {
         setVendorDeliveryFee(vendorData?.delivery_fee ?? null);
         setIsLoadShedding(vendorData?.is_load_shedding ?? false);
         setVendorName(vendorData?.business_name ?? '');
-        
-        // Set vendor EFT details if configured
-        if (vendorData?.eft_account_number) {
+
+        // Banking details are only served to signed-in customers via a secure lookup
+        const { data: eftRows } = await supabase
+          .rpc('get_vendor_eft_details' as any, { _vendor_id: profile.nearest_shop });
+        const eft = Array.isArray(eftRows) ? (eftRows[0] as any) : (eftRows as any);
+
+        if (eft?.eft_account_number) {
           setVendorEFT({
-            bankName: vendorData.eft_bank_name || '',
-            accountName: vendorData.eft_account_name || '',
-            accountNumber: vendorData.eft_account_number || '',
-            branchCode: vendorData.eft_branch_code || '',
+            bankName: eft.eft_bank_name || '',
+            accountName: eft.eft_account_name || '',
+            accountNumber: eft.eft_account_number || '',
+            branchCode: eft.eft_branch_code || '',
           });
         } else {
           setVendorEFT(null);
         }
+
 
         // Fetch vendor card payment setting
         const { data: settingsData, error: settingsError } = await supabase
