@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import "./AnimatedOrderButton.css";
 
 interface AnimatedOrderButtonProps {
@@ -6,27 +6,35 @@ interface AnimatedOrderButtonProps {
   disabled?: boolean;
 }
 
+const ANIMATION_MS = 5000;
+
 const AnimatedOrderButton = ({ onClick, disabled = false }: AnimatedOrderButtonProps) => {
   const [isAnimating, setIsAnimating] = useState(false);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+  }, []);
 
   const handleClick = () => {
-    if (!isAnimating && !disabled) {
-      setIsAnimating(true);
+    if (isAnimating || disabled) return;
+    setIsAnimating(true);
+
+    // Let the truck animation play through fully before submitting,
+    // since submitting unmounts/replaces this button.
+    timeoutRef.current = setTimeout(() => {
       onClick();
-      
-      // Reset animation after 10 seconds
-      setTimeout(() => {
-        setIsAnimating(false);
-      }, 10000);
-    }
+      setIsAnimating(false);
+    }, ANIMATION_MS);
   };
+
 
   return (
     <button 
       className={`order-button ${isAnimating ? 'animate' : ''}`}
       onClick={handleClick}
       disabled={disabled || isAnimating}
-      type="submit"
+      type="button"
     >
       <span className="default">Complete Order</span>
       <span className="success">
