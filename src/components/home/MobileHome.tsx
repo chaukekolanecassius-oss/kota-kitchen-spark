@@ -6,6 +6,8 @@ import { useApprovedVendors } from "@/hooks/useApprovedVendors";
 import { supabase } from "@/integrations/supabase/cloudClient";
 import { Badge } from "@/components/ui/badge";
 import ResumeCard from "@/components/home/ResumeCard";
+import { SmartImage } from "@/components/ui/smart-image";
+import { prefetchImages } from "@/lib/image";
 import kotaImg from "@/assets/menu-kota.jpg";
 import burgerImg from "@/assets/gourmet-burgers.jpg";
 import sandwichImg from "@/assets/club-sandwich-combo.jpg";
@@ -235,11 +237,13 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
           {(categories.length ? categories : FALLBACK_CATEGORIES).map((cat) => (
             <Link key={`img-${cat}`} to="/menu" className="w-[68px] shrink-0 text-center">
               <span className="block overflow-hidden rounded-full border-2 border-primary-foreground/70 bg-card shadow-[0_8px_18px_-10px_hsl(var(--foreground)/0.5)] transition-transform active:scale-95">
-                <img
+                <SmartImage
                   src={tileImage(cat)}
                   alt={cat}
+                  width={68}
+                  height={68}
                   className="h-[68px] w-[68px] object-cover"
-                  loading="lazy"
+                  wrapperClassName="h-[68px] w-[68px] rounded-full"
                 />
               </span>
               <span className="mt-1.5 block truncate text-xs font-semibold text-primary-foreground">{cat}</span>
@@ -254,7 +258,15 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
       {/* Today's special */}
       <section className="px-4 pt-5">
         <div className="relative overflow-hidden rounded-3xl shadow-[var(--shadow-food)]">
-          <img src={heroImage} alt="Freshly made kota" className="h-44 w-full object-cover" loading="eager" />
+          <SmartImage
+            src={heroImage}
+            alt="Freshly made kota"
+            width={420}
+            height={176}
+            priority
+            className="h-44 w-full object-cover"
+            wrapperClassName="h-44 w-full"
+          />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-4">
             <Badge className="mb-2 bg-kota-green text-primary-foreground hover:bg-kota-green">
@@ -298,15 +310,14 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
                 className="w-64 shrink-0 overflow-hidden rounded-3xl border border-border bg-card shadow-sm active:scale-[0.98] transition-transform"
               >
                 <div className="relative h-24 overflow-hidden bg-muted">
-                  <img
+                  <SmartImage
                     src={vendorImage(v)}
                     alt={v.business_name}
+                    width={256}
+                    height={96}
+                    fallbackSrc={vendorImages[v.id] || categoryImage(v.business_name)}
                     className="h-full w-full object-cover"
-                    loading="lazy"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src =
-                        vendorImages[v.id] || categoryImage(v.business_name);
-                    }}
+                    wrapperClassName="h-full w-full"
                   />
                   <span className="absolute bottom-2 left-2 grid h-9 w-9 place-items-center rounded-full bg-card text-sm font-bold text-kota-green shadow-md">
                     {v.business_name.charAt(0)}
@@ -381,11 +392,13 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
                 to="/menu"
                 className="w-40 shrink-0 overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-transform active:scale-[0.98]"
               >
-                <img
+                <SmartImage
                   src={itemImage(item)}
                   alt={item.name}
+                  width={160}
+                  height={112}
                   className="h-28 w-full object-cover"
-                  loading="lazy"
+                  wrapperClassName="h-28 w-full"
                 />
                 <div className="p-3">
                   <p className="truncate text-sm font-semibold text-foreground">{item.name}</p>
@@ -416,11 +429,13 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
               to="/menu"
               className="flex items-center gap-3 rounded-3xl border border-border bg-card p-3 transition-transform active:scale-[0.99]"
             >
-              <img
+              <SmartImage
                 src={itemImage(item)}
                 alt={item.name}
-                className="h-16 w-16 shrink-0 rounded-2xl object-cover"
-                loading="lazy"
+                width={64}
+                height={64}
+                className="h-16 w-16 object-cover"
+                wrapperClassName="h-16 w-16 shrink-0 rounded-2xl"
               />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-foreground">{item.name}</p>
