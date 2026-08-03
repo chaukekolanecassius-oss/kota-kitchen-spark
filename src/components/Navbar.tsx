@@ -1,12 +1,11 @@
 import { Link, useLocation } from "react-router-dom";
 import { useState, memo } from "react";
-import { Menu, X, User, LogOut, Crown, Package, Settings, Store, Gift, Ticket } from "lucide-react";
+import { X, User, LogOut, Crown, Package, Settings, Store, Gift, Ticket } from "lucide-react";
 import { usePWAInstalled } from "@/hooks/usePWAInstalled";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import CartDrawer from "./CartDrawer";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import AnimatedHamburger from "./AnimatedHamburger";
 import { Capacitor } from "@capacitor/core";
 
 // ONLY this email can access vendor management
@@ -14,7 +13,6 @@ const SUPER_ADMIN_EMAIL = 'chaukekolanecassius@gmail.com';
 
 const Navbar = () => {
   const location = useLocation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const { user, profile, signOut, isAdmin, isSuperAdmin, isVendorOwner, loading } = useAuth();
   const isInstalled = usePWAInstalled();
@@ -185,15 +183,7 @@ const Navbar = () => {
         </div>
 
         {/* Mobile Navigation */}
-        <div className="md:hidden flex items-center justify-between px-3 py-2 min-h-[60px] w-full relative z-[1000]">
-          {/* Hamburger Menu - ALWAYS on the left, regardless of auth status */}
-          <div className="relative z-[1000] min-w-[44px] min-h-[44px] flex items-center justify-center flex-shrink-0">
-            <AnimatedHamburger 
-              isOpen={mobileMenuOpen}
-              onToggle={() => setMobileMenuOpen(!mobileMenuOpen)}
-            />
-          </div>
-          
+        <div className="md:hidden flex items-center justify-end px-3 py-2 min-h-[60px] w-full relative z-[1000]">
           {/* Right side controls - only show when logged in */}
           {!loading && user && (
             <div className="flex items-center gap-1 flex-shrink-0 relative">
@@ -298,115 +288,6 @@ const Navbar = () => {
             </div>
           )}
         </div>
-
-        {/* Mobile Menu Dropdown */}
-        {mobileMenuOpen && (
-          <div className="md:hidden bg-gradient-to-r from-kota-green to-kota-green-light border-t border-white/20">
-            <div className="px-4 py-2 space-y-1">
-              {navigation.map((item) => (
-                <Link
-                  key={item.name}
-                  to={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`block px-4 py-3 text-white rounded-lg transition-colors min-h-[44px] flex items-center ${
-                    location.pathname === item.href 
-                      ? 'bg-white/20' 
-                      : 'hover:bg-white/10'
-                  }`}
-                >
-                  {item.name}
-                </Link>
-              ))}
-              
-              {/* Mobile Auth Section - Only show for logged in users */}
-              {!loading && user && (
-                <div className="border-t border-white/20 pt-2 mt-2">
-                  <div className="space-y-1">
-                    <Link
-                      to="/orders"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
-                    >
-                      <Package className="h-4 w-4" />
-                      {isAdmin ? 'Orders Management' : 'My Orders'}
-                    </Link>
-                    {canAccessAdminPanel && (
-                      <Link
-                          to="/admin"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
-                        >
-                          <Crown className="h-4 w-4" />
-                          Admin Panel
-                        </Link>
-                    )}
-                    {canAccessVendorManagement && (
-                      <>
-                        <Link
-                          to="/vendors"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
-                        >
-                          <Store className="h-4 w-4" />
-                          Vendor Management
-                        </Link>
-                        <Link
-                          to="/admin/rewards"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
-                        >
-                          <Gift className="h-4 w-4" />
-                          Loyalty Rewards
-                        </Link>
-                      </>
-                    )}
-                    {/* My Store + Loyalty + Redeem for store owners - mobile menu */}
-                    {isVendorOwner && (
-                      <>
-                        <Link
-                          to="/vendor-dashboard"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
-                        >
-                          <Store className="h-4 w-4" />
-                          My Store
-                        </Link>
-                        {!canAccessVendorManagement && (
-                          <Link
-                            to="/admin/rewards"
-                            onClick={() => setMobileMenuOpen(false)}
-                            className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
-                          >
-                            <Gift className="h-4 w-4" />
-                            Loyalty Rewards
-                          </Link>
-                        )}
-                        <Link
-                          to="/redeem-reward"
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px]"
-                        >
-                          <Ticket className="h-4 w-4" />
-                          Redeem Reward
-                        </Link>
-                      </>
-                    )}
-                    <button
-                      onClick={() => {
-                        signOut();
-                        setMobileMenuOpen(false);
-                      }}
-                      className="flex items-center gap-2 px-4 py-3 text-white rounded-lg hover:bg-white/10 min-h-[44px] w-full text-left"
-                    >
-                      <LogOut className="h-4 w-4" />
-                      Sign Out
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
       </nav>
       
       {/* Welcome Banner - Dismissible */}
