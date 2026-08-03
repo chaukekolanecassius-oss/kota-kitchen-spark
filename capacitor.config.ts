@@ -8,6 +8,11 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchShowDuration: 0
     },
+    StatusBar: {
+      overlaysWebView: true,
+      backgroundColor: '#0f9b63',
+      style: 'DARK'
+    },
     PushNotifications: {
       presentationOptions: ["badge", "sound", "alert"]
     }

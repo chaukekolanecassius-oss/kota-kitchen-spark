@@ -1,7 +1,15 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
+import { Capacitor } from "@capacitor/core";
+import { StatusBar, Style } from "@capacitor/status-bar";
 import App from "./App.tsx";
 import "./index.css";
+
+if (Capacitor.isNativePlatform()) {
+  void StatusBar.setOverlaysWebView({ overlay: true });
+  void StatusBar.setBackgroundColor({ color: "#0f9b63" });
+  void StatusBar.setStyle({ style: Style.Dark });
+}
 
 // Register service worker for push notifications
 if ('serviceWorker' in navigator) {
