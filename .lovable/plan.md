@@ -1,26 +1,31 @@
-## Goal
-Add a clear notice across the business registration / approval flow informing applicants and store owners that **a store will be automatically unregistered and removed from the Kota Kings SA platform if it is not used for more than 14 days after being registered.**
+# Mobile-First Home Screen Redesign
 
-## Where the notice will appear
+Give the home page a proper native food-app feel on phones, while the desktop home page stays exactly as it is today. No data, routing, or business logic changes — only presentation.
 
-1. **Business Registration form** (`src/pages/RegisterBusiness.tsx`)
-   - A prominent warning callout (yellow/red gradient alert) shown above the submit button so applicants see it before submitting.
+## Mobile home (new)
 
-2. **Auth page – "Register Your Business" toggle section** (`src/pages/Auth.tsx`)
-   - Short inline notice underneath the toggle so it's visible during signup.
+A scrolling feed, top to bottom:
 
-3. **Application Status page** (`src/pages/ApplicationStatus.tsx`)
-   - Notice displayed once an application is approved, reminding the new owner to start using their store within 14 days.
+1. **Header row** — greeting ("Hi there" / user's first name when signed in), current delivery area or preferred store name, and a sign in / account action on the right.
+2. **Search bar** — tapping it navigates to the menu page (no new search backend).
+3. **Promo banner** — a compact card with the hero image (vendor hero when the user has a preferred store, otherwise the default kota hero) and the "Order Now" action.
+4. **Category chips** — horizontally scrollable row built from the existing menu categories; tapping navigates to the menu.
+5. **Featured stores** — horizontal cards using the already-approved vendors data (logo, name, rating, area, delivery fee, load-shedding badge), matching the styling already used by the preferred-store picker.
+6. **Why Kota Kings** — the three existing feature points ("Made with Love", "Fresh & Fast", "Local Favorite") condensed into a compact row.
+7. **Bottom CTA** — the existing "Start Your Order" animated button, above the tab bar.
 
-4. **My Store / Vendor Management page** (`src/pages/VendorManagement.tsx`)
-   - Persistent informational banner at the top for store owners, restating the 14-day inactivity policy.
+## Bottom tab bar (mobile only)
 
-5. **Approval email** (`supabase/functions/approve-business-application/index.ts`)
-   - Append a paragraph in the approval email body explaining the 14-day inactivity rule.
+Fixed bottom navigation with Home, Menu, Orders, Account. Active tab highlighted with the brand colour. The existing top navbar and hamburger menu stay for everything else. Pages get bottom padding so the bar never covers content.
 
-## Notice copy (consistent everywhere)
-> ⚠️ **Important:** Stores that remain inactive for more than **14 days** after registration will be automatically unregistered and removed from the Kota Kings SA platform. Please start managing your menu, orders, or store profile within this period to keep your store active.
+## Desktop
 
-## Notes
-- This plan only adds the **notice/messaging**. It does not implement automated deletion of inactive stores. If you'd like the actual auto-removal job (a scheduled edge function + activity tracking), say so and I'll add it as a follow-up.
-- All notices use the existing kota-red / kota-yellow styling for consistency.
+Unchanged: same hero, features grid, and CTA section as today. The new mobile layout renders only below the `md` breakpoint.
+
+## Technical notes
+
+- New components: `src/components/home/MobileHome.tsx` (plus small sub-parts for the search bar, category rail, and store rail) and `src/components/MobileTabBar.tsx`.
+- `src/pages/Index.tsx` keeps its existing data fetching (vendor hero lookup, auth state) and renders `MobileHome` on small screens, the current sections on `md+`.
+- Store data comes from the existing `useApprovedVendors` hook; categories come from the same `menu_items` query shape already used by the menu page (distinct categories, with a safe fallback list if the query returns nothing).
+- The tab bar mounts in `src/App.tsx` so it appears across app routes on mobile; it is hidden on `md+`.
+- All colours use existing semantic tokens (`kota-red`, `kota-yellow`, `primary`, `muted`, etc.) — no hardcoded colour classes, dark mode preserved.
