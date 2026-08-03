@@ -993,9 +993,50 @@ export type Database = {
       cleanup_expired_verification_codes: { Args: never; Returns: undefined }
       close_expired_delivery_groups: { Args: never; Returns: undefined }
       expire_pending_payments: { Args: never; Returns: undefined }
+      get_my_vendors: {
+        Args: never
+        Returns: {
+          address: string
+          admin_notes: string
+          business_name: string
+          category: string
+          created_at: string
+          description: string
+          email: string
+          id: string
+          logo_url: string
+          phone: string
+          photo_urls: string[]
+          province: string
+          status: string
+          town: string
+        }[]
+      }
       get_next_order_number: { Args: never; Returns: number }
       get_or_create_delivery_group: { Args: never; Returns: string }
       get_user_vendor_ids: { Args: { _user_id: string }; Returns: string[] }
+      get_vendor_eft_details: {
+        Args: { _vendor_id: string }
+        Returns: {
+          eft_account_name: string
+          eft_account_number: string
+          eft_bank_name: string
+          eft_branch_code: string
+        }[]
+      }
+      get_vendor_private_details: {
+        Args: { _vendor_id: string }
+        Returns: {
+          admin_notes: string
+          eft_account_name: string
+          eft_account_number: string
+          eft_bank_name: string
+          eft_branch_code: string
+          email: string
+          id: string
+          owner_name: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
