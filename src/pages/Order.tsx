@@ -594,6 +594,7 @@ const Order = () => {
 
       if (functionError || !responseData?.success) {
         console.error('Order submission error:', functionError || responseData);
+        toast.error(responseData?.error || "Payment received but the order could not be saved. Please contact support.");
       }
 
       const orderData = responseData?.order;
