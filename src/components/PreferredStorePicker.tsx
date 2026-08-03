@@ -1,5 +1,6 @@
 import { Star, MapPin, Check, Store, Bike } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SmartImage } from "@/components/ui/smart-image";
 
 interface StoreVendor {
   id: string;
@@ -60,11 +61,13 @@ const PreferredStorePicker = ({ vendors, loading, selectedId, onSelect }: Prefer
             {/* Logo tile */}
             <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted">
               {vendor.logo_url ? (
-                <img
+                <SmartImage
                   src={vendor.logo_url}
                   alt={`${vendor.business_name} logo`}
-                  loading="lazy"
+                  width={56}
+                  height={56}
                   className="h-full w-full object-cover"
+                  wrapperClassName="h-full w-full"
                 />
               ) : (
                 <Store className="h-6 w-6 text-muted-foreground" />

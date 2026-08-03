@@ -100,10 +100,13 @@ const CartDrawer = ({ trigger }: CartDrawerProps) => {
                   <Card key={item.id}>
                     <CardContent className="p-3 md:p-4">
                       <div className="flex items-start space-x-3">
-                        <img 
-                          src={item.image} 
+                        <SmartImage
+                          src={item.image}
                           alt={item.name}
-                          className="w-12 h-12 md:w-16 md:h-16 object-cover rounded-md flex-shrink-0"
+                          width={64}
+                          height={64}
+                          className="w-full h-full object-cover"
+                          wrapperClassName="w-12 h-12 md:w-16 md:h-16 rounded-md flex-shrink-0"
                         />
                         <div className="flex-1 min-w-0">
                           <h4 className="font-semibold text-sm md:text-base truncate">{item.name}</h4>
