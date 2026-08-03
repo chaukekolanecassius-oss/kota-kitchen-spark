@@ -12,7 +12,7 @@
 .heart-path {
   fill: transparent;
   stroke-width: 2;
-  stroke: hsl(var(--kota-red));
+  stroke: hsl(var(--kota-green));
   stroke-dasharray: 70;
   stroke-dashoffset: 70;
   animation: animate-heart 2.5s linear infinite;
@@ -24,14 +24,14 @@
     fill: transparent;
   }
   75% {
-    fill: hsl(var(--kota-red));
+    fill: hsl(var(--kota-green));
   }
    80% {
     stroke-dashoffset: 0;
-    fill: hsl(var(--kota-red));
+    fill: hsl(var(--kota-green));
   }
   100% {
     stroke-dashoffset: 0;
-    fill: hsl(var(--kota-red));
+    fill: hsl(var(--kota-green));
   }
 }

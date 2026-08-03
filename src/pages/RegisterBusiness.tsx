@@ -325,7 +325,7 @@ const RegisterBusiness = () => {
               </ul>
             </div>
             <div className="flex flex-col gap-3">
-              <Button onClick={() => navigate('/auth')} className="w-full bg-white text-kota-red hover:bg-white/90 font-semibold">Go to Sign In</Button>
+              <Button onClick={() => navigate('/auth')} className="w-full bg-white text-kota-green hover:bg-white/90 font-semibold">Go to Sign In</Button>
               <Button variant="outline" onClick={() => navigate('/')} className="w-full bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white">Dismiss & Back to Home</Button>
             </div>
           </div>
@@ -432,7 +432,7 @@ const RegisterBusiness = () => {
           {step === 3 && (
             <>
               <div className="space-y-3">
-                <div className="flex items-center justify-between rounded-lg border-2 border-kota-yellow/30 bg-kota-cream/30 p-3">
+                <div className="flex items-center justify-between rounded-lg border-2 border-kota-green-light/30 bg-kota-cream/30 p-3">
                   <div>
                     <Label className="text-base">Delivery Available</Label>
                     <p className="text-xs text-muted-foreground">Do you offer delivery?</p>
@@ -474,7 +474,7 @@ const RegisterBusiness = () => {
 
           {/* 14-day inactivity notice */}
           {step === STEPS.length - 1 && (
-            <div className="mt-4 rounded-lg border border-emerald-300/60 bg-gradient-to-r from-emerald-500/20 to-kota-red/20 p-3 text-sm text-white">
+            <div className="mt-4 rounded-lg border border-emerald-300/60 bg-gradient-to-r from-emerald-500/20 to-kota-green/20 p-3 text-sm text-white">
               <p className="font-semibold mb-1">⚠️ Important: 14-Day Activity Policy</p>
               <p className="text-white/90 leading-relaxed">
                 Stores that remain inactive for more than <strong>14 days</strong> after registration will be automatically unregistered and removed from the Kota Kings SA platform. Please start managing your menu, orders, or store profile within this period to keep your store active.
@@ -495,11 +495,11 @@ const RegisterBusiness = () => {
               Save & finish later
             </Button>
             {step < STEPS.length - 1 ? (
-              <Button onClick={next} disabled={submitting} className="sm:w-auto bg-white text-kota-red hover:bg-white/90 font-semibold">
+              <Button onClick={next} disabled={submitting} className="sm:w-auto bg-white text-kota-green hover:bg-white/90 font-semibold">
                 Next<ChevronRight className="w-4 h-4 ml-1" />
               </Button>
             ) : (
-              <Button onClick={submit} disabled={submitting} className="sm:w-auto bg-white text-kota-red hover:bg-white/90 font-semibold shadow-glow">
+              <Button onClick={submit} disabled={submitting} className="sm:w-auto bg-white text-kota-green hover:bg-white/90 font-semibold shadow-glow">
                 {submitting ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Submitting...</> : 'Submit Application'}
               </Button>
             )}

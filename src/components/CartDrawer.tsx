@@ -149,7 +149,7 @@ const CartDrawer = () => {
                 
                 <div className="flex justify-between items-center font-semibold text-base md:text-lg pt-4 mt-4 border-t">
                   <span>Total:</span>
-                  <span className="text-kota-red">R{total.toFixed(2)}</span>
+                  <span className="text-kota-green">R{total.toFixed(2)}</span>
                 </div>
               </div>
             </>

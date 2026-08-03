@@ -109,7 +109,7 @@ const Menu = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-kota-red" />
+        <Loader2 className="h-8 w-8 animate-spin text-kota-green" />
       </div>
     );
   }
@@ -118,7 +118,7 @@ const Menu = () => {
   if (!profile?.nearest_shop || !vendor) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16">
+        <div className="bg-gradient-to-r from-kota-green to-kota-green-light py-12 md:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
             <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-primary-foreground mb-4">
               Select Your Store
@@ -137,7 +137,7 @@ const Menu = () => {
             </p>
             {user ? (
               <Link to="/settings">
-                <Button className="bg-gradient-to-r from-kota-red to-kota-yellow hover:from-kota-red/90 hover:to-kota-yellow/90">
+                <Button className="bg-gradient-to-r from-kota-green to-kota-green-light hover:from-kota-green/90 hover:to-kota-green-light/90">
                   Go to Settings
                 </Button>
               </Link>
@@ -154,7 +154,7 @@ const Menu = () => {
     <div className="min-h-screen bg-background">
       {/* Header with vendor info */}
       <div 
-        className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16 relative"
+        className="bg-gradient-to-r from-kota-green to-kota-green-light py-12 md:py-16 relative"
         style={vendor.banner_url ? {
           backgroundImage: `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url(${vendor.banner_url})`,
           backgroundSize: 'cover',
@@ -257,7 +257,7 @@ const Menu = () => {
                   <p className="text-muted-foreground text-sm md:text-base mb-4 line-clamp-3 leading-relaxed">
                     {item.description || "Delicious menu item"}
                   </p>
-                  <div className="text-xl md:text-2xl font-bold text-kota-red">R{item.price}</div>
+                  <div className="text-xl md:text-2xl font-bold text-kota-green">R{item.price}</div>
                 </CardContent>
                 <CardFooter className="p-4 md:p-6 pt-0 flex justify-center bg-background/95">
                   <AnimatedCartButton onClick={() => handleAddToCart(item)} />

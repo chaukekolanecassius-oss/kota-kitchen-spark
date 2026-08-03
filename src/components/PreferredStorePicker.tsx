@@ -53,8 +53,8 @@ const PreferredStorePicker = ({ vendors, loading, selectedId, onSelect }: Prefer
             onClick={() => onSelect(vendor.id)}
             className={`group relative flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-all hover:shadow-md ${
               isSelected
-                ? "border-kota-red bg-kota-red/5 shadow-sm"
-                : "border-border bg-card hover:border-kota-red/40"
+                ? "border-kota-green bg-kota-green/5 shadow-sm"
+                : "border-border bg-card hover:border-kota-green/40"
             }`}
           >
             {/* Logo tile */}
@@ -75,8 +75,8 @@ const PreferredStorePicker = ({ vendors, loading, selectedId, onSelect }: Prefer
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-2">
                 <p className="truncate font-semibold text-foreground">{vendor.business_name}</p>
-                <span className="flex shrink-0 items-center gap-1 rounded-full bg-kota-yellow/20 px-2 py-0.5 text-xs font-semibold text-foreground">
-                  <Star className="h-3 w-3 fill-kota-yellow text-kota-yellow" />
+                <span className="flex shrink-0 items-center gap-1 rounded-full bg-kota-green-light/20 px-2 py-0.5 text-xs font-semibold text-foreground">
+                  <Star className="h-3 w-3 fill-kota-green-light text-kota-green-light" />
                   {rating > 0 ? rating.toFixed(1) : "New"}
                 </span>
               </div>
@@ -102,7 +102,7 @@ const PreferredStorePicker = ({ vendors, loading, selectedId, onSelect }: Prefer
 
             {/* Selected check */}
             {isSelected && (
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-kota-red text-primary-foreground">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-kota-green text-primary-foreground">
                 <Check className="h-4 w-4" />
               </span>
             )}

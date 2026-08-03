@@ -42,52 +42,52 @@ All colors MUST be HSL.
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 155 30% 12%;
+    --foreground: 0 0% 8%;
 
     --card: 0 0% 100%;
-    --card-foreground: 155 30% 12%;
+    --card-foreground: 0 0% 8%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 155 30% 12%;
+    --popover-foreground: 0 0% 8%;
 
-    --primary: 152 55% 42%;
+    --primary: 152 68% 33%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 152 30% 94%;
-    --secondary-foreground: 155 30% 15%;
+    --secondary: 150 25% 96%;
+    --secondary-foreground: 0 0% 10%;
 
     --muted: 150 20% 96%;
-    --muted-foreground: 155 12% 40%;
+    --muted-foreground: 0 0% 42%;
 
-    --accent: 152 45% 92%;
-    --accent-foreground: 152 60% 22%;
+    --accent: 150 40% 94%;
+    --accent-foreground: 156 72% 22%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 150 18% 90%;
-    --input: 150 18% 90%;
-    --ring: 152 55% 42%;
+    --border: 0 0% 90%;
+    --input: 0 0% 90%;
+    --ring: 152 68% 33%;
 
     /* Custom township-inspired tokens */
-    --kota-red: 152 55% 42%;
-    --kota-yellow: 152 48% 55%;
-    --kota-green: 152 55% 42%;
-    --kota-brown: 155 30% 20%;
-    --kota-cream: 150 30% 96%;
+    --kota-green: 152 68% 33%;
+    --kota-green-light: 150 60% 45%;
+    --kota-green-dark: 156 72% 22%;
+    --kota-brown: 0 0% 10%;
+    --kota-cream: 150 30% 97%;
     
     /* Gradients */
-    --gradient-warm: linear-gradient(135deg, hsl(152 60% 34%), hsl(152 50% 48%));
+    --gradient-warm: linear-gradient(135deg, hsl(var(--kota-green-dark)), hsl(var(--kota-green)));
     --gradient-food: linear-gradient(180deg, hsl(0 0% 100%), hsl(var(--kota-cream)));
-    --gradient-auth: linear-gradient(135deg, hsl(152 60% 32%), hsl(152 50% 48%));
+    --gradient-auth: linear-gradient(135deg, hsl(var(--kota-green-dark)), hsl(var(--kota-green)));
     --gradient-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
-    --gradient-button: linear-gradient(135deg, hsl(152 60% 36%), hsl(152 52% 46%));
+    --gradient-button: linear-gradient(135deg, hsl(var(--kota-green)), hsl(var(--kota-green-light)));
     
     /* Shadows */
-    --shadow-food: 0 8px 25px -8px hsl(var(--kota-red) / 0.2);
+    --shadow-food: 0 8px 25px -8px hsl(var(--kota-green) / 0.2);
     --shadow-card: 0 4px 12px -4px hsl(var(--kota-brown) / 0.1);
     --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.37);
-    --shadow-glow: 0 0 60px hsl(var(--kota-red) / 0.4);
+    --shadow-glow: 0 0 60px hsl(var(--kota-green) / 0.4);
 
     --radius: 0.5rem;
 

@@ -26,7 +26,7 @@ const PaymentSuccess = () => {
         <Navbar />
         <div className="flex items-center justify-center min-h-[80vh]">
           <div className="text-center">
-            <Loader2 className="h-12 w-12 animate-spin text-kota-red mx-auto mb-4" />
+            <Loader2 className="h-12 w-12 animate-spin text-kota-green mx-auto mb-4" />
             <p className="text-muted-foreground">Confirming your payment...</p>
           </div>
         </div>
@@ -83,7 +83,7 @@ const PaymentSuccess = () => {
             <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
               <Button
                 onClick={() => navigate("/")}
-                className="bg-gradient-to-r from-kota-red to-kota-yellow hover:from-kota-red/90 hover:to-kota-yellow/90 text-white"
+                className="bg-gradient-to-r from-kota-green to-kota-green-light hover:from-kota-green/90 hover:to-kota-green-light/90 text-white"
               >
                 <Home className="h-4 w-4 mr-2" />
                 Back to Home

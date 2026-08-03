@@ -140,7 +140,7 @@ const VendorDashboard = () => {
       description: 'View and manage all orders for your store.',
       icon: Package,
       to: '/orders',
-      accent: 'from-kota-red/15 to-transparent',
+      accent: 'from-kota-green/15 to-transparent',
       badge: pendingOrders > 0 ? `${pendingOrders} active` : undefined,
     },
     {
@@ -191,7 +191,7 @@ const VendorDashboard = () => {
     <div className="container max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6">
       {/* Header */}
       <Card className="overflow-hidden border-2">
-        <div className="bg-gradient-to-r from-kota-red/10 via-kota-yellow/10 to-transparent">
+        <div className="bg-gradient-to-r from-kota-green/10 via-kota-green-light/10 to-transparent">
           <CardContent className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
             <div className="flex items-center gap-4 flex-1 min-w-0">
               {vendor.logo_url ? (

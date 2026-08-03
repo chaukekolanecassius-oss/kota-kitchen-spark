@@ -133,7 +133,7 @@ const Contact = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-kota-red" />
+        <Loader2 className="h-8 w-8 animate-spin text-kota-green" />
       </div>
     );
   }
@@ -142,7 +142,7 @@ const Contact = () => {
   if (!profile?.nearest_shop || !vendor) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16">
+        <div className="bg-gradient-to-r from-kota-green to-kota-green-light py-12 md:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
             <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-primary-foreground mb-4">
               Contact Store
@@ -161,7 +161,7 @@ const Contact = () => {
             </p>
             {user ? (
               <Link to="/settings">
-                <Button className="bg-gradient-to-r from-kota-red to-kota-yellow hover:from-kota-red/90 hover:to-kota-yellow/90">
+                <Button className="bg-gradient-to-r from-kota-green to-kota-green-light hover:from-kota-green/90 hover:to-kota-green-light/90">
                   Go to Settings
                 </Button>
               </Link>
@@ -178,7 +178,7 @@ const Contact = () => {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <div 
-        className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16"
+        className="bg-gradient-to-r from-kota-green to-kota-green-light py-12 md:py-16"
         style={vendor.banner_url ? {
           backgroundImage: `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url(${vendor.banner_url})`,
           backgroundSize: 'cover',
@@ -298,7 +298,7 @@ const Contact = () => {
                     type="submit" 
                     size="lg" 
                     disabled={submitting}
-                    className="w-full bg-gradient-to-r from-kota-red to-kota-yellow hover:from-kota-red/90 hover:to-kota-yellow/90 text-primary-foreground font-semibold min-h-[48px] text-base md:text-lg"
+                    className="w-full bg-gradient-to-r from-kota-green to-kota-green-light hover:from-kota-green/90 hover:to-kota-green-light/90 text-primary-foreground font-semibold min-h-[48px] text-base md:text-lg"
                   >
                     {submitting ? (
                       <>
@@ -323,7 +323,7 @@ const Contact = () => {
               <CardContent className="space-y-4">
                 {vendor.address && (
                   <div className="flex items-start space-x-3">
-                    <MapPin className="h-5 w-5 text-kota-red mt-1 flex-shrink-0" />
+                    <MapPin className="h-5 w-5 text-kota-green mt-1 flex-shrink-0" />
                     <div>
                       <h3 className="font-semibold text-sm md:text-base">Address</h3>
                       <p className="text-muted-foreground text-sm md:text-base">{vendor.address}</p>
@@ -332,12 +332,12 @@ const Contact = () => {
                 )}
                 {vendor.phone && (
                   <div className="flex items-start space-x-3">
-                    <Phone className="h-5 w-5 text-kota-red mt-1 flex-shrink-0" />
+                    <Phone className="h-5 w-5 text-kota-green mt-1 flex-shrink-0" />
                     <div>
                       <h3 className="font-semibold text-sm md:text-base">Phone</h3>
                       <a 
                         href={`tel:${vendor.phone.replace(/\s/g, '')}`}
-                        className="text-kota-red hover:text-kota-red/80 text-sm md:text-base underline underline-offset-2 transition-colors"
+                        className="text-kota-green hover:text-kota-green/80 text-sm md:text-base underline underline-offset-2 transition-colors"
                       >
                         {vendor.phone}
                       </a>
@@ -346,7 +346,7 @@ const Contact = () => {
                 )}
                 {vendor.opening_hours_text && (
                   <div className="flex items-start space-x-3">
-                    <Clock className="h-5 w-5 text-kota-red mt-1 flex-shrink-0" />
+                    <Clock className="h-5 w-5 text-kota-green mt-1 flex-shrink-0" />
                     <div>
                       <h3 className="font-semibold text-sm md:text-base">Hours</h3>
                       <p className="text-muted-foreground text-sm md:text-base whitespace-pre-line">

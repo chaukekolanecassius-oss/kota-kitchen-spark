@@ -664,7 +664,7 @@ const Order = () => {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-kota-red mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-kota-green mx-auto mb-4"></div>
           <p className="text-muted-foreground">Loading...</p>
         </div>
       </div>
@@ -682,7 +682,7 @@ const Order = () => {
     <Dialog open={showDemoDialog} onOpenChange={setShowDemoDialog}>
       <DialogContent className="max-w-md border-0 overflow-hidden p-0">
         {/* Gradient Header */}
-        <div className="bg-gradient-to-r from-kota-red to-kota-yellow p-6 text-center">
+        <div className="bg-gradient-to-r from-kota-green to-kota-green-light p-6 text-center">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/20 mb-4">
             <FlaskConical className="h-8 w-8 text-white" />
           </div>
@@ -698,7 +698,7 @@ const Order = () => {
           <DialogDescription className="text-center text-base text-foreground font-medium mb-4">
             {DEMO_ORDER_MESSAGE}
           </DialogDescription>
-          <div className="bg-gradient-to-r from-kota-red/10 to-kota-yellow/10 rounded-lg p-4 text-center border border-kota-yellow/20">
+          <div className="bg-gradient-to-r from-kota-green/10 to-kota-green-light/10 rounded-lg p-4 text-center border border-kota-green-light/20">
             <p className="text-sm text-muted-foreground">
               This demo store allows you to explore the ordering experience without placing a real order.
             </p>
@@ -706,7 +706,7 @@ const Order = () => {
           <div className="flex justify-center mt-6">
             <Button 
               onClick={() => setShowDemoDialog(false)} 
-              className="bg-gradient-to-r from-kota-red to-kota-yellow hover:from-kota-red/90 hover:to-kota-yellow/90 text-white font-semibold px-8"
+              className="bg-gradient-to-r from-kota-green to-kota-green-light hover:from-kota-green/90 hover:to-kota-green-light/90 text-white font-semibold px-8"
             >
               Got it!
             </Button>
@@ -759,7 +759,7 @@ const Order = () => {
       )}
       
       {/* Header */}
-      <div className="bg-gradient-to-r from-kota-red to-kota-yellow py-12 md:py-16">
+      <div className="bg-gradient-to-r from-kota-green to-kota-green-light py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
           {isDemo && (
             <Badge variant="outline" className="mb-4 bg-background/20 border-white text-white text-sm px-3 py-1">
@@ -873,7 +873,7 @@ const Order = () => {
                       <Separator />
                       <div className="flex justify-between items-center font-bold text-lg md:text-xl">
                         <span>Total:</span>
-                        <span className="text-kota-red">R{finalTotal.toFixed(2)}</span>
+                        <span className="text-kota-green">R{finalTotal.toFixed(2)}</span>
                       </div>
                       <div className="mt-3 pt-3 border-t border-border/50 space-y-3">
                         <Label className="text-sm text-muted-foreground">Payment Method:</Label>
