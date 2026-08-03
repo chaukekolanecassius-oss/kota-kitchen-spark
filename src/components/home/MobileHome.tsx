@@ -67,6 +67,9 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
   const [storeId, setStoreId] = useState<string | null>(null);
   const [items, setItems] = useState<MenuItem[]>([]);
   const [itemsLoading, setItemsLoading] = useState(true);
+  // Real photos pulled from every store's own menu
+  const [vendorImages, setVendorImages] = useState<Record<string, string>>({});
+  const [categoryPhotos, setCategoryPhotos] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const loadItems = async () => {
