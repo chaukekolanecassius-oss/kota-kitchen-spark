@@ -1,4 +1,4 @@
-import React, { useRef, useCallback } from 'react';
+import React, { useRef, useCallback, ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -9,10 +9,15 @@ import { useCart } from "@/context/CartContext";
 import AnimatedDeleteButton from "./AnimatedDeleteButton";
 import AnimatedCheckoutButton from "./AnimatedCheckoutButton";
 
-const CartDrawer = () => {
+interface CartDrawerProps {
+  trigger?: ReactNode;
+}
+
+const CartDrawer = ({ trigger }: CartDrawerProps) => {
   const { items, total, itemCount, updateQuantity, removeItem, clearCart } = useCart();
   const navigate = useNavigate();
   const [open, setOpen] = React.useState(false);
+  
   
   // Swipe gesture handling
   const touchStartX = useRef<number>(0);
