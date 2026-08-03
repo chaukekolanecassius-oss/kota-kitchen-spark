@@ -16,26 +16,31 @@ import spatloImg from "@/assets/spatlo-special.jpg";
 import extrasImg from "@/assets/loaded-chips-combo.jpg";
 
 const CATEGORY_IMAGES: { match: string[]; image: string }[] = [
-  { match: ["kota", "spatlo", "sphatlo"], image: kotaImg },
-  { match: ["burger"], image: burgerImg },
-  { match: ["sandwich", "toast"], image: sandwichImg },
-  { match: ["chip", "fries"], image: chipsImg },
-  { match: ["drink", "cold", "juice", "soda"], image: drinksImg },
-  { match: ["vetkoek", "traditional", "breakfast"], image: vetkoekImg },
-  { match: ["combo", "meal", "special"], image: spatloImg },
+  { match: ["kota", "spatlo", "sphatlo", "bunny"], image: kotaImg },
+  { match: ["burger", "beef", "patty"], image: burgerImg },
+  { match: ["sandwich", "toast", "bread"], image: sandwichImg },
+  { match: ["chip", "fries", "slap"], image: chipsImg },
+  { match: ["drink", "cold", "juice", "soda", "coke", "water", "cola"], image: drinksImg },
+  { match: ["vetkoek", "traditional", "breakfast", "egg"], image: vetkoekImg },
+  { match: ["combo", "meal", "special", "platter"], image: spatloImg },
+  { match: ["extra", "russian", "vienna", "polony", "bacon", "cheese", "topping"], image: extrasImg },
 ];
 
 const categoryImage = (name: string) => {
-  const n = name.toLowerCase();
-  return CATEGORY_IMAGES.find((c) => c.match.some((m) => n.includes(m)))?.image ?? extrasImg;
+  const n = (name || "").toLowerCase();
+  return CATEGORY_IMAGES.find((c) => c.match.some((m) => n.includes(m)))?.image ?? kotaImg;
 };
 
-// Deterministic shuffle so store images stay mixed but stable between renders
-const hashString = (s: string) => {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return Math.abs(h);
+// image_url may be a JSON array of urls or a single url
+const firstImage = (imageUrl: string | null): string | null => {
+  if (!imageUrl) return null;
+  try {
+    const parsed = JSON.parse(imageUrl);
+    if (Array.isArray(parsed) && parsed.length) return parsed[0];
+  } catch {}
+  return imageUrl;
 };
+
 
 
 const FALLBACK_CATEGORIES = ["Kotas", "Burgers", "Chips", "Drinks", "Extras"];
@@ -114,47 +119,47 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
 
   const selectedStore = vendors.find((v) => v.id === storeId);
 
-  // Mixed-up pool of real store images from approved vendors
-  const storeImages = vendors
-    .map((v) => v.logo_url)
-    .filter((url): url is string => !!url)
-    .sort((a, b) => hashString(a) - hashString(b));
+  // Pick a real photo of that category from the store's own menu when available
+  const itemsByCategory = (cat: string) =>
+    items.find(
+      (it) => (it.category || "").toLowerCase() === cat.toLowerCase() && firstImage(it.image_url)
+    );
 
-  const tileImage = (cat: string, index: number) =>
-    storeImages.length ? storeImages[(hashString(cat) + index) % storeImages.length] : categoryImage(cat);
+  const tileImage = (cat: string) =>
+    firstImage(itemsByCategory(cat)?.image_url ?? null) || categoryImage(cat);
 
-  const heroImage = storeImages.length
-    ? storeImages[hashString(selectedStore?.id ?? "kota") % storeImages.length]
-    : heroSrc;
+  const heroImage =
+    firstImage(items.find((it) => firstImage(it.image_url))?.image_url ?? null) || heroSrc;
 
-  const itemImage = (item: MenuItem, index: number) =>
-    item.image_url ||
-    (storeImages.length
-      ? storeImages[(hashString(item.id) + index) % storeImages.length]
-      : categoryImage(item.category || item.name));
+  const itemImage = (item: MenuItem) =>
+    firstImage(item.image_url) || categoryImage(`${item.name} ${item.category}`);
+
 
   const popularItems = items.slice(0, 8);
   const recommendedItems = items.slice(8, 14).length ? items.slice(8, 14) : items.slice(0, 6);
 
 
   return (
-    <div className="md:hidden bg-background pb-28">
+    <div className="md:hidden bg-background pb-2">
       {/* Green header */}
-      <header className="rounded-b-[32px] bg-[linear-gradient(180deg,hsl(var(--kota-green)/0.18),hsl(var(--kota-green)/0.04))] px-4 pb-6 pt-5">
+      <header className="rounded-b-[28px] bg-[linear-gradient(160deg,hsl(var(--kota-green)),hsl(var(--kota-green-light)))] px-4 pb-6 pt-6 shadow-[0_12px_30px_-20px_hsl(var(--kota-green))]">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <Link
               to={user ? "/settings" : "/auth"}
               aria-label="Account"
-              className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-kota-green text-lg font-bold text-primary-foreground ring-2 ring-background"
+              className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-background/20 text-base font-bold text-primary-foreground ring-2 ring-primary-foreground/40"
             >
               {(firstName || "K").charAt(0).toUpperCase()}
             </Link>
             <div className="min-w-0">
-              <p className="truncate text-lg font-bold text-foreground">
+              <p className="truncate text-[11px] font-medium uppercase tracking-wide text-primary-foreground/70">
+                {selectedStore ? "Ordering from" : "Welcome"}
+              </p>
+              <p className="truncate text-lg font-bold leading-tight text-primary-foreground">
                 {firstName ? `Hello ${firstName}` : "Hello there"}
               </p>
-              <p className="truncate text-sm text-muted-foreground">
+              <p className="truncate text-xs text-primary-foreground/80">
                 {selectedStore
                   ? `${selectedStore.business_name}${selectedStore.place ? ` · ${selectedStore.place}` : ""}`
                   : "Choose your store"}
@@ -164,11 +169,12 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
           <Link
             to={user ? "/receipts" : "/auth"}
             aria-label="Notifications"
-            className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-card shadow-[0_6px_16px_-8px_hsl(var(--foreground)/0.35)]"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-background/20 ring-1 ring-primary-foreground/30"
           >
-            <Bell className="h-5 w-5 text-kota-green" />
+            <Bell className="h-5 w-5 text-primary-foreground" />
           </Link>
         </div>
+
 
         {/* Search + filter */}
         <div className="mt-5 flex items-center gap-3">
@@ -183,45 +189,29 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
           <Link
             to="/menu"
             aria-label="Filter menu"
-            className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-kota-green text-primary-foreground shadow-[0_10px_20px_-10px_hsl(var(--kota-green)/0.9)] transition-transform active:scale-95"
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-card text-kota-green shadow-[0_10px_20px_-12px_hsl(var(--foreground)/0.6)] transition-transform active:scale-95"
           >
             <SlidersHorizontal className="h-5 w-5" />
           </Link>
         </div>
 
-        {/* Category chips */}
-        <div className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {(categories.length ? categories : FALLBACK_CATEGORIES).map((cat, i) => (
-            <Link
-              key={cat}
-              to="/menu"
-              className={
-                i === 0
-                  ? "shrink-0 rounded-full bg-kota-green px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_8px_18px_-10px_hsl(var(--kota-green)/0.9)] transition-transform active:scale-95"
-                  : "shrink-0 rounded-full bg-card px-5 py-2.5 text-sm font-medium text-foreground shadow-[0_4px_12px_-8px_hsl(var(--foreground)/0.4)] transition-transform active:scale-95"
-              }
-            >
-              {cat}
-            </Link>
-          ))}
-        </div>
-
         {/* Circular food categories */}
-        <div className="-mx-4 mt-5 flex gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {(categories.length ? categories : FALLBACK_CATEGORIES).map((cat, i) => (
+        <div className="-mx-4 mt-6 flex gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {(categories.length ? categories : FALLBACK_CATEGORIES).map((cat) => (
             <Link key={`img-${cat}`} to="/menu" className="w-[68px] shrink-0 text-center">
-              <span className="block overflow-hidden rounded-full border-2 border-background bg-card shadow-[0_8px_18px_-10px_hsl(var(--foreground)/0.5)] transition-transform active:scale-95">
+              <span className="block overflow-hidden rounded-full border-2 border-primary-foreground/70 bg-card shadow-[0_8px_18px_-10px_hsl(var(--foreground)/0.5)] transition-transform active:scale-95">
                 <img
-                  src={tileImage(cat, i)}
+                  src={tileImage(cat)}
                   alt={cat}
                   className="h-[68px] w-[68px] object-cover"
                   loading="lazy"
                 />
               </span>
-              <span className="mt-1.5 block truncate text-xs font-medium text-foreground">{cat}</span>
+              <span className="mt-1.5 block truncate text-xs font-semibold text-primary-foreground">{cat}</span>
             </Link>
           ))}
         </div>
+
       </header>
 
       <ResumeCard />
@@ -272,14 +262,20 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
                 to={v.slug ? `/vendor/${v.slug}/menu` : "/menu"}
                 className="w-64 shrink-0 overflow-hidden rounded-3xl border border-border bg-card shadow-sm active:scale-[0.98] transition-transform"
               >
-                <div className="relative h-24 bg-[image:var(--gradient-warm)]">
-                  {v.logo_url ? (
-                    <img src={v.logo_url} alt={v.business_name} className="h-full w-full object-cover" loading="lazy" />
-                  ) : (
-                    <div className="grid h-full place-items-center text-2xl font-bold text-kota-green">
-                      {v.business_name.charAt(0)}
-                    </div>
-                  )}
+                <div className="relative h-24 overflow-hidden bg-muted">
+                  <img
+                    src={v.logo_url || categoryImage(v.business_name)}
+                    alt={v.business_name}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = categoryImage(v.business_name);
+                    }}
+                  />
+                  <span className="absolute bottom-2 left-2 grid h-9 w-9 place-items-center rounded-full bg-card text-sm font-bold text-kota-green shadow-md">
+                    {v.business_name.charAt(0)}
+                  </span>
+
                   {v.is_load_shedding && (
                     <Badge className="absolute right-2 top-2 gap-1 bg-kota-brown text-primary-foreground">
                       <Zap className="h-3 w-3" /> Offline
@@ -350,7 +346,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
                 className="w-40 shrink-0 overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-transform active:scale-[0.98]"
               >
                 <img
-                  src={itemImage(item, i)}
+                  src={itemImage(item)}
                   alt={item.name}
                   className="h-28 w-full object-cover"
                   loading="lazy"
@@ -385,7 +381,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
               className="flex items-center gap-3 rounded-3xl border border-border bg-card p-3 transition-transform active:scale-[0.99]"
             >
               <img
-                src={itemImage(item, i + 3)}
+                src={itemImage(item)}
                 alt={item.name}
                 className="h-16 w-16 shrink-0 rounded-2xl object-cover"
                 loading="lazy"
