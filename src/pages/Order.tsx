@@ -494,6 +494,7 @@ const Order = () => {
       
     } catch (error) {
       console.error('Unexpected error:', error);
+      toast.error(error instanceof Error ? error.message : "Something went wrong placing your order.");
     } finally {
       setIsSubmitting(false);
     }
