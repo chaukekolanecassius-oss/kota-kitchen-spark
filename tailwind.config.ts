@@ -49,6 +49,7 @@ export default {
         },
         "kota-red": "hsl(var(--kota-red))",
         "kota-yellow": "hsl(var(--kota-yellow))",
+        "kota-green": "hsl(var(--kota-green))",
         "kota-brown": "hsl(var(--kota-brown))",
         "kota-cream": "hsl(var(--kota-cream))",
         sidebar: {
