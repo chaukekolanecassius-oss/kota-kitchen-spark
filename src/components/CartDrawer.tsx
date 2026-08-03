@@ -66,7 +66,7 @@ const CartDrawer = ({ trigger }: CartDrawerProps) => {
         )}
       </SheetTrigger>
       <SheetContent
-        className="w-full sm:max-w-md flex flex-col h-full pt-12"
+        className="w-full sm:max-w-md flex flex-col h-full pt-12 z-[1200]"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
