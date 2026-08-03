@@ -365,6 +365,7 @@ const Order = () => {
 
         if (groupError) {
           console.error('Error getting delivery group:', groupError);
+          toast.error("Could not join a delivery group. Please try again.");
           setIsSubmitting(false);
           return;
         }
