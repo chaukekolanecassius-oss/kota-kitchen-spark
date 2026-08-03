@@ -228,8 +228,15 @@ const Menu = () => {
                     }
                     if (images.length === 1) {
                       return (
-                        <div className="aspect-square overflow-hidden bg-muted/30 flex items-center justify-center">
-                          <img src={images[0]} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                        <div className="aspect-square overflow-hidden bg-muted/30">
+                          <SmartImage
+                            src={images[0]}
+                            alt={item.name}
+                            width={400}
+                            height={400}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            wrapperClassName="w-full h-full"
+                          />
                         </div>
                       );
                     }
@@ -239,7 +246,14 @@ const Menu = () => {
                           {images.map((url, i) => (
                             <CarouselItem key={i}>
                               <div className="aspect-square overflow-hidden bg-muted/30">
-                                <img src={url} alt={`${item.name} ${i + 1}`} className="w-full h-full object-cover" />
+                                <SmartImage
+                                  src={url}
+                                  alt={`${item.name} ${i + 1}`}
+                                  width={400}
+                                  height={400}
+                                  className="w-full h-full object-cover"
+                                  wrapperClassName="w-full h-full"
+                                />
                               </div>
                             </CarouselItem>
                           ))}
