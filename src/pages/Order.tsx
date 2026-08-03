@@ -426,12 +426,15 @@ const Order = () => {
       // Handle fetch errors
       if (functionError) {
         console.error('Function invocation error:', functionError);
+        toast.error(responseData?.error || "Could not place your order. Please try again.");
         setIsSubmitting(false);
         return;
       }
 
       if (!responseData?.success) {
         console.error('Order submission error:', responseData);
+        toast.error(responseData?.error || "Could not place your order. Please try again.");
+        setIsSubmitting(false);
         return;
       }
 
