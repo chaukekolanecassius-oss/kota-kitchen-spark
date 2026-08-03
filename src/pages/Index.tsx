@@ -24,7 +24,7 @@ interface PopularItem {
   price?: number;
 }
 
-const fallbackPopular: PopularItem[] = [
+const popular: PopularItem[] = [
   { id: "f1", name: "Loaded Kota Special", image: loadedKotaSpecial, rating: "4.9" },
   { id: "f2", name: "Loaded Chips Combo", image: loadedChipsCombo, rating: "4.7" },
   { id: "f3", name: "Double Kota Special", image: doubleKotaSpecial, rating: "4.8" },
@@ -37,7 +37,6 @@ const Index = () => {
   const [vendorHeroUrl, setVendorHeroUrl] = useState<string | null>(null);
   const [storeName, setStoreName] = useState<string | null>(null);
   const [storePlace, setStorePlace] = useState<string | null>(null);
-  const [popular, setPopular] = useState<PopularItem[]>(fallbackPopular);
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -64,31 +63,11 @@ const Index = () => {
       if (vendor?.hero_url) setVendorHeroUrl(vendor.hero_url);
       if (vendor?.business_name) setStoreName(vendor.business_name);
       if (vendor?.place || vendor?.town) setStorePlace(vendor.place || vendor.town);
-
-      // Popular items from the selected store
-      const { data: items } = await supabase
-        .from('menu_items')
-        .select('id, name, image_url, rating, price')
-        .eq('vendor_id', profile.nearest_shop)
-        .eq('is_available', true)
-        .order('rating', { ascending: false })
-        .limit(6);
-
-      if (items && items.length > 0) {
-        setPopular(
-          items.map((item, i) => ({
-            id: item.id,
-            name: item.name,
-            image: item.image_url || fallbackPopular[i % fallbackPopular.length].image,
-            rating: Number(item.rating ?? 0).toFixed(1),
-            price: Number(item.price),
-          }))
-        );
-      }
     };
 
     fetchVendorHero();
   }, [user]);
+
 
   const categories = [
     { name: "Kotas", image: menuKota },
