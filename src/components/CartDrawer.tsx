@@ -8,6 +8,7 @@ import { ShoppingCart, Plus, Minus, ChevronRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import AnimatedDeleteButton from "./AnimatedDeleteButton";
 import AnimatedCheckoutButton from "./AnimatedCheckoutButton";
+import { SmartImage } from "@/components/ui/smart-image";
 
 interface CartDrawerProps {
   trigger?: ReactNode;
