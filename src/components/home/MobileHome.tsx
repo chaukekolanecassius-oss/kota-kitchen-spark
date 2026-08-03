@@ -30,6 +30,14 @@ const categoryImage = (name: string) => {
   return CATEGORY_IMAGES.find((c) => c.match.some((m) => n.includes(m)))?.image ?? extrasImg;
 };
 
+// Deterministic shuffle so store images stay mixed but stable between renders
+const hashString = (s: string) => {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+};
+
+
 const FALLBACK_CATEGORIES = ["Kotas", "Burgers", "Chips", "Drinks", "Extras"];
 
 interface MobileHomeProps {
