@@ -208,7 +208,6 @@ const Index = () => {
             <img
               src={vendorHeroUrl || heroImage}
               alt="Loaded kota with chips"
-              fetchPriority="high"
               decoding="async"
               className="h-28 w-28 shrink-0 rounded-2xl object-cover shadow-lg md:h-44 md:w-44"
             />
