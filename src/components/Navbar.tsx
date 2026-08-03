@@ -1,12 +1,11 @@
 import { Link, useLocation } from "react-router-dom";
 import { useState, memo } from "react";
-import { Menu, X, User, LogOut, Crown, Package, Settings, Store, Gift, Ticket } from "lucide-react";
+import { X, User, LogOut, Crown, Package, Settings, Store, Gift, Ticket } from "lucide-react";
 import { usePWAInstalled } from "@/hooks/usePWAInstalled";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import CartDrawer from "./CartDrawer";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import AnimatedHamburger from "./AnimatedHamburger";
 import { Capacitor } from "@capacitor/core";
 
 // ONLY this email can access vendor management
