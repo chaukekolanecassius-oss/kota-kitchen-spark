@@ -87,9 +87,9 @@ export function AccountStatusBlocker({ children }: { children: React.ReactNode }
       icon: UserX,
       title: 'Account Blocked',
       description: 'Your account has been blocked from accessing certain features.',
-      color: 'text-orange-500',
-      bgColor: 'bg-orange-500/10',
-      borderColor: 'border-orange-500/20',
+      color: 'text-emerald-500',
+      bgColor: 'bg-emerald-500/10',
+      borderColor: 'border-emerald-500/20',
     },
   };
 

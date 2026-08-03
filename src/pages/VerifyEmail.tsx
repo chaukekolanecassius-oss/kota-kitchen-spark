@@ -245,7 +245,7 @@ const VerifyEmail = () => {
 
           {/* Error message */}
           {error && (
-            <p className="text-white font-medium text-sm text-center mb-4 bg-gradient-to-r from-[#e85d04] to-[#f7b32b] rounded-lg py-2 px-3 shadow-md">{error}</p>
+            <p className="text-white font-medium text-sm text-center mb-4 bg-gradient-to-r from-[#0f9b63] to-[#34b37a] rounded-lg py-2 px-3 shadow-md">{error}</p>
           )}
 
           {/* Verify button */}

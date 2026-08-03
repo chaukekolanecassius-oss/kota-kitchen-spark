@@ -370,7 +370,7 @@ export function StripePaymentSheet({
 
       {/* Amount Display */}
       <div className="max-w-lg mx-auto px-4 pt-4">
-        <div className="p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800 text-center">
+        <div className="p-4 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg border border-emerald-200 dark:border-emerald-800 text-center">
           <p className="text-sm text-muted-foreground mb-1">Amount to pay</p>
           <p className="text-3xl font-bold text-primary">R{(amount / 100).toFixed(2)}</p>
         </div>

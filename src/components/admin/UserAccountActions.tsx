@@ -122,7 +122,7 @@ export function UserAccountActions({
       case 'banned':
         return <Badge variant="destructive">Banned</Badge>;
       case 'blocked':
-        return <Badge variant="outline" className="bg-orange-500/10 text-orange-600 border-orange-500/20">Blocked</Badge>;
+        return <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20">Blocked</Badge>;
       default:
         return <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/20">Active</Badge>;
     }
@@ -158,7 +158,7 @@ export function UserAccountActions({
             )}
             
             {currentStatus !== 'blocked' && (
-              <DropdownMenuItem onClick={() => handleAction('block')} className="text-orange-600">
+              <DropdownMenuItem onClick={() => handleAction('block')} className="text-emerald-600">
                 <UserX className="mr-2 h-4 w-4" />
                 Block Account
               </DropdownMenuItem>
