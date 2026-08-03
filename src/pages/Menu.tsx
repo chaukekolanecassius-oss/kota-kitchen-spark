@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/cloudClient";
 import { isDemoVendor } from "@/hooks/useDemoStore";
 import comingSoonImage from "@/assets/coming-soon-hq.png";
 import storeIcon from "@/assets/store-icon.jpg";
+import { SmartImage } from "@/components/ui/smart-image";
 
 // Parse image_url which may be a JSON array or single URL
 const parseItemImages = (imageUrl: string | null): string[] => {
@@ -169,10 +170,14 @@ const Menu = () => {
             </Badge>
           )}
           {vendor.logo_url && (
-            <img 
-              src={vendor.logo_url} 
-              alt={vendor.business_name} 
-              className="w-20 h-20 rounded-full mx-auto mb-4 object-cover border-4 border-white shadow-lg"
+            <SmartImage
+              src={vendor.logo_url}
+              alt={vendor.business_name}
+              width={80}
+              height={80}
+              priority
+              className="w-20 h-20 object-cover"
+              wrapperClassName="w-20 h-20 rounded-full mx-auto mb-4 border-4 border-white shadow-lg"
             />
           )}
           <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-primary-foreground mb-2">
@@ -223,8 +228,15 @@ const Menu = () => {
                     }
                     if (images.length === 1) {
                       return (
-                        <div className="aspect-square overflow-hidden bg-muted/30 flex items-center justify-center">
-                          <img src={images[0]} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                        <div className="aspect-square overflow-hidden bg-muted/30">
+                          <SmartImage
+                            src={images[0]}
+                            alt={item.name}
+                            width={400}
+                            height={400}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            wrapperClassName="w-full h-full"
+                          />
                         </div>
                       );
                     }
@@ -234,7 +246,14 @@ const Menu = () => {
                           {images.map((url, i) => (
                             <CarouselItem key={i}>
                               <div className="aspect-square overflow-hidden bg-muted/30">
-                                <img src={url} alt={`${item.name} ${i + 1}`} className="w-full h-full object-cover" />
+                                <SmartImage
+                                  src={url}
+                                  alt={`${item.name} ${i + 1}`}
+                                  width={400}
+                                  height={400}
+                                  className="w-full h-full object-cover"
+                                  wrapperClassName="w-full h-full"
+                                />
                               </div>
                             </CarouselItem>
                           ))}
