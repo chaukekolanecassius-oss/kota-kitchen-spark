@@ -119,24 +119,21 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
 
   const selectedStore = vendors.find((v) => v.id === storeId);
 
-  // Mixed-up pool of real store images from approved vendors
-  const storeImages = vendors
-    .map((v) => v.logo_url)
-    .filter((url): url is string => !!url)
-    .sort((a, b) => hashString(a) - hashString(b));
+  // Pick a real photo of that category from the store's own menu when available
+  const itemsByCategory = (cat: string) =>
+    items.find(
+      (it) => (it.category || "").toLowerCase() === cat.toLowerCase() && firstImage(it.image_url)
+    );
 
-  const tileImage = (cat: string, index: number) =>
-    storeImages.length ? storeImages[(hashString(cat) + index) % storeImages.length] : categoryImage(cat);
+  const tileImage = (cat: string) =>
+    firstImage(itemsByCategory(cat)?.image_url ?? null) || categoryImage(cat);
 
-  const heroImage = storeImages.length
-    ? storeImages[hashString(selectedStore?.id ?? "kota") % storeImages.length]
-    : heroSrc;
+  const heroImage =
+    firstImage(items.find((it) => firstImage(it.image_url))?.image_url ?? null) || heroSrc;
 
-  const itemImage = (item: MenuItem, index: number) =>
-    item.image_url ||
-    (storeImages.length
-      ? storeImages[(hashString(item.id) + index) % storeImages.length]
-      : categoryImage(item.category || item.name));
+  const itemImage = (item: MenuItem) =>
+    firstImage(item.image_url) || categoryImage(`${item.name} ${item.category}`);
+
 
   const popularItems = items.slice(0, 8);
   const recommendedItems = items.slice(8, 14).length ? items.slice(8, 14) : items.slice(0, 6);
