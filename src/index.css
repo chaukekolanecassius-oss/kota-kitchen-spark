@@ -166,6 +166,19 @@ All colors MUST be HSL.
     padding-bottom: env(safe-area-inset-bottom);
   }
 
+  /* Paint the status bar / notch area so the app covers the very top of the screen */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: env(safe-area-inset-top, 0px);
+    background: hsl(var(--background));
+    pointer-events: none;
+    z-index: 900;
+  }
+
   /* Ensure anchor targets scroll to visible area below sticky header */
   [id] {
     scroll-margin-top: calc(80px + env(safe-area-inset-top, 0px));
