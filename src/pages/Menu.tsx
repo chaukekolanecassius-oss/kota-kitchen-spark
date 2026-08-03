@@ -51,6 +51,7 @@ interface Vendor {
 const Menu = () => {
   const { addItem } = useCart();
   const { profile, user } = useAuth();
+  const isMobile = useIsMobile();
   const [vendor, setVendor] = useState<Vendor | null>(null);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [loading, setLoading] = useState(true);
