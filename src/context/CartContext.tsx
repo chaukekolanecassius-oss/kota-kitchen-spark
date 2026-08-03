@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useReducer, ReactNode, useMemo, useCallback } from 'react';
+import React, { createContext, useContext, useReducer, ReactNode, useMemo, useCallback, useEffect } from 'react';
 
 export interface CartItem {
   id: string | number;
@@ -22,11 +22,30 @@ type CartAction =
   | { type: 'UPDATE_QUANTITY'; payload: { id: string | number; quantity: number } }
   | { type: 'CLEAR_CART' };
 
+export const CART_STORAGE_KEY = 'kota-cart-v1';
+
 const initialState: CartState = {
   items: [],
   total: 0,
   itemCount: 0,
 };
+
+const loadPersistedState = (): CartState => {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return initialState;
+    const items = JSON.parse(raw) as CartItem[];
+    if (!Array.isArray(items) || items.length === 0) return initialState;
+    return {
+      items,
+      total: items.reduce((sum, i) => sum + i.price * i.quantity, 0),
+      itemCount: items.reduce((sum, i) => sum + i.quantity, 0),
+    };
+  } catch {
+    return initialState;
+  }
+};
+
 
 const calculateTotal = (items: CartItem[]) => 
   items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
@@ -99,7 +118,14 @@ interface CartContextType extends CartState {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [state, dispatch] = useReducer(cartReducer, initialState);
+  const [state, dispatch] = useReducer(cartReducer, initialState, loadPersistedState);
+
+  useEffect(() => {
+    try {
+      if (state.items.length) localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(state.items));
+      else localStorage.removeItem(CART_STORAGE_KEY);
+    } catch { /* ignore */ }
+  }, [state.items]);
 
   const addItem = useCallback((item: Omit<CartItem, 'quantity'>) => {
     dispatch({ type: 'ADD_ITEM', payload: item });
