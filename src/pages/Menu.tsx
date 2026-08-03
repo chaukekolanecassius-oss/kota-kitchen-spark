@@ -195,7 +195,7 @@ const Menu = () => {
       </div>
 
       {/* Menu Grid */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 md:py-16">
         {menuItems.length === 0 ? (
           <div className="text-center py-12">
             <Store className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
@@ -205,7 +205,7 @@ const Menu = () => {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-6">
             {menuItems.map((item) => (
               <Card
                 key={item.id}
@@ -245,21 +245,21 @@ const Menu = () => {
                     );
                   })()}
                 </CardHeader>
-                <CardContent className="p-4 md:p-6 bg-background/95">
+                <CardContent className="p-3 md:p-6 bg-background/95">
                   <div className="flex items-start justify-between mb-3 gap-2">
-                    <CardTitle className="text-base md:text-lg leading-tight flex-1 font-semibold text-foreground">
+                    <CardTitle className="text-sm md:text-lg leading-tight flex-1 font-semibold text-foreground">
                       {item.name}
                     </CardTitle>
                     <Badge variant="secondary" className="text-xs shrink-0 font-medium">
                       {item.category}
                     </Badge>
                   </div>
-                  <p className="text-muted-foreground text-sm md:text-base mb-4 line-clamp-3 leading-relaxed">
+                  <p className="text-muted-foreground text-xs md:text-base mb-3 md:mb-4 line-clamp-2 md:line-clamp-3 leading-relaxed">
                     {item.description || "Delicious menu item"}
                   </p>
-                  <div className="text-xl md:text-2xl font-bold text-kota-green">R{item.price}</div>
+                  <div className="text-lg md:text-2xl font-bold text-kota-green">R{item.price}</div>
                 </CardContent>
-                <CardFooter className="p-4 md:p-6 pt-0 flex justify-center bg-background/95">
+                <CardFooter className="p-3 md:p-6 pt-0 flex justify-center bg-background/95">
                   <AnimatedCartButton onClick={() => handleAddToCart(item)} />
                 </CardFooter>
               </Card>
