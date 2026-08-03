@@ -183,15 +183,7 @@ const Navbar = () => {
         </div>
 
         {/* Mobile Navigation */}
-        <div className="md:hidden flex items-center justify-between px-3 py-2 min-h-[60px] w-full relative z-[1000]">
-          {/* Hamburger Menu - ALWAYS on the left, regardless of auth status */}
-          <div className="relative z-[1000] min-w-[44px] min-h-[44px] flex items-center justify-center flex-shrink-0">
-            <AnimatedHamburger 
-              isOpen={mobileMenuOpen}
-              onToggle={() => setMobileMenuOpen(!mobileMenuOpen)}
-            />
-          </div>
-          
+        <div className="md:hidden flex items-center justify-end px-3 py-2 min-h-[60px] w-full relative z-[1000]">
           {/* Right side controls - only show when logged in */}
           {!loading && user && (
             <div className="flex items-center gap-1 flex-shrink-0 relative">
