@@ -156,22 +156,23 @@
       #app-splash {
         position: fixed; inset: 0; z-index: 99999;
         display: flex; align-items: center; justify-content: center;
-        background: #ffffff; overflow: hidden;
+        background: #0f9b63; overflow: hidden;
+        padding: env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
         transition: opacity .55s ease, transform .55s ease;
       }
       #app-splash.ks-leaving { opacity: 0; transform: scale(1.06); pointer-events: none; }
       .ks-rings { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
       .ks-ring {
         position: absolute; width: 17rem; height: 17rem; border-radius: 9999px;
-        border: 1.5px solid rgba(234, 88, 12, .28);
+        border: 1.5px solid rgba(255, 255, 255, .3);
         animation: ks-ripple 2.8s cubic-bezier(.2,.6,.2,1) infinite;
       }
       .ks-ring-2 { animation-delay: .6s; }
       .ks-ring-3 { animation-delay: 1.2s; }
       .ks-lockup { position: relative; display: flex; flex-direction: column; align-items: center; }
       .ks-crown {
-        width: 46px; height: 46px; color: #0f9b63; margin-bottom: 6px;
-        filter: drop-shadow(0 6px 16px rgba(234,88,12,.35));
+        width: 46px; height: 46px; color: #ffffff; margin-bottom: 6px;
+        filter: drop-shadow(0 6px 16px rgba(0,0,0,.25));
         animation: ks-crown 1s cubic-bezier(.2,1.25,.35,1) both, ks-float 3s ease-in-out 1s infinite;
       }
       .ks-word { display: flex; flex-direction: column; align-items: center; line-height: .92; }
@@ -179,18 +180,19 @@
         font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         font-size: 3rem; font-weight: 800; letter-spacing: -.01em;
       }
-      .ks-kota { color: #0f9b63; animation: ks-rise .8s cubic-bezier(.2,.8,.2,1) .18s both; }
-      .ks-kings { color: #111827; animation: ks-rise .8s cubic-bezier(.2,.8,.2,1) .34s both; }
+      .ks-kota { color: #ffffff; animation: ks-rise .8s cubic-bezier(.2,.8,.2,1) .18s both; }
+      .ks-kings { color: #08301f; animation: ks-rise .8s cubic-bezier(.2,.8,.2,1) .34s both; }
       .ks-bar {
         position: relative; margin-top: 22px; height: 4px; width: 108px; border-radius: 9999px;
-        background: rgba(234,88,12,.15); overflow: hidden;
+        background: rgba(255,255,255,.25); overflow: hidden;
         animation: ks-rise .8s cubic-bezier(.2,.8,.2,1) .5s both;
       }
       .ks-bar i {
         position: absolute; inset: 0 auto 0 0; width: 38%; border-radius: 9999px;
-        background: linear-gradient(90deg, #10b981, #0f9b63);
+        background: linear-gradient(90deg, #ffffff, rgba(255,255,255,.6));
         animation: ks-sweep 1.25s cubic-bezier(.65,0,.35,1) infinite;
       }
+
       @keyframes ks-ripple { 0% { transform: scale(.32); opacity: .65; } 100% { transform: scale(2.7); opacity: 0; } }
       @keyframes ks-crown { 0% { transform: translateY(18px) scale(.5) rotate(-14deg); opacity: 0; } 100% { transform: translateY(0) scale(1) rotate(0); opacity: 1; } }
       @keyframes ks-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
