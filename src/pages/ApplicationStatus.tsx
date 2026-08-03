@@ -79,7 +79,7 @@ const ApplicationStatus = () => {
 
   const statusConfig: Record<string, { label: string; icon: any; className: string; message: string }> = {
     pending: {
-      label: 'Pending Review', icon: Clock, className: 'bg-yellow-500/15 text-yellow-700 dark:text-yellow-400 border-yellow-500/30',
+      label: 'Pending Review', icon: Clock, className: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30',
       message: 'Your application is under review. We\'ll notify you by email once a decision is made.',
     },
     approved: {
@@ -114,7 +114,7 @@ const ApplicationStatus = () => {
               )}
               {vendor.status === 'approved' && (
                 <>
-                  <div className="mt-3 rounded-md border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-900">
+                  <div className="mt-3 rounded-md border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900">
                     <p className="font-semibold mb-1">⚠️ 14-Day Activity Policy</p>
                     <p>
                       Stores inactive for more than <strong>14 days</strong> after registration are automatically unregistered and removed from the Kota Kings SA platform. Start managing your menu, orders, or store profile within this period to keep your store active.

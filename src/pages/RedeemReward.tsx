@@ -403,10 +403,10 @@ const RedeemReward = () => {
                       </div>
                     </div>
 
-                    <Alert className="border-amber-200 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800">
-                      <AlertTriangle className="h-4 w-4 text-amber-600" />
-                      <AlertTitle className="text-amber-800 dark:text-amber-200">Verify Customer</AlertTitle>
-                      <AlertDescription className="text-amber-700 dark:text-amber-300">
+                    <Alert className="border-emerald-200 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-800">
+                      <AlertTriangle className="h-4 w-4 text-emerald-600" />
+                      <AlertTitle className="text-emerald-800 dark:text-emerald-200">Verify Customer</AlertTitle>
+                      <AlertDescription className="text-emerald-700 dark:text-emerald-300">
                         Please confirm the customer matches the email shown before redeeming.
                       </AlertDescription>
                     </Alert>

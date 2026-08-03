@@ -200,7 +200,7 @@ const Settings = () => {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Gift className="h-5 w-5 text-amber-500" />
+                <Gift className="h-5 w-5 text-emerald-500" />
                 Your Rewards
               </CardTitle>
               <CardDescription>

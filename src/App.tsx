@@ -98,7 +98,7 @@ const App = () => (
                 </Suspense> */}
                 <div className="flex flex-col min-h-screen">
                   <Navbar />
-                  <main className="flex-1 pb-28 md:pb-0">
+                  <main className="flex-1 pb-32 md:pb-0">
 
                     <Suspense fallback={<PageLoader />}>
                       <Routes>

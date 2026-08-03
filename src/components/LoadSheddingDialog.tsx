@@ -157,7 +157,7 @@ export function LoadSheddingDialog({
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Zap className="h-5 w-5 text-yellow-500" />
+            <Zap className="h-5 w-5 text-emerald-500" />
             Load Shedding Schedule - {vendorName}
           </DialogTitle>
           <DialogDescription>

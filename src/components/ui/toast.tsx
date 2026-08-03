@@ -30,7 +30,7 @@ const toastVariants = cva(
         default: "border-primary/30 bg-gradient-to-r from-primary/15 to-primary/5 text-foreground shadow-[0_0_25px_hsl(var(--primary)/0.25)]",
         success: "border-green-500/40 bg-gradient-to-r from-green-500/20 to-green-500/5 text-foreground shadow-[0_0_25px_rgba(34,197,94,0.35)]",
         destructive: "destructive group border-destructive/50 bg-gradient-to-r from-destructive/25 to-destructive/10 text-destructive-foreground shadow-[0_0_25px_rgba(220,38,38,0.4)]",
-        warning: "border-yellow-500/50 bg-gradient-to-r from-yellow-500/25 to-yellow-500/10 text-foreground shadow-[0_0_25px_rgba(234,179,8,0.4)]",
+        warning: "border-emerald-500/50 bg-gradient-to-r from-emerald-500/25 to-emerald-500/10 text-foreground shadow-[0_0_25px_rgba(16,185,129,0.4)]",
         info: "border-blue-500/50 bg-gradient-to-r from-blue-500/25 to-blue-500/10 text-foreground shadow-[0_0_25px_rgba(59,130,246,0.4)]",
       },
     },

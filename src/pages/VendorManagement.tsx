@@ -1063,7 +1063,7 @@ const VendorManagement = () => {
 
         {/* 14-Day inactivity policy notice (visible to store owners) */}
         {!isSuperAdmin && isVendorOwner && (
-          <div className="mb-6 rounded-lg border border-yellow-300 bg-yellow-50 p-4 text-sm text-yellow-900">
+          <div className="mb-6 rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900">
             <p className="font-semibold mb-1">⚠️ 14-Day Activity Policy</p>
             <p>
               Stores that remain inactive for more than <strong>14 days</strong> after registration will be automatically unregistered and removed from the Kota Kings SA platform. Keep your store active by managing your menu, orders, or store profile regularly.
@@ -1183,7 +1183,7 @@ const VendorManagement = () => {
                                     {vendor.delivery_available ? 'Delivery Available' : 'No Delivery'}
                                   </Badge>
                                   {vendor.is_load_shedding && (
-                                    <Badge variant="destructive" className="text-xs bg-yellow-500 hover:bg-yellow-500">
+                                    <Badge variant="destructive" className="text-xs bg-emerald-500 hover:bg-emerald-500">
                                       <Zap className="h-3 w-3 mr-1" />
                                       Load Shedding Active
                                     </Badge>
@@ -1238,12 +1238,12 @@ const VendorManagement = () => {
                                   setLoadSheddingVendor(vendor);
                                   setLoadSheddingDialogOpen(true);
                                 }}
-                                className={`gap-1 ${vendor.is_load_shedding ? 'border-yellow-500 bg-yellow-50 dark:bg-yellow-900/20' : ''}`}
+                                className={`gap-1 ${vendor.is_load_shedding ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20' : ''}`}
                               >
-                                <Zap className={`h-4 w-4 ${vendor.is_load_shedding ? 'text-yellow-600' : ''}`} />
+                                <Zap className={`h-4 w-4 ${vendor.is_load_shedding ? 'text-emerald-600' : ''}`} />
                                 Load Shedding
                                 {vendor.is_load_shedding && (
-                                  <span className="text-xs text-yellow-600 font-semibold">ON</span>
+                                  <span className="text-xs text-emerald-600 font-semibold">ON</span>
                                 )}
                               </Button>
                               <Button

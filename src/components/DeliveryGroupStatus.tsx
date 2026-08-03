@@ -120,7 +120,7 @@ const DeliveryGroupStatus: React.FC<DeliveryGroupStatusProps> = ({
   const ordersNeeded = Math.max(0, 3 - group.order_count);
   const spotsRemaining = Math.max(0, 6 - group.order_count);
   const statusColor = {
-    waiting: 'bg-yellow-500',
+    waiting: 'bg-emerald-500',
     active: 'bg-green-500',
     closed: 'bg-red-500',
     delivered: 'bg-blue-500'

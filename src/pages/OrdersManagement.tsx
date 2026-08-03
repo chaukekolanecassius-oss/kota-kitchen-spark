@@ -75,7 +75,7 @@ interface Order {
 }
 
 const statusConfig = {
-  pending: { label: 'Pending', color: 'bg-yellow-100 text-yellow-800 border-yellow-200', icon: Clock },
+  pending: { label: 'Pending', color: 'bg-emerald-100 text-emerald-800 border-emerald-200', icon: Clock },
   confirmed: { label: 'Confirmed', color: 'bg-blue-100 text-blue-800 border-blue-200', icon: CheckCircle },
   preparing: { label: 'Preparing', color: 'bg-orange-100 text-orange-800 border-orange-200', icon: Package },
   ready: { label: 'Ready', color: 'bg-green-100 text-green-800 border-green-200', icon: CheckCircle },
@@ -581,7 +581,7 @@ const OrdersManagement = () => {
           </Card>
           <Card>
             <CardContent className="p-3 md:p-4 text-center">
-              <div className="text-xl md:text-2xl font-bold text-yellow-600">{stats.pending}</div>
+              <div className="text-xl md:text-2xl font-bold text-emerald-600">{stats.pending}</div>
               <div className="text-xs md:text-sm text-muted-foreground">Pending</div>
             </CardContent>
           </Card>
@@ -746,7 +746,7 @@ const OrdersManagement = () => {
                             {statusConfig[order.status].label}
                           </Badge>
                           {order.payment_status === 'pending_verification' && (
-                            <Badge variant="outline" className="bg-amber-100 text-amber-800 border-amber-200 border">
+                            <Badge variant="outline" className="bg-emerald-100 text-emerald-800 border-emerald-200 border">
                               <Clock className="h-3 w-3 mr-1" />
                               Awaiting Payment
                             </Badge>

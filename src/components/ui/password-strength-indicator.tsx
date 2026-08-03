@@ -30,7 +30,7 @@ const getPasswordStrength = (password: string): StrengthLevel => {
 
 const strengthConfig: Record<StrengthLevel, { label: string; color: string; bars: number }> = {
   weak: { label: "Weak", color: "bg-destructive", bars: 1 },
-  medium: { label: "Medium", color: "bg-yellow-500", bars: 2 },
+  medium: { label: "Medium", color: "bg-emerald-500", bars: 2 },
   strong: { label: "Strong", color: "bg-green-500", bars: 3 },
 };
 
@@ -59,7 +59,7 @@ const PasswordStrengthIndicator = React.forwardRef<
       <p className={cn(
         "text-xs font-medium transition-colors",
         strength === "weak" && "text-destructive",
-        strength === "medium" && "text-yellow-500",
+        strength === "medium" && "text-emerald-500",
         strength === "strong" && "text-green-500"
       )}>
         {config.label}

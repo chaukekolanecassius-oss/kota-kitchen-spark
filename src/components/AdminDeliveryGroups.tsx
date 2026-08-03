@@ -129,7 +129,7 @@ const AdminDeliveryGroups: React.FC = () => {
     return `${minutes}m ${seconds}s`;
   };
   const statusColor = (status: string) => ({
-    waiting: 'bg-yellow-500',
+    waiting: 'bg-emerald-500',
     active: 'bg-green-500',
     closed: 'bg-red-500',
     delivered: 'bg-blue-500'

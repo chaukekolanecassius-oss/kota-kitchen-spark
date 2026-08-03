@@ -744,7 +744,7 @@ const Order = () => {
     <div className="min-h-screen bg-background">
       {/* Load Shedding Warning Banner */}
       {isLoadShedding && (
-        <div className="bg-yellow-500 text-yellow-950 py-4 px-4">
+        <div className="bg-emerald-500 text-emerald-950 py-4 px-4">
           <div className="mx-auto max-w-7xl flex items-center justify-center gap-3">
             <Zap className="h-6 w-6 flex-shrink-0" />
             <div className="text-center">
@@ -1010,7 +1010,7 @@ const Order = () => {
                           </SelectContent>
                         </Select>
                         {vendorDeliveryAvailable === false && (
-                          <p className="text-sm text-amber-600 dark:text-amber-400">
+                          <p className="text-sm text-emerald-600 dark:text-emerald-400">
                             This store doesn't offer delivery. Please select Pickup to continue.
                           </p>
                         )}
@@ -1052,14 +1052,14 @@ const Order = () => {
                   
                   {/* Load Shedding Block */}
                   {isLoadShedding && (
-                    <div className="bg-yellow-100 dark:bg-yellow-900/30 border border-yellow-400 rounded-lg p-4 text-center">
+                    <div className="bg-emerald-100 dark:bg-emerald-900/30 border border-emerald-400 rounded-lg p-4 text-center">
                       <div className="flex items-center justify-center gap-2 mb-2">
-                        <AlertTriangle className="h-5 w-5 text-yellow-600 dark:text-yellow-400" />
-                        <span className="font-semibold text-yellow-700 dark:text-yellow-300">
+                        <AlertTriangle className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                        <span className="font-semibold text-emerald-700 dark:text-emerald-300">
                           Ordering Temporarily Unavailable
                         </span>
                       </div>
-                      <p className="text-sm text-yellow-600 dark:text-yellow-400">
+                      <p className="text-sm text-emerald-600 dark:text-emerald-400">
                         {vendorName ? `${vendorName} is` : 'This store is'} currently experiencing load shedding. 
                         Please check back later when power is restored.
                       </p>
