@@ -70,8 +70,8 @@ All colors MUST be HSL.
     --ring: 152 55% 42%;
 
     /* Custom township-inspired tokens */
-    --kota-red: 152 55% 42%;
-    --kota-yellow: 152 48% 55%;
+    --kota-green: 152 55% 42%;
+    --kota-green-light: 152 48% 55%;
     --kota-green: 152 55% 42%;
     --kota-brown: 155 30% 20%;
     --kota-cream: 150 30% 96%;
@@ -84,10 +84,10 @@ All colors MUST be HSL.
     --gradient-button: linear-gradient(135deg, hsl(152 60% 36%), hsl(152 52% 46%));
     
     /* Shadows */
-    --shadow-food: 0 8px 25px -8px hsl(var(--kota-red) / 0.2);
+    --shadow-food: 0 8px 25px -8px hsl(var(--kota-green) / 0.2);
     --shadow-card: 0 4px 12px -4px hsl(var(--kota-brown) / 0.1);
     --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.37);
-    --shadow-glow: 0 0 60px hsl(var(--kota-red) / 0.4);
+    --shadow-glow: 0 0 60px hsl(var(--kota-green) / 0.4);
 
     --radius: 0.5rem;
 

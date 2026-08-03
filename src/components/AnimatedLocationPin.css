@@ -18,7 +18,7 @@
 
 .pin-circle {
   position: relative;
-  background-color: hsl(var(--kota-red));
+  background-color: hsl(var(--kota-green));
   width: 20px;
   height: 20px;
   margin: auto;
@@ -49,13 +49,13 @@
   top: -8px;
   left: 0.2px;
   border-radius: 50%;
-  border-top: hsl(var(--kota-yellow)) 2px solid;
+  border-top: hsl(var(--kota-green-light)) 2px solid;
   transform: rotate(30deg);
 }
 
 .pin-square {
   position: relative;
-  background-color: hsl(var(--kota-red));
+  background-color: hsl(var(--kota-green));
   width: 10px;
   height: 10px;
   margin: auto;

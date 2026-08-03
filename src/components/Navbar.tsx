@@ -34,11 +34,11 @@ const Navbar = () => {
 
   return (
     <>
-      <nav className="sticky top-0 z-[1000] bg-gradient-to-r from-kota-red to-kota-yellow backdrop-blur-sm min-h-[60px] pt-[env(safe-area-inset-top)]" style={{ background: 'linear-gradient(to right, hsl(var(--kota-red)), hsl(var(--kota-yellow)))' }}>
+      <nav className="sticky top-0 z-[1000] bg-gradient-to-r from-kota-green to-kota-green-light backdrop-blur-sm min-h-[60px] pt-[env(safe-area-inset-top)]" style={{ background: 'linear-gradient(to right, hsl(var(--kota-green)), hsl(var(--kota-green-light)))' }}>
         {/* Desktop Navigation */}
         <div className="hidden md:flex justify-center py-3">
           <div className="relative w-full max-w-md h-[60px]">
-            <div className="absolute inset-0 bg-gradient-to-r from-kota-red to-kota-yellow backdrop-blur-sm navbar-container">
+            <div className="absolute inset-0 bg-gradient-to-r from-kota-green to-kota-green-light backdrop-blur-sm navbar-container">
               <div className="flex flex-row justify-between items-center px-4 h-full">
                 <div className="flex flex-row justify-center items-center space-x-1 lg:space-x-2 flex-1">
                   {navigation.map((item, index) => (
@@ -301,7 +301,7 @@ const Navbar = () => {
 
         {/* Mobile Menu Dropdown */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-gradient-to-r from-kota-red to-kota-yellow border-t border-white/20">
+          <div className="md:hidden bg-gradient-to-r from-kota-green to-kota-green-light border-t border-white/20">
             <div className="px-4 py-2 space-y-1">
               {navigation.map((item) => (
                 <Link
@@ -411,7 +411,7 @@ const Navbar = () => {
       
       {/* Welcome Banner - Dismissible */}
       {!loading && user && !bannerDismissed && (
-        <div className="bg-gradient-to-r from-kota-red to-kota-yellow">
+        <div className="bg-gradient-to-r from-kota-green to-kota-green-light">
           <div className="container mx-auto px-3 py-2 flex items-center justify-between">
             <div className="text-white text-sm font-medium">
               Welcome, {profile?.full_name || user.email?.split('@')[0]}

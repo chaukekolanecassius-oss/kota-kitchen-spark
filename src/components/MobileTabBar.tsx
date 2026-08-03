@@ -100,8 +100,8 @@ const MobileTabBar = () => {
           aria-current={centerActive ? "page" : undefined}
           className={cn(
             "absolute left-1/2 top-0 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full",
-            "bg-gradient-to-br from-kota-red to-kota-green text-primary-foreground",
-            "shadow-[0_12px_28px_-6px_hsl(var(--kota-red)/0.6)] ring-4 ring-background",
+            "bg-gradient-to-br from-kota-green to-kota-green text-primary-foreground",
+            "shadow-[0_12px_28px_-6px_hsl(var(--kota-green)/0.6)] ring-4 ring-background",
             "transition-all duration-500 hover:scale-105 active:scale-95",
             centerActive && "scale-105"
           )}

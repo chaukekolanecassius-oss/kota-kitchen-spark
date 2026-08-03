@@ -5,7 +5,7 @@
   padding-left: 55px;
   padding-right: 10px;
   border-radius: 10px;
-  background: linear-gradient(135deg, hsl(var(--kota-red)) 0%, hsl(var(--kota-yellow)) 100%);
+  background: linear-gradient(135deg, hsl(var(--kota-green)) 0%, hsl(var(--kota-green-light)) 100%);
   transition: background-color 1s;
   cursor: pointer;
   border: none;
@@ -28,7 +28,7 @@
   bottom: 100%;
   width: 20%;
   height: 6px;
-  background: hsl(var(--kota-red));
+  background: hsl(var(--kota-green));
   transform: scaleX(0);
   transform-origin: 0 100%;
 }
@@ -58,7 +58,7 @@
 }
 
 .checkout-btn.s--reverting {
-  background: linear-gradient(135deg, hsl(var(--kota-red)) 0%, hsl(var(--kota-yellow)) 100%);
+  background: linear-gradient(135deg, hsl(var(--kota-green)) 0%, hsl(var(--kota-green-light)) 100%);
   transition: background-color 0.5s 0.96s;
 }
 
@@ -185,7 +185,7 @@
 }
 
 .checkout-btn__drone-green {
-  fill: hsl(var(--kota-red));
+  fill: hsl(var(--kota-green));
 }
 
 .checkout-btn.s--processing .checkout-btn__drone-green {
@@ -194,7 +194,7 @@
 }
 
 .checkout-btn__drone-yellow {
-  fill: hsl(var(--kota-yellow));
+  fill: hsl(var(--kota-green-light));
 }
 
 .checkout-btn__drone-package {
@@ -227,7 +227,7 @@
   height: 32px;
   margin-top: -16px;
   border-radius: 50%;
-  background: hsl(var(--kota-red));
+  background: hsl(var(--kota-green));
 }
 
 @media (min-width: 768px) {
@@ -246,7 +246,7 @@
 }
 
 .checkout-btn.s--reverting .checkout-btn__circle {
-  background-color: hsl(var(--kota-red));
+  background-color: hsl(var(--kota-green));
   transition: background-color 0.5s 0.96s;
 }
 

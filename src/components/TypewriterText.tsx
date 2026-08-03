@@ -90,7 +90,7 @@ const TypewriterText = memo(() => {
     const fullWordsArr = currentWord.split(" ");
     
     if (fullWordsArr.length === 1) {
-      return <span className="text-kota-yellow animate-glow-pulse">{displayText}</span>;
+      return <span className="text-kota-green-light animate-glow-pulse">{displayText}</span>;
     }
     
     const lastWordStart = currentWord.lastIndexOf(fullWordsArr[fullWordsArr.length - 1]);
@@ -104,7 +104,7 @@ const TypewriterText = memo(() => {
     return (
       <>
         <span className="text-white">{displayText.slice(0, restPart.length)}</span>
-        <span className="text-kota-yellow animate-glow-pulse">{displayText.slice(restPart.length)}</span>
+        <span className="text-kota-green-light animate-glow-pulse">{displayText.slice(restPart.length)}</span>
       </>
     );
   }, [displayText, currentWord]);
@@ -112,7 +112,7 @@ const TypewriterText = memo(() => {
   return (
     <span className="inline-block min-w-[10ch]">
       {coloredText}
-      <span className="animate-pulse border-r-[3px] border-kota-yellow ml-1">&nbsp;</span>
+      <span className="animate-pulse border-r-[3px] border-kota-green-light ml-1">&nbsp;</span>
     </span>
   );
 });

@@ -128,11 +128,11 @@ export const PendingApplicationsCard = () => {
   };
 
   return (
-    <Card className="mb-6 border-2 border-kota-yellow/60 bg-kota-yellow/5">
+    <Card className="mb-6 border-2 border-kota-green-light/60 bg-kota-green-light/5">
       <CardHeader>
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2">
-            <Inbox className="h-5 w-5 text-kota-red" />
+            <Inbox className="h-5 w-5 text-kota-green" />
             <CardTitle>Pending Business Applications</CardTitle>
             <Badge variant="secondary" className="ml-1">{apps.length}</Badge>
           </div>
@@ -157,7 +157,7 @@ export const PendingApplicationsCard = () => {
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <Store className="h-4 w-4 text-kota-red flex-shrink-0" />
+                      <Store className="h-4 w-4 text-kota-green flex-shrink-0" />
                       <span className="font-semibold truncate">{app.business_name}</span>
                       {app.category && <Badge variant="outline" className="text-xs">{app.category}</Badge>}
                     </div>

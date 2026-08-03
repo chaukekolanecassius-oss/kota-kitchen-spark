@@ -505,7 +505,7 @@ const OrdersManagement = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="bg-gradient-to-r from-kota-red to-kota-yellow py-8">
+      <div className="bg-gradient-to-r from-kota-green to-kota-green-light py-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <div>

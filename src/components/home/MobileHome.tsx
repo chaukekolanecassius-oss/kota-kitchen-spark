@@ -69,7 +69,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
               {firstName ? `Hi ${firstName}` : "Hi there"}
             </p>
             <div className="flex items-center gap-1 text-base font-semibold text-foreground truncate">
-              <MapPin className="h-4 w-4 shrink-0 text-kota-red" />
+              <MapPin className="h-4 w-4 shrink-0 text-kota-green" />
               <span className="truncate">
                 {selectedStore
                   ? `${selectedStore.business_name}${selectedStore.place ? ` · ${selectedStore.place}` : ""}`
@@ -80,7 +80,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
           {user ? (
             <Link
               to="/settings"
-              className="h-10 w-10 shrink-0 rounded-full bg-kota-red/10 text-kota-red grid place-items-center font-semibold"
+              className="h-10 w-10 shrink-0 rounded-full bg-kota-green/10 text-kota-green grid place-items-center font-semibold"
               aria-label="Account"
             >
               {(firstName || "K").charAt(0).toUpperCase()}
@@ -88,7 +88,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
           ) : (
             <Link
               to="/auth"
-              className="shrink-0 rounded-full bg-kota-red px-4 py-2 text-sm font-semibold text-primary-foreground"
+              className="shrink-0 rounded-full bg-kota-green px-4 py-2 text-sm font-semibold text-primary-foreground"
             >
               Sign in
             </Link>
@@ -119,7 +119,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-4">
-            <Badge className="mb-2 bg-kota-yellow text-kota-brown hover:bg-kota-yellow">
+            <Badge className="mb-2 bg-kota-green-light text-kota-brown hover:bg-kota-green-light">
               Today's special
             </Badge>
             <h1 className="text-xl font-bold leading-snug text-primary-foreground">
@@ -127,7 +127,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
             </h1>
             <Link
               to="/order"
-              className="mt-3 inline-flex items-center gap-1 rounded-full bg-kota-red px-5 py-2 text-sm font-semibold text-primary-foreground"
+              className="mt-3 inline-flex items-center gap-1 rounded-full bg-kota-green px-5 py-2 text-sm font-semibold text-primary-foreground"
             >
               Order now <ChevronRight className="h-4 w-4" />
             </Link>
@@ -139,7 +139,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
       <section className="pt-6">
         <div className="flex items-center justify-between px-4 pb-3">
           <h2 className="text-base font-semibold text-foreground">Categories</h2>
-          <Link to="/menu" className="text-sm font-medium text-kota-red">
+          <Link to="/menu" className="text-sm font-medium text-kota-green">
             See all
           </Link>
         </div>
@@ -160,7 +160,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
       <section className="pt-6">
         <div className="flex items-center justify-between px-4 pb-3">
           <h2 className="text-base font-semibold text-foreground">Featured stores</h2>
-          <Link to="/settings" className="text-sm font-medium text-kota-red">
+          <Link to="/settings" className="text-sm font-medium text-kota-green">
             Change store
           </Link>
         </div>
@@ -184,7 +184,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
                   {v.logo_url ? (
                     <img src={v.logo_url} alt={v.business_name} className="h-full w-full object-cover" loading="lazy" />
                   ) : (
-                    <div className="grid h-full place-items-center text-2xl font-bold text-kota-red">
+                    <div className="grid h-full place-items-center text-2xl font-bold text-kota-green">
                       {v.business_name.charAt(0)}
                     </div>
                   )}
@@ -198,7 +198,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
                   <p className="truncate text-sm font-semibold text-foreground">{v.business_name}</p>
                   <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
-                      <Star className="h-3.5 w-3.5 fill-kota-yellow text-kota-yellow" />
+                      <Star className="h-3.5 w-3.5 fill-kota-green-light text-kota-green-light" />
                       {v.rating ? v.rating.toFixed(1) : "New"}
                     </span>
                     <span className="flex items-center gap-1">
@@ -227,7 +227,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
         <div className="grid grid-cols-3 gap-2">
           {perks.map(({ icon: Icon, title, text }) => (
             <div key={title} className="rounded-2xl border border-border bg-card p-3 text-center">
-              <span className="mx-auto mb-2 grid h-9 w-9 place-items-center rounded-full bg-kota-red/10 text-kota-red">
+              <span className="mx-auto mb-2 grid h-9 w-9 place-items-center rounded-full bg-kota-green/10 text-kota-green">
                 <Icon className="h-4 w-4" />
               </span>
               <p className="text-xs font-semibold leading-tight text-foreground">{title}</p>
