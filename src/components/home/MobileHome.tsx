@@ -140,23 +140,26 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
 
 
   return (
-    <div className="md:hidden bg-background pb-28">
+    <div className="md:hidden bg-background pb-2">
       {/* Green header */}
-      <header className="rounded-b-[32px] bg-[linear-gradient(180deg,hsl(var(--kota-green)/0.18),hsl(var(--kota-green)/0.04))] px-4 pb-6 pt-5">
+      <header className="rounded-b-[28px] bg-[linear-gradient(160deg,hsl(var(--kota-green)),hsl(var(--kota-green-light)))] px-4 pb-6 pt-6 shadow-[0_12px_30px_-20px_hsl(var(--kota-green))]">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <Link
               to={user ? "/settings" : "/auth"}
               aria-label="Account"
-              className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-kota-green text-lg font-bold text-primary-foreground ring-2 ring-background"
+              className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-background/20 text-base font-bold text-primary-foreground ring-2 ring-primary-foreground/40"
             >
               {(firstName || "K").charAt(0).toUpperCase()}
             </Link>
             <div className="min-w-0">
-              <p className="truncate text-lg font-bold text-foreground">
+              <p className="truncate text-[11px] font-medium uppercase tracking-wide text-primary-foreground/70">
+                {selectedStore ? "Ordering from" : "Welcome"}
+              </p>
+              <p className="truncate text-lg font-bold leading-tight text-primary-foreground">
                 {firstName ? `Hello ${firstName}` : "Hello there"}
               </p>
-              <p className="truncate text-sm text-muted-foreground">
+              <p className="truncate text-xs text-primary-foreground/80">
                 {selectedStore
                   ? `${selectedStore.business_name}${selectedStore.place ? ` · ${selectedStore.place}` : ""}`
                   : "Choose your store"}
@@ -166,11 +169,12 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
           <Link
             to={user ? "/receipts" : "/auth"}
             aria-label="Notifications"
-            className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-card shadow-[0_6px_16px_-8px_hsl(var(--foreground)/0.35)]"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-background/20 ring-1 ring-primary-foreground/30"
           >
-            <Bell className="h-5 w-5 text-kota-green" />
+            <Bell className="h-5 w-5 text-primary-foreground" />
           </Link>
         </div>
+
 
         {/* Search + filter */}
         <div className="mt-5 flex items-center gap-3">
