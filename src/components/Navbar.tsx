@@ -32,7 +32,7 @@ const Navbar = () => {
 
   return (
     <>
-      <nav className="sticky top-0 z-[1000] bg-gradient-to-r from-kota-green to-kota-green-light backdrop-blur-sm min-h-[60px] pt-[env(safe-area-inset-top)]" style={{ background: 'linear-gradient(to right, hsl(var(--kota-green)), hsl(var(--kota-green-light)))' }}>
+      <nav className="hidden md:block sticky top-0 z-[1000] bg-gradient-to-r from-kota-green to-kota-green-light backdrop-blur-sm min-h-[60px] pt-[env(safe-area-inset-top)]" style={{ background: 'linear-gradient(to right, hsl(var(--kota-green)), hsl(var(--kota-green-light)))' }}>
         {/* Desktop Navigation */}
         <div className="hidden md:flex justify-center py-3">
           <div className="relative w-full max-w-md h-[60px]">
