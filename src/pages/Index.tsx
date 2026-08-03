@@ -1,284 +1,145 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { Search, ChevronRight, ChevronDown, Star, Bell, Settings as SettingsIcon, MapPin, LogOut, LogIn } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import AnimatedGlowButton from "@/components/AnimatedGlowButton";
+import AnimatedHeart from "@/components/AnimatedHeart";
+import AnimatedClock from "@/components/AnimatedClock";
+import AnimatedLocationPin from "@/components/AnimatedLocationPin";
 import { useAuth } from "@/hooks/useAuth";
 import heroImage from "@/assets/hero-kota-final.jpg";
 import TypewriterText from "@/components/TypewriterText";
 import AnimatedOrderStartButton from "@/components/AnimatedOrderStartButton";
-import HomeBottomNav from "@/components/HomeBottomNav";
 import { supabase } from "@/integrations/supabase/cloudClient";
 
-import menuKota from "@/assets/menu-kota.jpg";
-import menuChips from "@/assets/menu-chips.jpg";
-import gourmetBurgers from "@/assets/gourmet-burgers.jpg";
-import menuCoke from "@/assets/menu-coke.jpg";
-import loadedKotaSpecial from "@/assets/loaded-kota-special.jpg";
-import loadedChipsCombo from "@/assets/loaded-chips-combo.jpg";
-import doubleKotaSpecial from "@/assets/double-kota-special.jpg";
-
-interface PopularItem {
-  id: string;
-  name: string;
-  image: string;
-  rating: string;
-  price?: number;
-}
-
-const popular: PopularItem[] = [
-  { id: "f1", name: "Loaded Kota Special", image: loadedKotaSpecial, rating: "4.9" },
-  { id: "f2", name: "Loaded Chips Combo", image: loadedChipsCombo, rating: "4.7" },
-  { id: "f3", name: "Double Kota Special", image: doubleKotaSpecial, rating: "4.8" },
-];
-
 const Index = () => {
-  const { user, loading, signOut } = useAuth();
-  const navigate = useNavigate();
-
+  const {
+    user,
+    loading,
+    signOut
+  } = useAuth();
+  
   const [vendorHeroUrl, setVendorHeroUrl] = useState<string | null>(null);
-  const [storeName, setStoreName] = useState<string | null>(null);
-  const [storePlace, setStorePlace] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
 
   useEffect(() => {
     const fetchVendorHero = async () => {
       if (!user) return;
-
+      
       // Get user's selected store from profile
       const { data: profile } = await supabase
         .from('profiles')
         .select('nearest_shop')
         .eq('user_id', user.id)
         .maybeSingle();
-
+      
       if (!profile?.nearest_shop) return;
-
+      
       // Fetch vendor's hero_url
       const { data: vendor } = await supabase
         .from('vendors')
-        .select('hero_url, business_name, place, town')
+        .select('hero_url')
         .eq('id', profile.nearest_shop)
         .eq('status', 'approved')
         .maybeSingle();
-
-      if (vendor?.hero_url) setVendorHeroUrl(vendor.hero_url);
-      if (vendor?.business_name) setStoreName(vendor.business_name);
-      if (vendor?.place || vendor?.town) setStorePlace(vendor.place || vendor.town);
+      
+      if (vendor?.hero_url) {
+        setVendorHeroUrl(vendor.hero_url);
+      }
     };
-
+    
     fetchVendorHero();
   }, [user]);
-
-
-  const categories = [
-    { name: "Kotas", image: menuKota },
-    { name: "Chips", image: menuChips },
-    { name: "Burgers", image: gourmetBurgers },
-    { name: "Drinks", image: menuCoke },
-  ];
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    navigate(query.trim() ? `/menu?search=${encodeURIComponent(query.trim())}` : "/menu");
-  };
-
-  return (
-    <div className="min-h-screen bg-background pb-24 md:pb-10">
-      <div className="mx-auto w-full max-w-3xl px-4 pt-4 md:max-w-5xl md:px-8 md:pt-6">
-        {/* Header */}
-        <header className="flex items-center justify-between">
-          <Link to="/" className="text-xl font-extrabold tracking-tight text-kota-red md:text-2xl">
-            KOTA KINGS
-          </Link>
-          <div className="flex items-center gap-1">
-            <Link
-              to="/push-notifications"
-              aria-label="Notifications"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Bell className="h-4.5 w-4.5" aria-hidden="true" />
-            </Link>
-            <Link
-              to="/settings"
-              aria-label="Settings"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <SettingsIcon className="h-4.5 w-4.5" aria-hidden="true" />
-            </Link>
-            {!loading && user && (
-              <button
-                type="button"
-                onClick={signOut}
-                aria-label="Sign out"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <LogOut className="h-4.5 w-4.5" aria-hidden="true" />
-              </button>
-            )}
-            {!loading && !user && (
-              <Link
-                to="/auth"
-                aria-label="Sign in"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <LogIn className="h-4.5 w-4.5" aria-hidden="true" />
-              </Link>
-            )}
+  const features = [{
+    icon: <AnimatedHeart className="h-6 w-6" />,
+    title: "Made with Love",
+    description: "Every kota is prepared with care using fresh, quality ingredients"
+  }, {
+    icon: <AnimatedClock className="h-6 w-6" />,
+    title: "Fresh & Fast",
+    description: "Quick service without compromising on taste and quality"
+  }, {
+    icon: <AnimatedLocationPin className="h-6 w-6" />,
+    title: "Local Favorite",
+    description: "Proudly serving our township community with authentic flavors"
+  }];
+  return <div className="min-h-screen bg-background">
+      {/* Hero Section */}
+      <section className="relative min-h-screen bg-gradient-to-br from-kota-cream via-background to-kota-cream hero-container">
+        <div className="relative h-full w-full min-h-screen">
+          {/* Background Image */}
+          <div className="absolute inset-0">
+            <img src={vendorHeroUrl || heroImage} alt="Delicious Kota Sandwich" className="w-full h-full object-cover hero-image" fetchPriority="high" loading="eager" width="1920" height="1080" decoding="sync" sizes="100vw" />
+            <div className="absolute inset-0 bg-black/40"></div>
           </div>
-        </header>
-
-        {/* Deliver to */}
-        <Link
-          to="/settings"
-          className="mt-4 inline-flex max-w-full items-center gap-2 rounded-2xl px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label="Change delivery location"
-        >
-          <MapPin className="h-4 w-4 shrink-0 text-kota-red" aria-hidden="true" />
-          <span className="min-w-0">
-            <span className="block text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-              Deliver to
-            </span>
-            <span className="flex items-center gap-1 text-sm font-bold text-foreground">
-              <span className="truncate">
-                {storeName ? `${storeName}${storePlace ? ` – ${storePlace}` : ""}` : "Select your store"}
-              </span>
-              <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-            </span>
-          </span>
-        </Link>
-
-        {/* Search */}
-        <form onSubmit={handleSearch} role="search" className="mt-3">
-          <label htmlFor="home-search" className="sr-only">
-            Search for meals or items
-          </label>
-          <div className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-[var(--shadow-card)] focus-within:ring-2 focus-within:ring-ring">
-            <Search className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <input
-              id="home-search"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search for meals or items"
-              className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
-            />
-          </div>
-        </form>
-
-        {/* Promo banner */}
-        <section className="mt-4 overflow-hidden rounded-3xl bg-[image:var(--gradient-warm)] shadow-[var(--shadow-food)]">
-          <div className="flex items-center justify-between gap-4 p-5 md:p-7">
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-widest text-primary-foreground/80">
-                Limited time offer
-              </p>
-              <h2 className="mt-1 text-xl font-extrabold leading-tight text-primary-foreground md:text-3xl">
+          
+          {/* Centered Content */}
+          <div className="relative z-10 flex items-center justify-center min-h-screen px-4 py-20">
+            <div className="text-center max-w-4xl mx-auto">
+              <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
                 <TypewriterText />
-              </h2>
-              <p className="mt-1 text-xs text-primary-foreground/85 md:text-sm">
-                Fresh kotas, chips and burgers delivered fast.
-              </p>
-              <Link
-                to="/order"
-                className="mt-3 inline-flex min-h-[40px] items-center gap-1 rounded-full bg-background px-4 py-2 text-xs font-bold text-foreground transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
-              >
-                Order now <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
+              </h1>
+              <div className="flex flex-col sm:flex-row gap-4 md:gap-6 justify-center items-center">
+                <Link to="/order">
+                  <AnimatedGlowButton variant="primary">
+                    Order Now
+                  </AnimatedGlowButton>
+                </Link>
+                <Link to="/menu">
+                  <AnimatedGlowButton variant="secondary">
+                    View Menu
+                  </AnimatedGlowButton>
+                </Link>
+                {!loading && user && <AnimatedGlowButton variant="primary" onClick={signOut}>
+                    Sign Out
+                  </AnimatedGlowButton>}
+                {!loading && !user && <Link to="/auth">
+                    <AnimatedGlowButton variant="secondary">
+                      Sign In
+                    </AnimatedGlowButton>
+                  </Link>}
+              </div>
             </div>
-            <img
-              src={vendorHeroUrl || heroImage}
-              alt="Loaded kota with chips"
-              decoding="async"
-              className="h-28 w-28 shrink-0 rounded-2xl object-cover shadow-lg md:h-44 md:w-44"
-            />
           </div>
-        </section>
-
-        {/* Categories */}
-        <div className="mt-7 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-foreground md:text-xl">Categories</h2>
-          <Link to="/menu" className="text-sm font-semibold text-kota-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            See all
-          </Link>
         </div>
-        <ul className="mt-3 -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-4 md:px-0">
-          {categories.map((cat) => (
-            <li key={cat.name} className="w-16 shrink-0 snap-start md:w-auto">
-              <Link
-                to={`/menu?category=${encodeURIComponent(cat.name)}`}
-                className="group flex flex-col items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-2xl"
-              >
-                <div className="aspect-square w-full overflow-hidden rounded-full border border-border bg-muted shadow-[var(--shadow-card)] md:rounded-2xl">
-                  <img
-                    src={cat.image}
-                    alt={cat.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                  />
-                </div>
-                <span className="text-xs font-semibold text-foreground md:text-sm">{cat.name}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      </section>
 
-        {/* Popular near you */}
-        <div className="mt-7 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-foreground md:text-xl">Popular Near You</h2>
-          <Link to="/menu" className="text-sm font-semibold text-kota-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            See all
-          </Link>
-        </div>
-        <ul className="mt-3 grid grid-cols-3 gap-3 md:gap-5">
-          {popular.map((item) => (
-            <li key={item.id} className="min-w-0">
-              <Link
-                to="/menu"
-                className="group block overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] transition-all hover:shadow-[var(--shadow-food)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <div className="aspect-square w-full overflow-hidden bg-muted">
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                </div>
-                <div className="p-3">
-                  <p className="line-clamp-2 text-xs font-semibold leading-snug text-foreground md:text-sm">
-                    {item.name}
-                  </p>
-                  <div className="mt-1 flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-                      <Star className="h-3 w-3 fill-kota-yellow text-kota-yellow" aria-hidden="true" />
-                      {item.rating}
-                    </span>
-                    {item.price !== undefined && (
-                      <span className="text-xs font-bold text-kota-red">R{item.price.toFixed(2)}</span>
-                    )}
+      {/* Features Section */}
+      <section className="py-12 md:py-20 bg-[image:var(--gradient-warm)]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+            {features.map((feature, index) => <Card key={index} className="text-center hover:shadow-lg transition-all duration-300 border-0 bg-primary/90 shadow-[var(--shadow-food)]">
+                <CardContent className="p-6 md:p-8">
+                  <div className="w-14 h-14 md:w-16 md:h-16 bg-primary-foreground rounded-full flex items-center justify-center mx-auto mb-4 shadow-[var(--shadow-card)]">
+                    {feature.icon}
                   </div>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                  <h3 className="text-lg md:text-xl font-semibold text-primary-foreground mb-2">{feature.title}</h3>
+                  <p className="text-sm md:text-base text-primary-foreground/80">{feature.description}</p>
+                </CardContent>
+              </Card>)}
+          </div>
+        </div>
+      </section>
 
-        {/* CTA */}
-        <section className="mt-7 hidden rounded-3xl bg-[image:var(--gradient-warm)] p-6 text-center shadow-[var(--shadow-food)] md:block md:p-10">
-          <h2 className="text-xl font-extrabold text-primary-foreground md:text-3xl">
+      {/* CTA Section */}
+      <section className="py-12 md:py-20 bg-gradient-to-r from-kota-red to-kota-yellow">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-primary-foreground mb-4">
             Ready for the Best Kota?
           </h2>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-primary-foreground/90 md:text-lg">
+          <p className="text-lg md:text-xl text-primary-foreground/90 mb-6 md:mb-8 max-w-2xl mx-auto">
             Don't wait - your taste buds are calling! Order now and taste why we're the best.
           </p>
-          <div className="mt-5 flex justify-center">
+          <div className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center items-center max-w-md sm:max-w-none mx-auto">
             <AnimatedOrderStartButton />
+            <Link to="/contact" className="w-full sm:w-auto">
+              
+            </Link>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
-      <HomeBottomNav />
-    </div>
-  );
+      {/* Testimonials/Social Proof */}
+      
+    </div>;
 };
-
 export default Index;
