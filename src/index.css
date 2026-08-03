@@ -59,8 +59,8 @@ All colors MUST be HSL.
     --muted: 35 25% 92%;
     --muted-foreground: 25 20% 45%;
 
-    --accent: 45 95% 65%;
-    --accent-foreground: 25 35% 15%;
+    --accent: 152 55% 42%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 45 15% 97%;
@@ -71,7 +71,7 @@ All colors MUST be HSL.
 
     /* Custom township-inspired tokens */
     --kota-red: 15 88% 55%;
-    --kota-yellow: 45 95% 65%;
+    --kota-yellow: 152 55% 42%;
     --kota-brown: 25 35% 35%;
     --kota-cream: 45 25% 95%;
     
