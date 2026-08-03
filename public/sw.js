@@ -1,7 +1,5 @@
-const CACHE_NAME = 'kota-kings-v1';
+const CACHE_NAME = 'kota-kings-v3';
 const ASSETS_TO_CACHE = [
-  '/',
-  '/index.html',
   '/offline.html',
   '/app-icon.png',
   '/splash-screen.png',
@@ -9,15 +7,13 @@ const ASSETS_TO_CACHE = [
 ];
 
 self.addEventListener('install', (event) => {
-  console.log('Service Worker installing.');
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE)).catch(() => {})
   );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-  console.log('Service Worker activating.');
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
@@ -27,43 +23,66 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Offline-first fallback to prevent Android's default error page
+const isImmutableAsset = (url) =>
+  url.origin === self.location.origin &&
+  (/\/assets\/.*\.[0-9a-f]{6,}\.(js|css|woff2?|png|jpg|jpeg|svg|webp|avif)$/i.test(url.pathname));
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
 
+  let url;
+  try {
+    url = new URL(request.url);
+  } catch {
+    return;
+  }
+
+  // Never intercept cross-origin (API, storage, CDN) requests
+  if (url.origin !== self.location.origin) return;
+
+  // Hashed build assets are immutable: cache-first is safe and fast
+  if (isImmutableAsset(url)) {
+    event.respondWith(
+      caches.match(request).then(
+        (cached) =>
+          cached ||
+          fetch(request).then((res) => {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(request, copy)).catch(() => {});
+            return res;
+          })
+      )
+    );
+    return;
+  }
+
+  // Navigations & everything else: always go to the network first so new
+  // deploys are picked up immediately. Only fall back to cache when offline.
   event.respondWith(
     (async () => {
       try {
-        const networkResponse = await fetch(request);
-        // Cache successful same-origin responses
-        const cache = await caches.open(CACHE_NAME);
-        if (request.url.startsWith(self.location.origin)) {
-          cache.put(request, networkResponse.clone()).catch(() => {});
+        const networkResponse = await fetch(request, { cache: 'no-store' });
+        if (request.mode !== 'navigate' && networkResponse.ok) {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(request, copy)).catch(() => {});
         }
         return networkResponse;
       } catch (err) {
         const cache = await caches.open(CACHE_NAME);
         const cached = await cache.match(request);
         if (cached) return cached;
-        // For navigation requests, return the app shell so the app loads instead of error page
         if (request.mode === 'navigate') {
-          return (
-            (await cache.match('/index.html')) ||
-            (await cache.match('/offline.html'))
-          );
+          return (await cache.match('/offline.html')) || new Response('Offline', { status: 503 });
         }
-        return (await cache.match('/offline.html')) || new Response('Offline', { status: 503 });
+        return new Response('Offline', { status: 503 });
       }
     })()
   );
 });
 
-// Listen for skip waiting message from the app
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
 });
-
-// Push notifications disabled - using OneSignal for native apps only

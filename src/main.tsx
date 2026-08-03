@@ -14,16 +14,42 @@ if (Capacitor.isNativePlatform()) {
 }
 
 
-// Register service worker for push notifications
+// Register service worker (push + offline fallback) and keep it fresh
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js')
-    .then(registration => {
-      console.log('Service Worker registered:', registration);
+  navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+    .then((registration) => {
+      // Check for a new deploy right away and whenever the tab regains focus
+      void registration.update();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') void registration.update();
+      });
+      setInterval(() => void registration.update(), 60 * 60 * 1000);
     })
-    .catch(error => {
+    .catch((error) => {
       console.error('Service Worker registration failed:', error);
     });
 }
+
+// If a stale cached chunk fails to load after a new deploy, recover automatically
+const handleChunkError = (message: string) => {
+  if (!/dynamically imported module|Importing a module script failed|ChunkLoadError/i.test(message)) return;
+  const key = 'kk-chunk-reload';
+  if (sessionStorage.getItem(key)) return;
+  sessionStorage.setItem(key, '1');
+  void (async () => {
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+    window.location.reload();
+  })();
+};
+
+window.addEventListener('error', (e) => handleChunkError(String(e.message || '')));
+window.addEventListener('unhandledrejection', (e) =>
+  handleChunkError(String((e.reason && (e.reason.message || e.reason)) || ''))
+);
+
 
 // Disable context menu, copy, paste, cut on mobile
 const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
