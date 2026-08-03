@@ -22,11 +22,30 @@ type CartAction =
   | { type: 'UPDATE_QUANTITY'; payload: { id: string | number; quantity: number } }
   | { type: 'CLEAR_CART' };
 
+export const CART_STORAGE_KEY = 'kota-cart-v1';
+
 const initialState: CartState = {
   items: [],
   total: 0,
   itemCount: 0,
 };
+
+const loadPersistedState = (): CartState => {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return initialState;
+    const items = JSON.parse(raw) as CartItem[];
+    if (!Array.isArray(items) || items.length === 0) return initialState;
+    return {
+      items,
+      total: items.reduce((sum, i) => sum + i.price * i.quantity, 0),
+      itemCount: items.reduce((sum, i) => sum + i.quantity, 0),
+    };
+  } catch {
+    return initialState;
+  }
+};
+
 
 const calculateTotal = (items: CartItem[]) => 
   items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
