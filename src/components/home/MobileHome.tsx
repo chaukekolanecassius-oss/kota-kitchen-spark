@@ -16,26 +16,31 @@ import spatloImg from "@/assets/spatlo-special.jpg";
 import extrasImg from "@/assets/loaded-chips-combo.jpg";
 
 const CATEGORY_IMAGES: { match: string[]; image: string }[] = [
-  { match: ["kota", "spatlo", "sphatlo"], image: kotaImg },
-  { match: ["burger"], image: burgerImg },
-  { match: ["sandwich", "toast"], image: sandwichImg },
-  { match: ["chip", "fries"], image: chipsImg },
-  { match: ["drink", "cold", "juice", "soda"], image: drinksImg },
-  { match: ["vetkoek", "traditional", "breakfast"], image: vetkoekImg },
-  { match: ["combo", "meal", "special"], image: spatloImg },
+  { match: ["kota", "spatlo", "sphatlo", "bunny"], image: kotaImg },
+  { match: ["burger", "beef", "patty"], image: burgerImg },
+  { match: ["sandwich", "toast", "bread"], image: sandwichImg },
+  { match: ["chip", "fries", "slap"], image: chipsImg },
+  { match: ["drink", "cold", "juice", "soda", "coke", "water", "cola"], image: drinksImg },
+  { match: ["vetkoek", "traditional", "breakfast", "egg"], image: vetkoekImg },
+  { match: ["combo", "meal", "special", "platter"], image: spatloImg },
+  { match: ["extra", "russian", "vienna", "polony", "bacon", "cheese", "topping"], image: extrasImg },
 ];
 
 const categoryImage = (name: string) => {
-  const n = name.toLowerCase();
-  return CATEGORY_IMAGES.find((c) => c.match.some((m) => n.includes(m)))?.image ?? extrasImg;
+  const n = (name || "").toLowerCase();
+  return CATEGORY_IMAGES.find((c) => c.match.some((m) => n.includes(m)))?.image ?? kotaImg;
 };
 
-// Deterministic shuffle so store images stay mixed but stable between renders
-const hashString = (s: string) => {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return Math.abs(h);
+// image_url may be a JSON array of urls or a single url
+const firstImage = (imageUrl: string | null): string | null => {
+  if (!imageUrl) return null;
+  try {
+    const parsed = JSON.parse(imageUrl);
+    if (Array.isArray(parsed) && parsed.length) return parsed[0];
+  } catch {}
+  return imageUrl;
 };
+
 
 
 const FALLBACK_CATEGORIES = ["Kotas", "Burgers", "Chips", "Drinks", "Extras"];
