@@ -97,12 +97,15 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
     ? storeImages[hashString(selectedStore?.id ?? "kota") % storeImages.length]
     : heroSrc;
 
+  const itemImage = (item: MenuItem, index: number) =>
+    item.image_url ||
+    (storeImages.length
+      ? storeImages[(hashString(item.id) + index) % storeImages.length]
+      : categoryImage(item.category || item.name));
 
-  const perks = [
-    { icon: Heart, title: "Made with love", text: "Fresh quality ingredients" },
-    { icon: Clock, title: "Fresh & fast", text: "Ready in minutes" },
-    { icon: MapPin, title: "Local favourite", text: "Township authentic" },
-  ];
+  const popularItems = items.slice(0, 8);
+  const recommendedItems = items.slice(8, 14).length ? items.slice(8, 14) : items.slice(0, 6);
+
 
   return (
     <div className="md:hidden bg-background pb-28">
