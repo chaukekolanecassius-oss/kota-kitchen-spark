@@ -299,12 +299,13 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
               >
                 <div className="relative h-24 overflow-hidden bg-muted">
                   <img
-                    src={v.logo_url || categoryImage(v.business_name)}
+                    src={vendorImage(v)}
                     alt={v.business_name}
                     className="h-full w-full object-cover"
                     loading="lazy"
                     onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src = categoryImage(v.business_name);
+                      (e.currentTarget as HTMLImageElement).src =
+                        vendorImages[v.id] || categoryImage(v.business_name);
                     }}
                   />
                   <span className="absolute bottom-2 left-2 grid h-9 w-9 place-items-center rounded-full bg-card text-sm font-bold text-kota-green shadow-md">
