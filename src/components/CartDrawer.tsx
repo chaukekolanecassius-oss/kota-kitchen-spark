@@ -51,19 +51,21 @@ const CartDrawer = ({ trigger }: CartDrawerProps) => {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="outline" size="sm" className="relative">
-          <ShoppingCart className="h-4 w-4" />
-          {itemCount > 0 && (
-            <Badge 
-              variant="destructive" 
-              className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-xs"
-            >
-              {itemCount}
-            </Badge>
-          )}
-        </Button>
+        {trigger || (
+          <Button variant="outline" size="sm" className="relative">
+            <ShoppingCart className="h-4 w-4" />
+            {itemCount > 0 && (
+              <Badge
+                variant="destructive"
+                className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-xs"
+              >
+                {itemCount}
+              </Badge>
+            )}
+          </Button>
+        )}
       </SheetTrigger>
-      <SheetContent 
+      <SheetContent
         className="w-full sm:max-w-md flex flex-col h-full pt-12"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
