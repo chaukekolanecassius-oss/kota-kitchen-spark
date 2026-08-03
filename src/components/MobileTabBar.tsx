@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Home, UtensilsCrossed, ReceiptText, User, Crown } from "lucide-react";
 import { cn } from "@/lib/utils";
