@@ -236,7 +236,7 @@ const VendorManagement = () => {
 
       let query = supabase
         .from('vendors')
-        .select('id, business_name, slug, place, address, owner_name, phone, description, opening_hours_text, delivery_available, delivery_fee, status, created_at, logo_url, banner_url, hero_url, eft_bank_name, eft_account_name, eft_account_number, eft_branch_code, is_load_shedding')
+        .select('id, business_name, slug, place, address, phone, description, opening_hours_text, delivery_available, delivery_fee, status, created_at, logo_url, banner_url, hero_url, is_load_shedding')
         .order('created_at', { ascending: false });
 
       if (!isSuperAdmin) {
@@ -246,7 +246,18 @@ const VendorManagement = () => {
       const { data, error } = await query;
 
       if (error) throw error;
-      setVendors(data || []);
+
+      // Owner name / banking details are only readable through a secure lookup
+      const withPrivate = await Promise.all(
+        (data || []).map(async (v: any) => {
+          const { data: priv } = await supabase
+            .rpc('get_vendor_private_details' as any, { _vendor_id: v.id });
+          const p = Array.isArray(priv) ? (priv[0] as any) : (priv as any);
+          return { ...v, ...(p || {}) };
+        })
+      );
+      setVendors(withPrivate as any);
+
 
       // Fetch card payment settings for all vendors
       if (data && data.length > 0) {
