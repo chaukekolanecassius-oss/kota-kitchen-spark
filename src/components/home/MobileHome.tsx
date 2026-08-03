@@ -278,29 +278,102 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
         )}
       </section>
 
-      {/* Perks */}
+      {/* Promo banner */}
       <section className="px-4 pt-6">
-        <h2 className="pb-3 text-base font-semibold text-foreground">Why Kota Kings</h2>
-        <div className="grid grid-cols-3 gap-2">
-          {perks.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="rounded-2xl border border-border bg-card p-3 text-center">
-              <span className="mx-auto mb-2 grid h-9 w-9 place-items-center rounded-full bg-kota-green/10 text-kota-green">
-                <Icon className="h-4 w-4" />
-              </span>
-              <p className="text-xs font-semibold leading-tight text-foreground">{title}</p>
-              <p className="mt-1 text-[11px] leading-tight text-muted-foreground">{text}</p>
-            </div>
+        <Link
+          to="/menu"
+          className="flex items-center gap-4 overflow-hidden rounded-3xl bg-[linear-gradient(120deg,hsl(var(--kota-green)),hsl(var(--kota-green-light)))] p-4 text-primary-foreground active:scale-[0.99] transition-transform"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="text-base font-bold leading-tight">Free delivery on your first order</p>
+            <p className="mt-1 text-xs opacity-90">Order from any store near you today</p>
+          </div>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-background/20">
+            <Bike className="h-5 w-5" />
+          </span>
+        </Link>
+      </section>
+
+      {/* Popular right now */}
+      <section className="pt-6">
+        <div className="flex items-center justify-between px-4 pb-3">
+          <h2 className="text-base font-semibold text-foreground">Popular right now</h2>
+          <Link to="/menu" className="text-sm font-medium text-kota-green">See all</Link>
+        </div>
+        {itemsLoading ? (
+          <div className="flex gap-3 px-4">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-44 w-40 shrink-0 animate-pulse rounded-3xl bg-muted" />
+            ))}
+          </div>
+        ) : (
+          <div className="flex gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {popularItems.map((item, i) => (
+              <Link
+                key={item.id}
+                to="/menu"
+                className="w-40 shrink-0 overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-transform active:scale-[0.98]"
+              >
+                <img
+                  src={itemImage(item, i)}
+                  alt={item.name}
+                  className="h-28 w-full object-cover"
+                  loading="lazy"
+                />
+                <div className="p-3">
+                  <p className="truncate text-sm font-semibold text-foreground">{item.name}</p>
+                  <div className="mt-1 flex items-center justify-between">
+                    <span className="text-sm font-bold text-kota-green">R{Number(item.price).toFixed(2)}</span>
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <Star className="h-3.5 w-3.5 fill-kota-green text-kota-green" />
+                      {item.rating ? Number(item.rating).toFixed(1) : "New"}
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Recommended for you */}
+      <section className="px-4 pt-6">
+        <div className="flex items-center justify-between pb-3">
+          <h2 className="text-base font-semibold text-foreground">Recommended for you</h2>
+          <Link to="/menu" className="text-sm font-medium text-kota-green">See all</Link>
+        </div>
+        <div className="space-y-3">
+          {recommendedItems.map((item, i) => (
+            <Link
+              key={item.id}
+              to="/menu"
+              className="flex items-center gap-3 rounded-3xl border border-border bg-card p-3 transition-transform active:scale-[0.99]"
+            >
+              <img
+                src={itemImage(item, i + 3)}
+                alt={item.name}
+                className="h-16 w-16 shrink-0 rounded-2xl object-cover"
+                loading="lazy"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-foreground">{item.name}</p>
+                <p className="truncate text-xs text-muted-foreground">{item.category}</p>
+                <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5" /> {item.preparation_time ?? 15} min
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Star className="h-3.5 w-3.5 fill-kota-green text-kota-green" />
+                    {item.rating ? Number(item.rating).toFixed(1) : "New"}
+                  </span>
+                </div>
+              </div>
+              <span className="shrink-0 text-sm font-bold text-kota-green">R{Number(item.price).toFixed(2)}</span>
+            </Link>
           ))}
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="flex flex-col items-center gap-3 px-4 pt-8">
-        <p className="text-center text-sm text-muted-foreground">
-          Hungry? Your kota is minutes away.
-        </p>
-        <AnimatedOrderStartButton />
-      </section>
     </div>
   );
 };
