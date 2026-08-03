@@ -77,7 +77,7 @@ interface Order {
 const statusConfig = {
   pending: { label: 'Pending', color: 'bg-emerald-100 text-emerald-800 border-emerald-200', icon: Clock },
   confirmed: { label: 'Confirmed', color: 'bg-blue-100 text-blue-800 border-blue-200', icon: CheckCircle },
-  preparing: { label: 'Preparing', color: 'bg-orange-100 text-orange-800 border-orange-200', icon: Package },
+  preparing: { label: 'Preparing', color: 'bg-emerald-100 text-emerald-800 border-emerald-200', icon: Package },
   ready: { label: 'Ready', color: 'bg-green-100 text-green-800 border-green-200', icon: CheckCircle },
   completed: { label: 'Completed', color: 'bg-gray-100 text-gray-800 border-gray-200', icon: CheckCircle },
   cancelled: { label: 'Cancelled', color: 'bg-red-100 text-red-800 border-red-200', icon: XCircle },
@@ -587,7 +587,7 @@ const OrdersManagement = () => {
           </Card>
           <Card>
             <CardContent className="p-3 md:p-4 text-center">
-              <div className="text-xl md:text-2xl font-bold text-orange-600">{stats.preparing}</div>
+              <div className="text-xl md:text-2xl font-bold text-emerald-600">{stats.preparing}</div>
               <div className="text-xs md:text-sm text-muted-foreground">Preparing</div>
             </CardContent>
           </Card>

@@ -185,7 +185,7 @@ export const UserRewardsBanner = () => {
   return (
     <div className="space-y-3">
       {visibleRewards.map((reward) => (
-        <Card key={reward.id} className="border-2 border-emerald-400/50 bg-gradient-to-r from-emerald-50 to-orange-50 dark:from-emerald-950/30 dark:to-orange-950/30 overflow-hidden relative">
+        <Card key={reward.id} className="border-2 border-emerald-400/50 bg-gradient-to-r from-emerald-50 to-emerald-50 dark:from-emerald-950/30 dark:to-emerald-950/30 overflow-hidden relative">
           {/* Dismiss button */}
           <Button
             variant="ghost"
@@ -198,7 +198,7 @@ export const UserRewardsBanner = () => {
           
           <CardContent className="p-4 pr-10">
             {/* Reward Badge */}
-            <Badge className="bg-gradient-to-r from-emerald-500 to-orange-500 text-white font-bold text-sm px-3 py-1 mb-3">
+            <Badge className="bg-gradient-to-r from-emerald-500 to-emerald-500 text-white font-bold text-sm px-3 py-1 mb-3">
               {getRewardLabel(reward)}
             </Badge>
             

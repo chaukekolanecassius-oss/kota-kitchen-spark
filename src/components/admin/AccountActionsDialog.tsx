@@ -49,8 +49,8 @@ const actionConfig = {
     title: 'Block Account',
     description: 'Block this user from accessing certain features. They can still view content but cannot interact.',
     icon: UserX,
-    color: 'text-orange-500',
-    buttonColor: 'bg-orange-500 hover:bg-orange-600',
+    color: 'text-emerald-500',
+    buttonColor: 'bg-emerald-500 hover:bg-emerald-600',
     requiresDate: false,
   },
   activate: {
