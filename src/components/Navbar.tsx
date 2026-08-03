@@ -13,7 +13,6 @@ const SUPER_ADMIN_EMAIL = 'chaukekolanecassius@gmail.com';
 
 const Navbar = () => {
   const location = useLocation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const { user, profile, signOut, isAdmin, isSuperAdmin, isVendorOwner, loading } = useAuth();
   const isInstalled = usePWAInstalled();
