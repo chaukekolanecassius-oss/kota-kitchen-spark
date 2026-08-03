@@ -32,7 +32,7 @@ const Navbar = () => {
 
   return (
     <>
-      <nav className="sticky top-0 z-[1000] bg-gradient-to-r from-kota-green to-kota-green-light backdrop-blur-sm min-h-[60px] pt-[env(safe-area-inset-top)]" style={{ background: 'linear-gradient(to right, hsl(var(--kota-green)), hsl(var(--kota-green-light)))' }}>
+      <nav className="hidden md:block sticky top-0 z-[1000] bg-gradient-to-r from-kota-green to-kota-green-light backdrop-blur-sm min-h-[60px] pt-[env(safe-area-inset-top)]" style={{ background: 'linear-gradient(to right, hsl(var(--kota-green)), hsl(var(--kota-green-light)))' }}>
         {/* Desktop Navigation */}
         <div className="hidden md:flex justify-center py-3">
           <div className="relative w-full max-w-md h-[60px]">
@@ -182,131 +182,7 @@ const Navbar = () => {
           </div>
         </div>
 
-        {/* Mobile Navigation */}
-        <div className="md:hidden flex items-center justify-end px-3 py-2 min-h-[60px] w-full relative z-[1000]">
-          {/* Right side controls - only show when logged in */}
-          {!loading && user && (
-            <div className="flex items-center gap-1 flex-shrink-0 relative">
-              {/* Cart in navbar for mobile */}
-              <CartDrawer />
-              
-              {/* Mobile Auth Dropdown */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="!text-white hover:bg-white/20 !bg-transparent p-2 min-h-[40px] min-w-[40px] border-0 relative z-[1000]"
-                    style={{ color: 'white !important' }}
-                  >
-                    <User className="h-4 w-4" style={{ color: 'white !important' }} />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="bg-background border border-border z-[1001]">
-                  <DropdownMenuItem asChild>
-                    <Link to="/orders" className="flex items-center gap-2">
-                      <Package className="h-4 w-4" />
-                      {isAdmin ? 'Orders Management' : 'My Orders'}
-                    </Link>
-                  </DropdownMenuItem>
-                  {canAccessAdminPanel && (
-                    <>
-                      <DropdownMenuItem asChild>
-                        <Link to="/admin" className="flex items-center gap-2">
-                          <Crown className="h-4 w-4" />
-                          Admin Panel
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                    </>
-                  )}
-                  {canAccessVendorManagement && (
-                    <>
-                      <DropdownMenuItem asChild>
-                        <Link to="/vendors" className="flex items-center gap-2">
-                          <Store className="h-4 w-4" />
-                          Vendor Management
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
-                        <Link to="/admin/rewards" className="flex items-center gap-2">
-                          <Gift className="h-4 w-4" />
-                          Loyalty Rewards
-                        </Link>
-                      </DropdownMenuItem>
-                    </>
-                  )}
-                  {/* Vendor Dashboard for store owners - mobile */}
-                  {isVendorOwner && (
-                    <DropdownMenuItem asChild>
-                      <Link to="/vendor-dashboard" className="flex items-center gap-2">
-                        <Store className="h-4 w-4" />
-                        My Store
-                      </Link>
-                    </DropdownMenuItem>
-                  )}
-                  {/* Loyalty Rewards for store owners - mobile */}
-                  {isVendorOwner && !canAccessVendorManagement && (
-                    <DropdownMenuItem asChild>
-                      <Link to="/admin/rewards" className="flex items-center gap-2">
-                        <Gift className="h-4 w-4" />
-                        Loyalty Rewards
-                      </Link>
-                    </DropdownMenuItem>
-                  )}
-                  {/* Redeem Reward for store owners - mobile dropdown */}
-                  {isVendorOwner && (
-                    <DropdownMenuItem asChild>
-                      <Link to="/redeem-reward" className="flex items-center gap-2">
-                        <Ticket className="h-4 w-4" />
-                        Redeem Reward
-                      </Link>
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuItem asChild>
-                    <Link to="/application-status" className="flex items-center gap-2">
-                      <Store className="h-4 w-4" />
-                      Business Application
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link to="/settings" className="flex items-center gap-2">
-                      <Settings className="h-4 w-4" />
-                      Settings
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={signOut}
-                    className="flex items-center gap-2 text-red-600 focus:text-red-600 focus:bg-red-50"
-                  >
-                    <LogOut className="h-4 w-4" />
-                    Sign Out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          )}
-        </div>
       </nav>
-      
-      {/* Welcome Banner - Dismissible */}
-      {!loading && user && !bannerDismissed && (
-        <div className="bg-gradient-to-r from-kota-green to-kota-green-light">
-          <div className="container mx-auto px-3 py-2 flex items-center justify-between">
-            <div className="text-white text-sm font-medium">
-              Welcome, {profile?.full_name || user.email?.split('@')[0]}
-            </div>
-            <button
-              onClick={() => setBannerDismissed(true)}
-              className="p-1 hover:bg-white/20 rounded-full transition-colors"
-              aria-label="Dismiss welcome banner"
-            >
-              <X className="h-4 w-4 text-white" />
-            </button>
-          </div>
-        </div>
-      )}
       
       {/* Cart positioned outside navbar on the right - Only on desktop */}
       {!loading && user && (
