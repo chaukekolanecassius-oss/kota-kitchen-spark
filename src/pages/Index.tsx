@@ -86,8 +86,8 @@ const Index = () => {
       <div className="mx-auto w-full max-w-3xl px-4 pt-4 md:max-w-5xl md:px-8 md:pt-6">
         {/* Header */}
         <header className="flex items-center justify-between">
-          <Link to="/" className="text-xl font-extrabold tracking-tight text-foreground md:text-2xl">
-            KOTA <span className="text-kota-red">KINGS</span>
+          <Link to="/" className="text-xl font-extrabold tracking-tight text-kota-red md:text-2xl">
+            KOTA KINGS
           </Link>
           <div className="flex items-center gap-1">
             <Link
@@ -202,7 +202,7 @@ const Index = () => {
         </div>
         <ul className="mt-3 -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-4 md:px-0">
           {categories.map((cat) => (
-            <li key={cat.name} className="w-20 shrink-0 snap-start md:w-auto">
+            <li key={cat.name} className="w-16 shrink-0 snap-start md:w-auto">
               <Link
                 to={`/menu?category=${encodeURIComponent(cat.name)}`}
                 className="group flex flex-col items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-2xl"
@@ -228,9 +228,9 @@ const Index = () => {
             See all
           </Link>
         </div>
-        <ul className="mt-3 -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:px-0">
+        <ul className="mt-3 grid grid-cols-3 gap-3 md:gap-5">
           {popular.map((item) => (
-            <li key={item.id} className="w-40 shrink-0 snap-start md:w-auto">
+            <li key={item.id} className="min-w-0">
               <Link
                 to="/menu"
                 className="group block overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] transition-all hover:shadow-[var(--shadow-food)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -263,7 +263,7 @@ const Index = () => {
         </ul>
 
         {/* CTA */}
-        <section className="mt-7 rounded-3xl bg-[image:var(--gradient-warm)] p-6 text-center shadow-[var(--shadow-food)] md:p-10">
+        <section className="mt-7 hidden rounded-3xl bg-[image:var(--gradient-warm)] p-6 text-center shadow-[var(--shadow-food)] md:block md:p-10">
           <h2 className="text-xl font-extrabold text-primary-foreground md:text-3xl">
             Ready for the Best Kota?
           </h2>
