@@ -4,7 +4,7 @@
   height: 56px;
   padding-left: 55px;
   padding-right: 10px;
-  border-radius: 10px;
+  border-radius: 9999px;
   background: linear-gradient(135deg, hsl(var(--kota-green)) 0%, hsl(var(--kota-green-light)) 100%);
   transition: background-color 1s;
   cursor: pointer;

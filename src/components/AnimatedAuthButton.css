@@ -59,7 +59,7 @@
 .animated-auth-button:active {
   box-shadow: 0 0 0 12px transparent;
   color: hsl(var(--primary-foreground));
-  border-radius: 12px;
+  border-radius: 9999px;
 }
 
 .animated-auth-button:hover .arr-1,

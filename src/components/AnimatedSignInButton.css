@@ -3,7 +3,7 @@
   --secondary: hsl(45 95% 65%);
   --neutral-1: hsl(15 88% 55%);
   --neutral-2: hsl(45 95% 65%);
-  --radius: 14px;
+  --radius: 9999px;
 
   cursor: pointer;
   border-radius: var(--radius);
