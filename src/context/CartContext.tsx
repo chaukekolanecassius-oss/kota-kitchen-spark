@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useReducer, ReactNode, useMemo, useCallback } from 'react';
+import React, { createContext, useContext, useReducer, ReactNode, useMemo, useCallback, useEffect } from 'react';
 
 export interface CartItem {
   id: string | number;
@@ -118,7 +118,14 @@ interface CartContextType extends CartState {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [state, dispatch] = useReducer(cartReducer, initialState);
+  const [state, dispatch] = useReducer(cartReducer, initialState, loadPersistedState);
+
+  useEffect(() => {
+    try {
+      if (state.items.length) localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(state.items));
+      else localStorage.removeItem(CART_STORAGE_KEY);
+    } catch { /* ignore */ }
+  }, [state.items]);
 
   const addItem = useCallback((item: Omit<CartItem, 'quantity'>) => {
     dispatch({ type: 'ADD_ITEM', payload: item });
