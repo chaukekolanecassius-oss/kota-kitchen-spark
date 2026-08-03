@@ -3,33 +3,26 @@
     border: 0;
     background: hsl(var(--primary));
     position: relative;
-    height: 56px;
-    width: 220px;
+    height: 63px;
+    width: 240px;
     padding: 0;
     outline: none;
     cursor: pointer;
-    border-radius: 28px;
+    border-radius: 32px;
     -webkit-mask-image: -webkit-radial-gradient(white, black);
     -webkit-tap-highlight-color: transparent;
     overflow: hidden;
     transition: transform 0.3s ease;
     touch-action: manipulation;
-    min-height: 48px;
+    flex-shrink: 0;
 }
 
-@media (min-width: 640px) {
+/* Keyframes below are tuned in px for the 240x63 button, so scale
+   instead of resizing on small screens to keep the animation intact. */
+@media (max-width: 359px) {
   .order-button {
-    height: 60px;
-    width: 230px;
-    border-radius: 30px;
-  }
-}
-
-@media (min-width: 768px) {
-  .order-button {
-    height: 63px;
-    width: 240px;
-    border-radius: 32px;
+    transform: scale(0.9);
+    transform-origin: center;
   }
 }
 
@@ -44,30 +37,15 @@
     left: 0;
     right: 0;
     text-align: center;
-    top: 17px;
-    line-height: 22px;
+    top: 19px;
+    line-height: 24px;
     color: hsl(var(--primary-foreground));
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 500;
     opacity: var(--o);
     transition: opacity 0.3s ease;
 }
 
-@media (min-width: 640px) {
-  .order-button span {
-    top: 18px;
-    line-height: 23px;
-    font-size: 15px;
-  }
-}
-
-@media (min-width: 768px) {
-  .order-button span {
-    top: 19px;
-    line-height: 24px;
-    font-size: 16px;
-  }
-}
 
 .order-button span.default {
     transition-delay: 0.3s;
@@ -310,19 +288,32 @@
 
 /* Animation States */
 .order-button.animate .default {
-    --o: 0;
-    transition-delay: 0s;
+    animation: text-out 10s linear forwards;
 }
 
 .order-button.animate .success {
-    --offset: 0;
-    --o: 1;
-    transition-delay: 7s;
+    animation: text-in 10s linear forwards;
 }
 
 .order-button.animate .success svg {
-    transition-delay: 7.3s;
+    animation: check 10s linear forwards;
 }
+
+@keyframes text-out {
+    0% { opacity: 1; }
+    3%, 100% { opacity: 0; }
+}
+
+@keyframes text-in {
+    0%, 69% { opacity: 0; }
+    75%, 100% { opacity: 1; }
+}
+
+@keyframes check {
+    0%, 73% { stroke-dashoffset: 16px; }
+    80%, 100% { stroke-dashoffset: 0; }
+}
+
 
 .order-button.animate .truck {
     animation: truck 10s ease forwards;
