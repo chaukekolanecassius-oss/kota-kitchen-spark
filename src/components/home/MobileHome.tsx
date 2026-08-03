@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, Star, MapPin, Bike, Heart, Clock, ChevronRight, Zap, Bell, SlidersHorizontal } from "lucide-react";
+import { Search, Star, Bike, Clock, ChevronRight, Zap, Bell, SlidersHorizontal } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useApprovedVendors } from "@/hooks/useApprovedVendors";
 import { supabase } from "@/integrations/supabase/cloudClient";
-import AnimatedOrderStartButton from "@/components/AnimatedOrderStartButton";
 import { Badge } from "@/components/ui/badge";
 import kotaImg from "@/assets/menu-kota.jpg";
 import burgerImg from "@/assets/gourmet-burgers.jpg";
