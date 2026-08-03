@@ -262,14 +262,20 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
                 to={v.slug ? `/vendor/${v.slug}/menu` : "/menu"}
                 className="w-64 shrink-0 overflow-hidden rounded-3xl border border-border bg-card shadow-sm active:scale-[0.98] transition-transform"
               >
-                <div className="relative h-24 bg-[image:var(--gradient-warm)]">
-                  {v.logo_url ? (
-                    <img src={v.logo_url} alt={v.business_name} className="h-full w-full object-cover" loading="lazy" />
-                  ) : (
-                    <div className="grid h-full place-items-center text-2xl font-bold text-kota-green">
-                      {v.business_name.charAt(0)}
-                    </div>
-                  )}
+                <div className="relative h-24 overflow-hidden bg-muted">
+                  <img
+                    src={v.logo_url || categoryImage(v.business_name)}
+                    alt={v.business_name}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = categoryImage(v.business_name);
+                    }}
+                  />
+                  <span className="absolute bottom-2 left-2 grid h-9 w-9 place-items-center rounded-full bg-card text-sm font-bold text-kota-green shadow-md">
+                    {v.business_name.charAt(0)}
+                  </span>
+
                   {v.is_load_shedding && (
                     <Badge className="absolute right-2 top-2 gap-1 bg-kota-brown text-primary-foreground">
                       <Zap className="h-3 w-3" /> Offline
