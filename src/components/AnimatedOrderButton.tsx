@@ -34,7 +34,7 @@ const AnimatedOrderButton = ({ onClick, disabled = false }: AnimatedOrderButtonP
       className={`order-button ${isAnimating ? 'animate' : ''}`}
       onClick={handleClick}
       disabled={disabled || isAnimating}
-      type="submit"
+      type="button"
     >
       <span className="default">Complete Order</span>
       <span className="success">
