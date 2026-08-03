@@ -40,9 +40,11 @@ const Settings = () => {
   } = useAuth();
   const navigate = useNavigate();
   const {
+    vendors,
     vendorOptions,
     loading: vendorsLoading
   } = useApprovedVendors();
+
   const { updateAvailable, applyUpdate, checkForUpdates } = useAppUpdate();
   const [displayName, setDisplayName] = useState(profile?.full_name || "");
   const [nearestShop, setNearestShop] = useState(profile?.nearest_shop || "");
