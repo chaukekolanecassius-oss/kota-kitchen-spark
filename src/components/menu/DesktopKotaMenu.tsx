@@ -132,7 +132,7 @@ const DesktopKotaMenu = ({ vendor, items, isDemo, parseItemImages, onAdd }: Prop
         </div>
       </section>
 
-      <Marquee text="Loaded Kotas &nbsp; Kasi Flavour &nbsp; Order Now" />
+      <Marquee text="Loaded Kotas · Kasi Flavour · Order Now" />
 
       {/* Grid */}
       <section ref={gridRef} className="mx-auto max-w-7xl px-8 py-20">
