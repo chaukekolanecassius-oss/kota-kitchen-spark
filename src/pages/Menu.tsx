@@ -15,6 +15,8 @@ import { isDemoVendor } from "@/hooks/useDemoStore";
 import comingSoonImage from "@/assets/coming-soon-hq.png";
 import storeIcon from "@/assets/store-icon.jpg";
 import { SmartImage } from "@/components/ui/smart-image";
+import { useIsMobile } from "@/hooks/use-mobile";
+import DesktopKotaMenu from "@/components/menu/DesktopKotaMenu";
 
 // Parse image_url which may be a JSON array or single URL
 const parseItemImages = (imageUrl: string | null): string[] => {
