@@ -62,8 +62,12 @@ const Index = () => {
     description: "Proudly serving our township community with authentic flavors"
   }];
   return <div className="min-h-screen bg-background">
-      {/* Hero Section */}
-      <section className="relative min-h-screen bg-gradient-to-br from-kota-cream via-background to-kota-cream hero-container">
+      {/* Mobile app-style home */}
+      <MobileHome heroSrc={vendorHeroUrl || heroImage} />
+
+      {/* Hero Section (desktop) */}
+      <section className="hidden md:block relative min-h-screen bg-gradient-to-br from-kota-cream via-background to-kota-cream hero-container">
+
         <div className="relative h-full w-full min-h-screen">
           {/* Background Image */}
           <div className="absolute inset-0">
