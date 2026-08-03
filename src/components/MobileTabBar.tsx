@@ -115,13 +115,6 @@ const MobileTabBar = () => {
           {/* Notch spacer */}
           <div className="relative w-[86px] shrink-0">
             <div className="absolute -top-[1px] left-1/2 h-12 w-[86px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-background" />
-            <span
-              className={cn(
-                "absolute bottom-3 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-primary transition-all duration-500",
-                centerActive ? "scale-100 opacity-100" : "scale-0 opacity-0"
-              )}
-              style={{ transitionTimingFunction: EASE }}
-            />
           </div>
 
           {rightTabs.map((t) => (
@@ -129,26 +122,35 @@ const MobileTabBar = () => {
           ))}
         </div>
 
-        {/* Floating center action */}
-        <button
-          type="button"
-          onClick={() => navigate("/order")}
-          aria-label="Start an order"
-          aria-current={centerActive ? "page" : undefined}
-          className={cn(
-            "absolute left-1/2 top-0 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full",
-            "bg-gradient-to-br from-kota-green-dark via-kota-green to-kota-green-light text-primary-foreground",
-            "shadow-[0_12px_28px_-6px_hsl(var(--kota-green)/0.55)] ring-4 ring-background",
-            "transition-all duration-500 hover:scale-105 active:scale-95",
-            centerActive && "scale-105"
-          )}
-          style={{ transitionTimingFunction: EASE }}
-        >
-          <Crown
-            className={cn("h-7 w-7 transition-transform duration-700", centerActive && "rotate-[10deg] scale-110")}
-            style={{ transitionTimingFunction: EASE }}
-          />
-        </button>
+        {/* Floating center cart action */}
+        <CartDrawer
+          trigger={
+            <button
+              type="button"
+              aria-label="Open cart"
+              className={cn(
+                "absolute left-1/2 top-0 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full",
+                "bg-gradient-to-br from-kota-green-dark via-kota-green to-kota-green-light text-primary-foreground",
+                "shadow-[0_12px_28px_-6px_hsl(var(--kota-green)/0.55)] ring-4 ring-background",
+                "transition-all duration-500 hover:scale-105 active:scale-95"
+              )}
+              style={{ transitionTimingFunction: EASE }}
+            >
+              <ShoppingCart
+                className="h-7 w-7 transition-transform duration-700"
+                style={{ transitionTimingFunction: EASE }}
+              />
+              {itemCount > 0 && (
+                <Badge
+                  variant="destructive"
+                  className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-background p-0 text-[10px] font-bold"
+                >
+                  {itemCount > 99 ? "99+" : itemCount}
+                </Badge>
+              )}
+            </button>
+          }
+        />
       </div>
     </nav>
   );
