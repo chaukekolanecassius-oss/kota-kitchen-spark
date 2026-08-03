@@ -118,7 +118,7 @@ export function UserAccountActions({
   const getStatusBadge = () => {
     switch (currentStatus) {
       case 'suspended':
-        return <Badge variant="outline" className="bg-yellow-500/10 text-yellow-600 border-yellow-500/20">Suspended</Badge>;
+        return <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20">Suspended</Badge>;
       case 'banned':
         return <Badge variant="destructive">Banned</Badge>;
       case 'blocked':
@@ -151,7 +151,7 @@ export function UserAccountActions({
             )}
             
             {currentStatus !== 'suspended' && (
-              <DropdownMenuItem onClick={() => handleAction('suspend')} className="text-yellow-600">
+              <DropdownMenuItem onClick={() => handleAction('suspend')} className="text-emerald-600">
                 <ShieldOff className="mr-2 h-4 w-4" />
                 Suspend Account
               </DropdownMenuItem>

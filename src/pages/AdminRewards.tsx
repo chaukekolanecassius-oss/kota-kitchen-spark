@@ -626,7 +626,7 @@ const AdminRewards = () => {
             <Card className="border shadow-sm">
               <CardHeader className="border-b bg-muted/30">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-orange-500 flex items-center justify-center">
                     <Crown className="h-5 w-5 text-white" />
                   </div>
                   <div>
@@ -657,7 +657,7 @@ const AdminRewards = () => {
                             <TableCell>
                               {index < 3 ? (
                                 <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
-                                  index === 0 ? 'bg-gradient-to-br from-amber-300 to-amber-500 text-amber-900' :
+                                  index === 0 ? 'bg-gradient-to-br from-emerald-300 to-emerald-500 text-emerald-900' :
                                   index === 1 ? 'bg-gradient-to-br from-slate-300 to-slate-400 text-slate-800' :
                                   'bg-gradient-to-br from-orange-300 to-orange-500 text-orange-900'
                                 }`}>

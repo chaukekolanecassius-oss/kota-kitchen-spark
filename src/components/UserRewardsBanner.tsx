@@ -185,7 +185,7 @@ export const UserRewardsBanner = () => {
   return (
     <div className="space-y-3">
       {visibleRewards.map((reward) => (
-        <Card key={reward.id} className="border-2 border-amber-400/50 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 overflow-hidden relative">
+        <Card key={reward.id} className="border-2 border-emerald-400/50 bg-gradient-to-r from-emerald-50 to-orange-50 dark:from-emerald-950/30 dark:to-orange-950/30 overflow-hidden relative">
           {/* Dismiss button */}
           <Button
             variant="ghost"
@@ -198,7 +198,7 @@ export const UserRewardsBanner = () => {
           
           <CardContent className="p-4 pr-10">
             {/* Reward Badge */}
-            <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-sm px-3 py-1 mb-3">
+            <Badge className="bg-gradient-to-r from-emerald-500 to-orange-500 text-white font-bold text-sm px-3 py-1 mb-3">
               {getRewardLabel(reward)}
             </Badge>
             
@@ -213,7 +213,7 @@ export const UserRewardsBanner = () => {
             </p>
             
             {/* Expiry */}
-            <p className="text-sm text-amber-700 dark:text-amber-300 mb-3">
+            <p className="text-sm text-emerald-700 dark:text-emerald-300 mb-3">
               ⏰ {getTimeRemaining(reward.expires_at)}
             </p>
             
@@ -227,7 +227,7 @@ export const UserRewardsBanner = () => {
               </div>
             )}
             
-            <p className="text-sm text-amber-600 dark:text-amber-400 font-medium">
+            <p className="text-sm text-emerald-600 dark:text-emerald-400 font-medium">
               Check your email for the full reward code!
             </p>
           </CardContent>

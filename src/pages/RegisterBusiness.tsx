@@ -474,7 +474,7 @@ const RegisterBusiness = () => {
 
           {/* 14-day inactivity notice */}
           {step === STEPS.length - 1 && (
-            <div className="mt-4 rounded-lg border border-yellow-300/60 bg-gradient-to-r from-yellow-500/20 to-kota-red/20 p-3 text-sm text-white">
+            <div className="mt-4 rounded-lg border border-emerald-300/60 bg-gradient-to-r from-emerald-500/20 to-kota-red/20 p-3 text-sm text-white">
               <p className="font-semibold mb-1">⚠️ Important: 14-Day Activity Policy</p>
               <p className="text-white/90 leading-relaxed">
                 Stores that remain inactive for more than <strong>14 days</strong> after registration will be automatically unregistered and removed from the Kota Kings SA platform. Please start managing your menu, orders, or store profile within this period to keep your store active.

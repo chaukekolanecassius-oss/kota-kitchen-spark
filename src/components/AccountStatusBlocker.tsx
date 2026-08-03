@@ -71,9 +71,9 @@ export function AccountStatusBlocker({ children }: { children: React.ReactNode }
       icon: ShieldOff,
       title: 'Account Suspended',
       description: 'Your account has been temporarily suspended.',
-      color: 'text-yellow-500',
-      bgColor: 'bg-yellow-500/10',
-      borderColor: 'border-yellow-500/20',
+      color: 'text-emerald-500',
+      bgColor: 'bg-emerald-500/10',
+      borderColor: 'border-emerald-500/20',
     },
     banned: {
       icon: Ban,

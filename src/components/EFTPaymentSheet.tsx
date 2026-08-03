@@ -91,7 +91,7 @@ export function EFTPaymentSheet({
 
   const getTimerColor = () => {
     if (timeLeft <= 60) return 'text-destructive';
-    if (timeLeft <= 300) return 'text-yellow-500';
+    if (timeLeft <= 300) return 'text-emerald-500';
     return 'text-primary';
   };
 

@@ -10,7 +10,7 @@ export const DebugAuthInfo = () => {
   }
 
   return (
-    <Card className="mb-4 border-2 border-yellow-500">
+    <Card className="mb-4 border-2 border-emerald-500">
       <CardHeader>
         <CardTitle className="text-sm">Debug: Auth Info</CardTitle>
       </CardHeader>

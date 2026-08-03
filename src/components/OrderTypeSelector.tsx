@@ -108,7 +108,7 @@ export const OrderTypeSelector = ({
 
         {/* Warning if delivery not available */}
         {isChildOrderDisabled && (
-          <div className="mt-3 flex items-center gap-2 text-amber-600 dark:text-amber-400 text-sm">
+          <div className="mt-3 flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-sm">
             <AlertTriangle className="h-4 w-4 flex-shrink-0" />
             <span>School and recipient orders require delivery, which is not available at this store.</span>
           </div>

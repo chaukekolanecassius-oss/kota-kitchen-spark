@@ -33,8 +33,8 @@ const actionConfig = {
     title: 'Suspend Account',
     description: 'Temporarily suspend this user\'s account. They will not be able to access the app until the suspension ends.',
     icon: ShieldOff,
-    color: 'text-yellow-500',
-    buttonColor: 'bg-yellow-500 hover:bg-yellow-600',
+    color: 'text-emerald-500',
+    buttonColor: 'bg-emerald-500 hover:bg-emerald-600',
     requiresDate: true,
   },
   ban: {
