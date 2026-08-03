@@ -141,6 +141,12 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
     loadStorePhotos();
   }, []);
 
+  // Warm the cache for the Menu screen while the user is still browsing home
+  useEffect(() => {
+    const urls = Object.values(vendorImages);
+    if (urls.length) prefetchImages(urls, { width: 400, height: 300 });
+  }, [vendorImages]);
+
   const firstName =
     (user?.user_metadata?.full_name as string | undefined)?.split(" ")[0] ||
     user?.email?.split("@")[0] ||
