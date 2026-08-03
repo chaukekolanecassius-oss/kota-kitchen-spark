@@ -154,6 +154,18 @@ const Menu = () => {
     );
   }
 
+  if (!isMobile) {
+    return (
+      <DesktopKotaMenu
+        vendor={vendor}
+        items={menuItems}
+        isDemo={isDemo}
+        parseItemImages={parseItemImages}
+        onAdd={(item) => handleAddToCart(item as MenuItem)}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header with vendor info */}
