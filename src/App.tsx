@@ -75,6 +75,8 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <ThemeProvider defaultTheme="light" storageKey="kota-theme">
+        <AppSplashScreen />
+
         <AuthProvider>
           <CartProvider>
             {/* Defer non-critical components - outside router */}
