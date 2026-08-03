@@ -37,13 +37,13 @@ const ApplicationStatus = () => {
         return;
       }
       const { data, error } = await supabase
-        .from('vendors')
-        .select('id,business_name,status,category,description,province,town,address,phone,email,logo_url,photo_urls,admin_notes,created_at')
-        .ilike('email', profile.email)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (!error && data) setVendor(data as VendorApp);
+        .rpc('get_my_vendors' as any);
+      const rows = (data as any[]) || [];
+      const latest = rows.sort((a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      )[0];
+      if (!error && latest) setVendor(latest as VendorApp);
+
       setLoading(false);
     };
     if (!authLoading) load();
