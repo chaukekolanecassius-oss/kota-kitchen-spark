@@ -30,6 +30,14 @@ const categoryImage = (name: string) => {
   return CATEGORY_IMAGES.find((c) => c.match.some((m) => n.includes(m)))?.image ?? extrasImg;
 };
 
+// Deterministic shuffle so store images stay mixed but stable between renders
+const hashString = (s: string) => {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+};
+
+
 const FALLBACK_CATEGORIES = ["Kotas", "Burgers", "Chips", "Drinks", "Extras"];
 
 interface MobileHomeProps {
@@ -75,6 +83,20 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
     null;
 
   const selectedStore = vendors.find((v) => v.id === storeId);
+
+  // Mixed-up pool of real store images from approved vendors
+  const storeImages = vendors
+    .map((v) => v.logo_url)
+    .filter((url): url is string => !!url)
+    .sort((a, b) => hashString(a) - hashString(b));
+
+  const tileImage = (cat: string, index: number) =>
+    storeImages.length ? storeImages[(hashString(cat) + index) % storeImages.length] : categoryImage(cat);
+
+  const heroImage = storeImages.length
+    ? storeImages[hashString(selectedStore?.id ?? "kota") % storeImages.length]
+    : heroSrc;
+
 
   const perks = [
     { icon: Heart, title: "Made with love", text: "Fresh quality ingredients" },
@@ -153,11 +175,11 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
 
         {/* Circular food categories */}
         <div className="-mx-4 mt-5 flex gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {(categories.length ? categories : FALLBACK_CATEGORIES).map((cat) => (
+          {(categories.length ? categories : FALLBACK_CATEGORIES).map((cat, i) => (
             <Link key={`img-${cat}`} to="/menu" className="w-[68px] shrink-0 text-center">
               <span className="block overflow-hidden rounded-full border-2 border-background bg-card shadow-[0_8px_18px_-10px_hsl(var(--foreground)/0.5)] transition-transform active:scale-95">
                 <img
-                  src={categoryImage(cat)}
+                  src={tileImage(cat, i)}
                   alt={cat}
                   className="h-[68px] w-[68px] object-cover"
                   loading="lazy"
@@ -172,7 +194,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
       {/* Today's special */}
       <section className="px-4 pt-5">
         <div className="relative overflow-hidden rounded-3xl shadow-[var(--shadow-food)]">
-          <img src={heroSrc} alt="Freshly made kota" className="h-44 w-full object-cover" loading="eager" />
+          <img src={heroImage} alt="Freshly made kota" className="h-44 w-full object-cover" loading="eager" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-4">
             <Badge className="mb-2 bg-kota-green text-primary-foreground hover:bg-kota-green">
