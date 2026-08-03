@@ -40,6 +40,16 @@ const hashString = (s: string) => {
 
 const FALLBACK_CATEGORIES = ["Kotas", "Burgers", "Chips", "Drinks", "Extras"];
 
+interface MenuItem {
+  id: string;
+  name: string;
+  price: number;
+  category: string;
+  image_url: string | null;
+  rating: number | null;
+  preparation_time: number | null;
+}
+
 interface MobileHomeProps {
   heroSrc: string;
 }
@@ -50,6 +60,26 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
   const { vendors, loading: vendorsLoading } = useApprovedVendors();
   const [categories, setCategories] = useState<string[]>([]);
   const [storeId, setStoreId] = useState<string | null>(null);
+  const [items, setItems] = useState<MenuItem[]>([]);
+  const [itemsLoading, setItemsLoading] = useState(true);
+
+  useEffect(() => {
+    const loadItems = async () => {
+      setItemsLoading(true);
+      let query = supabase
+        .from("menu_items")
+        .select("id,name,price,category,image_url,rating,preparation_time")
+        .eq("is_available", true)
+        .order("rating", { ascending: false })
+        .limit(20);
+      if (storeId) query = query.eq("vendor_id", storeId);
+      const { data } = await query;
+      setItems((data as MenuItem[]) || []);
+      setItemsLoading(false);
+    };
+    loadItems();
+  }, [storeId]);
+
 
   useEffect(() => {
     const load = async () => {
