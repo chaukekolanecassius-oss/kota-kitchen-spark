@@ -3,7 +3,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info, User, Trash2, Key, AtSign, MapPin, Receipt, MessageSquare, Gift, RefreshCw } from "lucide-react";
+import { Bell, Palette, FileText, Shield, HelpCircle, Mail, Info, User, Trash2, Key, AtSign, MapPin, Receipt, MessageSquare, Gift, RefreshCw, Crown, Store, Package, Ticket } from "lucide-react";
 import { UserRewardsBanner } from "@/components/UserRewardsBanner";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,7 @@ const Settings = () => {
     signOut,
     updateNearestShop,
     isAdmin,
+    isSuperAdmin,
     isVendorOwner
   } = useAuth();
   const navigate = useNavigate();
@@ -442,6 +443,66 @@ const Settings = () => {
             </div>
           </CardContent>
         </Card> */}
+
+        {(isAdmin || isSuperAdmin || isVendorOwner) && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Crown className="h-5 w-5" />
+                Management
+              </CardTitle>
+              <CardDescription>
+                Tools for administrators and store owners
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              <Link to="/orders">
+                <Button variant="outline" className="w-full justify-start">
+                  <Package className="h-4 w-4 mr-2" />
+                  Orders Management
+                </Button>
+              </Link>
+              {isSuperAdmin && (
+                <Link to="/admin">
+                  <Button variant="outline" className="w-full justify-start">
+                    <Crown className="h-4 w-4 mr-2" />
+                    Admin Panel
+                  </Button>
+                </Link>
+              )}
+              {(isSuperAdmin || isVendorOwner) && (
+                <Link to="/vendors">
+                  <Button variant="outline" className="w-full justify-start">
+                    <Store className="h-4 w-4 mr-2" />
+                    Vendor Management
+                  </Button>
+                </Link>
+              )}
+              <Link to="/admin/rewards">
+                <Button variant="outline" className="w-full justify-start">
+                  <Gift className="h-4 w-4 mr-2" />
+                  Loyalty Rewards
+                </Button>
+              </Link>
+              {(isSuperAdmin || isVendorOwner) && (
+                <Link to="/redeem-reward">
+                  <Button variant="outline" className="w-full justify-start">
+                    <Ticket className="h-4 w-4 mr-2" />
+                    Redeem Reward
+                  </Button>
+                </Link>
+              )}
+              {isVendorOwner && (
+                <Link to="/vendor-dashboard">
+                  <Button variant="outline" className="w-full justify-start">
+                    <Store className="h-4 w-4 mr-2" />
+                    My Store
+                  </Button>
+                </Link>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         {/* Vendor Messages - Only visible to vendor owners */}
         {isVendorOwner && (
