@@ -174,9 +174,17 @@ All colors MUST be HSL.
     left: 0;
     right: 0;
     height: env(safe-area-inset-top, 0px);
-    background: hsl(var(--background));
+    background: hsl(var(--kota-green));
     pointer-events: none;
     z-index: 900;
+  }
+
+  @media (max-width: 767px) {
+    html,
+    body,
+    #root {
+      background-color: hsl(var(--kota-green));
+    }
   }
 
   /* Ensure anchor targets scroll to visible area below sticky header */
