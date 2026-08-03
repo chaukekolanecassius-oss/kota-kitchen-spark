@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useApprovedVendors } from "@/hooks/useApprovedVendors";
 import { supabase } from "@/integrations/supabase/cloudClient";
 import { Badge } from "@/components/ui/badge";
+import ResumeCard from "@/components/home/ResumeCard";
 import kotaImg from "@/assets/menu-kota.jpg";
 import burgerImg from "@/assets/gourmet-burgers.jpg";
 import sandwichImg from "@/assets/club-sandwich-combo.jpg";
@@ -222,6 +223,8 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
           ))}
         </div>
       </header>
+
+      <ResumeCard />
 
       {/* Today's special */}
       <section className="px-4 pt-5">
