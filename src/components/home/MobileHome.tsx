@@ -214,7 +214,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
             <Link key={`img-${cat}`} to="/menu" className="w-[68px] shrink-0 text-center">
               <span className="block overflow-hidden rounded-full border-2 border-background bg-card shadow-[0_8px_18px_-10px_hsl(var(--foreground)/0.5)] transition-transform active:scale-95">
                 <img
-                  src={tileImage(cat, i)}
+                  src={tileImage(cat)}
                   alt={cat}
                   className="h-[68px] w-[68px] object-cover"
                   loading="lazy"
@@ -352,7 +352,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
                 className="w-40 shrink-0 overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-transform active:scale-[0.98]"
               >
                 <img
-                  src={itemImage(item, i)}
+                  src={itemImage(item)}
                   alt={item.name}
                   className="h-28 w-full object-cover"
                   loading="lazy"
@@ -387,7 +387,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
               className="flex items-center gap-3 rounded-3xl border border-border bg-card p-3 transition-transform active:scale-[0.99]"
             >
               <img
-                src={itemImage(item, i + 3)}
+                src={itemImage(item)}
                 alt={item.name}
                 className="h-16 w-16 shrink-0 rounded-2xl object-cover"
                 loading="lazy"
