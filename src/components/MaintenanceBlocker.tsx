@@ -78,55 +78,67 @@ export function MaintenanceBlocker({ children }: { children: React.ReactNode }) 
           justifyContent: 'center',
           textAlign: 'center',
           width: '100%',
-          maxWidth: '560px',
-          gap: '18px',
+          maxWidth: '540px',
+          gap: '16px',
+          padding: 'clamp(22px, 6vw, 36px) clamp(18px, 5vw, 32px)',
+          borderRadius: '28px',
+          background: 'rgba(255, 255, 255, 0.82)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+          boxShadow: '0 24px 60px -20px rgba(0,0,0,0.35)',
+          border: '1px solid rgba(255,255,255,0.6)',
         }}
       >
         <img
           src="https://demo.wpbeaveraddons.com/wp-content/uploads/2018/02/main-vector.png"
           alt="Maintenance illustration"
-          style={{ width: 'min(320px, 72%)', height: 'auto', display: 'block' }}
+          style={{ width: 'min(280px, 62%)', height: 'auto', display: 'block' }}
         />
 
         <span
           style={{
-            fontWeight: 600,
-            fontSize: '14px',
-            letterSpacing: '0.14em',
+            fontWeight: 700,
+            fontSize: '12px',
+            letterSpacing: '0.18em',
             textTransform: 'uppercase',
-            color: '#1a1a1a',
+            color: '#0f9b63',
             fontFamily: 'sans-serif',
+            padding: '6px 14px',
+            borderRadius: '999px',
+            background: 'rgba(15, 155, 99, 0.12)',
           }}
         >
           We Are Coming Soon
         </span>
 
-        <h3
+        <h1
           style={{
-            color: '#000000',
+            color: '#0b0b0b',
             fontFamily: 'sans-serif',
             fontWeight: 800,
-            fontSize: 'clamp(24px, 6vw, 38px)',
+            fontSize: 'clamp(23px, 5.6vw, 34px)',
             lineHeight: 1.2,
+            letterSpacing: '-0.02em',
             margin: 0,
             wordBreak: 'break-word',
           }}
         >
-          The Kota Kings SA App is Under Maintenance!
-        </h3>
+          Kota Kings SA is under maintenance
+        </h1>
 
         <p
           style={{
-            color: '#333333',
+            color: '#3f3f46',
             fontFamily: 'sans-serif',
             fontWeight: 400,
-            fontSize: 'clamp(15px, 3.6vw, 18px)',
-            lineHeight: 1.6,
+            fontSize: 'clamp(15px, 3.6vw, 17px)',
+            lineHeight: 1.65,
             margin: 0,
-            maxWidth: '440px',
+            maxWidth: '420px',
           }}
         >
-          {settings.maintenance_message || 'We are currently updating the app. Please check back shortly.'}
+          {settings.maintenance_message ||
+            'We are polishing things up to serve you better. Please check back in a few minutes.'}
         </p>
 
         <Button
@@ -134,14 +146,18 @@ export function MaintenanceBlocker({ children }: { children: React.ReactNode }) 
             setLoading(true);
             fetchSettings();
           }}
-          variant="outline"
-          className="mt-2 gap-2"
-          style={{ backgroundColor: 'rgba(255,255,255,0.9)', color: '#000' }}
+          className="mt-1 gap-2 px-7 h-12 text-base font-semibold shadow-lg"
+          style={{ backgroundColor: '#0f9b63', color: '#fff' }}
         >
           <RefreshCw className="h-4 w-4" />
           Check Again
         </Button>
+
+        <span style={{ fontSize: '13px', color: '#6b7280', fontFamily: 'sans-serif' }}>
+          Need help? kotakingsza@gmail.com
+        </span>
       </div>
+
     </div>
   );
 }
