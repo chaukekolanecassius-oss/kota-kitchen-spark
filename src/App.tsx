@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { HashRouter, Routes, Route } from "react-router-dom";
+import { HashRouter, Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import { AccountStatusBlocker } from "./components/AccountStatusBlocker";
 import MobileTabBar from "./components/MobileTabBar";
@@ -73,6 +73,51 @@ const PageLoader = memo(() => (
 ));
 PageLoader.displayName = 'PageLoader';
 
+const AppLayout = () => {
+  const { pathname } = useLocation();
+  const hideTabBar = pathname === "/order";
+
+  return (
+    <div className="flex flex-col min-h-screen">
+      <Navbar />
+      <main className={`flex-1 ${hideTabBar ? "" : "pb-32 md:pb-0"}`}>
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/menu" element={<Menu />} />
+            <Route path="/order" element={<Order />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/download" element={<Download />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/verify-email" element={<VerifyEmail />} />
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/orders" element={<OrdersManagement />} />
+            <Route path="/receipts" element={<ReceiptHistory />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/push-notifications" element={<PushNotifications />} />
+            <Route path="/terms" element={<TermsAndConditions />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/vendors" element={<VendorManagement />} />
+            <Route path="/vendor/:slug/menu" element={<VendorMenu />} />
+            <Route path="/vendor/:slug/contact" element={<VendorContact />} />
+            <Route path="/vendor/messages" element={<VendorMessages />} />
+            <Route path="/payment-success" element={<PaymentSuccess />} />
+            <Route path="/admin/rewards" element={<AdminRewards />} />
+            <Route path="/redeem-reward" element={<RedeemReward />} />
+            <Route path="/register-business" element={<RegisterBusiness />} />
+            <Route path="/application-status" element={<ApplicationStatus />} />
+            <Route path="/vendor-dashboard" element={<VendorDashboard />} />
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </main>
+      {!hideTabBar && <MobileTabBar />}
+    </div>
+  );
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -96,44 +141,7 @@ const App = () => (
                 {/* <Suspense fallback={null}>
                   <RufusVoiceAgent />
                 </Suspense> */}
-                <div className="flex flex-col min-h-screen">
-                  <Navbar />
-                  <main className="flex-1 pb-32 md:pb-0">
-
-                    <Suspense fallback={<PageLoader />}>
-                      <Routes>
-                        <Route path="/" element={<Index />} />
-                        <Route path="/menu" element={<Menu />} />
-                        <Route path="/order" element={<Order />} />
-                        <Route path="/contact" element={<Contact />} />
-                        <Route path="/download" element={<Download />} />
-                        <Route path="/auth" element={<Auth />} />
-                        <Route path="/verify-email" element={<VerifyEmail />} />
-                        <Route path="/admin" element={<Admin />} />
-                        <Route path="/orders" element={<OrdersManagement />} />
-                        <Route path="/receipts" element={<ReceiptHistory />} />
-                        <Route path="/settings" element={<Settings />} />
-                        <Route path="/push-notifications" element={<PushNotifications />} />
-                        <Route path="/terms" element={<TermsAndConditions />} />
-                        <Route path="/privacy" element={<PrivacyPolicy />} />
-                        <Route path="/about" element={<About />} />
-                        <Route path="/vendors" element={<VendorManagement />} />
-                        <Route path="/vendor/:slug/menu" element={<VendorMenu />} />
-                        <Route path="/vendor/:slug/contact" element={<VendorContact />} />
-                        <Route path="/vendor/messages" element={<VendorMessages />} />
-                        <Route path="/payment-success" element={<PaymentSuccess />} />
-                        <Route path="/admin/rewards" element={<AdminRewards />} />
-                        <Route path="/redeem-reward" element={<RedeemReward />} />
-                        <Route path="/register-business" element={<RegisterBusiness />} />
-                        <Route path="/application-status" element={<ApplicationStatus />} />
-                        <Route path="/vendor-dashboard" element={<VendorDashboard />} />
-                        {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                        <Route path="*" element={<NotFound />} />
-                      </Routes>
-                    </Suspense>
-                  </main>
-                  <MobileTabBar />
-                </div>
+                <AppLayout />
 
               </AccountStatusBlocker>
               </MaintenanceBlocker>

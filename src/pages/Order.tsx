@@ -1,15 +1,14 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Minus, Plus, ShoppingCart, FlaskConical, CreditCard, Loader2, Zap, AlertTriangle } from "lucide-react";
+import { Minus, Plus, ShoppingCart, FlaskConical, Loader2, Zap, AlertTriangle, ArrowLeft, MapPin, Banknote } from "lucide-react";
 
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/hooks/useAuth";
@@ -741,352 +740,367 @@ const Order = () => {
     />
 
 
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-32">
       {/* Load Shedding Warning Banner */}
       {isLoadShedding && (
-        <div className="bg-emerald-500 text-emerald-950 py-4 px-4">
-          <div className="mx-auto max-w-7xl flex items-center justify-center gap-3">
-            <Zap className="h-6 w-6 flex-shrink-0" />
-            <div className="text-center">
-              <p className="font-bold text-lg">Store Currently Not Operating</p>
-              <p className="text-sm">
-                {vendorName ? `${vendorName} is` : 'This vendor is'} currently not operating due to load shedding in the area.
+        <div className="bg-emerald-500 text-emerald-950 py-3 px-4">
+          <div className="mx-auto max-w-md flex items-center justify-center gap-2 text-center">
+            <Zap className="h-5 w-5 flex-shrink-0" />
+            <div>
+              <p className="font-bold text-sm">Store Currently Not Operating</p>
+              <p className="text-xs">
+                {vendorName ? `${vendorName} is` : 'This vendor is'} currently not operating due to load shedding.
               </p>
             </div>
-            <Zap className="h-6 w-6 flex-shrink-0" />
+            <Zap className="h-5 w-5 flex-shrink-0" />
           </div>
         </div>
       )}
-      
-      {/* Header */}
-      <div className="bg-gradient-to-r from-kota-green to-kota-green-light py-12 md:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-          {isDemo && (
-            <Badge variant="outline" className="mb-4 bg-background/20 border-white text-white text-sm px-3 py-1">
-              <FlaskConical className="h-4 w-4 mr-1 inline" />
+
+      {/* Mobile App Header */}
+      <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-md border-b border-border/50">
+        <div className="mx-auto max-w-md px-4 h-14 flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="h-10 w-10 -ml-2 flex items-center justify-center rounded-full hover:bg-muted active:scale-95 transition"
+          >
+            <ArrowLeft className="h-6 w-6 text-foreground" />
+          </button>
+          <div className="flex flex-col items-center">
+            <h1 className="text-lg font-bold text-foreground leading-tight">Checkout</h1>
+            {vendorName && (
+              <span className="text-xs text-muted-foreground truncate max-w-[180px]">{vendorName}</span>
+            )}
+          </div>
+          <div className="w-10" />
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-md px-4 pt-4 space-y-4">
+        {/* Demo badge */}
+        {isDemo && (
+          <div className="flex items-center justify-center">
+            <Badge variant="outline" className="bg-primary/10 border-primary/20 text-primary text-xs px-3 py-1">
+              <FlaskConical className="h-3 w-3 mr-1 inline" />
               DEMO STORE
             </Badge>
-          )}
-          <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-primary-foreground mb-4">
-            Place Your Order
-          </h1>
-          <p className="text-lg md:text-xl text-primary-foreground/90 max-w-2xl mx-auto">
-            {isDemo 
-              ? "Explore the ordering experience with this demo store" 
-              : "Select your favorites and we'll prepare them fresh for you!"}
-          </p>
-        </div>
-      </div>
-
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 md:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 md:gap-8">
-
-          {/* Cart and Order Form */}
-          <div className="lg:col-span-1 xl:col-span-2 space-y-6">
-            
-            {/* Order Type Selector */}
-            <OrderTypeSelector
-              orderType={orderType}
-              onOrderTypeChange={handleOrderTypeChange}
-              vendorDeliveryAvailable={vendorDeliveryAvailable}
-            />
-
-            {/* Child Order Form - only show when ordering for child */}
-            {orderType === 'child' && (
-              <ChildOrderForm
-                childInfo={childInfo}
-                onChange={setChildInfo}
-              />
-            )}
-
-            {/* Someone Order Form - only show when ordering for someone */}
-            {orderType === 'someone' && (
-              <SomeoneOrderForm
-                someoneInfo={someoneInfo}
-                onChange={setSomeoneInfo}
-              />
-            )}
-            
-            {/* Delivery Group Status - Only show if delivery is selected */}
-            {customerInfo.deliveryOption === 'delivery' && (
-              <DeliveryGroupStatus showForCustomer={true} />
-            )}
-            {/* Cart Summary */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg md:text-xl">Your Order</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {items.length === 0 ? (
-                  <p className="text-muted-foreground text-center py-6 text-sm md:text-base">
-                    Your cart is empty. Add some delicious items!
-                  </p>
-                ) : (
-                  <div className="space-y-4">
-                    {items.map((item) => (
-                      <div key={item.id} className="flex items-center space-x-3 py-2">
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="w-12 h-12 md:w-14 md:h-14 object-cover rounded flex-shrink-0"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-medium text-sm md:text-base truncate">{item.name}</h4>
-                          <p className="text-xs md:text-sm text-muted-foreground">R{item.price} each</p>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                            className="h-8 w-8 p-0 md:h-9 md:w-9"
-                          >
-                            <Minus className="h-3 w-3" />
-                          </Button>
-                          <span className="w-6 md:w-8 text-center text-sm">{item.quantity}</span>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                            className="h-8 w-8 p-0 md:h-9 md:w-9"
-                          >
-                            <Plus className="h-3 w-3" />
-                          </Button>
-                          <AnimatedDeleteButton 
-                            onClick={() => removeItem(item.id)}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                    <Separator />
-                    <div className="space-y-2">
-                      <div className="flex justify-between items-center">
-                        <span>Subtotal:</span>
-                        <span>R{total.toFixed(2)}</span>
-                      </div>
-                      {customerInfo.deliveryOption === 'delivery' && (
-                        <div className="flex justify-between items-center">
-                          <span>Delivery Fee:</span>
-                          <span>R{deliveryFee.toFixed(2)}</span>
-                        </div>
-                      )}
-                      <Separator />
-                      <div className="flex justify-between items-center font-bold text-lg md:text-xl">
-                        <span>Total:</span>
-                        <span className="text-kota-green">R{finalTotal.toFixed(2)}</span>
-                      </div>
-                      <div className="mt-3 pt-3 border-t border-border/50 space-y-3">
-                        <Label className="text-sm text-muted-foreground">Payment Method:</Label>
-                        <div className="flex gap-2 items-center flex-wrap">
-                          {/* Hide Cash on Delivery when ordering for child */}
-                          {orderType !== 'child' && (
-                            <Button
-                              type="button"
-                              variant={paymentMethod === 'cash' ? 'default' : 'outline'}
-                              size="sm"
-                              onClick={() => setPaymentMethod('cash')}
-                              className={paymentMethod === 'cash' ? 'bg-primary hover:bg-primary/90' : ''}
-                            >
-                              Cash on Delivery
-                            </Button>
-                          )}
-                          {vendorAcceptsCard && (
-                            <AnimatedPayButton 
-                              onClick={() => setPaymentMethod('card')}
-                              disabled={false}
-                            />
-                          )}
-                        </div>
-                        {orderType === 'child' && (
-                          <p className="text-xs text-muted-foreground">
-                            School orders require card/EFT payment only.
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Customer Information Form */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg md:text-xl">Your Details</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleSubmitOrder} className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="name">Your Name *</Label>
-                      <Input
-                        id="name"
-                        value={customerInfo.name}
-                        onChange={(e) => setCustomerInfo({ ...customerInfo, name: e.target.value })}
-                        placeholder="Enter your name"
-                        className="min-h-[44px]"
-                        required
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="phone">Phone Number *</Label>
-                      <div className="relative">
-                        <Input
-                          id="phone"
-                          type="tel"
-                          value={customerInfo.phone}
-                          onChange={(e) => {
-                            let digits = e.target.value.replace(/\D/g, '');
-                            if (digits.startsWith('0')) digits = digits.slice(1);
-                            digits = digits.slice(0, 9);
-                            // Format with dashes: XX-XXX-XXXX
-                            let formatted = digits;
-                            if (digits.length > 2) {
-                              formatted = digits.slice(0, 2) + '-' + digits.slice(2);
-                            }
-                            if (digits.length > 5) {
-                              formatted = digits.slice(0, 2) + '-' + digits.slice(2, 5) + '-' + digits.slice(5);
-                            }
-                            setCustomerInfo({ ...customerInfo, phone: formatted });
-                            if (digits.length > 0 && digits.length !== 9) {
-                              setPhoneError("Enter 9 digits after +27");
-                            } else {
-                              setPhoneError("");
-                            }
-                          }}
-                          placeholder="XX-XXX-XXXX"
-                          className="min-h-[44px] pl-12"
-                          maxLength={11}
-                          required
-                        />
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">+27</span>
-                      </div>
-                      {phoneError && (
-                        <p className="text-sm text-destructive mt-1">{phoneError}</p>
-                      )}
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="delivery">Delivery Option *</Label>
-                    {/* Show as disabled text when ordering for child or someone (delivery forced) */}
-                    {orderType === 'child' ? (
-                      <>
-                        <div className="min-h-[44px] px-3 py-2 border rounded-md bg-muted/50 text-foreground flex items-center">
-                          Delivery to School
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          School orders are delivery only.
-                        </p>
-                      </>
-                    ) : orderType === 'someone' ? (
-                      <>
-                        <div className="min-h-[44px] px-3 py-2 border rounded-md bg-muted/50 text-foreground flex items-center">
-                          Delivery to Recipient
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          Orders for someone else are delivery only.
-                        </p>
-                      </>
-                    ) : (
-                      <>
-                        <Select
-                          value={customerInfo.deliveryOption}
-                          onValueChange={(value) => setCustomerInfo({ ...customerInfo, deliveryOption: value })}
-                        >
-                          <SelectTrigger className="min-h-[44px]" id="delivery">
-                            <SelectValue placeholder="Choose pickup or delivery" />
-                          </SelectTrigger>
-                          <SelectContent position="popper" sideOffset={4} className="z-[100]">
-                            <SelectItem value="pickup">
-                              Pickup - Collect from store
-                            </SelectItem>
-                            <SelectItem value="delivery" disabled={vendorDeliveryAvailable === false}>
-                              {vendorDeliveryAvailable === false 
-                                ? "Delivery (Not available)" 
-                                : vendorDeliveryFee && vendorDeliveryFee > 0 
-                                  ? `Delivery (+R${vendorDeliveryFee.toFixed(2)})` 
-                                  : "Delivery"}
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                        {vendorDeliveryAvailable === false && (
-                          <p className="text-sm text-emerald-600 dark:text-emerald-400">
-                            This store doesn't offer delivery. Please select Pickup to continue.
-                          </p>
-                        )}
-                        {customerInfo.deliveryOption === 'pickup' && (
-                          <p className="text-sm text-green-600 dark:text-green-400">
-                            ✓ You've selected pickup. Your order will be ready for collection at the store.
-                          </p>
-                        )}
-                      </>
-                    )}
-                  </div>
-                  {customerInfo.deliveryOption === "delivery" && (
-                    <div className="space-y-2">
-                      <Label htmlFor="address">
-                        Delivery Address *
-                      </Label>
-                      <Textarea
-                        id="address"
-                        value={customerInfo.address}
-                        onChange={(e) => setCustomerInfo({ ...customerInfo, address: e.target.value })}
-                        placeholder="Enter your full delivery address"
-                        rows={2}
-                        className="min-h-[88px] resize-none"
-                        required={customerInfo.deliveryOption === "delivery"}
-                      />
-                    </div>
-                  )}
-                  <div className="space-y-2">
-                    <Label htmlFor="notes">Special Notes (Optional)</Label>
-                    <Textarea
-                      id="notes"
-                      value={customerInfo.notes}
-                      onChange={(e) => setCustomerInfo({ ...customerInfo, notes: e.target.value })}
-                      placeholder="Any special requests or dietary requirements?"
-                      rows={2}
-                      className="min-h-[88px] resize-none"
-                    />
-                  </div>
-                  
-                  {/* Load Shedding Block */}
-                  {isLoadShedding && (
-                    <div className="bg-emerald-100 dark:bg-emerald-900/30 border border-emerald-400 rounded-lg p-4 text-center">
-                      <div className="flex items-center justify-center gap-2 mb-2">
-                        <AlertTriangle className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                        <span className="font-semibold text-emerald-700 dark:text-emerald-300">
-                          Ordering Temporarily Unavailable
-                        </span>
-                      </div>
-                      <p className="text-sm text-emerald-600 dark:text-emerald-400">
-                        {vendorName ? `${vendorName} is` : 'This store is'} currently experiencing load shedding. 
-                        Please check back later when power is restored.
-                      </p>
-                    </div>
-                  )}
-                  
-                  <div className="flex flex-col sm:flex-row justify-center gap-3 pt-4">
-                    {paymentMethod === 'cash' ? (
-                      <AnimatedOrderButton
-                        onClick={() => handleSubmitOrder({ preventDefault: () => {} } as React.FormEvent)}
-                        disabled={items.length === 0 || isSubmitting || !isFormValid || isLoadShedding}
-                      />
-                    ) : showCancelledAnimation ? (
-                      <CancelledPaymentCard isVisible={true} onRetry={handleCardPayment} />
-                    ) : (
-                      <AnimatedCheckoutCard
-                        onClick={handleCardPayment}
-                        disabled={items.length === 0 || isPaymentLoading || !isFormValid || isLoadShedding}
-                        isLoading={isPaymentLoading}
-                        amount={`R${finalTotal.toFixed(2)}`}
-                      />
-                    )}
-                  </div>
-                </form>
-              </CardContent>
-            </Card>
           </div>
+        )}
+
+        {/* Order Type Selector */}
+        <OrderTypeSelector
+          orderType={orderType}
+          onOrderTypeChange={handleOrderTypeChange}
+          vendorDeliveryAvailable={vendorDeliveryAvailable}
+        />
+
+        {/* Child Order Form */}
+        {orderType === 'child' && (
+          <ChildOrderForm childInfo={childInfo} onChange={setChildInfo} />
+        )}
+
+        {/* Someone Order Form */}
+        {orderType === 'someone' && (
+          <SomeoneOrderForm someoneInfo={someoneInfo} onChange={setSomeoneInfo} />
+        )}
+
+        {/* Delivery Group Status */}
+        {customerInfo.deliveryOption === 'delivery' && (
+          <DeliveryGroupStatus showForCustomer={true} />
+        )}
+
+        {/* Cart Summary */}
+        <section className="bg-card rounded-2xl shadow-[0_4px_12px_-4px_hsl(var(--kota-brown)/0.1)] border border-border/50 overflow-hidden">
+          <div className="p-4 border-b border-border/50 flex items-center justify-between">
+            <h2 className="font-semibold text-foreground">Your Order</h2>
+            <span className="text-xs text-muted-foreground">{items.length} {items.length === 1 ? 'item' : 'items'}</span>
+          </div>
+          <div className="p-4">
+            {items.length === 0 ? (
+              <div className="text-center py-8">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-3">
+                  <ShoppingCart className="h-7 w-7 text-muted-foreground" />
+                </div>
+                <p className="text-muted-foreground text-sm">Your cart is empty.</p>
+                <button
+                  type="button"
+                  onClick={() => navigate('/menu')}
+                  className="mt-3 text-sm font-medium text-primary"
+                >
+                  Browse menu
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {items.map((item) => (
+                  <div key={item.id} className="flex items-center gap-3">
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="w-16 h-16 object-cover rounded-xl flex-shrink-0 bg-muted"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-medium text-sm text-foreground truncate">{item.name}</h4>
+                      <p className="text-xs text-muted-foreground mt-0.5">R{item.price.toFixed(2)} each</p>
+                      <p className="text-sm font-semibold text-foreground mt-1">R{(item.price * item.quantity).toFixed(2)}</p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                        className="h-8 w-8 p-0 rounded-full border-border/80"
+                      >
+                        <Minus className="h-3 w-3" />
+                      </Button>
+                      <span className="w-6 text-center text-sm font-medium">{item.quantity}</span>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                        className="h-8 w-8 p-0 rounded-full border-border/80"
+                      >
+                        <Plus className="h-3 w-3" />
+                      </Button>
+                    </div>
+                    <AnimatedDeleteButton onClick={() => removeItem(item.id)} />
+                  </div>
+                ))}
+
+                <div className="pt-4 border-t border-border/50 space-y-2">
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-muted-foreground">Subtotal</span>
+                    <span className="font-medium">R{total.toFixed(2)}</span>
+                  </div>
+                  {customerInfo.deliveryOption === 'delivery' && (
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-muted-foreground">Delivery Fee</span>
+                      <span className="font-medium">R{deliveryFee.toFixed(2)}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between items-center pt-2 border-t border-border/50">
+                    <span className="font-semibold text-foreground">Total</span>
+                    <span className="font-bold text-lg text-kota-green">R{finalTotal.toFixed(2)}</span>
+                  </div>
+                </div>
+
+                <div className="pt-2 space-y-3">
+                  <Label className="text-sm font-medium text-foreground">Payment Method</Label>
+                  <div className="flex gap-2 items-center flex-wrap">
+                    {orderType !== 'child' && (
+                      <Button
+                        type="button"
+                        variant={paymentMethod === 'cash' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setPaymentMethod('cash')}
+                        className={`rounded-full px-4 ${paymentMethod === 'cash' ? 'bg-primary hover:bg-primary/90' : ''}`}
+                      >
+                        <Banknote className="h-4 w-4 mr-1.5" />
+                        Cash
+                      </Button>
+                    )}
+                    {vendorAcceptsCard && (
+                      <AnimatedPayButton
+                        onClick={() => setPaymentMethod('card')}
+                        disabled={false}
+                      />
+                    )}
+                  </div>
+                  {orderType === 'child' && (
+                    <p className="text-xs text-muted-foreground">
+                      School orders require card/EFT payment only.
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Customer Details */}
+        <section className="bg-card rounded-2xl shadow-[0_4px_12px_-4px_hsl(var(--kota-brown)/0.1)] border border-border/50 overflow-hidden">
+          <div className="p-4 border-b border-border/50">
+            <h2 className="font-semibold text-foreground">Your Details</h2>
+          </div>
+          <div className="p-4">
+            <form onSubmit={handleSubmitOrder} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="name" className="text-sm font-medium">Your Name *</Label>
+                <Input
+                  id="name"
+                  value={customerInfo.name}
+                  onChange={(e) => setCustomerInfo({ ...customerInfo, name: e.target.value })}
+                  placeholder="Enter your name"
+                  className="min-h-[48px] rounded-xl"
+                  required
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="phone" className="text-sm font-medium">Phone Number *</Label>
+                <div className="relative">
+                  <Input
+                    id="phone"
+                    type="tel"
+                    value={customerInfo.phone}
+                    onChange={(e) => {
+                      let digits = e.target.value.replace(/\D/g, '');
+                      if (digits.startsWith('0')) digits = digits.slice(1);
+                      digits = digits.slice(0, 9);
+                      let formatted = digits;
+                      if (digits.length > 2) {
+                        formatted = digits.slice(0, 2) + '-' + digits.slice(2);
+                      }
+                      if (digits.length > 5) {
+                        formatted = digits.slice(0, 2) + '-' + digits.slice(2, 5) + '-' + digits.slice(5);
+                      }
+                      setCustomerInfo({ ...customerInfo, phone: formatted });
+                      if (digits.length > 0 && digits.length !== 9) {
+                        setPhoneError("Enter 9 digits after +27");
+                      } else {
+                        setPhoneError("");
+                      }
+                    }}
+                    placeholder="XX-XXX-XXXX"
+                    className="min-h-[48px] pl-12 rounded-xl"
+                    maxLength={11}
+                    required
+                  />
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-medium text-sm">+27</span>
+                </div>
+                {phoneError && (
+                  <p className="text-sm text-destructive mt-1">{phoneError}</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="delivery" className="text-sm font-medium">Delivery Option *</Label>
+                {orderType === 'child' ? (
+                  <>
+                    <div className="min-h-[48px] px-3 py-2 border rounded-xl bg-muted/50 text-foreground flex items-center text-sm">
+                      Delivery to School
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      School orders are delivery only.
+                    </p>
+                  </>
+                ) : orderType === 'someone' ? (
+                  <>
+                    <div className="min-h-[48px] px-3 py-2 border rounded-xl bg-muted/50 text-foreground flex items-center text-sm">
+                      Delivery to Recipient
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Orders for someone else are delivery only.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <Select
+                      value={customerInfo.deliveryOption}
+                      onValueChange={(value) => setCustomerInfo({ ...customerInfo, deliveryOption: value })}
+                    >
+                      <SelectTrigger className="min-h-[48px] rounded-xl" id="delivery">
+                        <SelectValue placeholder="Choose pickup or delivery" />
+                      </SelectTrigger>
+                      <SelectContent position="popper" sideOffset={4} className="z-[100]">
+                        <SelectItem value="pickup">
+                          Pickup - Collect from store
+                        </SelectItem>
+                        <SelectItem value="delivery" disabled={vendorDeliveryAvailable === false}>
+                          {vendorDeliveryAvailable === false 
+                            ? "Delivery (Not available)" 
+                            : vendorDeliveryFee && vendorDeliveryFee > 0 
+                              ? `Delivery (+R${vendorDeliveryFee.toFixed(2)})` 
+                              : "Delivery"}
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {vendorDeliveryAvailable === false && (
+                      <p className="text-sm text-emerald-600 dark:text-emerald-400">
+                        This store doesn't offer delivery. Please select Pickup to continue.
+                      </p>
+                    )}
+                    {customerInfo.deliveryOption === 'pickup' && (
+                      <p className="text-sm text-green-600 dark:text-green-400">
+                        ✓ You've selected pickup. Your order will be ready for collection at the store.
+                      </p>
+                    )}
+                  </>
+                )}
+              </div>
+
+              {customerInfo.deliveryOption === "delivery" && (
+                <div className="space-y-2">
+                  <Label htmlFor="address" className="text-sm font-medium">
+                    Delivery Address *
+                  </Label>
+                  <Textarea
+                    id="address"
+                    value={customerInfo.address}
+                    onChange={(e) => setCustomerInfo({ ...customerInfo, address: e.target.value })}
+                    placeholder="Enter your full delivery address"
+                    rows={2}
+                    className="min-h-[88px] resize-none rounded-xl"
+                    required={customerInfo.deliveryOption === "delivery"}
+                  />
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <Label htmlFor="notes" className="text-sm font-medium">Special Notes (Optional)</Label>
+                <Textarea
+                  id="notes"
+                  value={customerInfo.notes}
+                  onChange={(e) => setCustomerInfo({ ...customerInfo, notes: e.target.value })}
+                  placeholder="Any special requests or dietary requirements?"
+                  rows={2}
+                  className="min-h-[88px] resize-none rounded-xl"
+                />
+              </div>
+
+              {/* Load Shedding Block */}
+              {isLoadShedding && (
+                <div className="bg-emerald-100 dark:bg-emerald-900/30 border border-emerald-400 rounded-xl p-4 text-center">
+                  <div className="flex items-center justify-center gap-2 mb-2">
+                    <AlertTriangle className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                    <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                      Ordering Temporarily Unavailable
+                    </span>
+                  </div>
+                  <p className="text-sm text-emerald-600 dark:text-emerald-400">
+                    {vendorName ? `${vendorName} is` : 'This store is'} currently experiencing load shedding. 
+                    Please check back later when power is restored.
+                  </p>
+                </div>
+              )}
+            </form>
+          </div>
+        </section>
+      </main>
+
+      {/* Sticky Bottom Action Bar */}
+      <div className="fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-t border-border/50" style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 0.75rem)" }}>
+        <div className="mx-auto max-w-md px-4 pt-3 pb-3 flex items-center gap-4">
+          <div className="flex-1 min-w-0">
+            <p className="text-xs text-muted-foreground">Total</p>
+            <p className="text-xl font-bold text-kota-green truncate">R{finalTotal.toFixed(2)}</p>
+          </div>
+          {paymentMethod === 'cash' ? (
+            <AnimatedOrderButton
+              onClick={() => handleSubmitOrder({ preventDefault: () => {} } as React.FormEvent)}
+              disabled={items.length === 0 || isSubmitting || !isFormValid || isLoadShedding}
+            />
+          ) : showCancelledAnimation ? (
+            <CancelledPaymentCard isVisible={true} onRetry={handleCardPayment} />
+          ) : (
+            <AnimatedCheckoutCard
+              onClick={handleCardPayment}
+              disabled={items.length === 0 || isPaymentLoading || !isFormValid || isLoadShedding}
+              isLoading={isPaymentLoading}
+              amount={`R${finalTotal.toFixed(2)}`}
+            />
+          )}
         </div>
       </div>
     </div>
