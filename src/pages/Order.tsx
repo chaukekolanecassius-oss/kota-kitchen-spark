@@ -670,10 +670,10 @@ const Order = () => {
     );
   }
 
-  // Redirect if not authenticated (handled by useEffect, but this is a fallback) (TEMP DISABLED FOR VISUAL PREVIEW)
-  // if (!user) {
-  //   return null;
-  // }
+  // Redirect if not authenticated (handled by useEffect, but this is a fallback)
+  if (!user) {
+    return null;
+  }
 
   return (
     <>
