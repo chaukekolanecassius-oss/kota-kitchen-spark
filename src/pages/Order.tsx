@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Minus, Plus, ShoppingCart, FlaskConical, CreditCard, Loader2, Zap, AlertTriangle, ArrowLeft, MapPin } from "lucide-react";
+import { Minus, Plus, ShoppingCart, FlaskConical, CreditCard, Loader2, Zap, AlertTriangle, ArrowLeft, MapPin, Banknote } from "lucide-react";
 
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/hooks/useAuth";
