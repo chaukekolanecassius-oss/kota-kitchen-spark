@@ -269,12 +269,12 @@ const Order = () => {
     }
   };
 
-  // Redirect to auth if not logged in (TEMP DISABLED FOR VISUAL PREVIEW)
-  // useEffect(() => {
-  //   if (!loading && !user) {
-  //     navigate("/auth");
-  //   }
-  // }, [user, loading, navigate]);
+  // Redirect to auth if not logged in
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate("/auth");
+    }
+  }, [user, loading, navigate]);
 
   // Pre-fill customer info from profile
   useEffect(() => {
