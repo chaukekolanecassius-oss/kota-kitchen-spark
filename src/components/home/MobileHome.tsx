@@ -202,11 +202,18 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
               <p className="truncate text-lg font-bold leading-tight text-primary-foreground">
                 {firstName ? `Hello ${firstName}` : "Hello there"}
               </p>
-              <p className="truncate text-xs text-primary-foreground/80">
+              <button
+                type="button"
+                onClick={() => {
+                  if (!user) return navigate("/auth");
+                  document.getElementById("featured-stores")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className="block max-w-full truncate text-left text-xs text-primary-foreground/80 underline-offset-2 active:underline"
+              >
                 {selectedStore
                   ? `${selectedStore.business_name}${selectedStore.place ? ` · ${selectedStore.place}` : ""}`
                   : "Choose your store"}
-              </p>
+              </button>
             </div>
           </div>
           <Link
@@ -223,20 +230,22 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
         <div className="mt-5 flex items-center gap-3">
           <button
             type="button"
-            onClick={() => navigate("/menu")}
+            onClick={() => navigate("/menu?focus=1")}
             className="flex flex-1 items-center gap-2 rounded-full bg-card px-4 py-3.5 text-left text-sm text-muted-foreground shadow-[0_6px_16px_-10px_hsl(var(--foreground)/0.4)]"
           >
             <Search className="h-4 w-4" />
             Search food...
           </button>
-          <Link
-            to="/menu"
+          <button
+            type="button"
+            onClick={() => navigate("/menu?filter=1")}
             aria-label="Filter menu"
             className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-card text-kota-green shadow-[0_10px_20px_-12px_hsl(var(--foreground)/0.6)] transition-transform active:scale-95"
           >
             <SlidersHorizontal className="h-5 w-5" />
-          </Link>
+          </button>
         </div>
+
 
         {/* Circular food categories */}
         <div className="-mx-4 mt-6 flex gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
