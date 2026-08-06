@@ -301,7 +301,8 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
       </section>
 
       {/* Featured stores */}
-      <section className="pt-6">
+      <section id="featured-stores" className="scroll-mt-4 pt-6">
+
         <div className="flex items-center justify-between px-4 pb-3">
           <h2 className="text-base font-semibold text-foreground">Featured stores</h2>
           <Link to="/settings" className="text-sm font-medium text-kota-green">
