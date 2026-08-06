@@ -1,11 +1,12 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Loader2, Store, FlaskConical } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Loader2, Store, FlaskConical, Search, X } from "lucide-react";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import AnimatedCartButton from "@/components/AnimatedCartButton";
 import AnimatedSignInButton from "@/components/AnimatedSignInButton";
 import { useCart } from "@/context/CartContext";
@@ -17,6 +18,7 @@ import storeIcon from "@/assets/store-icon.jpg";
 import { SmartImage } from "@/components/ui/smart-image";
 import { useIsMobile } from "@/hooks/use-mobile";
 import DesktopKotaMenu from "@/components/menu/DesktopKotaMenu";
+
 
 // Parse image_url which may be a JSON array or single URL
 const parseItemImages = (imageUrl: string | null): string[] => {
