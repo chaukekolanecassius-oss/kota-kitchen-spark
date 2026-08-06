@@ -2,13 +2,16 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/context/CartContext";
 import { supabase } from "@/integrations/supabase/cloudClient";
+import { readLastActivity } from "@/hooks/useActivityTracker";
 
 export type ResumeKind =
   | "live-order"
   | "payment-pending"
   | "cart"
   | "business-draft"
-  | "reorder";
+  | "reorder"
+  | "continue";
+
 
 export interface ResumeActivity {
   kind: ResumeKind;
