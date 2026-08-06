@@ -54,11 +54,53 @@ const Menu = () => {
   const { addItem } = useCart();
   const { profile, user } = useAuth();
   const isMobile = useIsMobile();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [vendor, setVendor] = useState<Vendor | null>(null);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [loading, setLoading] = useState(true);
-  
+  const [query, setQuery] = useState(searchParams.get("q") || "");
+  const [category, setCategory] = useState(searchParams.get("category") || "");
+  const searchRef = useRef<HTMLInputElement>(null);
+
   const isDemo = isDemoVendor(profile?.nearest_shop);
+
+  // Focus the search box when arriving from the home search bar
+  useEffect(() => {
+    if (!loading && searchParams.get("focus") === "1") {
+      searchRef.current?.focus();
+      searchRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }, [loading, searchParams]);
+
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams);
+    if (query) next.set("q", query);
+    else next.delete("q");
+    if (category) next.set("category", category);
+    else next.delete("category");
+    setSearchParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, category]);
+
+  const categories = useMemo(
+    () => Array.from(new Set(menuItems.map((i) => i.category).filter(Boolean))),
+    [menuItems]
+  );
+
+  const filteredItems = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return menuItems.filter((item) => {
+      const matchesCategory =
+        !category || (item.category || "").toLowerCase() === category.toLowerCase();
+      const matchesQuery =
+        !q ||
+        item.name.toLowerCase().includes(q) ||
+        (item.description || "").toLowerCase().includes(q) ||
+        (item.category || "").toLowerCase().includes(q);
+      return matchesCategory && matchesQuery;
+    });
+  }, [menuItems, query, category]);
+
 
   useEffect(() => {
     if (profile?.nearest_shop) {
