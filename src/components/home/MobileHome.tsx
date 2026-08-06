@@ -250,7 +250,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
         {/* Circular food categories */}
         <div className="-mx-4 mt-6 flex gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {(categories.length ? categories : FALLBACK_CATEGORIES).map((cat) => (
-            <Link key={`img-${cat}`} to="/menu" className="w-[68px] shrink-0 text-center">
+            <Link key={`img-${cat}`} to={`/menu?category=${encodeURIComponent(cat)}`} className="w-[68px] shrink-0 text-center">
               <span className="block overflow-hidden rounded-full border-2 border-primary-foreground/70 bg-card shadow-[0_8px_18px_-10px_hsl(var(--foreground)/0.5)] transition-transform active:scale-95">
                 <SmartImage
                   src={tileImage(cat)}
