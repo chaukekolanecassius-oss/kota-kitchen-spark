@@ -102,7 +102,22 @@ export const useResumeActivity = () => {
         };
       }
 
+      if (!next) {
+        const last = readLastActivity();
+        if (last) {
+          next = {
+            kind: "continue",
+            title: "Continue where you left off",
+            description: last.label,
+            actionLabel: "Continue",
+            to: last.path,
+            meta: { scrollY: last.scrollY ?? 0 },
+          };
+        }
+      }
+
       if (!cancelled) {
+
         setActivity(next);
         setLoading(false);
       }
