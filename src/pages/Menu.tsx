@@ -258,21 +258,73 @@ const Menu = () => {
         </div>
       </div>
 
+      {/* Search + category filter */}
+      <div className="sticky top-0 z-20 border-b border-border/60 bg-background/95 px-4 py-3 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              ref={searchRef}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search food..."
+              className="h-11 rounded-full pl-9 pr-9"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        </div>
+        {categories.length > 0 && (
+          <div className="mx-auto mt-3 flex max-w-7xl gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <button
+              type="button"
+              onClick={() => setCategory("")}
+              className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold ${!category ? "bg-kota-green text-primary-foreground" : "bg-muted text-foreground"}`}
+            >
+              All
+            </button>
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategory(category.toLowerCase() === cat.toLowerCase() ? "" : cat)}
+                className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold capitalize ${category.toLowerCase() === cat.toLowerCase() ? "bg-kota-green text-primary-foreground" : "bg-muted text-foreground"}`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Menu Grid */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 md:py-16">
-        {menuItems.length === 0 ? (
+        {filteredItems.length === 0 ? (
           <div className="text-center py-12">
             <Store className="h-16 w-16 mx-auto text-muted-foreground mb-4" />
-            <h2 className="text-xl font-semibold mb-2">No Menu Items Yet</h2>
+            <h2 className="text-xl font-semibold mb-2">
+              {menuItems.length === 0 ? "No Menu Items Yet" : "No matches found"}
+            </h2>
             <p className="text-muted-foreground">
-              This store hasn't added any menu items yet. Check back soon!
+              {menuItems.length === 0
+                ? "This store hasn't added any menu items yet. Check back soon!"
+                : "Try a different search or category."}
             </p>
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-6">
-            {menuItems.map((item) => (
+            {filteredItems.map((item) => (
               <Card
                 key={item.id}
+
                 className="overflow-hidden hover:shadow-xl transition-all duration-300 group bg-card/95 backdrop-blur-sm border-2 border-border/50"
               >
                 <CardHeader className="p-0">
