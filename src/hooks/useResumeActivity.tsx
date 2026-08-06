@@ -129,5 +129,19 @@ export const useResumeActivity = () => {
     };
   }, [user, itemCount, total, items, refreshKey]);
 
+  // Re-check whenever the user comes back to the app
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
+  }, [refresh]);
+
+
   return { activity, loading, refresh };
 };
