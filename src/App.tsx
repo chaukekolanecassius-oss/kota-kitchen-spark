@@ -7,6 +7,8 @@ import { HashRouter, Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import { AccountStatusBlocker } from "./components/AccountStatusBlocker";
 import MobileTabBar from "./components/MobileTabBar";
+import { useActivityTracker } from "./hooks/useActivityTracker";
+
 
 
 // Lazy load pages for code splitting
