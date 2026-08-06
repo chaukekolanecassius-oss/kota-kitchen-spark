@@ -2,13 +2,16 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/context/CartContext";
 import { supabase } from "@/integrations/supabase/cloudClient";
+import { readLastActivity } from "@/hooks/useActivityTracker";
 
 export type ResumeKind =
   | "live-order"
   | "payment-pending"
   | "cart"
   | "business-draft"
-  | "reorder";
+  | "reorder"
+  | "continue";
+
 
 export interface ResumeActivity {
   kind: ResumeKind;
@@ -99,7 +102,22 @@ export const useResumeActivity = () => {
         };
       }
 
+      if (!next) {
+        const last = readLastActivity();
+        if (last) {
+          next = {
+            kind: "continue",
+            title: "Continue where you left off",
+            description: last.label,
+            actionLabel: "Continue",
+            to: last.path,
+            meta: { scrollY: last.scrollY ?? 0 },
+          };
+        }
+      }
+
       if (!cancelled) {
+
         setActivity(next);
         setLoading(false);
       }
@@ -110,6 +128,20 @@ export const useResumeActivity = () => {
       cancelled = true;
     };
   }, [user, itemCount, total, items, refreshKey]);
+
+  // Re-check whenever the user comes back to the app
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
+  }, [refresh]);
+
 
   return { activity, loading, refresh };
 };

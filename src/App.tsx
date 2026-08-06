@@ -7,6 +7,8 @@ import { HashRouter, Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import { AccountStatusBlocker } from "./components/AccountStatusBlocker";
 import MobileTabBar from "./components/MobileTabBar";
+import { useActivityTracker } from "./hooks/useActivityTracker";
+
 
 
 // Lazy load pages for code splitting
@@ -76,12 +78,14 @@ PageLoader.displayName = 'PageLoader';
 const AppLayout = () => {
   const { pathname } = useLocation();
   const hideTabBar = pathname === "/order";
+  useActivityTracker();
 
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
       <main className={`flex-1 ${hideTabBar ? "" : "pb-32 md:pb-0"}`}>
         <Suspense fallback={<PageLoader />}>
+
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/menu" element={<Menu />} />
