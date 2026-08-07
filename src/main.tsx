@@ -14,8 +14,10 @@ if (Capacitor.isNativePlatform()) {
 }
 
 
-// Register service worker (push + offline fallback) and keep it fresh
-if ('serviceWorker' in navigator) {
+// Register service worker (push + offline fallback) and keep it fresh.
+// Skipped inside the native Capacitor shell: files are already local there and
+// a SW cache would only serve stale bundles after an app update.
+if (!Capacitor.isNativePlatform() && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
     .then((registration) => {
       // Check for a new deploy right away and whenever the tab regains focus
