@@ -185,7 +185,10 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
   return (
     <div className="md:hidden bg-background pb-2">
       {/* Green header */}
-      <header className="relative z-30 rounded-b-[28px] bg-[linear-gradient(160deg,hsl(var(--kota-green)),hsl(var(--kota-green-light)))] px-4 pb-6 pt-[calc(env(safe-area-inset-top,0px)+1.5rem)] shadow-[0_12px_30px_-20px_hsl(var(--kota-green))]">
+      <header
+        className="relative z-30 rounded-b-[28px] bg-[linear-gradient(160deg,hsl(var(--kota-green)),hsl(var(--kota-green-light)))] px-4 pb-6 shadow-[0_12px_30px_-20px_hsl(var(--kota-green))]"
+        style={{ paddingTop: "calc(max(env(safe-area-inset-top, 0px), 28px) + 1rem)" }}
+      >
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <Link
