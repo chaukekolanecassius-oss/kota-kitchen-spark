@@ -75,9 +75,16 @@ const PageLoader = memo(() => (
 ));
 PageLoader.displayName = 'PageLoader';
 
+// The bottom navigation only belongs on the main tab destinations.
+// Every other page (checkout, auth, admin/vendor tools, legal, etc.) is a
+// "detail" screen and should render full-height without the bar.
+const TAB_BAR_ROUTES = ["/", "/menu", "/receipts", "/settings"];
+
 const AppLayout = () => {
   const { pathname } = useLocation();
-  const hideTabBar = pathname === "/order";
+  const showTabBar = TAB_BAR_ROUTES.includes(pathname);
+  const hideTabBar = !showTabBar;
+
   useActivityTracker();
 
   return (
