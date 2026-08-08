@@ -96,3 +96,33 @@ npx cap sync android
 ```
 …then Clean + Rebuild in Android Studio. Skipping this makes the app show old
 files or the "not found" page.
+
+---
+
+## Always run the newest version (live mode)
+
+To make the installed app always load the latest site (no rebuild needed for
+every change), sync once with a live URL:
+
+```bash
+npm run build
+CAP_LIVE_URL=https://kota-kings.lovable.app npx cap sync android
+```
+Windows PowerShell:
+```powershell
+$env:CAP_LIVE_URL="https://kota-kings.lovable.app"; npx cap sync android
+```
+Then Clean + Rebuild + Run in Android Studio. From now on the app pulls the
+live site on every launch, so any change you publish appears instantly.
+
+For local hot reload while coding, use your PC's LAN IP instead:
+`CAP_LIVE_URL=http://192.168.x.x:8080` and run `npm run dev -- --host`.
+
+### Back to a release build
+Just sync **without** the variable — the `server` block disappears and the app
+uses the bundled files again:
+```bash
+npm run build && npx cap sync android
+```
+Check `android/app/src/main/assets/capacitor.config.json` has no `"server"` key
+before generating the Play Store bundle.
