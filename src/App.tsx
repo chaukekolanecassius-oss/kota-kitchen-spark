@@ -7,6 +7,7 @@ import { HashRouter, Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import { AccountStatusBlocker } from "./components/AccountStatusBlocker";
 import MobileTabBar from "./components/MobileTabBar";
+import BackButton from "./components/BackButton";
 import { useActivityTracker } from "./hooks/useActivityTracker";
 
 
@@ -90,7 +91,8 @@ const AppLayout = () => {
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
-      <main className={`flex-1 ${hideTabBar ? "" : "pb-32 md:pb-0"}`}>
+      {hideTabBar && <BackButton />}
+      <main className={`flex-1 ${hideTabBar ? "pt-[calc(env(safe-area-inset-top,0px)+68px)] md:pt-0" : "pb-32 md:pb-0"}`}>
         <Suspense fallback={<PageLoader />}>
 
           <Routes>
