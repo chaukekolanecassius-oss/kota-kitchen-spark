@@ -219,14 +219,35 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
               </button>
             </div>
           </div>
-          <Link
-            to={user ? "/receipts" : "/auth"}
-            aria-label="Notifications"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-background/20 ring-1 ring-primary-foreground/30"
-          >
-            <Bell className="h-5 w-5 text-primary-foreground" />
-          </Link>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              to={user ? "/receipts" : "/auth"}
+              aria-label="Notifications"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-background/20 ring-1 ring-primary-foreground/30"
+            >
+              <Bell className="h-5 w-5 text-primary-foreground" />
+            </Link>
+            {user ? (
+              <button
+                type="button"
+                onClick={signOut}
+                className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-background/20 px-3 text-xs font-semibold text-primary-foreground ring-1 ring-primary-foreground/30 transition-transform active:scale-95"
+              >
+                <LogOut className="h-4 w-4" />
+                Sign out
+              </button>
+            ) : (
+              <Link
+                to="/auth"
+                className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-card px-3.5 text-xs font-bold text-kota-green shadow-[0_8px_18px_-12px_hsl(var(--foreground)/0.6)] transition-transform active:scale-95"
+              >
+                <LogIn className="h-4 w-4" />
+                Sign in
+              </Link>
+            )}
+          </div>
         </div>
+
 
 
         {/* Search + filter */}
