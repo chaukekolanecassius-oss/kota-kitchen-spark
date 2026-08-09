@@ -81,6 +81,18 @@ PageLoader.displayName = 'PageLoader';
 // "detail" screen and should render full-height without the bar.
 const TAB_BAR_ROUTES = ["/", "/menu", "/receipts", "/settings"];
 
+// Pages that already render their own in-page back control.
+// The floating BackButton is skipped there so there is never a double back.
+const OWN_BACK_ROUTES = [
+  "/order",
+  "/verify-email",
+  "/redeem-reward",
+  "/admin/rewards",
+  "/register-business",
+];
+const hasOwnBack = (pathname: string) =>
+  OWN_BACK_ROUTES.includes(pathname) || /^\/vendor\/[^/]+\/(menu|contact)$/.test(pathname);
+
 const AppLayout = () => {
   const { pathname } = useLocation();
   const showTabBar = TAB_BAR_ROUTES.includes(pathname);
@@ -91,7 +103,8 @@ const AppLayout = () => {
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
-      {hideTabBar && <BackButton />}
+      {hideTabBar && !hasOwnBack(pathname) && <BackButton />}
+
       <main className={`flex-1 ${hideTabBar ? "pt-[calc(env(safe-area-inset-top,0px)+68px)] md:pt-0" : "pb-32 md:pb-0"}`}>
         <Suspense fallback={<PageLoader />}>
 
