@@ -148,6 +148,10 @@ serve(async (req) => {
           contents: { en: body },
           // Target channel for native apps
           channel_for_external_user_ids: 'push',
+          large_icon: 'https://kota-kings.lovable.app/notification-icon.png',
+          chrome_web_icon: 'https://kota-kings.lovable.app/notification-icon.png',
+          chrome_web_badge: 'https://kota-kings.lovable.app/notification-icon.png',
+          firefox_icon: 'https://kota-kings.lovable.app/notification-icon.png',
         };
         
         // Only add data for deep linking in native apps
@@ -198,6 +202,10 @@ serve(async (req) => {
             include_player_ids: [profile.onesignal_player_id],
             headings: { en: title },
             contents: { en: body },
+            large_icon: 'https://kota-kings.lovable.app/notification-icon.png',
+            chrome_web_icon: 'https://kota-kings.lovable.app/notification-icon.png',
+            chrome_web_badge: 'https://kota-kings.lovable.app/notification-icon.png',
+            firefox_icon: 'https://kota-kings.lovable.app/notification-icon.png',
           };
           
           if (url) {
@@ -315,6 +323,8 @@ serve(async (req) => {
           body,
           url: url || '/',
           tag: 'order-update',
+          icon: 'https://kota-kings.lovable.app/notification-icon.png',
+          badge: 'https://kota-kings.lovable.app/notification-icon.png',
         });
 
         webResults = await Promise.allSettled(
@@ -387,6 +397,7 @@ serve(async (req) => {
                     notification: {
                       title,
                       body,
+                      image: 'https://kota-kings.lovable.app/notification-icon.png',
                     },
                     data: {
                       url: url || '/orders',
