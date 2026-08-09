@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, Star, Bike, Clock, ChevronRight, Zap, Bell, SlidersHorizontal } from "lucide-react";
+import { Search, Star, Bike, Clock, ChevronRight, Zap, Bell, SlidersHorizontal, LogIn, LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useApprovedVendors } from "@/hooks/useApprovedVendors";
 import { supabase } from "@/integrations/supabase/cloudClient";
@@ -62,7 +62,7 @@ interface MobileHomeProps {
 }
 
 const MobileHome = ({ heroSrc }: MobileHomeProps) => {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const { vendors, loading: vendorsLoading } = useApprovedVendors();
   const [categories, setCategories] = useState<string[]>([]);
