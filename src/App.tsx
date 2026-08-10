@@ -93,10 +93,15 @@ const OWN_BACK_ROUTES = [
 const hasOwnBack = (pathname: string) =>
   OWN_BACK_ROUTES.includes(pathname) || /^\/vendor\/[^/]+\/(menu|contact)$/.test(pathname);
 
+// Full-bleed screens paint their own background edge-to-edge, so the layout
+// must not add the top offset used to clear the floating back button.
+const FULL_BLEED_ROUTES = ["/auth"];
+
 const AppLayout = () => {
   const { pathname } = useLocation();
   const showTabBar = TAB_BAR_ROUTES.includes(pathname);
   const hideTabBar = !showTabBar;
+  const fullBleed = FULL_BLEED_ROUTES.includes(pathname);
 
   useActivityTracker();
 
@@ -105,7 +110,15 @@ const AppLayout = () => {
       <Navbar />
       {hideTabBar && !hasOwnBack(pathname) && <BackButton />}
 
-      <main className={`flex-1 ${hideTabBar ? "pt-[calc(env(safe-area-inset-top,0px)+68px)] md:pt-0" : "pb-32 md:pb-0"}`}>
+      <main
+        className={`flex-1 ${
+          hideTabBar
+            ? fullBleed
+              ? ""
+              : "pt-[calc(env(safe-area-inset-top,0px)+68px)] md:pt-0"
+            : "pb-32 md:pb-0"
+        }`}
+      >
         <Suspense fallback={<PageLoader />}>
 
           <Routes>
