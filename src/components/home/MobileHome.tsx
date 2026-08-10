@@ -67,13 +67,42 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
   const { vendors, loading: vendorsLoading } = useApprovedVendors();
   const [categories, setCategories] = useState<string[]>([]);
   const [storeId, setStoreId] = useState<string | null>(null);
+  const [storeResolved, setStoreResolved] = useState(false);
   const [items, setItems] = useState<MenuItem[]>([]);
   const [itemsLoading, setItemsLoading] = useState(true);
   // Real photos pulled from every store's own menu
   const [vendorImages, setVendorImages] = useState<Record<string, string>>({});
   const [categoryPhotos, setCategoryPhotos] = useState<Record<string, string>>({});
 
+  // Resolve the user's preferred store FIRST so we never render another
+  // store's menu and then swap it out for the correct one.
   useEffect(() => {
+    let active = true;
+    const load = async () => {
+      if (!user) {
+        setStoreId(null);
+        setStoreResolved(true);
+        return;
+      }
+      setStoreResolved(false);
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("nearest_shop")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (!active) return;
+      setStoreId(profile?.nearest_shop ?? null);
+      setStoreResolved(true);
+    };
+    load();
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  useEffect(() => {
+    if (!storeResolved) return;
+    let active = true;
     const loadItems = async () => {
       setItemsLoading(true);
       let query = supabase
@@ -84,25 +113,16 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
         .limit(20);
       if (storeId) query = query.eq("vendor_id", storeId);
       const { data } = await query;
+      if (!active) return;
       setItems((data as MenuItem[]) || []);
       setItemsLoading(false);
     };
     loadItems();
-  }, [storeId]);
-
-
-  useEffect(() => {
-    const load = async () => {
-      if (!user) return;
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("nearest_shop")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      if (profile?.nearest_shop) setStoreId(profile.nearest_shop);
+    return () => {
+      active = false;
     };
-    load();
-  }, [user]);
+  }, [storeId, storeResolved]);
+
 
   useEffect(() => {
     const loadCategories = async () => {
