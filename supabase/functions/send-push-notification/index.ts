@@ -148,7 +148,12 @@ serve(async (req) => {
           contents: { en: body },
           // Target channel for native apps
           channel_for_external_user_ids: 'push',
-          large_icon: 'https://kota-kings.lovable.app/notification-icon.png',
+          // Android: the ONLY icon shown is the small (left) one. It comes from the
+          // ic_stat_kota drawable bundled in the app, tinted with the brand green.
+          // large_icon is intentionally omitted so no second icon appears on the right.
+          small_icon: 'ic_stat_kota',
+          android_accent_color: 'FF0F9B63',
+          // Web push still supports a full-colour icon.
           chrome_web_icon: 'https://kota-kings.lovable.app/notification-icon.png',
           chrome_web_badge: 'https://kota-kings.lovable.app/notification-icon.png',
           firefox_icon: 'https://kota-kings.lovable.app/notification-icon.png',
@@ -202,7 +207,12 @@ serve(async (req) => {
             include_player_ids: [profile.onesignal_player_id],
             headings: { en: title },
             contents: { en: body },
-            large_icon: 'https://kota-kings.lovable.app/notification-icon.png',
+            // Android: the ONLY icon shown is the small (left) one. It comes from the
+            // ic_stat_kota drawable bundled in the app, tinted with the brand green.
+            // large_icon is intentionally omitted so no second icon appears on the right.
+            small_icon: 'ic_stat_kota',
+            android_accent_color: 'FF0F9B63',
+            // Web push still supports a full-colour icon.
             chrome_web_icon: 'https://kota-kings.lovable.app/notification-icon.png',
             chrome_web_badge: 'https://kota-kings.lovable.app/notification-icon.png',
             firefox_icon: 'https://kota-kings.lovable.app/notification-icon.png',
@@ -397,7 +407,6 @@ serve(async (req) => {
                     notification: {
                       title,
                       body,
-                      image: 'https://kota-kings.lovable.app/notification-icon.png',
                     },
                     data: {
                       url: url || '/orders',
@@ -407,6 +416,9 @@ serve(async (req) => {
                       notification: {
                         sound: 'default',
                         click_action: url || '/orders',
+                        // Single left-side crown icon, tinted brand green.
+                        icon: 'ic_stat_kota',
+                        color: '#0F9B63',
                       },
                     },
                     apns: {
