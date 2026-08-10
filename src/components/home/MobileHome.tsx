@@ -239,7 +239,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
             ) : (
               <Link
                 to="/auth"
-                className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-card px-3.5 text-xs font-bold text-kota-green shadow-[0_8px_18px_-12px_hsl(var(--foreground)/0.6)] transition-transform active:scale-95"
+                className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-background/20 px-3 text-xs font-semibold text-primary-foreground ring-1 ring-primary-foreground/30 transition-transform active:scale-95"
               >
                 <LogIn className="h-4 w-4" />
                 Sign in
