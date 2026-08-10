@@ -67,13 +67,42 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
   const { vendors, loading: vendorsLoading } = useApprovedVendors();
   const [categories, setCategories] = useState<string[]>([]);
   const [storeId, setStoreId] = useState<string | null>(null);
+  const [storeResolved, setStoreResolved] = useState(false);
   const [items, setItems] = useState<MenuItem[]>([]);
   const [itemsLoading, setItemsLoading] = useState(true);
   // Real photos pulled from every store's own menu
   const [vendorImages, setVendorImages] = useState<Record<string, string>>({});
   const [categoryPhotos, setCategoryPhotos] = useState<Record<string, string>>({});
 
+  // Resolve the user's preferred store FIRST so we never render another
+  // store's menu and then swap it out for the correct one.
   useEffect(() => {
+    let active = true;
+    const load = async () => {
+      if (!user) {
+        setStoreId(null);
+        setStoreResolved(true);
+        return;
+      }
+      setStoreResolved(false);
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("nearest_shop")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (!active) return;
+      setStoreId(profile?.nearest_shop ?? null);
+      setStoreResolved(true);
+    };
+    load();
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  useEffect(() => {
+    if (!storeResolved) return;
+    let active = true;
     const loadItems = async () => {
       setItemsLoading(true);
       let query = supabase
@@ -84,38 +113,36 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
         .limit(20);
       if (storeId) query = query.eq("vendor_id", storeId);
       const { data } = await query;
+      if (!active) return;
       setItems((data as MenuItem[]) || []);
       setItemsLoading(false);
     };
     loadItems();
-  }, [storeId]);
-
-
-  useEffect(() => {
-    const load = async () => {
-      if (!user) return;
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("nearest_shop")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      if (profile?.nearest_shop) setStoreId(profile.nearest_shop);
+    return () => {
+      active = false;
     };
-    load();
-  }, [user]);
+  }, [storeId, storeResolved]);
+
 
   useEffect(() => {
+    if (!storeResolved) return;
+    let active = true;
     const loadCategories = async () => {
       let query = supabase.from("menu_items").select("category").eq("is_available", true);
       if (storeId) query = query.eq("vendor_id", storeId);
       const { data } = await query;
+      if (!active) return;
       const unique = Array.from(
         new Set((data || []).map((r: { category: string | null }) => r.category).filter(Boolean) as string[])
       );
       setCategories(unique.length ? unique : FALLBACK_CATEGORIES);
     };
     loadCategories();
-  }, [storeId]);
+    return () => {
+      active = false;
+    };
+  }, [storeId, storeResolved]);
+
 
   // Pull real photos from every store's menu (used for store cards & category tiles)
   useEffect(() => {
@@ -239,7 +266,7 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
             ) : (
               <Link
                 to="/auth"
-                className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-card px-3.5 text-xs font-bold text-kota-green shadow-[0_8px_18px_-12px_hsl(var(--foreground)/0.6)] transition-transform active:scale-95"
+                className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-background/20 px-3 text-xs font-semibold text-primary-foreground ring-1 ring-primary-foreground/30 transition-transform active:scale-95"
               >
                 <LogIn className="h-4 w-4" />
                 Sign in
