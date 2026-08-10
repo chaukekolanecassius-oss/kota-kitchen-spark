@@ -125,17 +125,24 @@ const MobileHome = ({ heroSrc }: MobileHomeProps) => {
 
 
   useEffect(() => {
+    if (!storeResolved) return;
+    let active = true;
     const loadCategories = async () => {
       let query = supabase.from("menu_items").select("category").eq("is_available", true);
       if (storeId) query = query.eq("vendor_id", storeId);
       const { data } = await query;
+      if (!active) return;
       const unique = Array.from(
         new Set((data || []).map((r: { category: string | null }) => r.category).filter(Boolean) as string[])
       );
       setCategories(unique.length ? unique : FALLBACK_CATEGORIES);
     };
     loadCategories();
-  }, [storeId]);
+    return () => {
+      active = false;
+    };
+  }, [storeId, storeResolved]);
+
 
   // Pull real photos from every store's menu (used for store cards & category tiles)
   useEffect(() => {
