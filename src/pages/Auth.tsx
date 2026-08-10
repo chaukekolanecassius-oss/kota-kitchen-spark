@@ -378,7 +378,12 @@ const Auth = () => {
             </div>
           )}
         </div>
+
+        <p className="mt-6 text-center text-xs tracking-wide text-white/60">
+          Powered by <span className="font-semibold text-white/80">Softforge Studios</span>
+        </p>
       </div>
     </div>;
+
 };
 export default Auth;
