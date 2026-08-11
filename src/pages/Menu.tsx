@@ -16,6 +16,7 @@ import { isDemoVendor } from "@/hooks/useDemoStore";
 import comingSoonImage from "@/assets/coming-soon-hq.png";
 import storeIcon from "@/assets/store-icon.jpg";
 import { SmartImage } from "@/components/ui/smart-image";
+import { warmImages } from "@/lib/image";
 import { useIsMobile } from "@/hooks/use-mobile";
 import DesktopKotaMenu from "@/components/menu/DesktopKotaMenu";
 
@@ -134,7 +135,20 @@ const Menu = () => {
           .order('category', { ascending: true });
 
         if (menuError) throw menuError;
-        setMenuItems(menuData || []);
+        const items = menuData || [];
+        setMenuItems(items);
+
+        // Warm the grid: first cards immediately, the rest quietly in the
+        // background so scrolling and back-navigation never hit the network.
+        warmImages(
+          items.flatMap((i) => parseItemImages(i.image_url)),
+          { width: 400, height: 400, eager: 8 },
+        );
+        warmImages([vendorData.banner_url, vendorData.logo_url], {
+          width: 1200,
+          height: 600,
+          eager: 2,
+        });
       }
     } catch (error) {
       console.error('Error fetching vendor menu:', error);

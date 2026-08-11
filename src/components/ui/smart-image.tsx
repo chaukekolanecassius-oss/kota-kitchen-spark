@@ -1,6 +1,12 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { optimizedImageUrl, optimizedSrcSet, type ImageResize } from "@/lib/image";
+import {
+  optimizedImageUrl,
+  optimizedSrcSet,
+  isImageReady,
+  markImageReady,
+  type ImageResize,
+} from "@/lib/image";
 
 export interface SmartImageProps
   extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, "src" | "srcSet"> {
@@ -40,7 +46,6 @@ export const SmartImage = React.forwardRef<HTMLImageElement, SmartImageProps>(
     },
     ref,
   ) => {
-    const [loaded, setLoaded] = React.useState(false);
     const [failed, setFailed] = React.useState(false);
 
     const effectiveSrc = failed && fallbackSrc ? fallbackSrc : src;
@@ -48,10 +53,17 @@ export const SmartImage = React.forwardRef<HTMLImageElement, SmartImageProps>(
     const finalSrc = optimizedImageUrl(effectiveSrc, opts);
     const srcSet = optimizedSrcSet(effectiveSrc, opts);
 
+    // Already decoded in this session (e.g. navigating back to a menu):
+    // paint it straight away — no skeleton, no fade, no flicker.
+    const [loaded, setLoaded] = React.useState(() => isImageReady(finalSrc));
+
     React.useEffect(() => {
-      setLoaded(false);
       setFailed(false);
     }, [src]);
+
+    React.useEffect(() => {
+      setLoaded(isImageReady(finalSrc));
+    }, [finalSrc]);
 
     return (
       <span
@@ -67,7 +79,7 @@ export const SmartImage = React.forwardRef<HTMLImageElement, SmartImageProps>(
             src={finalSrc}
             srcSet={srcSet}
             alt={alt}
-            loading={priority ? "eager" : "lazy"}
+            loading={priority || loaded ? "eager" : "lazy"}
             decoding="async"
             fetchPriority={priority ? "high" : "auto"}
             className={cn(
@@ -76,6 +88,7 @@ export const SmartImage = React.forwardRef<HTMLImageElement, SmartImageProps>(
               className,
             )}
             onLoad={(e) => {
+              markImageReady(finalSrc);
               setLoaded(true);
               onLoad?.(e);
             }}
