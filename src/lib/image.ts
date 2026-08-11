@@ -81,3 +81,93 @@ export function prefetchImages(
     setTimeout(run, 300);
   }
 }
+
+/* ------------------------------------------------------------------ *
+ * In-memory decoded-image registry
+ *
+ * Browsers keep decoded images alive only while something references them.
+ * Holding a small pool of Image objects (plus a set of URLs we've already
+ * decoded) means returning to a menu paints instantly: SmartImage can skip
+ * its skeleton/fade entirely and the network is never touched again.
+ * ------------------------------------------------------------------ */
+
+const loadedUrls = new Set<string>();
+/** Keep-alive pool so the browser doesn't evict recently decoded bitmaps. */
+const keepAlive: HTMLImageElement[] = [];
+const MAX_KEEP_ALIVE = 120;
+const inFlight = new Map<string, Promise<void>>();
+
+export function isImageReady(url?: string | null): boolean {
+  return !!url && loadedUrls.has(url);
+}
+
+export function markImageReady(url?: string | null) {
+  if (url) loadedUrls.add(url);
+}
+
+function retain(img: HTMLImageElement) {
+  keepAlive.push(img);
+  if (keepAlive.length > MAX_KEEP_ALIVE) keepAlive.shift();
+}
+
+/** Downloads + decodes a single URL once. Repeat calls are no-ops. */
+export function loadImage(
+  url?: string | null,
+  options: OptimizeOptions = {},
+): Promise<void> {
+  const src = optimizedImageUrl(url, options);
+  if (!src || typeof window === "undefined") return Promise.resolve();
+  if (loadedUrls.has(src)) return Promise.resolve();
+  const existing = inFlight.get(src);
+  if (existing) return existing;
+
+  const promise = new Promise<void>((resolve) => {
+    const img = new Image();
+    img.decoding = "async";
+    (img as HTMLImageElement & { fetchPriority?: string }).fetchPriority = "low";
+    const done = () => {
+      loadedUrls.add(src);
+      retain(img);
+      inFlight.delete(src);
+      resolve();
+    };
+    img.onload = done;
+    img.onerror = () => {
+      inFlight.delete(src);
+      resolve();
+    };
+    img.src = src;
+  });
+  inFlight.set(src, promise);
+  return promise;
+}
+
+/**
+ * Warms a whole menu: the first `eager` images are fetched immediately so the
+ * visible cards paint without a skeleton, the rest trickle in while the device
+ * is idle so scrolling never hits the network.
+ */
+export function warmImages(
+  urls: Array<string | null | undefined>,
+  options: OptimizeOptions & { eager?: number } = {},
+) {
+  if (typeof window === "undefined") return;
+  const { eager = 6, ...opts } = options;
+  const unique = Array.from(new Set(urls.filter(Boolean) as string[]));
+  const first = unique.slice(0, eager);
+  const rest = unique.slice(eager);
+
+  first.forEach((u) => loadImage(u, opts));
+
+  const drain = async () => {
+    for (const u of rest) {
+      // Sequential so background warming never competes with visible loads.
+      await loadImage(u, opts);
+    }
+  };
+  const idle = (window as unknown as {
+    requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void;
+  }).requestIdleCallback;
+  if (idle) idle(() => void drain(), { timeout: 2000 });
+  else setTimeout(() => void drain(), 400);
+}
