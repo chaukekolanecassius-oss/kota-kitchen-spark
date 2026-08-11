@@ -44,6 +44,7 @@ const VendorDashboard = lazy(() => import("./pages/VendorDashboard"));
 const PWAInstallPrompt = lazy(() => import("./components/PWAInstallPrompt").then(m => ({ default: m.PWAInstallPrompt })));
 const AutoPushNotifications = lazy(() => import("./components/AutoPushNotifications").then(m => ({ default: m.AutoPushNotifications })));
 const OneSignalInit = lazy(() => import("./components/OneSignalInit").then(m => ({ default: m.OneSignalInit })));
+const InAppUpdatePrompt = lazy(() => import("./components/InAppUpdatePrompt").then(m => ({ default: m.InAppUpdatePrompt })));
 // AppUpdatePrompt moved to Settings page
 // Rufus disabled for now - uncomment when ready to re-enable
 // const RufusVoiceAgent = lazy(() => import("./components/RufusVoiceAgent").then(m => ({ default: m.RufusVoiceAgent })));
@@ -170,6 +171,7 @@ const App = () => (
               <PWAInstallPrompt />
               <AutoPushNotifications />
               <OneSignalInit />
+              <InAppUpdatePrompt />
             </Suspense>
             <Toaster />
             <Sonner />
