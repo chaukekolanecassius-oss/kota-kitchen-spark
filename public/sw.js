@@ -1,4 +1,6 @@
 const CACHE_NAME = 'kota-kings-v3';
+const IMAGE_CACHE = 'kota-kings-images-v1';
+const MAX_IMAGE_ENTRIES = 300;
 const ASSETS_TO_CACHE = [
   '/offline.html',
   '/app-icon.png',
@@ -17,7 +19,9 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      await Promise.all(keys.map((k) => (k !== CACHE_NAME ? caches.delete(k) : undefined)));
+      await Promise.all(
+        keys.map((k) => (k !== CACHE_NAME && k !== IMAGE_CACHE ? caches.delete(k) : undefined))
+      );
       await self.clients.claim();
     })()
   );
@@ -26,6 +30,20 @@ self.addEventListener('activate', (event) => {
 const isImmutableAsset = (url) =>
   url.origin === self.location.origin &&
   (/\/assets\/.*\.[0-9a-f]{6,}\.(js|css|woff2?|png|jpg|jpeg|svg|webp|avif)$/i.test(url.pathname));
+
+const isRemoteImage = (url) =>
+  url.origin !== self.location.origin &&
+  (/\/storage\/v1\/(object|render\/image)\/public\//.test(url.pathname) ||
+    /\.(png|jpe?g|webp|avif|gif)$/i.test(url.pathname));
+
+const trimImageCache = async () => {
+  try {
+    const cache = await caches.open(IMAGE_CACHE);
+    const keys = await cache.keys();
+    if (keys.length <= MAX_IMAGE_ENTRIES) return;
+    await Promise.all(keys.slice(0, keys.length - MAX_IMAGE_ENTRIES).map((k) => cache.delete(k)));
+  } catch {}
+};
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
@@ -38,7 +56,30 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Never intercept cross-origin (API, storage, CDN) requests
+  // Product/menu images (storage originals + transformed renders) are content
+  // addressed and effectively immutable: serve cache-first so returning to a
+  // menu is instant and the same file is never downloaded twice.
+  if (isRemoteImage(url)) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(IMAGE_CACHE);
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        try {
+          const res = await fetch(request);
+          if (res && (res.ok || res.type === 'opaque')) {
+            cache.put(request, res.clone()).then(() => trimImageCache()).catch(() => {});
+          }
+          return res;
+        } catch (err) {
+          return cached || Response.error();
+        }
+      })()
+    );
+    return;
+  }
+
+  // Never intercept other cross-origin (API, CDN) requests
   if (url.origin !== self.location.origin) return;
 
   // Hashed build assets are immutable: cache-first is safe and fast
