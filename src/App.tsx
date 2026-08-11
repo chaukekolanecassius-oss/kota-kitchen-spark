@@ -171,6 +171,7 @@ const App = () => (
               <PWAInstallPrompt />
               <AutoPushNotifications />
               <OneSignalInit />
+              <InAppUpdatePrompt />
             </Suspense>
             <Toaster />
             <Sonner />
