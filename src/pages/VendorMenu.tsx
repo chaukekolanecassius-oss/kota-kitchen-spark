@@ -325,7 +325,9 @@ const VendorMenu = () => {
         </div>
       </div>
     </div>
+    </>
   );
+
 };
 
 export default VendorMenu;
