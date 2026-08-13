@@ -51,6 +51,8 @@ const VendorMenu = () => {
 
   const fetchVendorData = async () => {
     try {
+      setStage('Connecting to the store…');
+      setProgress(5);
       // Fetch vendor info
       const { data: vendorData, error: vendorError } = await supabase
         .from('vendors')
@@ -66,6 +68,8 @@ const VendorMenu = () => {
       }
 
       setVendor(vendorData);
+      setStage('Loading the menu…');
+      setProgress(20);
 
       // Fetch menu items
       const { data: items, error: itemsError } = await supabase
@@ -79,6 +83,8 @@ const VendorMenu = () => {
         setMenuItems(items);
       }
 
+      setStage('Loading store photos…');
+      setProgress(32);
       // Fetch menu images from storage
       const { data: files } = await supabase.storage
         .from('vendor-images')
@@ -97,17 +103,35 @@ const VendorMenu = () => {
         setMenuImages(imageUrls);
       }
 
-      // Keep the branded loader up until the first screen can paint complete,
-      // then keep warming everything else quietly in the background.
-      const itemImages = (items || []).map((i) => i.image_url).filter(Boolean) as string[];
-      await preloadCritical(
+      // Hold the branded loader until every image is downloaded and decoded so
+      // the page reveals fully painted.
+      const itemImages = (items || []).flatMap((i) => {
+        if (!i.image_url) return [];
+        try {
+          const parsed = JSON.parse(i.image_url);
+          if (Array.isArray(parsed)) return parsed as string[];
+        } catch { /* plain URL */ }
+        return [i.image_url as string];
+      });
+      await preloadAllWithProgress(
         [vendorData.hero_url, vendorData.banner_url, vendorData.logo_url, ...imageUrls, ...itemImages],
-        { width: 800, height: 600, count: 6 },
+        {
+          width: 800,
+          height: 600,
+          onProgress: (loaded, total) => {
+            if (!total) return;
+            setStage(`Loading images ${loaded}/${total}…`);
+            setProgress(32 + Math.round((loaded / total) * 63));
+          },
+        },
       );
-      warmImages([...imageUrls, ...itemImages], { width: 800, height: 600, eager: 6 });
+      setStage('Almost there…');
+      setProgress(98);
     } catch (error) {
       console.error('Error fetching vendor data:', error);
     } finally {
+      setProgress(100);
+      setStage('Ready');
       setLoading(false);
     }
   };
@@ -117,7 +141,8 @@ const VendorMenu = () => {
     ? menuItems 
     : menuItems.filter(item => item.category === activeCategory);
 
-  const gate = <StoreLoader key="store-gate" done={!loading} />;
+  const gate = <StoreLoader key="store-gate" done={!loading} label={stage} progress={progress} />;
+
 
   if (loading) {
     return (
