@@ -6,6 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel';
 import { Loader2, Phone, MapPin, Clock, ChevronLeft, UtensilsCrossed } from 'lucide-react';
+import { warmImages, preloadCritical } from '@/lib/image';
+import StoreLoader from '@/components/StoreLoader';
+
 
 interface Vendor {
   id: string;
