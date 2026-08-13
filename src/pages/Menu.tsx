@@ -16,7 +16,7 @@ import { isDemoVendor } from "@/hooks/useDemoStore";
 import comingSoonImage from "@/assets/coming-soon-hq.png";
 import storeIcon from "@/assets/store-icon.jpg";
 import { SmartImage } from "@/components/ui/smart-image";
-import { warmImages, preloadCritical } from "@/lib/image";
+import { warmImages, preloadAllWithProgress } from "@/lib/image";
 import StoreLoader from "@/components/StoreLoader";
 
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -61,6 +61,8 @@ const Menu = () => {
   const [vendor, setVendor] = useState<Vendor | null>(null);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [stage, setStage] = useState("Connecting to your store…");
+  const [progress, setProgress] = useState(0);
   const [query, setQuery] = useState(searchParams.get("q") || "");
   const [category, setCategory] = useState(searchParams.get("category") || "");
   const searchRef = useRef<HTMLInputElement>(null);
@@ -115,6 +117,8 @@ const Menu = () => {
 
   const fetchVendorAndMenu = async (vendorId: string) => {
     try {
+      setStage("Connecting to your store…");
+      setProgress(5);
       // Fetch vendor details
       const { data: vendorData, error: vendorError } = await supabase
         .from('vendors')
@@ -127,7 +131,9 @@ const Menu = () => {
       
       if (vendorData) {
         setVendor(vendorData);
-        
+        setStage("Loading the menu…");
+        setProgress(20);
+
         // Fetch menu items for this vendor
         const { data: menuData, error: menuError } = await supabase
           .from('menu_items')
@@ -139,16 +145,24 @@ const Menu = () => {
         if (menuError) throw menuError;
         const items = menuData || [];
         setMenuItems(items);
+        setProgress(35);
 
-        // Hold the branded loader until the first screen's images are decoded,
-        // then keep warming the rest quietly in the background.
+        // Hold the branded loader until every image is downloaded and decoded,
+        // so the page reveals fully painted — never mid-load.
         const itemImages = items.flatMap((i) => parseItemImages(i.image_url));
-        await preloadCritical([vendorData.banner_url, vendorData.logo_url, ...itemImages], {
+        const allImages = [vendorData.banner_url, vendorData.logo_url, ...itemImages];
+        setStage(allImages.filter(Boolean).length ? "Loading images…" : "Almost there…");
+        await preloadAllWithProgress(allImages, {
           width: 400,
           height: 400,
-          count: 8,
+          onProgress: (loaded, total) => {
+            if (!total) return;
+            setStage(`Loading images ${loaded}/${total}…`);
+            setProgress(35 + Math.round((loaded / total) * 60));
+          },
         });
-        warmImages(itemImages, { width: 400, height: 400, eager: 8 });
+        setStage("Almost there…");
+        setProgress(98);
         warmImages([vendorData.banner_url, vendorData.logo_url], {
           width: 1200,
           height: 600,
@@ -158,9 +172,12 @@ const Menu = () => {
     } catch (error) {
       console.error('Error fetching vendor menu:', error);
     } finally {
+      setProgress(100);
+      setStage("Ready");
       setLoading(false);
     }
   };
+
 
   const handleAddToCart = (item: MenuItem) => {
     addItem({
@@ -175,7 +192,7 @@ const Menu = () => {
 
   // The branded loader stays mounted across the loading -> loaded switch so it
   // can fade out over the finished page instead of popping away.
-  const gate = <StoreLoader key="store-gate" done={!loading} />;
+  const gate = <StoreLoader key="store-gate" done={!loading} label={stage} progress={progress} />;
 
   if (loading) {
     return (
