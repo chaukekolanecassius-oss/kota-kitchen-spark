@@ -138,12 +138,15 @@ const Menu = () => {
         const items = menuData || [];
         setMenuItems(items);
 
-        // Warm the grid: first cards immediately, the rest quietly in the
-        // background so scrolling and back-navigation never hit the network.
-        warmImages(
-          items.flatMap((i) => parseItemImages(i.image_url)),
-          { width: 400, height: 400, eager: 8 },
-        );
+        // Hold the branded loader until the first screen's images are decoded,
+        // then keep warming the rest quietly in the background.
+        const itemImages = items.flatMap((i) => parseItemImages(i.image_url));
+        await preloadCritical([vendorData.banner_url, vendorData.logo_url, ...itemImages], {
+          width: 400,
+          height: 400,
+          count: 8,
+        });
+        warmImages(itemImages, { width: 400, height: 400, eager: 8 });
         warmImages([vendorData.banner_url, vendorData.logo_url], {
           width: 1200,
           height: 600,
@@ -169,12 +172,9 @@ const Menu = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-kota-green" />
-      </div>
-    );
+    return <StoreLoader done={false} />;
   }
+
 
   // No store selected
   if (!profile?.nearest_shop || !vendor) {
