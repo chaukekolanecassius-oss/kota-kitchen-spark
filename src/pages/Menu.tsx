@@ -221,23 +221,30 @@ const Menu = () => {
           </Card>
         </div>
       </div>
+      </>
     );
   }
 
   if (!isMobile) {
     return (
-      <DesktopKotaMenu
-        vendor={vendor}
-        items={menuItems}
-        isDemo={isDemo}
-        parseItemImages={parseItemImages}
-        onAdd={(item) => handleAddToCart(item as MenuItem)}
-      />
+      <>
+        {gate}
+        <DesktopKotaMenu
+          vendor={vendor}
+          items={menuItems}
+          isDemo={isDemo}
+          parseItemImages={parseItemImages}
+          onAdd={(item) => handleAddToCart(item as MenuItem)}
+        />
+      </>
     );
   }
 
   return (
+    <>
+    {gate}
     <div className="min-h-screen bg-background">
+
       {/* Header with vendor info */}
       <div 
         className="bg-gradient-to-r from-kota-green to-kota-green-light py-12 md:py-16 relative"
