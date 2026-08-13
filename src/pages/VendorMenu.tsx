@@ -129,6 +129,8 @@ const VendorMenu = () => {
 
   if (!vendor) {
     return (
+      <>
+      {gate}
       <div className="min-h-screen flex flex-col items-center justify-center p-4">
         <UtensilsCrossed className="h-16 w-16 text-muted-foreground mb-4" />
         <h1 className="text-2xl font-bold mb-2">Store Not Found</h1>
@@ -137,11 +139,15 @@ const VendorMenu = () => {
           <Button>Go Home</Button>
         </Link>
       </div>
+      </>
     );
   }
 
   return (
+    <>
+    {gate}
     <div className="min-h-screen bg-background">
+
       {/* Hero Image (if available) */}
       {vendor.hero_url && (
         <div className="relative h-64 md:h-80 lg:h-96">
