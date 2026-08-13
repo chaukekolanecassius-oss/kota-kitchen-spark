@@ -79,8 +79,9 @@ const VendorMenu = () => {
         .from('vendor-images')
         .list(`${vendorData.id}/menu`, { limit: 20 });
 
+      let imageUrls: string[] = [];
       if (files && files.length > 0) {
-        const imageUrls = files
+        imageUrls = files
           .filter(file => file.name !== '.emptyFolderPlaceholder')
           .map(file => {
             const { data } = supabase.storage
@@ -90,6 +91,15 @@ const VendorMenu = () => {
           });
         setMenuImages(imageUrls);
       }
+
+      // Keep the branded loader up until the first screen can paint complete,
+      // then keep warming everything else quietly in the background.
+      const itemImages = (items || []).map((i) => i.image_url).filter(Boolean) as string[];
+      await preloadCritical(
+        [vendorData.hero_url, vendorData.banner_url, vendorData.logo_url, ...imageUrls, ...itemImages],
+        { width: 800, height: 600, count: 6 },
+      );
+      warmImages([...imageUrls, ...itemImages], { width: 800, height: 600, eager: 6 });
     } catch (error) {
       console.error('Error fetching vendor data:', error);
     } finally {
@@ -102,13 +112,17 @@ const VendorMenu = () => {
     ? menuItems 
     : menuItems.filter(item => item.category === activeCategory);
 
+  const gate = <StoreLoader key="store-gate" done={!loading} />;
+
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
+      <>
+        {gate}
+        <div className="min-h-screen bg-background" />
+      </>
     );
   }
+
 
   if (!vendor) {
     return (
