@@ -16,7 +16,7 @@ import { isDemoVendor } from "@/hooks/useDemoStore";
 import comingSoonImage from "@/assets/coming-soon-hq.png";
 import storeIcon from "@/assets/store-icon.jpg";
 import { SmartImage } from "@/components/ui/smart-image";
-import { warmImages, preloadCritical } from "@/lib/image";
+import { warmImages, preloadAllWithProgress } from "@/lib/image";
 import StoreLoader from "@/components/StoreLoader";
 
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -61,6 +61,8 @@ const Menu = () => {
   const [vendor, setVendor] = useState<Vendor | null>(null);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [stage, setStage] = useState("Connecting to your store…");
+  const [progress, setProgress] = useState(0);
   const [query, setQuery] = useState(searchParams.get("q") || "");
   const [category, setCategory] = useState(searchParams.get("category") || "");
   const searchRef = useRef<HTMLInputElement>(null);
