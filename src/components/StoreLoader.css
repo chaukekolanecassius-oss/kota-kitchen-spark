@@ -1,0 +1,151 @@
+/* Kota Kings branded full-screen store loader */
+.ks-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(120% 100% at 50% 0%, hsl(152 60% 40%) 0%, hsl(152 68% 27%) 60%, hsl(152 70% 20%) 100%);
+  padding: env(safe-area-inset-top, 0px) 24px env(safe-area-inset-bottom, 0px);
+  opacity: 1;
+  transition: opacity 320ms ease;
+  will-change: opacity;
+}
+
+.ks-loader.ks-loader--out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ks-loader__stage {
+  position: relative;
+  width: 220px;
+  height: 180px;
+  animation: ksFloat 2.6s ease-in-out infinite;
+}
+
+.ks-loader__crown {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 92px;
+  transform: translate(-50%, -50%);
+  animation: ksCrown 2.2s ease-in-out infinite;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.28));
+}
+
+.ks-loader__ring {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 150px;
+  height: 150px;
+  margin: -75px 0 0 -75px;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  animation: ksRipple 2.2s ease-out infinite;
+}
+
+.ks-loader__ring--delay {
+  animation-delay: 0.7s;
+}
+
+.ks-loader__item {
+  position: absolute;
+  font-size: 2rem;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25));
+}
+
+.ks-loader__item--a {
+  left: 12%;
+  top: 66%;
+  animation: ksSlide 1.9s ease-in-out infinite;
+}
+
+.ks-loader__item--b {
+  right: 12%;
+  top: 66%;
+  animation: ksBounce 2.1s ease-in-out infinite;
+}
+
+.ks-loader__bar {
+  position: relative;
+  margin-top: 28px;
+  width: 190px;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+
+.ks-loader__bar span {
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.55), #ffffff);
+  animation: ksSweep 1.25s ease-in-out infinite;
+}
+
+.ks-loader__text {
+  margin-top: 18px;
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  font-size: 1.05rem;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  animation: ksPulse 1.6s ease-in-out infinite;
+}
+
+.ks-loader__sub {
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@keyframes ksFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes ksCrown {
+  0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(-3deg); }
+  50% { transform: translate(-50%, -55%) scale(1.08) rotate(3deg); }
+}
+
+@keyframes ksRipple {
+  0% { transform: scale(0.7); opacity: 0.55; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+@keyframes ksSlide {
+  0%, 100% { transform: translateY(0) rotate(-12deg); }
+  50% { transform: translateY(-22px) rotate(12deg); }
+}
+
+@keyframes ksBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-22px); }
+}
+
+@keyframes ksSweep {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(240%); }
+}
+
+@keyframes ksPulse {
+  0%, 100% { opacity: 0.82; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ks-loader__stage,
+  .ks-loader__crown,
+  .ks-loader__item,
+  .ks-loader__ring,
+  .ks-loader__text { animation: none; }
+}
