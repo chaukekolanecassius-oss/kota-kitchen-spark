@@ -142,6 +142,26 @@ export function loadImage(
   return promise;
 }
 
+
+/**
+ * Awaits the images needed for the first visible screen (decoded, not just
+ * fetched) so a page can stay hidden behind the loader until it can paint
+ * complete. Never blocks longer than `timeout` so a slow CDN can't trap users.
+ */
+export function preloadCritical(
+  urls: Array<string | null | undefined>,
+  options: OptimizeOptions & { count?: number; timeout?: number } = {},
+): Promise<void> {
+  const { count = 6, timeout = 3500, ...opts } = options;
+  const unique = Array.from(new Set(urls.filter(Boolean) as string[])).slice(0, count);
+  if (!unique.length) return Promise.resolve();
+  return Promise.race([
+    Promise.all(unique.map((u) => loadImage(u, opts))).then(() => undefined),
+    new Promise<void>((resolve) => setTimeout(resolve, timeout)),
+  ]);
+}
+
+
 /**
  * Warms a whole menu: the first `eager` images are fetched immediately so the
  * visible cards paint without a skeleton, the rest trickle in while the device

@@ -16,7 +16,9 @@ import { isDemoVendor } from "@/hooks/useDemoStore";
 import comingSoonImage from "@/assets/coming-soon-hq.png";
 import storeIcon from "@/assets/store-icon.jpg";
 import { SmartImage } from "@/components/ui/smart-image";
-import { warmImages } from "@/lib/image";
+import { warmImages, preloadCritical } from "@/lib/image";
+import StoreLoader from "@/components/StoreLoader";
+
 import { useIsMobile } from "@/hooks/use-mobile";
 import DesktopKotaMenu from "@/components/menu/DesktopKotaMenu";
 
@@ -138,12 +140,15 @@ const Menu = () => {
         const items = menuData || [];
         setMenuItems(items);
 
-        // Warm the grid: first cards immediately, the rest quietly in the
-        // background so scrolling and back-navigation never hit the network.
-        warmImages(
-          items.flatMap((i) => parseItemImages(i.image_url)),
-          { width: 400, height: 400, eager: 8 },
-        );
+        // Hold the branded loader until the first screen's images are decoded,
+        // then keep warming the rest quietly in the background.
+        const itemImages = items.flatMap((i) => parseItemImages(i.image_url));
+        await preloadCritical([vendorData.banner_url, vendorData.logo_url, ...itemImages], {
+          width: 400,
+          height: 400,
+          count: 8,
+        });
+        warmImages(itemImages, { width: 400, height: 400, eager: 8 });
         warmImages([vendorData.banner_url, vendorData.logo_url], {
           width: 1200,
           height: 600,
@@ -168,18 +173,27 @@ const Menu = () => {
     });
   };
 
+  // The branded loader stays mounted across the loading -> loaded switch so it
+  // can fade out over the finished page instead of popping away.
+  const gate = <StoreLoader key="store-gate" done={!loading} />;
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-kota-green" />
-      </div>
+      <>
+        {gate}
+        <div className="min-h-screen bg-background" />
+      </>
     );
   }
+
 
   // No store selected
   if (!profile?.nearest_shop || !vendor) {
     return (
+      <>
+      {gate}
       <div className="min-h-screen bg-background">
+
         <div className="bg-gradient-to-r from-kota-green to-kota-green-light py-12 md:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
             <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-primary-foreground mb-4">
@@ -209,23 +223,30 @@ const Menu = () => {
           </Card>
         </div>
       </div>
+      </>
     );
   }
 
   if (!isMobile) {
     return (
-      <DesktopKotaMenu
-        vendor={vendor}
-        items={menuItems}
-        isDemo={isDemo}
-        parseItemImages={parseItemImages}
-        onAdd={(item) => handleAddToCart(item as MenuItem)}
-      />
+      <>
+        {gate}
+        <DesktopKotaMenu
+          vendor={vendor}
+          items={menuItems}
+          isDemo={isDemo}
+          parseItemImages={parseItemImages}
+          onAdd={(item) => handleAddToCart(item as MenuItem)}
+        />
+      </>
     );
   }
 
   return (
+    <>
+    {gate}
     <div className="min-h-screen bg-background">
+
       {/* Header with vendor info */}
       <div 
         className="bg-gradient-to-r from-kota-green to-kota-green-light py-12 md:py-16 relative"
@@ -412,7 +433,9 @@ const Menu = () => {
         )}
       </div>
     </div>
+    </>
   );
+
 };
 
 export default Menu;
