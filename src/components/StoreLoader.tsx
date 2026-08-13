@@ -2,19 +2,27 @@ import { memo, useEffect, useRef, useState } from "react";
 import "./StoreLoader.css";
 
 interface StoreLoaderProps {
-  /** Flip to true once data + first-screen images are ready. */
+  /** Flip to true once data + images are ready. */
   done: boolean;
+  /** Current task, e.g. "Loading menu…". */
   label?: string;
   subLabel?: string;
+  /** 0-100. When provided the bar becomes determinate. */
+  progress?: number;
 }
 
 /**
  * Full-screen Kota Kings branded loader.
- * Covers the destination page while its data and critical images decode,
+ * Covers the destination page while its data and images decode,
  * then fades out smoothly. If everything was already cached (resolved in
  * under ~150ms) it disappears instantly so there is no flash of chrome.
  */
-const StoreLoader = memo(({ done, label = "Opening your store…", subLabel = "Kota Kings SA" }: StoreLoaderProps) => {
+const StoreLoader = memo(({
+  done,
+  label = "Opening your store…",
+  subLabel = "Kota Kings SA",
+  progress,
+}: StoreLoaderProps) => {
   const mountedAt = useRef(Date.now());
   const [leaving, setLeaving] = useState(false);
   const [gone, setGone] = useState(false);
@@ -31,6 +39,11 @@ const StoreLoader = memo(({ done, label = "Opening your store…", subLabel = "K
   }, [done]);
 
   if (gone) return null;
+
+  const pct =
+    typeof progress === "number"
+      ? Math.max(0, Math.min(100, Math.round(progress)))
+      : undefined;
 
   return (
     <div className={`ks-loader${leaving ? " ks-loader--out" : ""}`} role="status" aria-live="polite">
@@ -51,13 +64,19 @@ const StoreLoader = memo(({ done, label = "Opening your store…", subLabel = "K
         <span className="ks-loader__item ks-loader__item--b" aria-hidden="true">🥤</span>
       </div>
       <div className="ks-loader__bar">
-        <span />
+        {pct === undefined ? (
+          <span />
+        ) : (
+          <span className="ks-loader__fill" style={{ width: `${pct}%` }} />
+        )}
       </div>
       <p className="ks-loader__text">{label}</p>
+      {pct !== undefined && <p className="ks-loader__pct">{pct}%</p>}
       <p className="ks-loader__sub">{subLabel}</p>
     </div>
   );
 });
+
 
 StoreLoader.displayName = "StoreLoader";
 

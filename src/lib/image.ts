@@ -161,6 +161,42 @@ export function preloadCritical(
   ]);
 }
 
+/**
+ * Loads (and decodes) every URL given, reporting progress as it goes so a
+ * loader can show "Loading images 12/30". Resolves when all are done or the
+ * safety timeout fires, so the page is never revealed mid-download.
+ */
+export function preloadAllWithProgress(
+  urls: Array<string | null | undefined>,
+  options: OptimizeOptions & {
+    timeout?: number;
+    onProgress?: (loaded: number, total: number) => void;
+  } = {},
+): Promise<void> {
+  const { timeout = 12000, onProgress, ...opts } = options;
+  const unique = Array.from(new Set(urls.filter(Boolean) as string[]));
+  const total = unique.length;
+  if (!total) {
+    onProgress?.(0, 0);
+    return Promise.resolve();
+  }
+  let loaded = 0;
+  onProgress?.(0, total);
+  const all = Promise.all(
+    unique.map((u) =>
+      loadImage(u, opts).then(() => {
+        loaded += 1;
+        onProgress?.(loaded, total);
+      }),
+    ),
+  ).then(() => undefined);
+  return Promise.race([
+    all,
+    new Promise<void>((resolve) => setTimeout(resolve, timeout)),
+  ]);
+}
+
+
 
 /**
  * Warms a whole menu: the first `eager` images are fetched immediately so the

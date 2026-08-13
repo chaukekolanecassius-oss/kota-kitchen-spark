@@ -89,6 +89,26 @@
   animation: ksSweep 1.25s ease-in-out infinite;
 }
 
+.ks-loader__bar span.ks-loader__fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  animation: none;
+  transition: width 260ms ease;
+}
+
+.ks-loader__pct {
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+
+
 .ks-loader__text {
   margin-top: 18px;
   color: #fff;
