@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel';
 import { Loader2, Phone, MapPin, Clock, ChevronLeft, UtensilsCrossed } from 'lucide-react';
-import { warmImages, preloadCritical } from '@/lib/image';
+import { preloadAllWithProgress } from '@/lib/image';
 import StoreLoader from '@/components/StoreLoader';
 
 
@@ -39,6 +39,8 @@ const VendorMenu = () => {
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [menuImages, setMenuImages] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [stage, setStage] = useState('Connecting to the store…');
+  const [progress, setProgress] = useState(0);
   const [activeCategory, setActiveCategory] = useState<string>('all');
 
   useEffect(() => {
