@@ -192,7 +192,7 @@ const Menu = () => {
 
   // The branded loader stays mounted across the loading -> loaded switch so it
   // can fade out over the finished page instead of popping away.
-  const gate = <StoreLoader key="store-gate" done={!loading} />;
+  const gate = <StoreLoader key="store-gate" done={!loading} label={stage} progress={progress} />;
 
   if (loading) {
     return (
