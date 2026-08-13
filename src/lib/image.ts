@@ -140,6 +140,8 @@ export function loadImage(
   });
   inFlight.set(src, promise);
   return promise;
+}
+
 
 /**
  * Awaits the images needed for the first visible screen (decoded, not just
