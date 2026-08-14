@@ -832,8 +832,10 @@ export type Database = {
           is_load_shedding: boolean | null
           landmark: string | null
           last_activity_at: string
+          latitude: number | null
           location: string | null
           logo_url: string | null
+          longitude: number | null
           min_order: number | null
           opening_hours_text: string | null
           operating_hours: Json | null
@@ -877,8 +879,10 @@ export type Database = {
           is_load_shedding?: boolean | null
           landmark?: string | null
           last_activity_at?: string
+          latitude?: number | null
           location?: string | null
           logo_url?: string | null
+          longitude?: number | null
           min_order?: number | null
           opening_hours_text?: string | null
           operating_hours?: Json | null
@@ -922,8 +926,10 @@ export type Database = {
           is_load_shedding?: boolean | null
           landmark?: string | null
           last_activity_at?: string
+          latitude?: number | null
           location?: string | null
           logo_url?: string | null
+          longitude?: number | null
           min_order?: number | null
           opening_hours_text?: string | null
           operating_hours?: Json | null
