@@ -153,7 +153,7 @@ serve(async (req) => {
           // large_icon is intentionally omitted so no second icon appears on the right.
           small_icon: 'ic_stat_kota',
           android_accent_color: 'FF0F9B63',
-          existing_android_channel_id: 'kota_kings_urgent_v1',
+          existing_android_channel_id: 'kota_kings_urgent_v2',
           priority: 10,
           // Web push still supports a full-colour icon.
           chrome_web_icon: 'https://kota-kings.lovable.app/notification-icon.png',
@@ -214,7 +214,7 @@ serve(async (req) => {
             // large_icon is intentionally omitted so no second icon appears on the right.
             small_icon: 'ic_stat_kota',
             android_accent_color: 'FF0F9B63',
-            existing_android_channel_id: 'kota_kings_urgent_v1',
+            existing_android_channel_id: 'kota_kings_urgent_v2',
             priority: 10,
             // Web push still supports a full-colour icon.
             chrome_web_icon: 'https://kota-kings.lovable.app/notification-icon.png',
